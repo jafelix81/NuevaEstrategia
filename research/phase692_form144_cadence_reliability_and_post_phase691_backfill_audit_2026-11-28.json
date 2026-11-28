@@ -1,0 +1,134 @@
+{
+  "phase": 692,
+  "audit_cutoff_utc": "2026-11-28T22:16:04Z",
+  "main_head_preflight": "4ba1c26190f43ed05b30eb5059d61a598764d0b5",
+  "repository": {
+    "total_actions_runs": 8435,
+    "latest_100": {"success": 84, "failure": 12, "cancelled": 4, "active_or_queued": 0},
+    "branch_count": 427,
+    "open_pull_requests": 86
+  },
+  "form144": {
+    "run_id": 46193932626,
+    "run_status": "success",
+    "jobs": {"offline_regression": "success", "live_capture": "success"},
+    "cron": "47 * * * *",
+    "poll_started_utc": "2026-11-28T21:54:43Z",
+    "poll_completed_utc": "2026-11-28T21:54:44Z",
+    "feed_observation_rows_appended": 52,
+    "new_accessions": 0,
+    "new_event_rows": 0,
+    "feed_errors": 0,
+    "possible_feed_window_gap": false,
+    "structured_detail_backfill": {
+      "accessions_parsed": 10,
+      "detail_rows_appended": 64,
+      "parse_errors": 0,
+      "unresolved_fetches": 0,
+      "remaining_accessions": 108,
+      "ledger_accessions": 996,
+      "ledger_rows": 6473
+    },
+    "pit": {
+      "research_observation_eligible_accessions": 908,
+      "formal_plan_date_accessions": 392,
+      "distinct_formal_plan_adoption_dates": 147,
+      "plan_date_bounded_accessions": 352,
+      "plan_date_initial_baseline_without_lower_bound": 40,
+      "public_availability_certified": 0,
+      "signal_eligible": 0
+    },
+    "crosswalk": {
+      "descriptive_matches": 18,
+      "matched_form4_accessions": 16,
+      "proposed_sale_rows_considered": 987,
+      "form4_sale_rows": 96,
+      "split_sale_rows": 49,
+      "multi_owner_accessions_quarantined": 9,
+      "sale_accessions_missing_single_owner_identity": 7,
+      "unresolved_form144_acceptance_clocks": 2,
+      "signal_eligible_matches": 0
+    }
+  },
+  "form144_schedule_cadence": {
+    "observed_scheduled_runs": 8,
+    "observed_gaps_hours": [9.408, 5.947, 9.842, 8.557, 6.009, 9.579, 7.332],
+    "median_gap_hours": 8.557,
+    "minimum_gap_hours": 5.947,
+    "maximum_gap_hours": 9.842,
+    "gaps_over_1_5_hours": 7,
+    "latest_poll_gap_hours": 7.332,
+    "state_poll_attempts": 41,
+    "state_complete_polls": 40,
+    "state_partial_polls": 1,
+    "interpretation": "declared_hourly_cron_does_not_produce_hourly_observations_in_the_observed_window"
+  },
+  "form4": {
+    "run_id": 46099559273,
+    "run_status": "success",
+    "new_accession_events": 156,
+    "accession_observations": 352,
+    "form4_feed_pages": 8,
+    "form4a_feed_pages": 1,
+    "all_feeds_successful": true,
+    "path_entity_cik_mismatches": 0,
+    "unknown_entity_roles": 0,
+    "structured_detail_backfill": {
+      "accessions_parsed": 10,
+      "detail_rows_appended": 32,
+      "footnote_reference_rows_appended": 52,
+      "remaining_bounded_accessions": 3614,
+      "parse_errors": 0
+    },
+    "footnote_reference_backfill": {
+      "accessions_parsed": 10,
+      "reference_rows_appended": 29,
+      "accessions_with_no_references": 3,
+      "remaining_accessions": 30,
+      "parse_errors": 0
+    },
+    "owner_identity_backfill": {
+      "accessions_parsed": 10,
+      "owner_rows_appended": 12,
+      "single_owner_accessions": 9,
+      "multi_owner_accessions": 1,
+      "remaining_bounded_accessions": 20,
+      "transaction_line_attribution_verified": false
+    },
+    "crosswalk": {
+      "matches": 17,
+      "matched_form4_accessions": 16,
+      "ambiguous_transaction_reuse_quarantined": 3,
+      "multi_owner_accessions_quarantined": 9,
+      "signal_eligible_matches": 0
+    }
+  },
+  "cftc": {"run_id": 46105422375, "rows": 3043, "new_reports_or_revisions": 0, "signal_eligible_rows": 0},
+  "finra": {
+    "run_id": 46105917821,
+    "status": "pre_rights_hold_historical_capture",
+    "rows_appended": 327,
+    "duplicate_symbol_occurrences_quarantined": 14,
+    "research_observation_eligible_rows": 1,
+    "signal_eligible_rows": 0,
+    "raw_payload_persisted": false,
+    "current_direct_cdn_rights_hold": true
+  },
+  "sec13f": {"run_id": 46084129349, "new_metadata_accessions": 4, "holdings_downloaded": false, "signal_eligible": 0},
+  "sec13dg": {"run_id": 45988473657, "offline_tests_passed": 34, "live_sample_status": "skipped"},
+  "nport": {"run_id": 46006090277, "original_short_rows": 20, "amendment_short_rows": 20, "unchanged": 20, "modified": 0, "added": 0, "removed": 0},
+  "controls": {
+    "signal_promoted": false,
+    "incremental_alpha_demonstrated": false,
+    "event_study_run": false,
+    "chronological_oos_run": false,
+    "bootstrap_run": false,
+    "loo_run": false,
+    "holdout_used": false,
+    "data_budget_usd": 0,
+    "vendor_contacted": false,
+    "f80_top20_partial50_baseline_c20_frozen": true,
+    "production_changed": false
+  },
+  "decision": "KEEP_FORM144_DESCRIPTIVE_ONLY; DO_NOT_USE_INTRADAY; PRIORITIZE_EFFECTIVE_DATED_F80_SECURITY_MASTER_BEFORE_BROAD_FORM4_BACKFILL"
+}
