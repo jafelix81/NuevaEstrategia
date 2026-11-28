@@ -68,6 +68,7 @@ class Phase525CrosswalkTests(unittest.TestCase):
         self.assertEqual(proposed["shares"], "100")
         self.assertEqual(proposed["form4_calculated_gross_value"], "520")
         self.assertEqual(proposed["form4_transaction_row_count"], 2)
+        self.assertEqual(proposed["form4_table_type"], "non_derivative")
         self.assertEqual(proposed["form4_transaction_row_indices"], '["1","3"]')
         self.assertEqual(summary["form4_split_sale_groups"], 1)
         self.assertFalse(proposed["signal_eligible"])
