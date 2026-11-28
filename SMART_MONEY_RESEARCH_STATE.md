@@ -1,3 +1,23 @@
+# Current research snapshot — Phase 692 (2026-11-28)
+
+**Latest audit:** [Phase 692 — Form 144 cadence reliability and post-Phase 691 backfill](research/PHASE692_FORM144_CADENCE_RELIABILITY_AND_POST_PHASE691_BACKFILL_AUDIT_2026-11-28.md)  
+**Reproducible summary:** [Phase 692 JSON](research/phase692_form144_cadence_reliability_and_post_phase691_backfill_audit_2026-11-28.json)  
+**Addendum:** [Phase 692 state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-28_PHASE692.md)
+
+- Repository preflight HEAD: `4ba1c26190f43ed05b30eb5059d61a598764d0b5`; 8,435 Actions runs; latest 100 = 84 success / 12 failure / 4 cancelled / 0 active; 427 branches; 86 open PRs.
+- Form 144 [run 46193932626](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46193932626) succeeded. 52 feed observations appended, zero new accessions; 10 detail accessions backfilled into 64 rows; current detail ledger 996 accessions / 6,473 rows; 108 detail accessions remain. PIT counts: 908 research-observation-eligible, 392 formal plan-date, 352 bounded plan-date, 40 initial-baseline plan-date without lower bound, zero public-availability-certified, zero signal-eligible.
+- **Operational constraint:** the Form 144 workflow declares an hourly cron, but the latest eight scheduled runs had seven gaps of 5.947–9.842 hours (median 8.557 hours; latest 7.332 hours). Treat first-seen as an upper bound only; no same-day/intraday use. Use a conservative next-full-session rule after that upper bound.
+- Form 4 [run 46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) succeeded: 156 new accession events; ten structured backfills added 32 detail rows and 52 footnote references; 3,614 broad backfill accessions remain. Ten owner backfills added 12 owner rows; 20 bounded owner accessions remain. No signal eligible.
+- CFTC TFF [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375): 3,043 rows, no new reports/revisions, zero signal rows.
+- FINRA direct-CDN [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) is pre-rights-hold only; rights hold remains active.
+- SEC 13F [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349): four metadata accessions, no holdings.
+- SEC 13D/G [45988473657](https://github.com/jafelix81/NuevaEstrategia/actions/runs/45988473657): 34/34 offline tests; live 44-header sample skipped pending manual dispatch.
+- N-PORT [46006090277](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46006090277): 20/20 Otter Creek short rows unchanged across original/amendment.
+- Do not increase broad Form 4 backfill volume until effective-dated historical F80 membership is available; first map CIK/security/class/ticker/listing/universe, then backfill only relevant historical events. Keep historical backfill separate from prospective PIT observations.
+- No signal promoted, no alpha/OOS/bootstrap/LOO result, no holdout use, no paid data or vendor contact. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no production or strategy change.
+
+---
+
 # Current Smart Money Research Snapshot — 2026-11-28 (Phase 690)
 
 **Audit cutoff:** 2026-11-28 20:30 UTC. **Main HEAD at Phase 690 integration:** db9d099450d8c2ba0d80f6f9b982cb1d214c9acf.
