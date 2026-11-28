@@ -1,6 +1,6 @@
 # Current Smart Money Research Snapshot — 2026-11-28 (Phase 689)
 
-**Audit cutoff:** 2026-11-28 20:27 UTC. **Main HEAD at snapshot:** \`7b0c1a1caeaac11bcbb8b5d3502ca5144d3e6f51\`. Full report: [Phase 689 — Form 4 purchase-universe overlap correction and cluster triage](research/PHASE689_FORM4_BUY_UNIVERSE_OVERLAP_CORRECTION_AND_CLUSTER_TRIAGE_2026-11-28.md).
+**Audit cutoff:** 2026-11-28 20:27 UTC. **Main HEAD at snapshot:** `7b0c1a1caeaac11bcbb8b5d3502ca5144d3e6f51`. Full report: [Phase 689 — Form 4 purchase-universe overlap correction and cluster triage](research/PHASE689_FORM4_BUY_UNIVERSE_OVERLAP_CORRECTION_AND_CLUSTER_TRIAGE_2026-11-28.md).
 
 - **Phase 689 correction:** Phase 688's zero-overlap statement was wrong. Explicit join of 93 parsed non-derivative code-P/acquired rows to the static 335-symbol file finds **11 rows / 2 tickers (TEAM, UPST) / 3 accessions**. TEAM's nine rows are indirect, trust + Rule 10b5-1 context; UPST's two rows are indirect trust holdings. Neither is a clean discretionary-buy signal. The static 335 list is not historical F80 membership.
 - **Purchase cohort:** 93 rows, 62 accessions, 48 issuers/tickers. 88 rows match the owner sidecar on both XML SHA-256 and submission SHA-256; five rows across four accessions lack a matching owner sidecar. All 93 have EDGAR acceptance and first-seen upper-bound timestamps; public-availability-certified 0, research-observation-eligible 0, signal-eligible 0.
@@ -9,9 +9,9 @@
 - **Phase 687 split-sale crosswalk:** PR #265 remains Draft and unmerged; now 25 commits ahead / 5 behind main and non-mergeable. Do not merge the stale branch automatically. Main's crosswalk remains at its prior implementation until the changes are reconciled.
 - **Latest natural captures:** Form 144 [46155351208](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46155351208) succeeded; Form 4 [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) succeeded; CFTC TFF [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375) succeeded; FINRA Reg SHO [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) predates the Phase 683 rights hold; SEC 13F [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349) succeeded. No new live 13D/G sample.
 - **Actions preflight:** 8,432 total runs; latest 100 contain 84 success, 12 failure, 4 cancelled, zero active/queued. Phase 687 PR validation runs [46179205524](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179205524) and [46179205532](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179205532) passed offline; live capture was skipped. Phase 689 run passed.
-- **SEC 13D/G:** Phase 616's bounded 44-header sample remains pending manual workflow_dispatch with \`run_live_sample=true\`; the connected GitHub actions do not expose a dispatch operation. No full crawl or alpha test is authorized by the sample.
+- **SEC 13D/G:** Phase 616's bounded 44-header sample remains pending manual workflow_dispatch with `run_live_sample=true`; the connected GitHub actions do not expose a dispatch operation. No full crawl or alpha test is authorized by the sample.
 - **FINRA:** rights hold remains; no capture or predictive use after the hold. Phase 20C remains no-go because the old backtest used a signal-date close after post-close publication.
-- **Decision:** signals promoted 0; incremental alpha none; new valid OOS/bootstrap/LOO 0; holdout untouched. \`F80_TOP20_PARTIAL50_BASELINE_C20\` remains frozen. No universe, parameter, exposure, cost, capital or holding-period change. Data spend USD 0.
+- **Decision:** signals promoted 0; incremental alpha none; new valid OOS/bootstrap/LOO 0; holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No universe, parameter, exposure, cost, capital or holding-period change. Data spend USD 0.
 
 ---
 
