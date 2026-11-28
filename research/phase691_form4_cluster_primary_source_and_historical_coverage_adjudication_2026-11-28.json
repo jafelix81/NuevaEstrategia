@@ -1,0 +1,289 @@
+{
+  "phase": 691,
+  "audit": "FORM4_CLUSTER_PRIMARY_SOURCE_AND_HISTORICAL_COVERAGE_ADJUDICATION",
+  "audit_timestamp_utc": "2026-11-28T21:38:44Z",
+  "repository": "jafelix81/NuevaEstrategia",
+  "main_head_at_start": "c314be34aa3214a8477b15bf18da649a3ef52053",
+  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+  "current_purchase_cohort": {
+    "code_p_acquired_non_derivative_rows": 93,
+    "accessions": 62,
+    "issuers_or_tickers": 48,
+    "signal_eligible_rows": 0,
+    "public_availability_certified_rows": 0
+  },
+  "universe_check": {
+    "static_comparison_universe_size": 335,
+    "tickers": {
+      "ACON": {
+        "in_static_335": false,
+        "historical_f80_membership_verified": false
+      },
+      "HOS": {
+        "in_static_335": false,
+        "historical_f80_membership_verified": false
+      },
+      "PRE": {
+        "in_static_335": false,
+        "historical_f80_membership_verified": false
+      }
+    }
+  },
+  "cases": [
+    {
+      "ticker": "ACON",
+      "issuer": "Aclarion, Inc.",
+      "reporting_persons": [
+        "Gregory A. Gould",
+        "William Wesemann"
+      ],
+      "transaction_rows": 3,
+      "accessions": [
+        {
+          "accession": "0001683168-26-008971",
+          "filing_date": "2026-11-20",
+          "accepted_utc": "2026-11-20T07:00:03Z",
+          "transaction_date": "2026-11-19",
+          "reporting_person": "Gregory A. Gould",
+          "shares": 3388,
+          "price": 1.44,
+          "notional_usd": 4878.72,
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "public_market_explicit_in_primary_footnote",
+          "present_in_repo_transaction_ledger": false
+        },
+        {
+          "accession": "0001683168-26-009023",
+          "filing_date": "2026-11-23",
+          "accepted_utc": "2026-11-23T07:02:03Z",
+          "transaction_date": "2026-11-20",
+          "reporting_person": "Gregory A. Gould",
+          "shares": 6612,
+          "price": 1.25,
+          "notional_usd": 8265,
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "public_market_explicit_in_primary_footnote",
+          "present_in_repo_transaction_ledger": true,
+          "first_seen_interval_upper_bound_utc": "2026-11-24T05:22:13Z",
+          "public_availability_certified": false
+        },
+        {
+          "accession": "0001683168-26-009022",
+          "filing_date": "2026-11-23",
+          "accepted_utc": "2026-11-23T07:00:16Z",
+          "transaction_date": "2026-11-20",
+          "reporting_person": "William Wesemann",
+          "shares": 3984,
+          "price": 1.26,
+          "notional_usd": 5019.84,
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "public_market_explicit_in_primary_footnote",
+          "present_in_repo_transaction_ledger": true,
+          "first_seen_interval_upper_bound_utc": "2026-11-24T05:22:13Z",
+          "public_availability_certified": false
+        }
+      ],
+      "total_shares": 13984,
+      "total_notional_usd": 18163.56,
+      "interpretation": "Confirmed public-market purchases by two insiders; current repository ledger misses the prior-day CFO filing.",
+      "signal_eligible": false
+    },
+    {
+      "ticker": "HOS",
+      "issuer": "Hornbeck Offshore Services, Inc.",
+      "reporting_persons": [
+        "Todd M. Hornbeck",
+        "Benjamin Matthew Fink"
+      ],
+      "transactions": [
+        {
+          "accession": "0001284591-26-000002",
+          "filing_date": "2026-11-12",
+          "accepted_utc": "2026-11-12T08:02:08Z",
+          "transaction_dates": [
+            "2026-11-10",
+            "2026-11-11"
+          ],
+          "shares": 280865.849,
+          "weighted_average_prices": [
+            5.275,
+            5.477
+          ],
+          "notional_usd": 1500009.139819,
+          "reporting_person": "Todd M. Hornbeck",
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "not_explicit_in_primary_footnotes",
+          "present_in_repo_transaction_ledger": false
+        },
+        {
+          "accession": "0001284591-26-000003",
+          "filing_date": "2026-11-16",
+          "accepted_utc": "2026-11-16T07:00:06Z",
+          "transaction_dates": [
+            "2026-11-13"
+          ],
+          "shares": 85912.291,
+          "weighted_average_prices": [
+            5.8199
+          ],
+          "notional_usd": 500000.9423909,
+          "reporting_person": "Todd M. Hornbeck",
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "not_explicit_in_primary_footnotes",
+          "present_in_repo_transaction_ledger": false
+        },
+        {
+          "accession": "0001284591-26-000004",
+          "filing_date": "2026-11-23",
+          "accepted_utc": "2026-11-23T07:05:05Z",
+          "transaction_dates": [
+            "2026-11-20"
+          ],
+          "shares": 202300,
+          "weighted_average_prices": [
+            5.024
+          ],
+          "notional_usd": 1016355.2,
+          "reporting_person": "Todd M. Hornbeck",
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "not_explicit_in_primary_footnotes",
+          "present_in_repo_transaction_ledger": true,
+          "first_seen_interval_upper_bound_utc": "2026-11-24T05:22:13Z",
+          "public_availability_certified": false
+        },
+        {
+          "accession": "0001312482-26-000001",
+          "filing_date": "2026-11-23",
+          "accepted_utc": "2026-11-23T07:00:05Z",
+          "transaction_dates": [
+            "2026-11-20"
+          ],
+          "shares": 47000,
+          "weighted_average_prices": [
+            4.9
+          ],
+          "notional_usd": 230300,
+          "reporting_person": "Benjamin Matthew Fink",
+          "ownership": "direct",
+          "transaction_code": "P",
+          "venue": "not_explicit_in_primary_footnotes",
+          "present_in_repo_transaction_ledger": true,
+          "first_seen_interval_upper_bound_utc": "2026-11-24T05:22:13Z",
+          "public_availability_certified": false
+        }
+      ],
+      "total_shares": 616078.14,
+      "total_notional_usd": 3246665.2822099,
+      "institutional_crosscheck": {
+        "accession": "0000905148-26-004954",
+        "filer": "Whitebox Advisors LLC",
+        "filing_date": "2026-11-16",
+        "accepted_utc": "2026-11-16T16:49:08Z",
+        "event_date": "2026-09-30",
+        "reported_beneficial_ownership_shares": 37873696,
+        "reported_percent": 15.1,
+        "actual_common_shares": 8239303,
+        "warrant_underlying_shares": 29634393,
+        "currently_exercisable_warrant_underlying_shares_under_stated_limit": 21424988,
+        "amendment_reason": "Remove two reporting persons after internal reorganization; change filing basis to Rule 13d-1(b).",
+        "certification": "Ordinary course; no purpose or effect of changing or influencing control.",
+        "interpretation": "Administrative amendment and warrant-heavy beneficial-ownership disclosure; not a new institutional purchase."
+      },
+      "interpretation": "Repeated CEO direct code-P accumulation plus a director purchase; primary footnotes do not explicitly confirm open-market venue. Earlier CEO filings are missing from the current repository ledger.",
+      "signal_eligible": false
+    },
+    {
+      "ticker": "PRE",
+      "issuer": "Prenetics Global Limited",
+      "reporting_persons": [
+        "Danny Sheng Wu Yeung",
+        "Brian J. Rosin",
+        "Stephen Lo"
+      ],
+      "form4_accessions": [
+        "0001628280-26-075614",
+        "0001628280-26-075886",
+        "0001628280-26-075888"
+      ],
+      "shares": 127435,
+      "approximate_notional_usd": 1265000,
+      "approximate_average_price": 9.92,
+      "issuer_6k_accession": "0001628280-26-075889",
+      "issuer_6k_filing_date": "2026-11-25",
+      "issuer_confirmation": "Open-market purchases by three executives between November 20 and 24, within the open trading window following the November 18, 2026 Q3 results release.",
+      "first_seen_upper_bounds_utc": {
+        "brian_rosin": "2026-11-24T17:53:15Z",
+        "danny_yeung_and_stephen_lo": "2026-11-25T22:37:40Z"
+      },
+      "public_availability_certified": false,
+      "interpretation": "Confirmed open-market management purchases, but explicitly post-earnings and therefore confounded by public results and return-chasing.",
+      "signal_eligible": false
+    }
+  ],
+  "historical_coverage_findings": {
+    "missing_from_current_transaction_ledger": [
+      "0001683168-26-008971",
+      "0001284591-26-000002",
+      "0001284591-26-000003"
+    ],
+    "conclusion": "The current first-seen Form 4 ledger is not a complete historical issuer-level Form 4 archive; cluster counts are incomplete."
+  },
+  "research_decision": {
+    "signal_promoted": false,
+    "incremental_alpha_demonstrated": false,
+    "return_test_performed": false,
+    "chronological_oos_performed": false,
+    "bootstrap_performed": false,
+    "loo_performed": false,
+    "holdout_opened": false,
+    "baseline_changed": false,
+    "data_spend_usd": 0,
+    "next_requirements": [
+      "Backfill full historical Form 4 accession history for the target issuer universe.",
+      "Build effective-dated issuer CIK/security/ticker identity and historical F80 membership.",
+      "Classify explicit public-market, private, indirect/trust, compensation and plan-related transactions separately.",
+      "Use conservative availability sessions and preserve first-seen interval uncertainty.",
+      "Control for post-earnings drift, prior momentum, size, liquidity and volatility before testing incremental value versus LTM/F80."
+    ]
+  },
+  "source_urls": {
+    "acon": [
+      "https://www.sec.gov/Archives/edgar/data/1252905/000168316826008971/0001683168-26-008971-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/1252905/000168316826008971/xslF345X06/ownership.xml",
+      "https://www.sec.gov/Archives/edgar/data/1635077/000168316826009022/0001683168-26-009022-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/1310687/000168316826009022/xslF345X06/ownership.xml",
+      "https://www.sec.gov/Archives/edgar/data/1252905/000168316826009023/0001683168-26-009023-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/1252905/000168316826009023/xslF345X06/ownership.xml"
+    ],
+    "hos": [
+      "https://www.sec.gov/Archives/edgar/data/866829/000128459126000002/0001284591-26-000002-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/866829/000128459126000002/xslF345X06/form4-11122026_011104.xml",
+      "https://www.sec.gov/Archives/edgar/data/1284591/000128459126000003/0001284591-26-000003-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/866829/000128459126000003/xslF345X06/form4-11162026_071102.xml",
+      "https://www.sec.gov/Archives/edgar/data/866829/000128459126000004/0001284591-26-000004-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/866829/000131248226000001/0001312482-26-000001-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/866829/000090514826004954/0000905148-26-004954-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/866829/000090514826004954/xslSCHEDULE_13G_X02/primary_doc.xml"
+    ],
+    "pre": [
+      "https://www.sec.gov/Archives/edgar/data/1876431/000162828026075614/0001628280-26-075614-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/1876431/000162828026075889/a6-kxopenmarketsharepurcha.htm",
+      "https://www.sec.gov/Archives/edgar/data/1876431/000162828026075889/preneticsleadershipsharepu.htm"
+    ]
+  },
+  "controls": {
+    "public_availability_certified_rows": 0,
+    "research_observation_eligible_rows": 0,
+    "signal_eligible_rows": 0,
+    "return_or_alpha_test_performed": false,
+    "oos_bootstrap_loo_performed": false,
+    "production_changed": false,
+    "frozen_baseline": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  }
+}
