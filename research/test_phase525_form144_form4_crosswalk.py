@@ -8,8 +8,8 @@ def fixtures(owner_count="1", owner_status="SINGLE_REPORTING_OWNER_FILING_GRAIN_
         {"parse_status":"parsed","detail_section":"securities_sold_in_past_3_months","accession":"144-A","issuer_cik":"0000000001","issuer_name":"Example Inc","filer_cik":"0000000002","seller_name":"JANE DOE","prior_sale_seller":"JANE DOE","prior_sale_date_iso":"2026-11-18","prior_sale_amount_numeric":"50","prior_sale_gross_proceeds_numeric":"200","security_class":"Common","submission_acceptance_utc":"2026-11-19T20:00:00Z","first_seen_interval_upper_bound_utc":"2026-11-19T22:00:00Z"},
     ]
     f4 = [
-        {"detail_type":"transaction_row","parse_status":"parsed","accession":"4-A","issuer_cik":"0000000001","issuer_name":"Example Inc","transaction_date":"2026-11-19","transaction_code":"S","acquired_disposed_code":"D","shares_numeric":"100","price_per_share_numeric":"5","security_title":"Common Stock","acceptance_datetime_utc":"2026-11-20T01:00:00Z","first_seen_interval_upper_bound_utc":"2026-11-20T02:00:00Z"},
-        {"detail_type":"transaction_row","parse_status":"parsed","accession":"4-A","issuer_cik":"0000000001","issuer_name":"Example Inc","transaction_date":"2026-11-18","transaction_code":"S","acquired_disposed_code":"D","shares_numeric":"50","price_per_share_numeric":"4","security_title":"Common Stock","acceptance_datetime_utc":"2026-11-20T01:00:00Z","first_seen_interval_upper_bound_utc":"2026-11-20T02:00:00Z"},
+        {"detail_type":"transaction_row","parse_status":"parsed","accession":"4-A","issuer_cik":"0000000001","issuer_name":"Example Inc","transaction_date":"2026-11-19","transaction_code":"S","acquired_disposed_code":"D","shares_numeric":"100","price_per_share_numeric":"5","security_title":"Common Stock","row_index":"1","footnote_flags_json":"{}","acceptance_datetime_utc":"2026-11-20T01:00:00Z","first_seen_interval_upper_bound_utc":"2026-11-20T02:00:00Z"},
+        {"detail_type":"transaction_row","parse_status":"parsed","accession":"4-A","issuer_cik":"0000000001","issuer_name":"Example Inc","transaction_date":"2026-11-18","transaction_code":"S","acquired_disposed_code":"D","shares_numeric":"50","price_per_share_numeric":"4","security_title":"Common Stock","row_index":"2","footnote_flags_json":"{}","acceptance_datetime_utc":"2026-11-20T01:00:00Z","first_seen_interval_upper_bound_utc":"2026-11-20T02:00:00Z"},
     ]
     owners = [{"accession":"4-A","reporting_owner_count":owner_count,"owner_cik":owner_cik,"owner_name":owner_name,"line_owner_link_status":owner_status,"parse_status":"parsed","remarks_flags_json":'{"exercise_price_payment_mention":true,"tax_planning_mention":true}'}]
     return f144, f4, owners
@@ -51,11 +51,42 @@ class Phase525CrosswalkTests(unittest.TestCase):
 
     def test_ambiguous_transaction_candidates_are_quarantined(self):
         f144, f4, owners = fixtures()
-        f4.append(dict(f4[0]))
+        f4.append(dict(f4[0], accession="4-B", row_index="1"))
+        owners.append(dict(owners[0], accession="4-B"))
         rows, summary = build_crosswalk(f144, f4, owners)
         self.assertEqual(summary["ambiguous_form144_events_quarantined"], 1)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["form144_event_role"], "PRIOR_SALE_HISTORY")
+
+    def test_split_form4_sale_rows_aggregate_to_form144_quantity_and_gross_value(self):
+        f144, f4, owners = fixtures()
+        f4[0]["shares_numeric"] = "40"
+        f4[0]["price_per_share_numeric"] = "4"
+        f4.insert(1, dict(f4[0], row_index="3", shares_numeric="60", price_per_share_numeric="6"))
+        rows, summary = build_crosswalk(f144, f4, owners)
+        proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
+        self.assertEqual(proposed["shares"], "100")
+        self.assertEqual(proposed["form4_calculated_gross_value"], "520")
+        self.assertEqual(proposed["form4_transaction_row_count"], 2)
+        self.assertEqual(proposed["form4_transaction_row_indices"], '["1","3"]')
+        self.assertEqual(summary["form4_split_sale_groups"], 1)
+        self.assertFalse(proposed["signal_eligible"])
+
+    def test_transaction_footnote_10b5_flag_is_merged_into_context(self):
+        f144, f4, owners = fixtures()
+        owners[0]["remarks_flags_json"] = "{}"
+        f4[0]["footnote_flags_json"] = '{"rule_10b5_1_mention":true}'
+        rows, _ = build_crosswalk(f144, f4, owners)
+        proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
+        self.assertEqual(proposed["economic_context_class"], "RULE_10B5_1_MENTIONED")
+        self.assertEqual(
+            proposed["form4_transaction_footnote_flags_json"],
+            '{"rule_10b5_1_mention":true}',
+        )
+        self.assertEqual(
+            proposed["form4_combined_context_flags_json"],
+            '{"rule_10b5_1_mention":true}',
+        )
 
     def test_one_form4_transaction_cannot_be_reused_for_two_form144_rows(self):
         f144, f4, owners = fixtures()
