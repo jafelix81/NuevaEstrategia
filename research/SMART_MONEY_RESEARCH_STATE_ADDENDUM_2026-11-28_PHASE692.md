@@ -1,0 +1,14 @@
+# Smart Money Research — Phase 692 addendum (2026-11-28)
+
+- Main preflight HEAD: `4ba1c26190f43ed05b30eb5059d61a598764d0b5`.
+- Latest Actions inventory: 8,435 total runs; latest 100 = 84 success / 12 failure / 4 cancelled / 0 active or queued; 427 branches; 86 open PRs.
+- Form 144 scheduled run [46193932626](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46193932626) passed. It appended 52 feed observations but no new accessions. Ten historical detail accessions were backfilled (64 rows, zero parse errors); ledger = 996 accessions / 6,473 rows; 108 detail accessions remain. The PIT join has 908 research-observation-eligible accessions, 392 plan-date accessions, 352 bounded plan-date accessions and 40 initial-baseline plan-date accessions without a lower bound. Public-availability-certified = 0; signal-eligible = 0.
+- **New operational finding:** the workflow cron is hourly, but eight scheduled runs in the latest 100-run window had seven gaps of 5.947–9.842 hours (median 8.557 hours). The latest gap was 7.332 hours. Do not use same-day/intraday timestamps; use only a conservative next-full-session rule after the first-seen upper bound.
+- Form 4 [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) passed: 156 new accession events; ten structured backfills appended 32 rows and 52 footnote references, with 3,614 broad backfill accessions remaining; ten owner backfills appended 12 owner rows, leaving 20 bounded owner accessions. No signal eligible.
+- CFTC TFF [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375): 3,043 rows, no new report/revision, zero signal rows.
+- FINRA Reg SHO [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) is the last pre-rights-hold capture; direct-CDN rights hold remains active. Do not use these observations predictively.
+- SEC 13F [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349): four metadata accessions; no holdings.
+- SEC 13D/G [45988473657](https://github.com/jafelix81/NuevaEstrategia/actions/runs/45988473657): 34/34 offline tests; live sample skipped pending manual dispatch.
+- N-PORT [46006090277](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46006090277): Otter Creek amendment comparison unchanged 20/20 short rows.
+- Backfill decision: do not increase the broad Form 4 batch while historical F80 membership is unverified. Build the effective-dated CIK/security/class/ticker/listing/universe map first, then backfill only relevant historical events. Keep retrospective additions separate from prospective PIT observations.
+- No signal, event study, alpha, OOS, bootstrap, LOO or holdout result. No paid data, vendor contact or production change. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
