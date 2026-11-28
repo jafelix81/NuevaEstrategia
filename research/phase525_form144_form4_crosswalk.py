@@ -142,6 +142,8 @@ def form144_events(rows: list[dict]) -> list[dict]:
         if not isinstance(plan_dates, list):
             plan_dates = []
         plan_dates = [str(value) for value in plan_dates if str(value).strip()]
+        if role != "PROPOSED_SALE":
+            plan_dates = []
         result.append({
             "role": role,
             "accession": row.get("accession"),
