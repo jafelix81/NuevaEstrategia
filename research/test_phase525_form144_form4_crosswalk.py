@@ -104,6 +104,66 @@ class Phase525CrosswalkTests(unittest.TestCase):
             '{"rule_10b5_1_mention":true}',
         )
 
+    def test_anet_2026_11_25_split_sale_reconciles_with_single_owner_sidecar(self):
+        f144 = [{
+            "parse_status": "parsed",
+            "form": "144",
+            "detail_section": "securities_information",
+            "accession": "0001959173-26-008303",
+            "issuer_cik": "0001596532",
+            "issuer_name": "Arista Networks, Inc.",
+            "filer_cik": "0001605809",
+            "seller_name": "Ullal Jayshree",
+            "approx_sale_date_iso": "2026-11-25",
+            "proposed_units_numeric": "13811",
+            "security_class": "Common Stock",
+            "aggregate_market_value_numeric": "2182626.91",
+            "submission_acceptance_utc": "2026-11-25T15:15:24Z",
+            "first_seen_interval_upper_bound_utc": "2026-11-25T20:14:35Z",
+            "plan_adoption_dates_json": '["11/14/2025"]',
+        }]
+        quantities = [3810, 4266, 3347, 2058, 330]
+        prices = ["156.7725", "157.6951", "158.6183", "159.7418", "160.4606"]
+        f4 = [{
+            "detail_type": "transaction_row",
+            "parse_status": "parsed",
+            "accession": "0001596532-26-000299",
+            "issuer_cik": "0001596532",
+            "issuer_name": "Arista Networks, Inc.",
+            "table_type": "non_derivative",
+            "row_index": str(index),
+            "transaction_date": "2026-11-25",
+            "transaction_code": "S",
+            "acquired_disposed_code": "D",
+            "shares_numeric": str(quantity),
+            "price_per_share_numeric": price,
+            "security_title": "Common Stock",
+            "footnote_flags_json": '{"rule_10b5_1_mention":true}',
+            "acceptance_datetime_utc": "2026-11-27T20:40:30Z",
+            "first_seen_interval_upper_bound_utc": "2026-11-28T02:45:07Z",
+        } for index, (quantity, price) in enumerate(zip(quantities, prices), start=1)]
+        owners = [{
+            "accession": "0001596532-26-000299",
+            "reporting_owner_count": "1",
+            "owner_cik": "0001605809",
+            "owner_name": "Ullal Jayshree",
+            "line_owner_link_status": "SINGLE_REPORTING_OWNER_FILING_GRAIN_ONLY",
+            "parse_status": "parsed",
+            "remarks_flags_json": "{}",
+        }]
+        rows, summary = build_crosswalk(f144, f4, owners)
+        self.assertEqual(summary["matched_proposed_sales"], 1)
+        match = rows[0]
+        self.assertEqual(match["shares"], "13811")
+        self.assertEqual(match["form4_transaction_row_count"], 5)
+        self.assertEqual(match["form4_calculated_gross_value"], "2182626.5941")
+        self.assertEqual(match["value_difference"], "0.3159")
+        self.assertEqual(match["economic_context_class"], "RULE_10B5_1_MENTIONED")
+        self.assertTrue(match["form144_10b5_plan_date_present"])
+        self.assertEqual(match["availability_relation"], "FORM144_ACCEPTED_BEFORE_FORM4_ACCEPTANCE_EXECUTION_TIME_UNKNOWN")
+        self.assertFalse(match["signal_eligible"])
+        self.assertFalse(match["historical_f80_membership_verified"])
+
     def test_form144_dedicated_plan_date_is_preserved_and_classified(self):
         f144, f4, owners = fixtures()
         f144[0]["plan_adoption_dates_json"] = '["11/14/2025"]'
