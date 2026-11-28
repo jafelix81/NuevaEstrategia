@@ -1,0 +1,132 @@
+{
+  "phase": 688,
+  "date": "2026-11-28",
+  "base_main_sha": "f01fc764252e7ffa7ec1c325fd8644529edef0d3",
+  "source_files": [
+    {
+      "path": "research/data/sec_form4_first_seen/transaction_details.csv",
+      "blob_sha": "e453ac3aee49471c853874616b0184eb8cf59e84",
+      "bytes": 677276
+    },
+    {
+      "path": "research/data/sec_form4_first_seen/reporting_owners.csv",
+      "blob_sha": "6b81e24f7fb57356d4bde83b1cc73fabbaa12a6e",
+      "bytes": 199477
+    },
+    {
+      "path": "research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv",
+      "blob_sha": "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7",
+      "bytes": 1453,
+      "symbol_count": 335
+    }
+  ],
+  "form4_transaction_ledger": {
+    "parsed_transaction_rows": 347,
+    "code_P_acquired_all_tables": {
+      "rows": 94,
+      "accessions": 63,
+      "issuers": 49
+    },
+    "non_derivative": {
+      "rows": 93,
+      "accessions": 62,
+      "issuers": 48,
+      "unique_normalized_tickers": 48,
+      "named_tickers": 47,
+      "unknown_ticker_rows": 1
+    },
+    "derivative": {
+      "rows": 1,
+      "accessions": 1,
+      "issuers": 1,
+      "ticker": "AERO"
+    }
+  },
+  "static_335_comparison": {
+    "rows_overlapping": 0,
+    "tickers_overlapping": 0,
+    "interpretation": "Static comparison only; not historical F80 membership."
+  },
+  "owner_sidecar": {
+    "single_owner_accessions": 54,
+    "multi_owner_accessions": 4,
+    "missing_accessions": 4,
+    "invalid_single_owner_accessions": 0,
+    "role_accessions": {
+      "director": 44,
+      "officer": 28,
+      "ten_percent_owner": 9,
+      "roles_overlap": true
+    }
+  },
+  "pit": {
+    "rows_with_acceptance": 93,
+    "rows_with_first_seen_upper_bound": 93,
+    "public_availability_certified_rows": 0,
+    "first_seen_is_upper_bound_not_exact": true,
+    "transaction_to_first_seen_upper_calendar_days": {
+      "n": 93,
+      "p50": 2.7769675925925927,
+      "p90": 5.10712962962963,
+      "p95": 5.942824074074074,
+      "p99": 80.07490740740741,
+      "over_30_days": 2
+    }
+  },
+  "footnote_flags": {
+    "rule_10b5_1_mention": {
+      "rows": 11,
+      "accessions": 2
+    },
+    "trust_mention": {
+      "rows": 13,
+      "accessions": 5
+    },
+    "compensation_or_vesting_mention": {
+      "rows": 3,
+      "accessions": 3
+    },
+    "option_or_cashless_mention": {
+      "rows": 1,
+      "accessions": 1
+    },
+    "counts_overlap": true
+  },
+  "anomalies": [
+    {
+      "accession": "0001104659-26-130067",
+      "ticker": "N/A",
+      "issuer": "Crescent Private Credit Income Corp",
+      "form": "4/A",
+      "reporting_owner_count": 5,
+      "trade_date": "2026-09-01",
+      "filing_date": "2026-11-19",
+      "first_seen_lag_days": 80.07490740740741,
+      "disposition": "Amendment/multi-owner; not a fresh attributable event."
+    },
+    {
+      "accession": "0002125667-26-000005",
+      "ticker": "SHMD",
+      "issuer": "SCHMID Group N.V.",
+      "trade_date": "2006-11-25",
+      "filing_date": "2026-11-25",
+      "period_of_report": "2026-11-24",
+      "shares": "60000",
+      "raw_price_per_share": "1731429",
+      "normalized_price_per_share": "1731429",
+      "xml_sha256": "5b2c177c7d17b417f2f6349fd09d3c01b1ba0cf20f81b68aafd69a08046a83d0",
+      "source_hash_comparable": false,
+      "disposition": "Unadjudicated source/filing anomaly; quarantine pending raw primary XML."
+    }
+  ],
+  "research_disposition": {
+    "signal_eligible_rows": 0,
+    "alpha_test_authorized": false,
+    "oos_test_run": false,
+    "bootstrap_loo_run": false,
+    "holdout_opened": false,
+    "baseline_changed": false,
+    "data_spend_usd": 0,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  }
+}
