@@ -22,6 +22,8 @@ OUTPUT_FIELDS = [
     "form144_acceptance_utc", "form144_first_seen_upper_utc",
     "form4_acceptance_utc", "form4_first_seen_upper_utc",
     "availability_relation", "form4_remarks_flags_json",
+    "form4_transaction_footnote_flags_json", "form4_combined_context_flags_json",
+    "form4_transaction_row_count", "form4_transaction_row_indices",
     "economic_context_class", "signal_eligible", "historical_f80_membership_verified",
 ]
 
@@ -150,6 +152,125 @@ def form144_events(rows: list[dict]) -> list[dict]:
     return result
 
 
+def parse_flag_object(value: str | None) -> dict:
+    if not value:
+        return {}
+    try:
+        parsed = json.loads(value)
+    except (json.JSONDecodeError, TypeError):
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    return {str(key): bool(flag) for key, flag in parsed.items()}
+
+
+def merge_flag_objects(*objects: dict) -> dict:
+    keys = sorted({key for item in objects for key in item})
+    return {key: any(bool(item.get(key)) for item in objects) for key in keys}
+
+
+def security_key(value: str | None) -> tuple[str, ...]:
+    tokens = re.findall(r"[A-Z0-9]+", str(value or "").upper())
+    while tokens and tokens[-1] in {"STOCK", "SHARES"}:
+        tokens.pop()
+    return tuple(tokens)
+
+
+def build_form4_sale_groups(transactions: list[dict], owner_index: dict) -> list[dict]:
+    grouped: dict[tuple, dict] = {}
+    for row in transactions:
+        accession = row.get("accession", "")
+        owner = owner_index.get(accession)
+        if owner is None:
+            continue
+        owner_cik = owner.get("owner_cik", "")
+        owner_name = owner.get("owner_name", "")
+        key = (
+            accession,
+            row.get("issuer_cik", ""),
+            owner_cik,
+            normalize_name(owner_name),
+            row.get("transaction_date", ""),
+            security_key(row.get("security_title")),
+        )
+        group = grouped.setdefault(key, {
+            "group_key": json.dumps(key, separators=(",", ":"), default=str),
+            "accession": accession,
+            "issuer_cik": row.get("issuer_cik", ""),
+            "issuer_name": row.get("issuer_name", ""),
+            "owner": owner,
+            "owner_cik": owner_cik,
+            "owner_name": owner_name,
+            "owner_name_key": normalize_name(owner_name),
+            "date": row.get("transaction_date", ""),
+            "security_title": row.get("security_title", ""),
+            "rows": [],
+        })
+        group["rows"].append(row)
+
+    result = []
+    for group in grouped.values():
+        rows = group["rows"]
+        row_signatures = [
+            (
+                row.get("detail_row_key", ""),
+                row.get("table_type", ""),
+                row.get("row_index", ""),
+                row.get("transaction_date", ""),
+                row.get("transaction_code", ""),
+                row.get("shares_numeric", ""),
+                row.get("price_per_share_numeric", ""),
+                row.get("acquired_disposed_code", ""),
+                row.get("security_title", ""),
+            )
+            for row in rows
+        ]
+        duplicate_rows = len(row_signatures) != len(set(row_signatures))
+        quantities = [decimal_value(row.get("shares_numeric")) for row in rows]
+        quantity_complete = all(value is not None for value in quantities)
+        group["quantity"] = sum(quantities, Decimal("0")) if quantity_complete else None
+
+        gross_values = []
+        gross_complete = True
+        for row, quantity in zip(rows, quantities):
+            price = decimal_value(row.get("price_per_share_numeric"))
+            if quantity is None or price is None:
+                gross_complete = False
+                break
+            gross_values.append(quantity * price)
+        group["gross"] = sum(gross_values, Decimal("0")) if gross_complete else None
+
+        acceptances = sorted({
+            str(row.get("acceptance_datetime_utc") or "").strip()
+            for row in rows
+            if str(row.get("acceptance_datetime_utc") or "").strip()
+        })
+        first_seen_values = sorted({
+            str(row.get("first_seen_interval_upper_bound_utc") or row.get("first_seen_at_utc") or "").strip()
+            for row in rows
+            if str(row.get("first_seen_interval_upper_bound_utc") or row.get("first_seen_at_utc") or "").strip()
+        })
+        clocks_consistent = len(acceptances) <= 1 and len(first_seen_values) <= 1
+        group["acceptance"] = acceptances[0] if len(acceptances) == 1 else ""
+        group["first_seen_upper"] = first_seen_values[0] if len(first_seen_values) == 1 else ""
+        group["clock_consistent"] = clocks_consistent
+        group["duplicate_rows"] = duplicate_rows
+        group["valid"] = quantity_complete and clocks_consistent and not duplicate_rows
+        group["transaction_row_count"] = len(rows)
+        group["transaction_row_indices"] = sorted(
+            {str(row.get("row_index") or "") for row in rows if str(row.get("row_index") or "")}
+        )
+        group["owner_flags"] = parse_flag_object(group["owner"].get("remarks_flags_json"))
+        group["transaction_footnote_flags"] = merge_flag_objects(*[
+            parse_flag_object(row.get("footnote_flags_json")) for row in rows
+        ])
+        group["combined_flags"] = merge_flag_objects(
+            group["owner_flags"], group["transaction_footnote_flags"]
+        )
+        result.append(group)
+    return result
+
+
 def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows: list[dict]) -> tuple[list[dict], dict]:
     owner_index, multi_owner = load_single_owner_index(owner_rows)
     sales = form144_events(form144_rows)
@@ -160,79 +281,77 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         and row.get("transaction_code") == "S"
         and row.get("acquired_disposed_code") == "D"
     ]
+    all_sale_groups = build_form4_sale_groups(transactions, owner_index)
+    sale_groups = [group for group in all_sale_groups if group["valid"]]
+    invalid_sale_groups = [group for group in all_sale_groups if not group["valid"]]
+
     output = []
     ambiguous_events = 0
     candidate_pairs = []
     for sale in sales:
         candidates = []
-        for tx in transactions:
-            owner = owner_index.get(tx.get("accession", ""))
-            if owner is None:
-                continue
+        for group in sale_groups:
             if (
-                sale["issuer_cik"] != tx.get("issuer_cik")
-                or sale["owner_cik"] != owner.get("owner_cik")
-                or sale["owner_name_key"] != normalize_name(owner.get("owner_name"))
-                or sale["date"] != tx.get("transaction_date")
-                or sale["quantity"] != decimal_value(tx.get("shares_numeric"))
-                or not security_matches(sale["security_class"], tx.get("security_title"))
+                sale["issuer_cik"] != group["issuer_cik"]
+                or sale["owner_cik"] != group["owner_cik"]
+                or sale["owner_name_key"] != group["owner_name_key"]
+                or sale["date"] != group["date"]
+                or sale["quantity"] != group["quantity"]
+                or not security_matches(sale["security_class"], group["security_title"])
             ):
                 continue
-            candidates.append((tx, owner))
+            candidates.append(group)
         if len(candidates) > 1:
             ambiguous_events += 1
         elif len(candidates) == 1:
-            candidate_pairs.append((sale, candidates[0][0], candidates[0][1]))
-
-    def transaction_key(tx: dict) -> str:
-        return "|".join((
-            tx.get("accession", ""), tx.get("table_type", ""),
-            tx.get("row_index", ""), tx.get("transaction_date", ""),
-            tx.get("transaction_code", ""), tx.get("shares_numeric", ""),
-            tx.get("price_per_share_numeric", ""), tx.get("acquired_disposed_code", ""),
-            tx.get("security_title", ""),
-        ))
+            candidate_pairs.append((sale, candidates[0]))
 
     reuse_counts = {}
-    for _, tx, _ in candidate_pairs:
-        key = transaction_key(tx)
+    for _, group in candidate_pairs:
+        key = group["group_key"]
         reuse_counts[key] = reuse_counts.get(key, 0) + 1
     ambiguous_reuse_keys = {key for key, count in reuse_counts.items() if count > 1}
 
-    for sale, tx, owner in candidate_pairs:
-        if transaction_key(tx) in ambiguous_reuse_keys:
+    for sale, group in candidate_pairs:
+        if group["group_key"] in ambiguous_reuse_keys:
             continue
-        price = decimal_value(tx.get("price_per_share_numeric"))
-        gross = sale["quantity"] * price if price is not None else None
-        difference = sale["reported_value"] - gross if sale["reported_value"] is not None and gross is not None else None
-        try:
-            flags = json.loads(owner.get("remarks_flags_json") or "{}")
-        except json.JSONDecodeError:
-            flags = {}
+        gross = group["gross"]
+        difference = (
+            sale["reported_value"] - gross
+            if sale["reported_value"] is not None and gross is not None
+            else None
+        )
+        owner_flags = group["owner_flags"]
+        transaction_flags = group["transaction_footnote_flags"]
+        combined_flags = group["combined_flags"]
         output.append({
             "form144_event_role": sale["role"],
             "form144_accession": sale["accession"],
-            "form4_accession": tx.get("accession"),
+            "form4_accession": group["accession"],
             "issuer_cik": sale["issuer_cik"],
-            "issuer_name": sale["issuer_name"] or tx.get("issuer_name"),
+            "issuer_name": sale["issuer_name"] or group["issuer_name"],
             "owner_cik": sale["owner_cik"],
             "owner_name": sale["owner_name"],
             "transaction_date": sale["date"],
             "shares": str(sale["quantity"]),
-            "transaction_code": tx.get("transaction_code"),
-            "acquired_disposed_code": tx.get("acquired_disposed_code"),
+            "transaction_code": "S",
+            "acquired_disposed_code": "D",
             "security_class": sale["security_class"],
-            "security_title": tx.get("security_title"),
+            "security_title": group["security_title"],
             "form144_reported_value": str(sale["reported_value"]) if sale["reported_value"] is not None else "",
             "form4_calculated_gross_value": str(gross) if gross is not None else "",
             "value_difference": str(difference) if difference is not None else "",
             "form144_acceptance_utc": sale["acceptance"],
             "form144_first_seen_upper_utc": sale["first_seen_upper"],
-            "form4_acceptance_utc": tx.get("acceptance_datetime_utc"),
-            "form4_first_seen_upper_utc": tx.get("first_seen_interval_upper_bound_utc") or tx.get("first_seen_at_utc"),
-            "availability_relation": availability_relation(sale["role"], sale["acceptance"], tx.get("acceptance_datetime_utc", "")),
-            "form4_remarks_flags_json": json.dumps(flags, sort_keys=True, separators=(",", ":")),
-            "economic_context_class": economic_context(flags),
+            "form4_acceptance_utc": group["acceptance"],
+            "form4_first_seen_upper_utc": group["first_seen_upper"],
+            "availability_relation": availability_relation(sale["role"], sale["acceptance"], group["acceptance"]),
+            "form4_remarks_flags_json": json.dumps(owner_flags, sort_keys=True, separators=(",", ":")),
+            "form4_transaction_footnote_flags_json": json.dumps(transaction_flags, sort_keys=True, separators=(",", ":")),
+            "form4_combined_context_flags_json": json.dumps(combined_flags, sort_keys=True, separators=(",", ":")),
+            "form4_transaction_row_count": group["transaction_row_count"],
+            "form4_transaction_row_indices": json.dumps(group["transaction_row_indices"], separators=(",", ":")),
+            "economic_context_class": economic_context(combined_flags),
             "signal_eligible": False,
             "historical_f80_membership_verified": False,
         })
@@ -261,6 +380,11 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         "unresolved_acceptance_clock_rows": len(unresolved_acceptance),
     }
 
+    sales_without_owner_identity = sorted({
+        row.get("accession", "")
+        for row in transactions
+        if row.get("accession", "") not in owner_index
+    })
     summary = {
         "phase": PHASE,
         "acceptance_clock_audit": acceptance_clock_audit,
@@ -270,6 +394,12 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         "form144_proposed_sale_rows_considered": sum(1 for x in sales if x["role"] == "PROPOSED_SALE"),
         "form144_prior_sale_rows_considered": sum(1 for x in sales if x["role"] == "PRIOR_SALE_HISTORY"),
         "form4_sale_disposition_rows": len(transactions),
+        "form4_sale_groups_built": len(all_sale_groups),
+        "form4_split_sale_groups": sum(1 for group in all_sale_groups if group["transaction_row_count"] > 1),
+        "form4_split_sale_rows": sum(group["transaction_row_count"] for group in all_sale_groups if group["transaction_row_count"] > 1),
+        "form4_invalid_sale_groups_quarantined": len(invalid_sale_groups),
+        "form4_duplicate_sale_groups_quarantined": sum(1 for group in invalid_sale_groups if group["duplicate_rows"]),
+        "form4_inconsistent_clock_groups_quarantined": sum(1 for group in invalid_sale_groups if not group["clock_consistent"]),
         "owner_sidecar_accessions": len(owner_index) + len(multi_owner),
         "single_owner_accessions_with_identity": len(owner_index),
         "multi_owner_accessions_quarantined": len(multi_owner),
@@ -279,8 +409,9 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         "ambiguous_form144_events_quarantined": ambiguous_events,
         "ambiguous_transaction_reuse_quarantined": len(ambiguous_reuse_keys),
         "form4_accessions_without_single_owner_identity": sum(
-            1 for tx in transactions if tx.get("accession") not in owner_index
+            1 for row in transactions if row.get("accession") not in owner_index
         ),
+        "form4_sale_accessions_missing_owner_identity": sales_without_owner_identity,
         "signal_eligible_matches": 0,
         "historical_f80_membership_verified": False,
         "execution_intraday_time_known": False,
