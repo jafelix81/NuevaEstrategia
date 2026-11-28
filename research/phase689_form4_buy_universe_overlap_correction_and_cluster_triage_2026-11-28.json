@@ -1,0 +1,156 @@
+{
+  "phase": 689,
+  "audit_date": "2026-11-28",
+  "base_main_sha": "b681056994f121f053ff58b9d6cc6e92a56c9959",
+  "inputs": {
+    "transaction_details_csv": {
+      "path": "research/data/sec_form4_first_seen/transaction_details.csv",
+      "git_blob_sha": "e453ac3aee49471c853874616b0184eb8cf59e84"
+    },
+    "reporting_owners_csv": {
+      "path": "research/data/sec_form4_first_seen/reporting_owners.csv",
+      "git_blob_sha": "6b81e24f7fb57356d4bde83b1cc73fabbaa12a6e"
+    },
+    "footnote_references_csv": {
+      "path": "research/data/sec_form4_first_seen/footnote_references.csv",
+      "git_blob_sha": "760a925353a1f12f6cc1be48aa35618c2749a3e7"
+    },
+    "static_335_tickers_csv": {
+      "path": "research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv",
+      "git_blob_sha": "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+    },
+    "prior_phase688_manifest": {
+      "path": "research/phase688_form4_purchase_universe_coverage_and_pit_anomaly_audit_2026-11-28.json",
+      "git_blob_sha": "37932bd3dfe4c7ba523e8f6af7dcce4ed7b6754d"
+    }
+  },
+  "correction": {
+    "phase688_static_335_overlap_claim": "0 rows / 0 tickers",
+    "recomputed_static_335_overlap": {
+      "rows": 11,
+      "tickers": [
+        "TEAM",
+        "UPST"
+      ],
+      "accessions": 3,
+      "non_overlapping_rows": 82,
+      "non_overlapping_tickers": 46
+    },
+    "reason": "Explicit join of transaction_details.issuer_trading_symbol_normalized to frozen_universe_335_tickers.Ticker."
+  },
+  "purchase_cohort": {
+    "non_derivative_code_p_acquired_rows": 93,
+    "unique_accessions": 62,
+    "unique_issuers": 48,
+    "unique_tickers_including_na": 48,
+    "owner_sidecar_hash_pair_matches": 88,
+    "rows_without_owner_sidecar_hash_pair": 5,
+    "unmatched_accessions": [
+      "0001193125-26-479131",
+      "0001464667-26-000006",
+      "0001207928-26-000012",
+      "0000919574-26-008282"
+    ],
+    "public_availability_certified_rows": 0,
+    "research_observation_eligible_rows": 0,
+    "signal_eligible_rows": 0
+  },
+  "overlap_details": [
+    {
+      "ticker": "TEAM",
+      "rows": 9,
+      "accessions": [
+        "0001666120-26-000043"
+      ],
+      "reporting_person": "Cannon-Brookes Michael",
+      "direct_rows": 0,
+      "indirect_rows": 9,
+      "context": [
+        "trust_mention",
+        "rule_10b5_1_mention"
+      ]
+    },
+    {
+      "ticker": "UPST",
+      "rows": 2,
+      "accessions": [
+        "0001832812-26-000016",
+        "0001832805-26-000011"
+      ],
+      "reporting_persons": [
+        "Gu Paul",
+        "Girouard Dave"
+      ],
+      "direct_rows": 0,
+      "indirect_rows": 2,
+      "context": [
+        "trust_mention"
+      ]
+    }
+  ],
+  "descriptive_candidate_clusters": [
+    {
+      "ticker": "PRE",
+      "rows": 8,
+      "accessions": 3,
+      "distinct_single_owner_ciks": 3,
+      "shares": 127435,
+      "gross_notional_usd": "1264440.00",
+      "trade_dates": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24"
+      ],
+      "direct_rows": 8,
+      "indirect_rows": 0,
+      "first_seen_upper_max": "2026-11-25T22:37:40Z"
+    },
+    {
+      "ticker": "HOS",
+      "rows": 2,
+      "accessions": 2,
+      "distinct_single_owner_ciks": 2,
+      "shares": 249300,
+      "gross_notional_usd": "1246655.20",
+      "trade_dates": [
+        "2026-11-20"
+      ],
+      "direct_rows": 2,
+      "indirect_rows": 0,
+      "first_seen_upper_max": "2026-11-24T05:22:13Z"
+    },
+    {
+      "ticker": "ACON",
+      "rows": 2,
+      "accessions": 2,
+      "distinct_single_owner_ciks": 2,
+      "shares": 10596,
+      "gross_notional_usd": "13284.84",
+      "trade_dates": [
+        "2026-11-20"
+      ],
+      "direct_rows": 2,
+      "indirect_rows": 0,
+      "first_seen_upper_max": "2026-11-24T05:22:13Z"
+    }
+  ],
+  "candidate_tier_counts": {
+    "MULTI_REPORTING_PERSON_DIRECT_UNFLAGGED_CANDIDATE": 3,
+    "MULTI_REPORTING_PERSON_MIXED_OR_CONTEXT": 4,
+    "QUARANTINE_OWNER_IDENTITY": 8,
+    "SINGLE_REPORTING_PERSON_OBSERVATION": 29,
+    "REPEAT_SINGLE_REPORTING_PERSON": 3,
+    "QUARANTINE_DATE_OR_SYMBOL_ANOMALY": 1
+  },
+  "decision": {
+    "signal_promoted": false,
+    "alpha_test_authorized": false,
+    "return_data_read": false,
+    "oos_test_run": false,
+    "bootstrap_or_loo_run": false,
+    "holdout_opened": false,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "baseline_changed": false,
+    "data_spend_usd": 0
+  }
+}
