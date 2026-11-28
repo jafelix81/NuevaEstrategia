@@ -1,3 +1,22 @@
+# Current Smart Money Research Snapshot — 2026-11-28 (Phase 686)
+
+**Audit cutoff:** 2026-11-28. **Main HEAD at preflight:** `3ed1f4c92841c7e79ac11aa62d09e4bf2f94d8c6`. Full report: [Phase 686 — SEC F80 unmapped-symbol identity-role reconciliation](research/PHASE686_SEC_F80_UNMAPPED_SYMBOL_IDENTITY_ROLE_RECONCILIATION_2026-11-28.md).
+
+- **Identity-role result:** the original 35-symbol gap is now classified as 28 fund classes with SEC header-observed CIK + Series ID + Class ID, and seven corporate issuer CIKs. Phase 686 added nine fund classes (BITO, IEFA, JETS, KRE, OIH, VEA, VNQ, VWO, XBI) and seven issuer CIKs (AVB, EA, EQR, LPRO, ROKU, WBD, WBS). Combined current identifier-role classification: 35/35.
+- **Not historical PIT:** zero certified effective-dated ticker/class intervals, CUSIP/ISIN history, continuous listing status, historical F80 membership or public-availability clocks. No ticker mapping was backdated. Annual SEC Series/Class files were not downloaded/hashed. SEC `company_tickers_mf.json` and `company_tickers_exchange.json` are periodic current-state cross-checks only; SEC disclaims guaranteed accuracy/scope.
+- **VWO role control:** filing archive-path CIK 0000052848 differs from Series OWNER-CIK 0000857489. Preserve archive path, filer, series owner and issuer roles separately.
+- **Phase 616:** existing workflow/collector remain on main; 44-header live sample still pending. Last known run [45988473657](https://github.com/jafelix81/NuevaEstrategia/actions/runs/45988473657) passed 34/34 offline tests and skipped live capture. PR #219 is Phase 603, not Phase 616.
+- **Form 144:** run [46155351208](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46155351208) both jobs succeeded; 1,104 unique accessions, 986 structured-detail accessions, 6,409 detail rows, 118 pending, 908 research-observation-eligible, zero public-availability-certified and zero signal-eligible. Crosswalk: 17 proposed-sale rows, 16 Form 4 accessions, two unresolved Form 144 acceptance clocks, nine multi-owner accessions quarantined.
+- **Form 4:** run [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) both jobs succeeded; 170 structured accessions seen, 30 bounded accessions pending in that run, zero signal-eligible rows.
+- **FINRA Reg SHO:** run [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) both jobs succeeded before Phase 683 rights hold; one first-seen date, 327 symbol rows, zero signal-eligible. Rights hold remains.
+- **CFTC TFF:** run [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375) succeeded; 3,043 rows, zero signal-eligible historical rows.
+- **SEC 13F:** run [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349) both jobs succeeded; four metadata observations, no holdings downloaded.
+- **Branches/drafts:** PR #219 Phase 603 open draft, not mergeable; PR #230 Phase 613 open draft stacked on Phase 612; PR #262 Phase 675 open draft stacked on PR #230. Phase 20C remains no-go due signal-date-close entry after post-close FINRA publication.
+- **Actions visibility:** known runs' jobs, logs and artifacts were checked. The connected GitHub interface does not expose a full repository-wide Actions run inventory in this turn; no global active/queued count is asserted. No workflow was dispatched, rerun or duplicated.
+- **Decision:** new signals promoted 0; incremental alpha none; new valid OOS/bootstrap/LOO 0; holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No universe, parameter, exposure, cost, capital or holding-period change. Data spend USD 0.
+
+---
+
 # Current Smart Money Research Snapshot — 2026-11-28 (Phase 685)
 
 **Audit cutoff:** 2026-11-28. **Main HEAD at preflight:** `bd7fb7305343d4ecbd01451ae06f090da34aed6f`. Full report: [Phase 685 — SEC Series/Class historical identity source feasibility](research/PHASE685_SEC_SERIES_CLASS_HISTORICAL_IDENTITY_SOURCE_FEASIBILITY_2026-11-28.md).
