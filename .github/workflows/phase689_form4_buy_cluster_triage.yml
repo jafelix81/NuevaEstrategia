@@ -1,0 +1,57 @@
+name: Phase 689 - Form 4 purchase overlap correction and cluster triage
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - ".github/workflows/phase689_form4_buy_cluster_triage.yml"
+      - "research/phase689_form4_buy_cluster_triage.py"
+      - "research/test_phase689_form4_buy_cluster_triage.py"
+      - "research/PHASE689_FORM4_BUY_UNIVERSE_OVERLAP_CORRECTION_AND_CLUSTER_TRIAGE_2026-11-28.md"
+      - "research/phase689_form4_buy_universe_overlap_correction_and_cluster_triage_2026-11-28.json"
+      - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-28_PHASE689.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase689-form4-buy-cluster-triage
+  cancel-in-progress: true
+
+jobs:
+  offline-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run unit tests
+        run: |
+          python -m py_compile research/phase689_form4_buy_cluster_triage.py research/test_phase689_form4_buy_cluster_triage.py
+          python -m unittest -v research.test_phase689_form4_buy_cluster_triage
+      - name: Recompute audit from committed SEC ledgers
+        run: |
+          python -m research.phase689_form4_buy_cluster_triage --output-dir phase689_form4_buy_cluster_triage
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("phase689_form4_buy_cluster_triage/summary.json").read_text())
+          assert summary["non_derivative_code_p_acquired_rows"] == 93, summary
+          assert summary["unique_accessions"] == 62, summary
+          assert summary["unique_issuers"] == 48, summary
+          assert summary["static_335_overlap"]["rows"] == 11, summary
+          assert summary["static_335_overlap"]["tickers"] == ["TEAM", "UPST"], summary
+          assert summary["owner_sidecar_hash_pair"]["matched_rows"] == 88, summary
+          assert summary["owner_sidecar_hash_pair"]["unmatched_rows"] == 5, summary
+          assert summary["availability_and_eligibility"]["signal_eligible_rows"] == 0, summary
+          assert summary["candidate_tier_counts"]["MULTI_REPORTING_PERSON_DIRECT_UNFLAGGED_CANDIDATE"] == 3, summary
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Upload reproducible audit outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase689-form4-buy-cluster-triage
+          path: phase689_form4_buy_cluster_triage/
+          if-no-files-found: error
+          retention-days: 30

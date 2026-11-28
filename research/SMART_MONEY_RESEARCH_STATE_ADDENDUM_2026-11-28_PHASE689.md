@@ -1,0 +1,7 @@
+# Smart Money Research state addendum — Phase 689 (2026-11-28)
+
+- **Correction:** Phase 688's claim of zero Form 4 code-P/acquired overlap with the static 335-symbol list was incorrect. Recomputed from the committed Ticker and issuer_trading_symbol_normalized columns: 11/93 rows, 2 tickers (TEAM and UPST), 3 accessions. Both overlap groups are indirect/contextual (TEAM: trust + Rule 10b5-1; UPST: trusts); all remain signal-ineligible.
+- **Cross-ledger integrity:** 88/93 transaction rows match the owner sidecar on both XML SHA-256 and submission SHA-256. Five rows across four accessions have no matching owner sidecar.
+- **Cluster screen:** three descriptive direct/unflagged multi-reporting-person candidate groups (PRE, HOS, ACON); four mixed/context groups; eight owner-identity quarantines; 29 single-reporting-person observations; three repeat-single-person groups; one date/symbol anomaly quarantine.
+- **PIT gate:** all 93 have acceptance and first-seen upper-bound timestamps, but zero public-availability-certified, zero research-observation-eligible and zero signal-eligible rows. Code P does not distinguish open-market from private purchase. No price/return data or historical F80 membership was used.
+- **Decision:** no alpha test, OOS, bootstrap, LOO or holdout; zero signals promoted; baseline unchanged; data spend USD 0. See the [Phase 689 report](PHASE689_FORM4_BUY_UNIVERSE_OVERLAP_CORRECTION_AND_CLUSTER_TRIAGE_2026-11-28.md) and [manifest](phase689_form4_buy_universe_overlap_correction_and_cluster_triage_2026-11-28.json).
