@@ -2197,3 +2197,14 @@ This section supersedes any older “in progress” status above where later com
 - Databento OPRA remains conditional; IvyDB TradeFlow remains the leading direct-flow hypothesis; ORATS remains context-only. No sample/license/account/data purchase.
 - No universe, exposure, costs, parameters, holdout or production changes. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 - Full report: [Phase 600](research/PHASE600_SEC_FORM144_CAPTURE_RECOVERY_AND_FORM4_CADENCE_GAP_AUDIT_2026-11-24.md); addendum: [Phase 600 state](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-24_PHASE600.md).
+
+
+## Phase 688 — Form 4 purchase coverage and PIT anomaly audit (2026-11-28)
+
+- Current Form 4 ledger: 347 parsed transaction rows; 94 code-P/acquired rows across both tables (93 non-derivative, one derivative). The 93 non-derivative rows cover 62 accessions / 48 issuers / 48 normalized tickers (47 named plus one N/A).
+- Zero of the 93 non-derivative purchase rows overlap the static 335-symbol FINRA comparison list. This is not historical F80 membership; a date-effective F80 security master is still required.
+- Owner sidecar: 54 single-owner, 4 multi-owner and 4 missing across the 62 purchase accessions. All 93 rows have EDGAR acceptance and first-seen upper-bound timestamps, but zero are public-availability-certified.
+- Median transaction-to-first-seen-upper-bound lag 2.78 calendar days; two long-delay anomalies: Crescent Private Credit Form 4/A (80.07 days, five owners, N/A ticker) and SHMD accession 0002125667-26-000005 (transaction date 2006-11-25 in a 2026 filing; raw price field 1,731,429; source hash not comparable, raw XML unavailable). Both are quarantined.
+- Footnote context is not exclusive: 11 Rule 10b5-1 rows / 2 accessions, 13 trust rows / 5, 3 compensation/vesting rows / 3, 1 option/cashless row / 1.
+- Form 4 code-P purchase hypothesis is not admitted for F80: no static-universe overlap, no historical F80 membership and no certified public-availability clock. No return/alpha/OOS/bootstrap/LOO test; no holdout or baseline change. FINRA rights hold unchanged; data spend USD 0.
+- Full report: [Phase 688](research/PHASE688_FORM4_PURCHASE_UNIVERSE_COVERAGE_AND_PIT_ANOMALY_AUDIT_2026-11-28.md).
