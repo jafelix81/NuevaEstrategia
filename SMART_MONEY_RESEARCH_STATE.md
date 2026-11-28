@@ -1,3 +1,20 @@
+# Current research snapshot — Phase 693 (2026-11-28)
+
+**Latest audit:** [Phase 693 — Form 4 current-ledger PIT interval extension and source-state reconciliation](research/PHASE693_FORM4_CURRENT_LEDGER_PIT_INTERVAL_EXTENSION_2026-11-28.md)  
+**Reproducible summary:** [Phase 693 JSON](research/phase693_form4_current_ledger_pit_interval_extension_2026-11-28.json)  
+**Addendum:** [Phase 693 state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-28_PHASE693.md)
+
+- Preflight HEAD: `60665bb1eee140293630580244c87d0a75c1d531`; 8,435 Actions runs; latest 100 = 84 success / 12 failure / 4 cancelled / 0 active; 427 branches; 86 open PRs.
+- Latest Form 144 [46193932626](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46193932626) ran both offline and live jobs successfully. 52 feed observations, zero new accessions/events; 1,104 event accessions; 996 structured accessions / 6,473 rows; 108 without detail; 908 research-observation-eligible, 392 formal plan-date, 352 bounded plan-date, 40 initial-baseline plan-date without lower bound; zero public-availability-certified and zero signal-eligible. Post-capture crosswalk: 18 proposed-sale rows / 16 Form 4 accessions; 96 Form 4 sale rows / 49 groups / 16 split groups; 3 ambiguous groups quarantined; 7 missing owner-identity sale accessions; 9 multi-owner accessions quarantined; 2 missing Form 144 acceptance clocks; zero signal matches.
+- Latest natural Form 4 [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) succeeded 2026-11-28 02:45:03–02:45:08 UTC: 156 Form 4 accession events, zero Form 4/A new events, 32 detail rows and 12 owner rows appended; zero parse errors/signal rows. Later PR validation [46186659751](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46186659751) was offline-only; live capture skipped.
+- Current Form 4 details: 170 filing headers / 347 transaction rows; all 170 have bounded metadata-only first-seen and non-exact acceptance clocks. Interval width median 8.526h, p75 10.519h, p90/max 54.964h; 19 accessions share a weekend interval >54h. Acceptance-to-receipt-upper-bound median 6.373h and p90 53.236h; not actual publication latency.
+- Exact code-P/acquired/non-derivative cohort: 93 rows / 62 accessions / 48 symbols; 54 direct / 39 indirect; 87 filing-grain single-owner rows / 6 multi-owner quarantined; 13 Rule 10b5-1 yes / 80 no. All 93 remain research/public-availability/F80/economic-event/signal-ineligible. The static 335 comparison list is not historical F80 membership.
+- CFTC [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375): no new reports/revisions; 3,043 rows; zero historical signal rows; only two prospective Russell observations, neither high-crowding. FINRA rights hold remains; latest known run [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) predates it and does not preserve raw bytes. SEC 13F remains metadata-only; Phase 616 13D/G live sample skipped pending manual dispatch; N-PORT Otter Creek short rows unchanged 20/20.
+- Do not expand broad Form 4 detail backfill until effective-dated historical F80 membership/security identity is available. Use the first full XNYS session whose open follows the first-seen receipt upper bound; no same-day/intraday use.
+- No signal promoted, no alpha/OOS/bootstrap/LOO result, no holdout use, no paid data/vendor contact, USD 0 spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no production or workflow schedule change.
+
+---
+
 # Current research snapshot — Phase 692 (2026-11-28)
 
 **Latest audit:** [Phase 692 — Form 144 cadence reliability and post-Phase 691 backfill](research/PHASE692_FORM144_CADENCE_RELIABILITY_AND_POST_PHASE691_BACKFILL_AUDIT_2026-11-28.md)  
