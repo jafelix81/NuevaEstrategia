@@ -104,6 +104,17 @@ class Phase525CrosswalkTests(unittest.TestCase):
             '{"rule_10b5_1_mention":true}',
         )
 
+    def test_form144_dedicated_plan_date_is_preserved_and_classified(self):
+        f144, f4, owners = fixtures()
+        f144[0]["plan_adoption_dates_json"] = '["11/14/2025"]'
+        owners[0]["remarks_flags_json"] = "{}"
+        f4[0]["footnote_flags_json"] = "{}"
+        rows, _ = build_crosswalk(f144, f4, owners)
+        proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
+        self.assertEqual(proposed["form144_plan_adoption_dates_json"], '["11/14/2025"]')
+        self.assertTrue(proposed["form144_10b5_plan_date_present"])
+        self.assertEqual(proposed["economic_context_class"], "RULE_10B5_1_MENTIONED")
+
     def test_one_form4_transaction_cannot_be_reused_for_two_form144_rows(self):
         f144, f4, owners = fixtures()
         f144.append(dict(f144[0], accession="144-B"))
