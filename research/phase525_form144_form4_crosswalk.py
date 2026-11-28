@@ -20,6 +20,7 @@ OUTPUT_FIELDS = [
     "security_class", "security_title", "form4_table_type", "form144_reported_value",
     "form4_calculated_gross_value", "value_difference",
     "form144_acceptance_utc", "form144_first_seen_upper_utc",
+    "form144_plan_adoption_dates_json", "form144_10b5_plan_date_present",
     "form4_acceptance_utc", "form4_first_seen_upper_utc",
     "availability_relation", "form4_remarks_flags_json",
     "form4_transaction_footnote_flags_json", "form4_combined_context_flags_json",
@@ -134,6 +135,13 @@ def form144_events(rows: list[dict]) -> list[dict]:
             continue
         if quantity is None or not event_date or not row.get("issuer_cik") or not row.get("filer_cik"):
             continue
+        try:
+            plan_dates = json.loads(row.get("plan_adoption_dates_json") or "[]")
+        except (json.JSONDecodeError, TypeError):
+            plan_dates = []
+        if not isinstance(plan_dates, list):
+            plan_dates = []
+        plan_dates = [str(value) for value in plan_dates if str(value).strip()]
         result.append({
             "role": role,
             "accession": row.get("accession"),
@@ -148,6 +156,7 @@ def form144_events(rows: list[dict]) -> list[dict]:
             "reported_value": reported_value,
             "acceptance": row.get("submission_acceptance_utc"),
             "first_seen_upper": row.get("first_seen_interval_upper_bound_utc") or row.get("first_seen_at_utc"),
+            "plan_adoption_dates": plan_dates,
         })
     return result
 
@@ -325,7 +334,10 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         )
         owner_flags = group["owner_flags"]
         transaction_flags = group["transaction_footnote_flags"]
-        combined_flags = group["combined_flags"]
+        combined_flags = merge_flag_objects(
+            group["combined_flags"],
+            {"rule_10b5_1_mention": bool(sale["plan_adoption_dates"])},
+        )
         output.append({
             "form144_event_role": sale["role"],
             "form144_accession": sale["accession"],
@@ -346,6 +358,8 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
             "value_difference": str(difference) if difference is not None else "",
             "form144_acceptance_utc": sale["acceptance"],
             "form144_first_seen_upper_utc": sale["first_seen_upper"],
+            "form144_plan_adoption_dates_json": json.dumps(sale["plan_adoption_dates"], separators=(",", ":")),
+            "form144_10b5_plan_date_present": bool(sale["plan_adoption_dates"]),
             "form4_acceptance_utc": group["acceptance"],
             "form4_first_seen_upper_utc": group["first_seen_upper"],
             "availability_relation": availability_relation(sale["role"], sale["acceptance"], group["acceptance"]),
