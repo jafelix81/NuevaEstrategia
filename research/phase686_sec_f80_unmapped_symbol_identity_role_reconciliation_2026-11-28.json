@@ -1,0 +1,189 @@
+{
+  "phase": 686,
+  "title": "SEC F80 unmapped-symbol identity-role reconciliation",
+  "audit_date": "2026-11-28",
+  "main_head_preflight": "3ed1f4c92841c7e79ac11aa62d09e4bf2f94d8c6",
+  "disposition": "CURRENT_IDENTIFIER_ROLE_RECONCILIATION_PASS_NOT_HISTORICAL_PIT_OR_SIGNAL_ADMISSION",
+  "prior_phase685": {
+    "fund_class_header_mappings": 19,
+    "manifest": "research/phase685_sec_series_class_identity_mapping_pilot_2026-11-28.json",
+    "symbols": [
+      "ARKG",
+      "ARKQ",
+      "ARKK",
+      "ARKW",
+      "ARKF",
+      "IWM",
+      "QQQ",
+      "SMH",
+      "SOXX",
+      "XLY",
+      "XLP",
+      "XLE",
+      "XLF",
+      "XLV",
+      "XLI",
+      "XLB",
+      "XLK",
+      "XLU",
+      "XLRE"
+    ]
+  },
+  "newly_resolved_fund_classes": [
+    {
+      "ticker": "BITO",
+      "series_owner_cik": "0001174610",
+      "series_id": "S000073908",
+      "class_id": "C000231184",
+      "evidence_accession": "0001104659-24-095686",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1174610/000110465924095686/0001104659-24-095686-index-headers.html"
+    },
+    {
+      "ticker": "IEFA",
+      "series_owner_cik": "0001100663",
+      "series_id": "S000038931",
+      "class_id": "C000119715",
+      "evidence_accession": "0001193125-22-066536",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1524513/000119312522066536/0001193125-22-066536-index-headers.html"
+    },
+    {
+      "ticker": "JETS",
+      "series_owner_cik": "0001540305",
+      "series_id": "S000048544",
+      "class_id": "C000153068",
+      "evidence_accession": "0001145549-21-016344",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1540305/000114554921016344/0001145549-21-016344-index-headers.html"
+    },
+    {
+      "ticker": "KRE",
+      "series_owner_cik": "0001064642",
+      "series_id": "S000012325",
+      "class_id": "C000033541",
+      "evidence_accession": "0001752724-25-214852",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1064642/000175272425214852/0001752724-25-214852-index-headers.html"
+    },
+    {
+      "ticker": "OIH",
+      "series_owner_cik": "0001137360",
+      "series_id": "S000034408",
+      "class_id": "C000105866",
+      "evidence_accession": "0000930413-16-006945",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1137360/000093041316006945/0000930413-16-006945-index-headers.html"
+    },
+    {
+      "ticker": "VEA",
+      "series_owner_cik": "0000923202",
+      "series_id": "S000004386",
+      "class_id": "C000051262",
+      "evidence_accession": "0001683863-24-002988",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/923202/000168386324002988/0001683863-24-002988-index-headers.html"
+    },
+    {
+      "ticker": "VNQ",
+      "series_owner_cik": "0000734383",
+      "series_id": "S000002924",
+      "class_id": "C000032424",
+      "evidence_accession": "0001104659-21-051200",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/734383/000110465921051200/0001104659-21-051200-index-headers.html"
+    },
+    {
+      "ticker": "VWO",
+      "series_owner_cik": "0000857489",
+      "series_id": "S000005786",
+      "class_id": "C000015902",
+      "evidence_accession": "0001683863-24-006004",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/52848/000168386324006004/0001683863-24-006004-index-headers.html",
+      "note": "Archive-path CIK 0000052848 differs from series owner CIK 0000857489."
+    },
+    {
+      "ticker": "XBI",
+      "series_owner_cik": "0001064642",
+      "series_id": "S000010018",
+      "class_id": "C000027706",
+      "evidence_accession": "0001752724-19-049604",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1064642/000175272419049604/0001752724-19-049604-index-headers.html"
+    }
+  ],
+  "newly_resolved_corporate_issuers": [
+    {
+      "ticker": "AVB",
+      "issuer_name": "AvalonBay Communities Inc.",
+      "issuer_cik": "0000915912",
+      "evidence_accession": "0001104659-25-064758",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/915912/000110465925064758/0001104659-25-064758-index-headers.html"
+    },
+    {
+      "ticker": "EA",
+      "issuer_name": "Electronic Arts Inc.",
+      "issuer_cik": "0000712515",
+      "evidence_accession": "0000712515-25-000022",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/712515/000071251525000022/0000712515-25-000022-index-headers.html"
+    },
+    {
+      "ticker": "EQR",
+      "issuer_name": "Equity Residential",
+      "issuer_cik": "0000906107",
+      "evidence_accession": "0000950170-25-078083",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/906107/000095017025078083/0000950170-25-078083-index-headers.html"
+    },
+    {
+      "ticker": "LPRO",
+      "issuer_name": "Open Lending Corp.",
+      "issuer_cik": "0001806201",
+      "evidence_accession": "0001806201-26-000024",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1806201/000180620126000024/0001806201-26-000024-index-headers.html"
+    },
+    {
+      "ticker": "ROKU",
+      "issuer_name": "Roku Inc.",
+      "issuer_cik": "0001428439",
+      "evidence_accession": "0001140361-25-015782",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1428439/000114036125015782/0001140361-25-015782-index-headers.html"
+    },
+    {
+      "ticker": "WBD",
+      "issuer_name": "Warner Bros. Discovery Inc.",
+      "issuer_cik": "0001437107",
+      "evidence_accession": "0000102909-26-002609",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/1437107/000010290926002609/primary_doc.xml"
+    },
+    {
+      "ticker": "WBS",
+      "issuer_name": "Webster Financial Corp.",
+      "issuer_cik": "0000801337",
+      "evidence_accession": "0000801337-25-000004",
+      "evidence_url": "https://www.sec.gov/Archives/edgar/data/801337/000080133725000004/0000801337-25-000004-index-headers.html"
+    }
+  ],
+  "summary": {
+    "original_unmapped_symbols": 35,
+    "previously_header_verified_fund_classes": 19,
+    "new_header_verified_fund_classes": 9,
+    "combined_fund_class_identities": 28,
+    "new_corporate_issuer_ciks": 7,
+    "current_identifier_role_classification": 35,
+    "historical_effective_dated_mappings_certified": 0,
+    "public_availability_certified": 0,
+    "research_observation_eligible": 0,
+    "signal_eligible": 0
+  },
+  "current_sec_crosscheck_endpoints": {
+    "fund_cik_series_class_ticker": "https://www.sec.gov/files/company_tickers_mf.json",
+    "issuer_cik_ticker_exchange": "https://www.sec.gov/files/company_tickers_exchange.json",
+    "limitation": "Periodically updated current-state reference files; SEC does not guarantee accuracy or scope. Not historical PIT security masters."
+  },
+  "controls": {
+    "raw_annual_series_class_files_downloaded": false,
+    "annual_file_sha256_available": false,
+    "ticker_effective_dates_inferred": false,
+    "f80_historical_membership_certified": false,
+    "returns_test": false,
+    "oos": false,
+    "bootstrap": false,
+    "loo": false,
+    "holdout_used": false,
+    "strategy_changed": false,
+    "data_spend_usd": 0,
+    "frozen_strategy": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  }
+}
