@@ -164,6 +164,90 @@ class Phase525CrosswalkTests(unittest.TestCase):
         self.assertFalse(match["signal_eligible"])
         self.assertFalse(match["historical_f80_membership_verified"])
 
+    def test_life360_2026_11_24_split_sale_reconciles_as_compensation_context(self):
+        f144 = [{
+            "parse_status": "parsed",
+            "form": "144",
+            "detail_section": "securities_information",
+            "accession": "0001959173-26-008283",
+            "issuer_cik": "0001581760",
+            "issuer_name": "Life360, Inc.",
+            "filer_cik": "0001932498",
+            "seller_name": "Hulls Chris",
+            "approx_sale_date_iso": "2026-11-24",
+            "proposed_units_numeric": "130000",
+            "security_class": "Common",
+            "aggregate_market_value_numeric": "5299406.98",
+            "submission_acceptance_utc": "2026-11-24T21:16:58Z",
+            "first_seen_interval_upper_bound_utc": "2026-11-25T01:08:13Z",
+            "plan_adoption_dates_json": "[]",
+        }]
+        f4 = [
+            {
+                "detail_type": "transaction_row",
+                "parse_status": "parsed",
+                "accession": "0001581760-26-000191",
+                "issuer_cik": "0001581760",
+                "issuer_name": "Life360, Inc.",
+                "table_type": "non_derivative",
+                "row_index": "2",
+                "transaction_date": "2026-11-24",
+                "transaction_code": "S",
+                "acquired_disposed_code": "D",
+                "shares_numeric": "104517",
+                "price_per_share_numeric": "40.61",
+                "security_title": "Common Stock",
+                "footnote_flags_json": '{"compensation_or_vesting_mention":true}',
+                "acceptance_datetime_utc": "2026-11-25T23:19:19Z",
+                "first_seen_interval_upper_bound_utc": "2026-11-26T05:08:30Z",
+            },
+            {
+                "detail_type": "transaction_row",
+                "parse_status": "parsed",
+                "accession": "0001581760-26-000191",
+                "issuer_cik": "0001581760",
+                "issuer_name": "Life360, Inc.",
+                "table_type": "non_derivative",
+                "row_index": "3",
+                "transaction_date": "2026-11-24",
+                "transaction_code": "S",
+                "acquired_disposed_code": "D",
+                "shares_numeric": "25483",
+                "price_per_share_numeric": "41.56",
+                "security_title": "Common Stock",
+                "footnote_flags_json": '{"compensation_or_vesting_mention":true}',
+                "acceptance_datetime_utc": "2026-11-25T23:19:19Z",
+                "first_seen_interval_upper_bound_utc": "2026-11-26T05:08:30Z",
+            },
+        ]
+        owners = [{
+            "accession": "0001581760-26-000191",
+            "reporting_owner_count": "1",
+            "owner_cik": "0001932498",
+            "owner_name": "Hulls Chris",
+            "line_owner_link_status": "SINGLE_REPORTING_OWNER_FILING_GRAIN_ONLY",
+            "parse_status": "parsed",
+            "remarks_flags_json": "{}",
+        }]
+        rows, summary = build_crosswalk(f144, f4, owners)
+        self.assertEqual(summary["matched_proposed_sales"], 1)
+        match = rows[0]
+        self.assertEqual(match["shares"], "130000")
+        self.assertEqual(match["form4_transaction_row_count"], 2)
+        self.assertEqual(match["form4_calculated_gross_value"], "5303508.85")
+        self.assertEqual(match["value_difference"], "-4101.87")
+        self.assertEqual(match["economic_context_class"], "COMPENSATION_OR_VESTING_CONTEXT_MENTIONED")
+        self.assertFalse(match["form144_10b5_plan_date_present"])
+        self.assertFalse(match["signal_eligible"])
+
+    def test_option_cashless_context_is_not_misclassified_as_open_market(self):
+        f144, f4, owners = fixtures()
+        owners[0]["remarks_flags_json"] = "{}"
+        f4[0]["footnote_flags_json"] = '{"option_or_cashless_mention":true}'
+        rows, _ = build_crosswalk(f144, f4, owners)
+        proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
+        self.assertEqual(proposed["economic_context_class"], "OPTION_OR_CASHLESS_CONTEXT_MENTIONED")
+
     def test_form144_dedicated_plan_date_is_preserved_and_classified(self):
         f144, f4, owners = fixtures()
         f144[0]["plan_adoption_dates_json"] = '["11/14/2025"]'
