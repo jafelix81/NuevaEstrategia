@@ -108,6 +108,20 @@ def economic_context(flags: dict) -> str:
         return "EXERCISE_OR_TAX_CONTEXT_MENTIONED"
     if flags.get("rule_10b5_1_mention"):
         return "RULE_10B5_1_MENTIONED"
+    if any(flags.get(key) for key in (
+        "compensation_or_vesting_mention", "employee_plan_mention",
+    )):
+        return "COMPENSATION_OR_VESTING_CONTEXT_MENTIONED"
+    if any(flags.get(key) for key in (
+        "option_or_cashless_mention", "option_exercise_mention",
+    )):
+        return "OPTION_OR_CASHLESS_CONTEXT_MENTIONED"
+    if any(flags.get(key) for key in (
+        "gift_or_donation_mention", "trust_mention",
+    )):
+        return "GIFT_OR_TRUST_TRANSFER_CONTEXT_MENTIONED"
+    if flags.get("private_purchase_or_placement_mention"):
+        return "PRIVATE_PURCHASE_OR_PLACEMENT_CONTEXT_MENTIONED"
     if flags.get("open_market_mention"):
         return "OPEN_MARKET_MENTIONED"
     return "NO_SPECIFIC_REMARKS_FLAG"
