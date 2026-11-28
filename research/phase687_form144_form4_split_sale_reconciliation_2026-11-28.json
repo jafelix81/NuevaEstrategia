@@ -1,0 +1,147 @@
+{
+  "phase": 687,
+  "date": "2026-11-28",
+  "base_main_sha": "f01fc764252e7ffa7ec1c325fd8644529edef0d3",
+  "disposition": "DESCRIPTIVE_CROSSWALK_REPAIR_NO_SIGNAL",
+  "preflight": {
+    "latest_runs_returned": 100,
+    "run_status_counts": {"completed": 100},
+    "run_conclusion_counts": {"success": 80, "failure": 16, "cancelled": 4},
+    "active_or_queued_runs": 0,
+    "branches": 424,
+    "open_pull_requests": 86,
+    "duplicate_workflows_started": 0
+  },
+  "latest_relevant_runs": [
+    {"source": "SEC Form 144", "run_id": 46155351208, "conclusion": "success"},
+    {"source": "SEC Form 4", "run_id": 46099559273, "conclusion": "success"},
+    {"source": "CFTC TFF", "run_id": 46105422375, "conclusion": "success"},
+    {"source": "FINRA Reg SHO", "run_id": 46105917821, "conclusion": "success", "note": "predates Phase 683 rights hold"},
+    {"source": "SEC 13F", "run_id": 46084129349, "conclusion": "success"}
+  ],
+  "input_provenance": {
+    "phase660_transaction_details_blob_sha": "f3ca95feb6f56e43eaac46a5fca4f66a73783a51",
+    "current_transaction_details_blob_sha": "e453ac3aee49471c853874616b0184eb8cf59e84",
+    "current_reporting_owners_blob_sha": "6b81e24f7fb57356d4bde83b1cc73fabbaa12a6e",
+    "current_form144_sale_details_blob_sha": "ce1f3325b594ab9e5d5b4daa150e1badf53daf2c",
+    "static_335_universe_blob_sha": "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+  },
+  "form4_ledger_comparison": {
+    "old": {
+      "detail_rows": 464,
+      "transaction_rows": 314,
+      "code_p_rows_all_tables": 89,
+      "non_derivative_code_p_rows": 88
+    },
+    "current": {
+      "detail_rows": 517,
+      "transaction_rows": 347,
+      "code_p_rows_all_tables": 94,
+      "non_derivative_code_p_rows": 93
+    },
+    "delta": {
+      "added_detail_rows": 53,
+      "removed_detail_rows": 0,
+      "added_accessions": 20,
+      "added_transaction_rows": 33,
+      "added_code_p_rows": 5,
+      "added_non_derivative_code_p_rows": 5
+    },
+    "static_335_reference_overlap_of_added_transactions": {
+      "rows": 11,
+      "symbols": ["ANET"],
+      "code_s_disposed_rows": 5,
+      "code_j_rows": 6,
+      "new_code_p_rows": 0,
+      "historical_f80_membership_verified": false
+    }
+  },
+  "owner_sidecar": {
+    "rows": 169,
+    "unique_accessions": 150,
+    "single_owner_accessions": 141,
+    "multi_owner_accessions": 9,
+    "missing_anet_accessions": [
+      "0001596532-26-000299",
+      "0001596532-26-000298"
+    ]
+  },
+  "anet_form144": {
+    "accession": "0001959173-26-008303",
+    "issuer_cik": "0001596532",
+    "seller": "Jayshree Ullal",
+    "seller_cik": "0001605809",
+    "approximate_sale_date": "2026-11-25",
+    "proposed_shares": 13811,
+    "reported_gross_value_usd": "2182626.91",
+    "plan_adoption_dates": ["11/14/2025"],
+    "acceptance_utc": "2026-11-25T15:15:24Z",
+    "first_seen_upper_bound_utc": "2026-11-25T20:14:35Z",
+    "source_xml_sha256": "298153a45435c7ab99cf564275403533e1db05170920ce81fc2cec361e91b0a3",
+    "public_availability_certified": false,
+    "same_day_intraday_use_authorized": false
+  },
+  "anet_form4_sale": {
+    "accession": "0001596532-26-000299",
+    "owner_cik": "0001605809",
+    "transaction_date": "2026-11-25",
+    "rows": 5,
+    "transaction_code": "S",
+    "acquired_disposed_code": "D",
+    "shares": 13811,
+    "gross_value_from_weighted_average_prices_usd": "2182626.5941",
+    "form144_minus_form4_value_usd": "0.3159",
+    "all_rows_rule_10b5_1_flagged": true,
+    "acceptance_utc": "2026-11-27T20:40:30Z",
+    "first_seen_upper_bound_utc": "2026-11-28T02:45:07Z",
+    "xml_sha256": "21a7cfafab6ee6aacf7dd7950c29afcf27652da46ae1be08280372df031246d6",
+    "submission_sha256": "49c8af9d8530132b647d0ee88dbefe7d4e12e5d0a8e98f11f7ead59098901924"
+  },
+  "anet_form4_trust_transfers": {
+    "accession": "0001596532-26-000298",
+    "owner_cik": "0001605808",
+    "rows": 6,
+    "transaction_code": "J",
+    "acquired_shares": 241852,
+    "disposed_shares": 241852,
+    "net_shares": 0,
+    "all_prices_zero": true,
+    "all_rows_trust_footnote_flagged": true,
+    "acceptance_utc": "2026-11-27T20:40:17Z",
+    "first_seen_upper_bound_utc": "2026-11-28T02:45:07Z",
+    "xml_sha256": "d2bb11e620230e0c6060917885d13ae3f853cb637e51792c5f18150cfcacd6de"
+  },
+  "crosswalk_blockers": [
+    "Form 4 owner sidecar missing for accession 0001596532-26-000299",
+    "one Form 144 proposed-sale quantity is split across five Form 4 transaction rows; prior crosswalk only matched exact individual row quantities",
+    "prior context classification ignored transaction-level footnote_flags_json and dedicated Form 144 plan_adoption_dates_json"
+  ],
+  "implementation": {
+    "aggregate_group_key": ["accession", "issuer_cik", "owner_cik", "owner_name", "table_type", "transaction_date", "security_title"],
+    "preserves_row_count_and_indices": true,
+    "separates_derivative_and_non_derivative_tables": true,
+    "quarantines_duplicate_rows": true,
+    "quarantines_inconsistent_clocks": true,
+    "merges_owner_remarks_and_transaction_footnotes": true,
+    "uses_form144_plan_dates_for_proposed_sale_only": true,
+    "signal_eligible": false,
+    "historical_f80_membership_verified": false,
+    "alpha_test_authorized": false
+  },
+  "tests_added": [
+    "split Form 4 sale rows aggregate to Form 144 quantity and gross value",
+    "derivative and non-derivative rows are not aggregated together",
+    "transaction-level Rule 10b5-1 footnotes enter context classification",
+    "Form 144 dedicated plan dates enter proposed-sale context only",
+    "ANET 2026-11-25 five-row sale regression reconciles 13,811 shares and USD 2,182,626.5941"
+  ],
+  "quantitative_disposition": {
+    "new_signals_promoted": 0,
+    "incremental_alpha_demonstrated": false,
+    "new_oos_results": 0,
+    "new_bootstrap_loo_results": 0,
+    "holdout_opened": false,
+    "baseline_changed": false,
+    "data_spend_usd": 0
+  }
+}
