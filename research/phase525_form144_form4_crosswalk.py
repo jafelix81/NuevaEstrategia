@@ -190,6 +190,7 @@ def build_form4_sale_groups(transactions: list[dict], owner_index: dict) -> list
             row.get("issuer_cik", ""),
             owner_cik,
             normalize_name(owner_name),
+            row.get("table_type", ""),
             row.get("transaction_date", ""),
             security_key(row.get("security_title")),
         )
@@ -202,6 +203,7 @@ def build_form4_sale_groups(transactions: list[dict], owner_index: dict) -> list
             "owner_cik": owner_cik,
             "owner_name": owner_name,
             "owner_name_key": normalize_name(owner_name),
+            "table_type": row.get("table_type", ""),
             "date": row.get("transaction_date", ""),
             "security_title": row.get("security_title", ""),
             "rows": [],
