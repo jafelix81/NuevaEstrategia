@@ -1,0 +1,200 @@
+{
+  "phase": 693,
+  "audit": "FORM4_CURRENT_LEDGER_PIT_INTERVAL_EXTENSION_AND_SMART_MONEY_SOURCE_RECONCILIATION",
+  "audit_timestamp_utc": "2026-11-28T23:25:18Z",
+  "repository": "jafelix81/NuevaEstrategia",
+  "main_head_at_start": "60665bb1eee140293630580244c87d0a75c1d531",
+  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+  "preflight": {
+    "actions_total_runs": 8435,
+    "latest_100": {
+      "success": 84,
+      "failure": 12,
+      "cancelled": 4,
+      "active_or_queued": 0
+    },
+    "branches": 427,
+    "open_pull_requests": 86,
+    "workflow_dispatches": 0,
+    "reruns": 0
+  },
+  "latest_form144_run": {
+    "run_id": 46193932626,
+    "created_utc": "2026-11-28T21:54:16Z",
+    "conclusion": "success",
+    "jobs": {
+      "offline_regression": "success",
+      "live_capture": "success"
+    },
+    "poll_started_utc": "2026-11-28T21:54:43Z",
+    "poll_ended_utc": "2026-11-28T21:54:44Z",
+    "feed_observation_rows_appended": 52,
+    "new_accessions": 0,
+    "new_events": 0,
+    "new_xml_resolved": 0,
+    "failed_feeds": 0,
+    "form144_event_accessions": 1104,
+    "structured_detail_accessions": 996,
+    "structured_detail_rows": 6473,
+    "event_accessions_without_details": 108,
+    "research_observation_eligible_accessions": 908,
+    "formal_plan_date_accessions": 392,
+    "bounded_plan_date_accessions": 352,
+    "initial_baseline_plan_date_without_lower_bound": 40,
+    "public_availability_certified": 0,
+    "signal_eligible": 0,
+    "crosswalk": {
+      "proposed_sale_rows": 18,
+      "matched_form4_accessions": 16,
+      "form4_sale_rows": 96,
+      "form4_sale_groups": 49,
+      "split_sale_groups": 16,
+      "ambiguous_transaction_reuse_groups_quarantined": 3,
+      "missing_owner_identity_sale_accessions": 7,
+      "multi_owner_accessions_quarantined": 9,
+      "missing_form144_acceptance_rows": 2,
+      "signal_eligible_matches": 0
+    },
+    "artifacts": [
+      {
+        "id": 15283215263,
+        "name": "phase403-sec-form144-first-seen",
+        "size_bytes": 11485,
+        "sha256": "ee678ba5d5f6cb03474ce0ca0e1547fb92a777def1ec6e7b1bb05ca1a0eef274"
+      },
+      {
+        "id": 15282966284,
+        "name": "phase665-form144-accession-pit-join",
+        "size_bytes": 1294,
+        "sha256": "658d5599f9e7d50a5b70550350cf7d0dffed7c6c88a32166be7a10dc2d7d8a67"
+      },
+      {
+        "id": 15282821787,
+        "name": "phase687-form144-form4-offline-crosswalk",
+        "size_bytes": 3657,
+        "sha256": "7a6e3084500ca193bacbc250e01b2be18002137ba7d7973401d912c9a6a4643c"
+      }
+    ]
+  },
+  "form4": {
+    "latest_natural_run_id": 46099559273,
+    "conclusion": "success",
+    "live_capture": "skipped",
+    "poll_started_utc": "2026-11-28T02:45:03Z",
+    "poll_ended_utc": "2026-11-28T02:45:08Z",
+    "form4_new_accession_events": 156,
+    "form4a_new_accession_events": 0,
+    "all_feeds_successful": true,
+    "detail_rows_appended": 32,
+    "owner_rows_appended": 12,
+    "parse_errors": 0,
+    "signal_eligible": 0,
+    "pr_validation_run_id": 46186659751,
+    "transaction_details_file": "research/data/sec_form4_first_seen/transaction_details.csv",
+    "transaction_details_git_blob_sha": "e453ac3aee49471c853874616b0184eb8cf59e84",
+    "transaction_detail_file_rows": 517,
+    "filing_header_rows": 170,
+    "transaction_rows": 347,
+    "form_header_counts": {
+      "4": 168,
+      "4/A": 2
+    },
+    "all_header_first_seen_status": "BOUNDED_METADATA_ONLY",
+    "all_header_acceptance_status": "PARSED_NOT_EXACT_PUBLIC_AVAILABILITY",
+    "first_seen_interval_width_hours": {
+      "n": 170,
+      "min": 6.2022222222,
+      "p25": 6.5138888889,
+      "median": 8.5263888889,
+      "p75": 10.5186111111,
+      "p90": 54.9636111111,
+      "max": 54.9636111111
+    },
+    "first_seen_interval_width_bins": {
+      "le_8h": 70,
+      "gt_8_le_12h": 60,
+      "gt_12_le_24h": 21,
+      "gt_24h": 19
+    },
+    "acceptance_to_first_seen_upper_bound_hours": {
+      "n": 170,
+      "min": 0.0594444444,
+      "p25": 5.7595138889,
+      "median": 6.3734722222,
+      "p75": 8.3371527778,
+      "p90": 53.2358611111,
+      "max": 54.4491666667
+    },
+    "weekend_gap_cohort": {
+      "rows": 19,
+      "lower_utc": "2026-11-21T00:51:03Z",
+      "upper_utc": "2026-11-23T07:48:52Z",
+      "width_hours": 54.9636111111
+    },
+    "code_p_acquired_non_derivative": {
+      "rows": 93,
+      "accessions": 62,
+      "issuer_symbol_strings": 48,
+      "direct_rows": 54,
+      "indirect_rows": 39,
+      "single_owner_filing_grain_rows": 87,
+      "multi_owner_quarantined_rows": 6,
+      "tenb5_one_yes_rows": 13,
+      "tenb5_one_no_rows": 80,
+      "research_observation_eligible_rows": 0,
+      "public_availability_certified_rows": 0,
+      "historical_f80_membership_verified_rows": 0,
+      "economic_event_new_trade_authorized_rows": 0,
+      "signal_eligible_rows": 0
+    }
+  },
+  "source_status": {
+    "cftc": {
+      "run_id": 46105422375,
+      "conclusion": "success",
+      "result": "NO_NEW_REPORTS_OR_REVISIONS_NO_STATE_CHANGE",
+      "rows": 3043,
+      "signal_eligible_historical_rows": 0,
+      "prospective_russell_observations": 2,
+      "reference_percentiles": [
+        0.40625,
+        0.4541666667
+      ],
+      "high_crowding_observations": 0
+    },
+    "finra": {
+      "run_id": 46105917821,
+      "pre_rights_hold": true,
+      "artifact_bytes": 2246,
+      "raw_original_bytes_preserved": false,
+      "rights_hold_active": true
+    },
+    "sec_13f": {
+      "run_id": 46092535366,
+      "offline_only": true,
+      "holdings_downloaded": false
+    },
+    "sec_13dg": {
+      "run_id": 45988473657,
+      "offline_tests_passed": 34,
+      "live_sample": "skipped",
+      "manual_dispatch_required": true
+    },
+    "nport": {
+      "run_id": 46006090277,
+      "otter_creek_short_rows_unchanged": 20
+    }
+  },
+  "decisions": {
+    "signals_promoted": 0,
+    "incremental_alpha_demonstrated": false,
+    "new_valid_oos_results": 0,
+    "new_bootstrap_results": 0,
+    "new_loo_results": 0,
+    "holdout_used": false,
+    "data_spend_usd": 0,
+    "baseline_frozen": true,
+    "production_code_changed": false,
+    "workflow_schedule_changed": false
+  }
+}
