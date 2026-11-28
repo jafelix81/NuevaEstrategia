@@ -104,13 +104,47 @@ The crosswalk now:
 
 New offline tests cover split-sale aggregation, table separation, transaction-level 10b5-1 footnotes, dedicated Form 144 plan dates, and a regression fixture using the actual ANET quantities/prices/clocks. The ANET fixture reconciles 13,811 shares and USD 2,182,626.5941 gross proceeds, while remaining explicitly non-signal.
 
-## 6. Point-in-time decision
+## 6. Actual-ledger crosswalk result
+
+The PR's offline Phase 403 run [46178968555](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555) executed the updated crosswalk against the committed Form 144, Form 4, and owner-sidecar ledgers. It completed without live capture.
+
+- Form 144 proposed-sale rows considered: 987.
+- Descriptive proposed-sale matches: 18 across 16 Form 4 accessions.
+- Form 4 sale-disposition rows: 96, consolidated into 49 accession/issuer/owner/table/date/security groups.
+- Split-sale groups: 16, covering 49 constituent rows.
+- Ambiguous transaction-reuse groups quarantined: 3.
+- Form 4 sale accessions still missing a single-owner sidecar: 7.
+- Acceptance-clock unresolved matched rows: 2.
+- Signal-eligible matches: 0.
+
+The aggregation recovered a second useful case: **Life360**, Form 144 accession `0001959173-26-008283` matched to Form 4 accession `0001581760-26-000191`.
+
+- One Form 144 proposed sale: 130,000 shares.
+- Two Form 4 code-S / disposed rows: 104,517 + 25,483 = 130,000 shares.
+- Form 4 calculated gross proceeds: USD 5,303,508.85.
+- Form 144 approximate aggregate market value: USD 5,299,406.98; difference: USD 4,101.87. The Form 144 figure is an approximate market value, not an execution-proceeds field, so the crosswalk matches on issuer, owner, date, security, and quantity rather than forcing dollar equality.
+- Transaction footnotes flag compensation/vesting context. The filing also describes previously granted RSUs and fully vested/exercisable options; this does not prove that every share sold was an RSU or that the sale was discretionary.
+- No 10b5-1 plan date is present for this proposed-sale event.
+
+The Life360 Form 144 was accepted at `2026-11-24T21:16:58Z` (16:16:58 ET, after the 16:00 ET close), with first-seen upper bound `2026-11-25T01:08:13Z`. The Form 4 was accepted at `2026-11-25T23:19:19Z` (18:19:19 ET, after close), with first-seen upper bound `2026-11-26T05:08:30Z`. The approximate sale date is 2026-11-24. Both public-observation clocks are after the sale date, so this is retrospective reconciliation only.
+
+The updated classifier now reports `COMPENSATION_OR_VESTING_CONTEXT_MENTIONED` rather than the prior generic `NO_SPECIFIC_REMARKS_FLAG`. This prevents compensation/vesting-related insider dispositions from being silently treated as context-free open-market activity.
+
+The ANET Form 144/Form 4 pair remains unmatched in the committed ledger because the Form 4 owner sidecar for accession `0001596532-26-000299` is still absent. The five-row ANET regression fixture verifies that the new aggregate matcher reconciles the pair once a verified single-owner sidecar is supplied. The actual-ledger workflow continues to fail closed on the missing sidecar.
+
+## 7. CI validation
+
+- Phase 403 PR run [46178968555](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555): 110 tests passed; committed-ledger crosswalk assertions passed; live-capture job skipped; artifact [15276748135](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555/artifacts/15276748135).
+- Phase 476 PR run [46178968557](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968557): 89 tests passed; live-capture job skipped.
+- An initial test run exposed a missing `table_type` value in a synthetic fixture. The fixture was corrected and subsequent Phase 403 / Phase 476 runs passed. No live SEC capture was triggered.
+
+## 8. Point-in-time decision
 
 The Form 144 first-seen upper bound is on 2026-11-25, but it is only an upper bound, not exact public receipt. Same-day intraday use remains unauthorized. The next full XNYS session after that conservative upper bound was 2026-11-27 (2026-11-26 was Thanksgiving), after the approximate 2026-11-25 sale date. The Form 4 first-seen upper bound is after the trade date as well.
 
 Therefore this is a retrospective source-reconciliation case, **not a tradable event**. The actual ANET pair remains unmatched in the current ledger until its missing single-owner sidecar is backfilled. The new aggregation logic will then permit the descriptive match; it does not bypass the owner-identity gate.
 
-## 7. Research disposition
+## 9. Research disposition
 
 - New signals promoted: 0.
 - Incremental alpha demonstrated: none.
