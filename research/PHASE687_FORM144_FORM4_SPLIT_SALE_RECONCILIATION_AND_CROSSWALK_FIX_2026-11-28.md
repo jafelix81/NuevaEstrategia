@@ -106,7 +106,7 @@ New offline tests cover split-sale aggregation, table separation, transaction-le
 
 ## 6. Actual-ledger crosswalk result
 
-The PR's offline Phase 403 run [46178968555](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555) executed the updated crosswalk against the committed Form 144, Form 4, and owner-sidecar ledgers. It completed without live capture.
+The PR's offline Phase 403 run [46179106215](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179106215) executed the updated crosswalk against the committed Form 144, Form 4, and owner-sidecar ledgers. It completed without live capture.
 
 - Form 144 proposed-sale rows considered: 987.
 - Descriptive proposed-sale matches: 18 across 16 Form 4 accessions.
@@ -134,8 +134,8 @@ The ANET Form 144/Form 4 pair remains unmatched in the committed ledger because 
 
 ## 7. CI validation
 
-- Phase 403 PR run [46178968555](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555): 110 tests passed; committed-ledger crosswalk assertions passed; live-capture job skipped; artifact [15276748135](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968555/artifacts/15276748135).
-- Phase 476 PR run [46178968557](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46178968557): 89 tests passed; live-capture job skipped.
+- Phase 403 PR run [46179106215](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179106215): 110 tests passed; committed-ledger crosswalk assertions passed; live-capture job skipped; artifact [15276049366](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179106215/artifacts/15276049366).
+- Phase 476 PR run [46179106171](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46179106171): 89 tests passed; live-capture job skipped.
 - An initial test run exposed a missing `table_type` value in a synthetic fixture. The fixture was corrected and subsequent Phase 403 / Phase 476 runs passed. No live SEC capture was triggered.
 
 ## 8. Point-in-time decision
