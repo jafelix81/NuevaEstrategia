@@ -72,6 +72,21 @@ class Phase525CrosswalkTests(unittest.TestCase):
         self.assertEqual(summary["form4_split_sale_groups"], 1)
         self.assertFalse(proposed["signal_eligible"])
 
+    def test_different_form4_transaction_tables_are_not_aggregated(self):
+        f144, f4, owners = fixtures()
+        f4[0]["shares_numeric"] = "40"
+        f4[0]["price_per_share_numeric"] = "4"
+        f4.insert(1, dict(
+            f4[0],
+            row_index="3",
+            table_type="derivative",
+            shares_numeric="60",
+            price_per_share_numeric="6",
+        ))
+        rows, summary = build_crosswalk(f144, f4, owners)
+        self.assertEqual(summary["matched_proposed_sales"], 0)
+        self.assertFalse(any(x["form144_event_role"] == "PROPOSED_SALE" for x in rows))
+
     def test_transaction_footnote_10b5_flag_is_merged_into_context(self):
         f144, f4, owners = fixtures()
         owners[0]["remarks_flags_json"] = "{}"
