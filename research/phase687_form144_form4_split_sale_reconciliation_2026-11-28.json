@@ -195,8 +195,8 @@
     "data_spend_usd": 0
   },
   "actual_ledger_crosswalk": {
-    "run_id": 46178968555,
-    "artifact_id": 15276748135,
+    "run_id": 46179106215,
+    "artifact_id": 15276049366,
     "live_capture_job": "skipped",
     "form144_proposed_sale_rows_considered": 987,
     "matched_proposed_sales": 18,
@@ -232,12 +232,12 @@
     "historical_f80_membership_verified": false
   },
   "ci_validation": {
-    "phase403_run_id": 46178968555,
+    "phase403_run_id": 46179106215,
     "phase403_tests_passed": 110,
     "phase403_offline_crosswalk": "success",
     "phase403_live_capture": "skipped",
-    "phase403_artifact_id": 15276748135,
-    "phase476_run_id": 46178968557,
+    "phase403_artifact_id": 15276049366,
+    "phase476_run_id": 46179106171,
     "phase476_tests_passed": 89,
     "phase476_live_capture": "skipped",
     "initial_fixture_failure": "missing table_type in synthetic fixture; corrected before final passing runs"
