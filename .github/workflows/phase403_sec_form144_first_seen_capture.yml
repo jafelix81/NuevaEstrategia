@@ -94,6 +94,41 @@ jobs:
           print("Phase 665 dynamic actual-ledger reconciliation passed")
           PY
 
+      - name: Run offline Form 144 / Form 4 crosswalk on committed ledgers
+        run: |
+          python -m research.phase525_form144_form4_crosswalk --output phase403_output/phase525_offline
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+          output = Path("phase403_output/phase525_offline")
+          summary = json.loads((output / "crosswalk_summary.json").read_text(encoding="utf-8"))
+          rows = list(csv.DictReader((output / "form144_form4_crosswalk.csv").open(encoding="utf-8", newline="")))
+          assert summary["disposition"] == "DESCRIPTIVE_CROSSWALK_ONLY_NO_SIGNAL"
+          assert summary["signal_eligible_matches"] == 0
+          assert summary["historical_f80_membership_verified"] is False
+          assert summary["execution_intraday_time_known"] is False
+          assert summary["alpha_test_authorized"] is False
+          assert summary["form4_sale_disposition_rows"] > 0
+          life360 = next(row for row in rows if row["form144_accession"] == "0001959173-26-008283")
+          assert life360["form4_accession"] == "0001581760-26-000191"
+          assert life360["shares"] == "130000"
+          assert life360["form4_transaction_row_count"] == "2"
+          assert life360["economic_context_class"] == "COMPENSATION_OR_VESTING_CONTEXT_MENTIONED"
+          assert life360["signal_eligible"] == "False"
+          print("Phase 687 committed-ledger crosswalk passed; Life360 split sale reconciles descriptively and remains non-signal.")
+          print(json.dumps({
+              "proposed_rows": summary["form144_proposed_sale_rows_considered"],
+              "matched_proposed_sales": summary["matched_proposed_sales"],
+              "split_sale_groups": summary["form4_split_sale_groups"],
+              "missing_owner_sales": len(summary["form4_sale_accessions_missing_owner_identity"]),
+              "life360_split_sale_shares": life360["shares"],
+              "life360_transaction_rows": life360["form4_transaction_row_count"],
+              "life360_context": life360["economic_context_class"],
+              "signal_eligible_matches": summary["signal_eligible_matches"],
+          }, sort_keys=True))
+          PY
+
       - name: Upload reproducible Phase 665 accession-level join
         if: success()
         uses: actions/upload-artifact@v4
@@ -110,6 +145,14 @@ jobs:
           path: phase560_output/summary.json
           retention-days: 90
           if-no-files-found: warn
+      - name: Upload Phase 687 committed-ledger crosswalk
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase687-form144-form4-offline-crosswalk
+          path: phase403_output/phase525_offline/
+          retention-days: 90
+          if-no-files-found: error
 
   live-capture:
     if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
