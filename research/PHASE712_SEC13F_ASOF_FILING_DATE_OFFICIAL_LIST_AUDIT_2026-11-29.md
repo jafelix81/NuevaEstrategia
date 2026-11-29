@@ -92,8 +92,9 @@ The 22 older-report-period rows had no supported text-list comparison in Phase 7
 - The audit does not establish first public availability for every accession, historical F80 membership, or a point-in-time security master.
 - No trading signal, return test, incremental-alpha test, OOS, bootstrap/LOO, or holdout test was performed.
 
-## 5. Reproducibility
+## 5. Integration and reproducibility
 
+- PR [#281](https://github.com/jafelix81/NuevaEstrategia/pull/281) was squash-merged into main; merge commit `dee9696c84b448ecd39b7199173e360b78b61340`.
 - Workflow: [Run 46261206699](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699)
 - Artifact: [15310491018](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699/artifacts/15310491018)
 - Artifact ZIP SHA-256: `a3170edb43e73ad6407856f36d1280554f9b023999c0030416dabc19d976afb8`
