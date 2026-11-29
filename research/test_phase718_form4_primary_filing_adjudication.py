@@ -171,6 +171,50 @@ class Phase718Tests(unittest.TestCase):
         self.assertFalse(parsed["remarks_text_persisted"])
         self.assertNotIn("Shares purchased in the open market.", str(parsed))
 
+    def test_transactioncoding_container_footnote_is_xml_only_transaction_field(self):
+        raw = XML.replace(
+            b"<transactionCode>P</transactionCode>",
+            b"<transactionCode>P</transactionCode><footnoteId id=\"F5\"/>",
+        ).replace(
+            b"Shares purchased in the open market.",
+            b"Ordinary transaction detail.",
+        ).replace(
+            b"<footnote id=\"F1\">",
+            b"<footnote id=\"F5\">Open market purchase.\n</footnote><footnote id=\"F1\">",
+        )
+        parsed = p.parse_ownership_xml(raw)
+        self.assertEqual(
+            parsed["xml_only_field_reference_counter"].get("XML_ONLY_FIELD:TRANSACTION_CODING"),
+            1,
+        )
+        self.assertEqual(parsed["unmapped_xml_field_reference_counter"], {})
+        self.assertTrue(parsed["transaction_field_flags"]["open_market_mention"])
+        self.assertFalse(parsed["context_field_flags"]["open_market_mention"])
+
+    def test_numeric_precision_diagnostics_use_non_numeric_key_groups(self):
+        key = {
+            "transaction_date": "2026-01-02", "transaction_code": "P",
+            "acquired_disposed": "A", "security_title": "COMMON STOCK",
+            "direct_indirect": "D",
+        }
+        bulk_rows = [
+            {"normalized_fields": {**key, "price": "10.1234", "shares": "100.123"}},
+            {"normalized_fields": {**key, "price": "11.5678", "shares": "200.123"}},
+        ]
+        xml_rows = [
+            {"normalized_fields": {**key, "price": "10.12", "shares": "100.12"}},
+            {"normalized_fields": {**key, "price": "11.57", "shares": "200.12"}},
+        ]
+        result = p.numeric_precision_diagnostics(bulk_rows, xml_rows)
+        self.assertTrue(result["non_numeric_key_multiset_match"])
+        self.assertEqual(result["groups_compared"], 1)
+        self.assertEqual(result["price_group_mismatches"], 1)
+        self.assertEqual(result["price_rounding_group_matches_by_dp"]["2"], 1)
+        self.assertEqual(result["shares_group_mismatches"], 1)
+        self.assertEqual(result["shares_rounding_group_matches_by_dp"]["2"], 1)
+        self.assertEqual(result["price_sorted_abs_diff_summary"]["count"], 2)
+        self.assertNotIn("10.1234", json.dumps(result))
+
     def test_xml_only_transaction_code_footnote_is_separated_from_bulk_columns(self):
         raw = XML.replace(
             b"<transactionCode>P</transactionCode>",
