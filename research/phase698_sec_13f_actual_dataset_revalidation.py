@@ -205,7 +205,7 @@ def audit_dataset_zip(
             info_accession_ix = find_index(info_header, "ACCESSION_NUMBER")
             if info_accession_ix is None:
                 raise ValueError("infotable_accession_column_missing")
-            stream_counts = Counter()
+            stream_counts = Counter({"rows_seen": 0, "orphan_or_unjoined_rows": 0, "notice_rows": 0})
 
             def observed_rows():
                 for row in reader:
@@ -234,13 +234,14 @@ def audit_dataset_zip(
         structural_review = any((
             duplicate_submission_rows,
             duplicate_cover_rows,
-            len(submissions) != len(cover),
+            set(submissions) != set(cover),
             group_audit["invalid_member_rows"],
             group_audit["exact_duplicate_member_rows"],
             summary["mismatches"],
             summary["missing_or_invalid"],
             stream_counts["orphan_or_unjoined_rows"],
             stream_counts["rows_seen"] != info_audit["infotable_rows"],
+            notice_without_roster,
         ))
         status = "REVIEW_STRUCTURE" if structural_review else "PASS_STRUCTURE_WITH_DATA_EXCEPTIONS"
         return {
@@ -271,6 +272,13 @@ def audit_dataset_zip(
             },
             "sequence_group_audit": group_audit,
             "infotable_group_reference_audit": info_audit,
+            "infotable_diagnostics": {
+                "nonnumeric_as_filed_values": info["nonnumeric_as_filed_values"],
+                "nonnumeric_label_overflow_rows": info["nonnumeric_label_overflow_rows"],
+                "nonnumeric_label_counts_complete": info["nonnumeric_label_counts_complete"],
+                "nonnumeric_label_cardinality_cap": info["nonnumeric_label_cardinality_cap"],
+                "unmatched_examples": info["unmatched_examples"],
+            },
             "infotable_join_controls": dict(stream_counts),
             "summarypage_reconciliation": summary,
             "controls": {
