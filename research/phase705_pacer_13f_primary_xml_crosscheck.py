@@ -362,3 +362,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# [run-sec-live] compare Pacer primary XMLs with the exact SEC quarterly rows.
