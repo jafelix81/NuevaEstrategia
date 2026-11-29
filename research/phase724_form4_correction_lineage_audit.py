@@ -360,6 +360,7 @@ def inspect_candidate(candidate: dict[str, str], target: dict[str, Any],
     candidate_issuer_cik = normalize_cik(p718.child_text(issuer, "issuerCik"))
     if candidate_issuer_cik != target["issuer_cik"]:
         return {
+            "target_accession": target["accession"],
             "accession": accession,
             "form": candidate["form"],
             "filing_date": candidate["filing_date"],
@@ -438,6 +439,7 @@ def summarize_target(target: dict[str, Any], original_xml: bytes,
             if "ISSUER_HISTORY" in candidate.get("history_source", ""):
                 issuer_history_failures += 1
             item = {
+                "target_accession": target["accession"],
                 "accession": candidate["accession"],
                 "form": candidate["form"],
                 "filing_date": candidate["filing_date"],
