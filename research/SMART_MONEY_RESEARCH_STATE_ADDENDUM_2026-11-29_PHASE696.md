@@ -8,3 +8,10 @@
 - The historical full-quarter audit is coverage of SEC manager-group references, not F80 issuer coverage, ownership attribution, beneficial ownership or economic alpha.
 - Next gate: connect the helper to reproducible actual SEC TSV ingestion; then reconcile source XML, filing acceptance/first-seen clock, amendment state and effective-dated F80 security identity before any holdings-change hypothesis.
 - No signal, alpha, OOS, bootstrap, LOO or holdout result. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen; no parameter, universe, exposure, cost, capital or holding-period change. Data spend USD 0.
+
+## Post-merge verification
+
+- PR [#269](https://github.com/jafelix81/NuevaEstrategia/pull/269) merged by squash at 2026-11-29 02:36:11 UTC as 06c87338c2802728d3b4873566e91efc4923ecc2.
+- Phase 696 [run 46216528293](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293) completed successfully: compilation passed, 16/16 offline tests passed, deterministic demo returned PASS_GROUP_STRUCTURE with signal_eligible=false.
+- Artifact [15291524750](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293/artifacts/15291524750), SHA-256 58068ee1a341be4837dc9fdb62bedd9d0188a2f1a6fae698ffa30e1a6b435b61.
+- Main HEAD reverified at 06c87338c2802728d3b4873566e91efc4923ecc2; zero active/queued Actions runs.
