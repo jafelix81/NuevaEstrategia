@@ -314,3 +314,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# Explicit bounded public-SEC audit trigger; no strategy or production side effects.
