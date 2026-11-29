@@ -746,6 +746,25 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
     field_mismatch_names = [name for name, matched in field_multiset_match.items() if not matched]
     date_count_match = bulk_after == xml_after
     numeric_diagnostics = numeric_precision_diagnostics(bulk_rows, xml_rows)
+    bulk_refs_by_field: dict[str, Counter[str]] = defaultdict(Counter)
+    xml_refs_by_field: dict[str, Counter[str]] = defaultdict(Counter)
+    for (field, footnote_id), count in bulk_field_id_refs.items():
+        bulk_refs_by_field[field][footnote_id] += count
+    for (field, footnote_id), count in xml_field_id_refs.items():
+        xml_refs_by_field[field][footnote_id] += count
+    reference_mismatch_fields = sorted(
+        field for field in set(bulk_refs_by_field) | set(xml_refs_by_field)
+        if bulk_refs_by_field[field] != xml_refs_by_field[field]
+    )
+    reference_mismatch_counts = {
+        field: {
+            "bulk_reference_instances": sum(bulk_refs_by_field[field].values()),
+            "xml_reference_instances": sum(xml_refs_by_field[field].values()),
+            "bulk_extra_reference_instances": sum((bulk_refs_by_field[field] - xml_refs_by_field[field]).values()),
+            "xml_extra_reference_instances": sum((xml_refs_by_field[field] - bulk_refs_by_field[field]).values()),
+        }
+        for field in reference_mismatch_fields
+    }
     return {
         "primary_xml_p_a_rows": len(xml_rows),
         "bulk_xml_row_count_match": len(bulk_rows) == len(xml_rows),
@@ -756,6 +775,8 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         "numeric_precision_diagnostics": numeric_diagnostics,
         "bulk_xml_footnote_reference_multiset_match": bulk_refs == xml_refs,
         "bulk_xml_footnote_reference_field_id_multiset_match": bulk_field_id_refs == xml_field_id_refs,
+        "bulk_xml_footnote_reference_field_id_mismatch_fields": reference_mismatch_fields,
+        "bulk_xml_footnote_reference_field_id_mismatch_counts": reference_mismatch_counts,
         "xml_only_footnote_reference_counts": dict(sorted(primary.get("xml_only_field_reference_counter", {}).items())),
         "unmapped_xml_footnote_reference_counts": dict(sorted(primary.get("unmapped_xml_field_reference_counter", {}).items())),
         "primary_xml_bucket": xml_bucket,
