@@ -34,3 +34,8 @@ Footnote IDs and footnote prose are not persisted. The target manifest is pinned
 ## First live attempt correction
 
 The first Phase 720 attempt verified all 11 target-containing quarterly archive hashes, then stopped before fetching any primary filing. The 18-target subset did not itself include 2012 Q1, but the deterministic Phase 718 sample does; reconstructing the full 170-row sample therefore requires all 12 quarters, not only quarters containing residual targets. The runner now always downloads and hash-checks all 12 Phase 718 sample quarters before selecting the 18 target accessions. No primary filing was fetched in the failed attempt.
+
+
+## Mapping correction from the first Phase 720 diagnostic
+
+The first 18-accession diagnostic found that every remaining mismatch was in `EQUITY_SWAP_TRANS_CD_FN`: 32 references existed in the bulk table but zero were attributed to the XML field under the previous parser. This was a mapping error, not an XML-only field. The SEC *EDGAR Ownership XML Technical Specification* maps the `transactionCoding` container and its `footnoteId` to Table I's Transaction Code column. The parser now maps `transactionCoding`, `transactionFormType`, `transactionCode` and `equitySwapInvolved` footnotes to `EQUITY_SWAP_TRANS_CD_FN`. The 18 accessions are retained as a fixed confirmation set; the next live run must show whether this resolves the mismatch.
