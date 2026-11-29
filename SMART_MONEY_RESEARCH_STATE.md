@@ -1,3 +1,30 @@
+# Current research snapshot — Phase 723 (2026-11-29)
+
+**Latest completed major phase:** [Phase 723 — SEC Form 4 deemed-execution and transaction-timeliness audit](research/PHASE723_SEC_FORM4_DEEMED_EXECUTION_TIMELINESS_FIELD_AUDIT_2026-11-29.md)  
+**Compact manifest:** [Phase 723 JSON](research/phase723_sec_form4_deemed_execution_timeliness_field_audit_2026-11-29.json)  
+**State addendum:** [Phase 723 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE723.md)  
+**Live evidence:** [Actions run 46319401573](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46319401573) · [artifact 15333092430](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46319401573/artifacts/15333092430)  
+**Integration:** [PR #289 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/289), merge commit `5292c5b3e27ef3de286de9b24a5c8c2a0aac804f`.
+
+## Current findings
+
+- Phase 721 reconciled the deterministic 170-accession Form 4 sample against original XML using explicit two-decimal numeric normalization and stable-key footnote mapping.
+- Phase 722 confirmed 25 P/A rows with transactionDate later than filing_date in 15 original filings; all 15 XML hashes matched. Gaps were 1–365 calendar days (median 9, p90 298, max 365); no footnote was attached directly to transactionDate.
+- Phase 723 re-fetched the same 15 filings and audited the 25 rows for Column 2A `deemedExecutionDate` and `transactionTimeliness`. Both fields have **zero nonblank values**: deemedExecutionDate absent 15 / empty 10; transactionTimeliness absent 16 / empty 9. All 25 rows are Form type 4, common stock, P/A, equitySwapInvolved=0; 22 direct and 3 indirect. All 15 original XML hashes and metadata checks match.
+- The special Rule 16a-3(g)(2)–(3) deemed-execution notification mechanism is not documented in these XML rows. This does not prove no plan existed or establish a violation. Representative SEC documents include a one-year future date in a 2018 filing and several future dates of 10–204 days; these may be typographical, advance/contractual or other unusual reports, still unresolved.
+- All 25 rows remain quarantined from insider-signal candidates. Do not infer open-market execution from P-code or use transaction date as public availability.
+- Phase 723 live run 46319401573, artifact 15333092430; offline regression 121 tests passed. PR #289's offline validation passed; live downloads were skipped on PR validation to avoid duplicate SEC requests.
+
+## Research disposition and next gate
+
+Next: inspect later Form 4/A corrections and subsequent filings by the same reporting owners around the future dates, using original filing history to distinguish typo, advance/contractual report and other exceptions. Then resolve effective-dated issuer/security/class/listing identity and historical F80 membership before constructing high-specificity insider features and testing incremental value against frozen LTM/F80.
+
+SEC Form 4 remains a viable historical source for event-panel construction, not a validated predictive signal. FINRA rights hold remains; SEC 13D/G's 44-header sample still requires manual dispatch; CFTC history remains insufficient for an outcome test; no historical options vendor has been approved or purchased.
+
+No returns/alpha/OOS/bootstrap/LOO result; holdout untouched. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+---
+
 # Current research snapshot — Phase 722 (2026-11-29)
 
 **Latest completed major phase:** [Phase 722 — SEC Form 4 after-filing-date primary-source semantic adjudication](research/PHASE722_SEC_FORM4_AFTER_FILING_DATE_PRIMARY_SOURCE_SEMANTIC_ADJUDICATION_2026-11-29.md)  
