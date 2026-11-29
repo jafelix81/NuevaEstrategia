@@ -28,7 +28,7 @@ XML = b"""<?xml version="1.0" encoding="UTF-8"?>
       <transactionAmounts>
         <transactionShares><value>100</value><footnoteId id="F1"/></transactionShares>
         <transactionPricePerShare><value>10.00</value><footnoteId id="F2"/></transactionPricePerShare>
-        <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+        <transactionAcquiredDisposedCode><value>A</value><footnoteId id="F3"/></transactionAcquiredDisposedCode>
       </transactionAmounts>
       <postTransactionAmounts><sharesOwnedFollowingTransaction><value>100</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
       <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
@@ -54,13 +54,14 @@ def make_zip(transaction_date: str = "02-JAN-2026") -> bytes:
             f"{ACCESSION}\t0000000001\n"
         ),
         "NONDERIV_TRANS.tsv": (
-            "ACCESSION_NUMBER\tNONDERIV_TRANS_SK\tTRANS_FORM_TYPE\tTRANS_CODE\tTRANS_ACQUIRED_DISP_CD\tTRANS_DATE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tSECURITY_TITLE\tDIRECT_INDIRECT_OWNERSHIP\tTRANS_SHARES_FN\tTRANS_PRICEPERSHARE_FN\n"
-            f"{ACCESSION}\t1\t4\tP\tA\t{transaction_date}\t100\t10.00\tCommon Stock\tD\tF1\tF2\n"
+            "ACCESSION_NUMBER\tNONDERIV_TRANS_SK\tTRANS_FORM_TYPE\tTRANS_CODE\tTRANS_ACQUIRED_DISP_CD\tTRANS_DATE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tSECURITY_TITLE\tDIRECT_INDIRECT_OWNERSHIP\tTRANS_SHARES_FN\tTRANS_PRICEPERSHARE_FN\tTRANS_ACQUIRED_DISP_CD_FN\n"
+            f"{ACCESSION}\t1\t4\tP\tA\t{transaction_date}\t100\t10.00\tCommon Stock\tD\tF1\tF2\tF3\n"
         ),
         "FOOTNOTES.tsv": (
             "ACCESSION_NUMBER\tFOOTNOTE_ID\tFOOTNOTE_TXT\n"
             f"{ACCESSION}\tF1\tShares purchased in the open market.\n"
             f"{ACCESSION}\tF2\tWeighted average purchase price.\n"
+            f"{ACCESSION}\tF3\tTransaction acquired.\n"
         ),
     }
     buffer = io.BytesIO()
@@ -153,7 +154,7 @@ class Phase718Tests(unittest.TestCase):
         refs = p.extract_xml_refs(row)
         self.assertEqual(
             {(x["bulk_field"], x["footnote_id"]) for x in refs},
-            {("TRANS_SHARES_FN", "F1"), ("TRANS_PRICEPERSHARE_FN", "F2")},
+            {("TRANS_SHARES_FN", "F1"), ("TRANS_PRICEPERSHARE_FN", "F2"), ("TRANS_ACQUIRED_DISP_CD_FN", "F3")},
         )
         self.assertTrue(all(x["bulk_field"] != "UNMAPPED_XML_FIELD" for x in refs))
 
@@ -169,6 +170,84 @@ class Phase718Tests(unittest.TestCase):
         self.assertFalse(parsed["footnote_text_persisted"])
         self.assertFalse(parsed["remarks_text_persisted"])
         self.assertNotIn("Shares purchased in the open market.", str(parsed))
+
+    def test_xml_only_transaction_code_footnote_is_separated_from_bulk_columns(self):
+        raw = XML.replace(
+            b"<transactionCode>P</transactionCode>",
+            b"<transactionCode><value>P</value><footnoteId id=\"F4\"/></transactionCode>",
+        ).replace(
+            b"<footnote id=\"F1\">",
+            b"<footnote id=\"F4\">Open market purchase.\n</footnote><footnote id=\"F1\">",
+        )
+        parsed = p.parse_ownership_xml(raw)
+        self.assertEqual(
+            parsed["xml_only_field_reference_counter"].get("XML_ONLY_FIELD:TRANSACTION_CODE"),
+            1,
+        )
+        self.assertEqual(parsed["unmapped_xml_field_reference_counter"], {})
+        self.assertNotIn(
+            ("XML_ONLY_FIELD:TRANSACTION_CODE", "F4"),
+            parsed["bulk_field_reference_field_id_counter"],
+        )
+        self.assertTrue(parsed["transaction_field_flags"]["open_market_mention"])
+
+    def test_field_level_diagnostics_identify_only_mismatched_field(self):
+        base = {
+            "transaction_date": "2026-01-02", "transaction_code": "P",
+            "acquired_disposed": "A", "shares": "100", "price": "10",
+            "security_title": "COMMON STOCK", "direct_indirect": "D",
+        }
+        bulk = {**base}
+        xml = {**base, "price": "11"}
+        candidate = {
+            "bulk_rows": [{"fingerprint": tuple(base.values()), "normalized_fields": base}],
+            "bulk_ref_counter": Counter(),
+            "bulk_ref_field_id_counter": Counter(),
+            "bulk_after_filing_rows": 0, "filing_date": "2026-01-01",
+            "bulk_bucket": "NO_FOOTNOTE_REFERENCE", "bulk_pa_rows": 1,
+            "owner_count": 1, "aff10b5one": "FALSE",
+            "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+        }
+        primary = {
+            "p_a_rows": [{"fingerprint": tuple(xml.values()), "normalized_fields": xml,
+                          "transaction_date": "2026-01-02"}],
+            "bulk_field_reference_counter": Counter(),
+            "bulk_field_reference_field_id_counter": Counter(),
+            "xml_only_field_reference_counter": Counter(),
+            "unmapped_xml_field_reference_counter": Counter(),
+            "all_flags": {}, "transaction_field_flags": {}, "context_field_flags": {},
+            "remarks_flags": {}, "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+            "owner_count": 1, "aff10b5one": "FALSE", "unique_footnote_text_hashes": [],
+        }
+        result = p.compare_primary_to_bulk(candidate, primary)
+        self.assertEqual(result["bulk_xml_field_mismatch_names"], ["price"])
+        self.assertFalse(result["all_individual_field_multisets_match"])
+
+    def test_after_filing_date_confirmation_is_independent_of_row_identity(self):
+        candidate = {
+            "bulk_rows": [{"fingerprint": ("bulk",), "normalized_fields": {}}],
+            "bulk_ref_counter": Counter(),
+            "bulk_ref_field_id_counter": Counter(),
+            "bulk_after_filing_rows": 1, "filing_date": "2026-01-01",
+            "bulk_bucket": "NO_FOOTNOTE_REFERENCE", "bulk_pa_rows": 1,
+            "owner_count": 1, "aff10b5one": "FALSE",
+            "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+        }
+        primary = {
+            "p_a_rows": [{"fingerprint": ("xml",), "normalized_fields": {},
+                          "transaction_date": "2026-01-02"}],
+            "bulk_field_reference_counter": Counter(),
+            "bulk_field_reference_field_id_counter": Counter(),
+            "xml_only_field_reference_counter": Counter(),
+            "unmapped_xml_field_reference_counter": Counter(),
+            "all_flags": {}, "transaction_field_flags": {}, "context_field_flags": {},
+            "remarks_flags": {}, "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+            "owner_count": 1, "aff10b5one": "FALSE", "unique_footnote_text_hashes": [],
+        }
+        result = p.compare_primary_to_bulk(candidate, primary)
+        self.assertTrue(result["after_filing_date_count_match"])
+        self.assertTrue(result["after_filing_anomaly_confirmed_in_primary_xml"])
+        self.assertFalse(result["after_filing_row_identity_reconciled"])
 
     def test_bulk_archive_candidate_builder_and_date_anomaly(self):
         candidates = p.build_accession_candidates("2026Q1", make_zip())
