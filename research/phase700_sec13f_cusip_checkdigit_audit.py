@@ -370,3 +370,5 @@ if __name__ == "__main__":
 # Explicit bounded public-SEC audit trigger; no strategy or production side effects.
 
 # Re-run bounded public-SEC archive audit with option-aware checksum stratification.
+
+# Explicit live run after option/private-issue stratification tests passed.
