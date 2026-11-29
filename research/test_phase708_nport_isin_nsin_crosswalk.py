@@ -167,7 +167,13 @@ class Phase708IsinNsinTests(unittest.TestCase):
         )
         csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
         actual = hashlib.sha256(csv_path.read_bytes()).hexdigest()
-        self.assertEqual(actual, manifest["crosswalk_csv_sha256"], f"    def test_committed_csv_rows_have_exact_nsin_and_valid_non_us_isin(self):
+        self.assertEqual(
+            actual,
+            manifest["crosswalk_csv_sha256"],
+            "actual CSV SHA-256: " + actual,
+        )
+
+    def test_committed_csv_rows_have_exact_nsin_and_valid_non_us_isin(self):
         root = Path(__file__).parent
         csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
         with csv_path.open(newline="", encoding="utf-8") as handle:
@@ -206,8 +212,6 @@ class Phase708IsinNsinTests(unittest.TestCase):
             dict(row_totals),
             {"2019Q4": 92, "2023Q4": 102, "2026Q3": 114},
         )
-
-id_luhn(row["isin_observed"]))
 
     def test_committed_summary_counts_and_persistence(self):
         root = Path(__file__).parent
