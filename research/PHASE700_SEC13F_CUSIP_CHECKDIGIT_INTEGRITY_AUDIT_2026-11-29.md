@@ -30,7 +30,7 @@ The audit also tracks issue-segment values 90–99 or 9A–9Y as an unclassified
 2. Unclassified issue-code-pattern rows (issue code 90–99 or 9A–9Y, absent an explicit option marker).
 3. Other rows not explicitly option-marked and not in the unclassified issue-code-pattern bucket.
 
-The second bucket is **not** assumed to be an option bucket. It is only a standard-defined unclassified issue-code pattern classification.
+The second bucket is **not** assumed to be an option bucket. It is only a diagnostic grouping by the two-character issue segment; no standard semantics are asserted for that pattern.
 
 References:
 - CUSIP Global Services: https://www.cusip.com/
