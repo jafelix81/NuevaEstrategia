@@ -1,0 +1,839 @@
+#!/usr/bin/env python3
+"""Phase 718: deterministic stratified primary-source adjudication of Form 4 P/A filings.
+
+This bounded audit samples accession-level cohorts from 12 historical SEC bulk
+quarters, retrieves the original complete-submission text, and compares the
+primary ownership XML with the bulk rows and field-specific footnote references.
+It stores hashes and diagnostics only; no raw filing/footnote/remarks text or
+reporting-owner names are persisted. It is not a transaction classifier or
+return-signal test.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import re
+import time
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+import xml.etree.ElementTree as ET
+from typing import Any
+
+from research import phase713_sec_form4_bulk_six_quarter_audit as p713
+from research import phase714_sec_form4_full_quarter_census as p714
+from research import phase715_sec_form4_edgar_acceptance_header_pit_audit as p715
+from research import phase717_form4_purchase_footnote_semantics_census as p717
+
+PHASE = 718
+SAMPLE_QUARTERS = (
+    "2006Q1", "2008Q1", "2010Q1", "2012Q1",
+    "2014Q1", "2016Q1", "2018Q1", "2020Q1",
+    "2022Q1", "2024Q1", "2025Q3", "2026Q3",
+)
+MAX_PER_QUARTER_STRATUM = 2
+STRATA = (
+    "OPEN_MARKET_ONLY",
+    "PRIVATE_ONLY",
+    "BOTH_OPEN_MARKET_AND_PRIVATE",
+    "OTHER_CONTEXT_MENTION",
+    "REFERENCED_NO_TARGET_KEYWORD",
+    "NO_FOOTNOTE_REFERENCE",
+    "MULTI_OWNER",
+    "AFF10B5ONE_TRUE",
+)
+MAX_AFTER_FILING_ANOMALIES_PER_QUARTER = 2
+TX_FIELDS = {
+    "TRANS_DATE_FN", "TRANS_CODE_FN", "TRANS_SHARES_FN",
+    "TRANS_PRICEPERSHARE_FN", "TRANS_ACQUIRED_DISP_CD_FN",
+}
+XML_TO_BULK_FIELD = {
+    "securitytitle": "SECURITY_TITLE_FN",
+    "transactiondate": "TRANS_DATE_FN",
+    "transactioncoding.transactioncode": "TRANS_CODE_FN",
+    "transactionamounts.transactionshares": "TRANS_SHARES_FN",
+    "transactionamounts.transactionpricepershare": "TRANS_PRICEPERSHARE_FN",
+    "transactionamounts.transactionacquireddisposedcode": "TRANS_ACQUIRED_DISP_CD_FN",
+    "posttransactionamounts.sharesownedfollowingtransaction": "SHRS_OWND_FOLWNG_TRANS_FN",
+    "ownershipnature.directorindirectownership": "DIRECT_INDIRECT_OWNERSHIP_FN",
+    "ownershipnature.natureofownership": "NATURE_OF_OWNERSHIP_FN",
+}
+RETRYABLE_HTTP = {429, 500, 502, 503, 504}
+
+
+def now_utc() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def norm(value: Any) -> str:
+    return str(value or "").strip()
+
+
+def local_name(tag: str) -> str:
+    return str(tag).rsplit("}", 1)[-1].lower()
+
+
+def clean_text(value: Any) -> str:
+    return " ".join(str(value or "").split())
+
+
+def normalize_cik(value: Any) -> str:
+    digits = re.sub(r"\D", "", norm(value))
+    return digits.zfill(10) if digits else ""
+
+
+def normalize_decimal(value: Any) -> str:
+    token = norm(value).replace(",", "").replace("$", "")
+    if not token:
+        return ""
+    negative = token.startswith("(") and token.endswith(")")
+    if negative:
+        token = token[1:-1]
+    token = re.sub(r"[^0-9.+-]", "", token)
+    if not token:
+        return ""
+    from decimal import Decimal, InvalidOperation
+    try:
+        number = Decimal(token)
+    except (InvalidOperation, ValueError):
+        return ""
+    if not number.is_finite():
+        return ""
+    if negative:
+        number = -abs(number)
+    return format(number.normalize(), "f")
+
+
+def normalize_date(value: Any) -> str:
+    parsed = p717.parse_sec_date(value)
+    return parsed.isoformat() if parsed else ""
+
+
+def normalize_token(value: Any) -> str:
+    return clean_text(value).upper()
+
+
+def row_fingerprint(row: dict[str, Any], source: str) -> tuple[str, ...]:
+    if source == "bulk":
+        values = (
+            row.get("TRANS_DATE"), row.get("TRANS_CODE"),
+            row.get("TRANS_ACQUIRED_DISP_CD"), row.get("TRANS_SHARES"),
+            row.get("TRANS_PRICEPERSHARE"), row.get("SECURITY_TITLE"),
+            row.get("DIRECT_INDIRECT_OWNERSHIP"),
+        )
+    else:
+        values = (
+            row.get("transaction_date"), row.get("transaction_code"),
+            row.get("acquired_disposed"), row.get("shares"),
+            row.get("price"), row.get("security_title"),
+            row.get("direct_indirect"),
+        )
+    return (
+        normalize_date(values[0]), normalize_token(values[1]),
+        normalize_token(values[2]), normalize_decimal(values[3]),
+        normalize_decimal(values[4]), normalize_token(values[5]),
+        normalize_token(values[6]),
+    )
+
+
+def bucket_from_flags(has_refs: bool, flags: dict[str, bool]) -> str:
+    opened = bool(flags.get("open_market_mention"))
+    private = bool(flags.get("private_purchase_or_placement_mention"))
+    if opened and private:
+        return "BOTH_OPEN_MARKET_AND_PRIVATE"
+    if opened:
+        return "OPEN_MARKET_ONLY"
+    if private:
+        return "PRIVATE_ONLY"
+    if any(flags.values()):
+        return "OTHER_CONTEXT_MENTION"
+    return "REFERENCED_NO_TARGET_KEYWORD" if has_refs else "NO_FOOTNOTE_REFERENCE"
+
+
+def read_table(archive: zipfile.ZipFile, table: str) -> tuple[list[dict[str, str]], set[str]]:
+    member = p713._table_member(archive.namelist(), table)
+    if not member:
+        raise ValueError(f"missing_table:{table}")
+    import csv
+    import io as io_module
+    with archive.open(member, "r") as raw:
+        with io_module.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            columns = {norm(x).upper() for x in (reader.fieldnames or [])}
+            rows = [
+                {norm(k).upper(): str(v or "") for k, v in row.items() if k is not None}
+                for row in reader
+            ]
+    return rows, columns
+
+
+def build_accession_candidates(quarter: str, payload: bytes) -> dict[str, dict[str, Any]]:
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        bad = archive.testzip()
+        if bad:
+            raise ValueError(f"corrupt_zip_member:{quarter}:{bad}")
+        submissions, submission_columns = read_table(archive, "SUBMISSION")
+        owners, _ = read_table(archive, "REPORTINGOWNER")
+        transactions, _ = read_table(archive, "NONDERIV_TRANS")
+        footnotes, _ = read_table(archive, "FOOTNOTES")
+
+    submission_map: dict[str, dict[str, str]] = {}
+    for row in submissions:
+        accession = norm(row.get("ACCESSION_NUMBER"))
+        if accession and norm(row.get("DOCUMENT_TYPE")).upper() == "4":
+            if accession in submission_map:
+                raise ValueError(f"duplicate_submission_accession:{quarter}:{accession}")
+            submission_map[accession] = row
+
+    owner_counts = Counter(norm(row.get("ACCESSION_NUMBER")) for row in owners)
+    bulk_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    refs_needed: set[tuple[str, str]] = set()
+    for row in transactions:
+        accession = norm(row.get("ACCESSION_NUMBER"))
+        sub = submission_map.get(accession)
+        if not sub:
+            continue
+        if (
+            norm(row.get("TRANS_FORM_TYPE")).upper() == "4"
+            and norm(row.get("TRANS_CODE")).upper() == "P"
+            and norm(row.get("TRANS_ACQUIRED_DISP_CD")).upper() == "A"
+        ):
+            refs = p717.extract_row_footnote_refs(row)
+            for field, footnote_id in refs:
+                refs_needed.add((accession, footnote_id))
+            bulk_rows[accession].append({"row": row, "refs": refs})
+
+    footnote_texts: dict[tuple[str, str], str] = {}
+    ambiguous: set[tuple[str, str]] = set()
+    for row in footnotes:
+        key = (norm(row.get("ACCESSION_NUMBER")), norm(row.get("FOOTNOTE_ID")))
+        if key not in refs_needed:
+            continue
+        if key in footnote_texts or key in ambiguous:
+            ambiguous.add(key)
+            footnote_texts.pop(key, None)
+        else:
+            footnote_texts[key] = clean_text(row.get("FOOTNOTE_TXT"))
+
+    candidates: dict[str, dict[str, Any]] = {}
+    for accession, wrapped_rows in bulk_rows.items():
+        sub = submission_map[accession]
+        all_flags: dict[str, bool] = {}
+        any_refs = False
+        after_filing = 0
+        row_summaries = []
+        bulk_ref_counter: Counter[tuple[tuple[str, ...], str, str]] = Counter()
+        unresolved_refs = 0
+        for wrapped in wrapped_rows:
+            row = wrapped["row"]
+            refs = wrapped["refs"]
+            texts = []
+            for field, footnote_id in refs:
+                any_refs = True
+                key = (accession, footnote_id)
+                text_value = footnote_texts.get(key)
+                if key in ambiguous or text_value is None or not text_value:
+                    unresolved_refs += 1
+                    continue
+                texts.append(text_value)
+            flags = p717.classify_footnote_texts(texts)
+            for key, value in flags.items():
+                all_flags[key] = all_flags.get(key, False) or value
+            if p717.date_relation(row.get("TRANS_DATE"), sub.get("FILING_DATE")) == "AFTER_FILING_DATE":
+                after_filing += 1
+            fingerprint = row_fingerprint(row, "bulk")
+            for field, footnote_id in refs:
+                bulk_ref_counter[(fingerprint, field, footnote_id)] += 1
+            row_summaries.append({
+                "fingerprint": fingerprint,
+                "transaction_date": normalize_date(row.get("TRANS_DATE")),
+                "refs": refs,
+            })
+        bucket = bucket_from_flags(any_refs, all_flags)
+        filing_date = normalize_date(sub.get("FILING_DATE"))
+        candidates[accession] = {
+            "accession": accession,
+            "quarter": quarter,
+            "issuer_cik": normalize_cik(sub.get("ISSUERCIK")),
+            "issuer_symbol": normalize_token(sub.get("ISSUERTRADINGSYMBOL")),
+            "filing_date": filing_date,
+            "document_type": norm(sub.get("DOCUMENT_TYPE")).upper(),
+            "owner_count": int(owner_counts.get(accession, 0)),
+            "aff10b5one": p717.normalize_aff10b5one(
+                sub.get("AFF10B5ONE"), "AFF10B5ONE" in submission_columns
+            ),
+            "bulk_bucket": bucket,
+            "bulk_flags": all_flags,
+            "bulk_pa_rows": len(wrapped_rows),
+            "bulk_after_filing_rows": after_filing,
+            "bulk_unresolved_or_ambiguous_footnote_refs": unresolved_refs,
+            "bulk_rows": row_summaries,
+            "bulk_ref_counter": bulk_ref_counter,
+        }
+    return candidates
+
+
+def deterministic_key(quarter: str, stratum: str, accession: str) -> str:
+    raw = f"phase718|{quarter}|{stratum}|{accession}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def select_sample(candidates_by_quarter: dict[str, dict[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    selected: dict[str, dict[str, Any]] = {}
+    for quarter in SAMPLE_QUARTERS:
+        candidates = list(candidates_by_quarter.get(quarter, {}).values())
+        for stratum in STRATA:
+            if stratum == "MULTI_OWNER":
+                eligible = [x for x in candidates if x["owner_count"] > 1]
+            elif stratum == "AFF10B5ONE_TRUE":
+                eligible = [x for x in candidates if x["aff10b5one"] == "TRUE"]
+            else:
+                eligible = [x for x in candidates if x["bulk_bucket"] == stratum]
+            eligible.sort(key=lambda x: deterministic_key(quarter, stratum, x["accession"]))
+            for item in eligible[:MAX_PER_QUARTER_STRATUM]:
+                current = selected.setdefault(item["accession"], {**item, "sample_reasons": []})
+                current["sample_reasons"].append(stratum)
+        anomalies = [x for x in candidates if x["bulk_after_filing_rows"] > 0]
+        anomalies.sort(key=lambda x: deterministic_key(quarter, "AFTER_FILING_DATE", x["accession"]))
+        for item in anomalies[:MAX_AFTER_FILING_ANOMALIES_PER_QUARTER]:
+            current = selected.setdefault(item["accession"], {**item, "sample_reasons": []})
+            current["sample_reasons"].append("AFTER_FILING_DATE")
+    return sorted(selected.values(), key=lambda x: (x["quarter"], x["accession"]))
+
+
+def accession_submission_url(accession: str) -> str:
+    digits = re.sub(r"\D", "", accession)
+    if len(digits) != 18:
+        raise ValueError("invalid_accession")
+    cik = str(int(digits[:10]))
+    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{digits}/{digits}.txt"
+
+
+def fetch_complete_submission(accession: str, user_agent: str) -> tuple[bytes, dict[str, Any]]:
+    url = accession_submission_url(accession)
+    last_error = None
+    for attempt in range(3):
+        request = Request(url, headers={
+            "User-Agent": user_agent,
+            "Accept": "text/plain,*/*;q=0.8",
+            "Accept-Encoding": "gzip, deflate",
+        })
+        started = now_utc()
+        try:
+            with urlopen(request, timeout=45) as response:
+                status = getattr(response, "status", 200)
+                raw = response.read()
+                headers = response.headers
+            if status != 200:
+                raise RuntimeError(f"sec_submission_http_{status}")
+            return raw, {
+                "url": url, "http_status": status, "request_started_utc": started,
+                "response_received_utc": now_utc(), "bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "date_header": headers.get("Date"),
+                "last_modified_header": headers.get("Last-Modified"),
+                "etag_header": headers.get("ETag"),
+            }
+        except HTTPError as exc:
+            last_error = f"HTTPError:{exc.code}"
+            if exc.code not in RETRYABLE_HTTP:
+                break
+        except (URLError, TimeoutError, OSError) as exc:
+            last_error = f"{type(exc).__name__}:{str(exc)[:120]}"
+        if attempt < 2:
+            time.sleep(1.0 * (attempt + 1))
+    raise RuntimeError(last_error or "submission_fetch_failed")
+
+
+def direct_child(node: ET.Element | None, name: str) -> ET.Element | None:
+    if node is None:
+        return None
+    wanted = name.lower()
+    return next((child for child in list(node) if local_name(child.tag) == wanted), None)
+
+
+def direct_children(node: ET.Element | None, name: str) -> list[ET.Element]:
+    if node is None:
+        return []
+    wanted = name.lower()
+    return [child for child in list(node) if local_name(child.tag) == wanted]
+
+
+def child_text(node: ET.Element | None, name: str) -> str:
+    child = direct_child(node, name)
+    if child is None:
+        return ""
+    value = direct_child(child, "value")
+    target = value if value is not None else child
+    return clean_text("".join(target.itertext()))
+
+
+def nested_text(node: ET.Element | None, parent: str, name: str) -> str:
+    return child_text(direct_child(node, parent), name)
+
+
+def extract_xml_refs(row: ET.Element) -> list[dict[str, str]]:
+    refs: list[dict[str, str]] = []
+
+    def walk(node: ET.Element, path: list[str]) -> None:
+        for child in list(node):
+            tag = local_name(child.tag)
+            if tag == "footnoteid":
+                footnote_id = norm(child.attrib.get("id")) or clean_text("".join(child.itertext()))
+                if footnote_id:
+                    field_path = ".".join(path)
+                    refs.append({
+                        "footnote_id": footnote_id,
+                        "xml_field_path": field_path,
+                        "bulk_field": XML_TO_BULK_FIELD.get(field_path, "UNMAPPED_XML_FIELD"),
+                    })
+            else:
+                walk(child, path + [tag])
+    walk(row, [])
+    return refs
+
+
+def footnote_map(root: ET.Element) -> tuple[dict[str, str], set[str]]:
+    values: dict[str, str] = {}
+    ambiguous: set[str] = set()
+    for node in root.iter():
+        if local_name(node.tag) != "footnote":
+            continue
+        footnote_id = norm(node.attrib.get("id"))
+        if not footnote_id:
+            continue
+        text_value = clean_text("".join(node.itertext()))
+        if footnote_id in values or footnote_id in ambiguous:
+            ambiguous.add(footnote_id)
+            values.pop(footnote_id, None)
+        else:
+            values[footnote_id] = text_value
+    return values, ambiguous
+
+
+def parse_ownership_xml(raw: bytes) -> dict[str, Any]:
+    root = ET.fromstring(raw)
+    if local_name(root.tag) != "ownershipdocument":
+        raise ValueError("unexpected_ownership_xml_root")
+    issuer = direct_child(root, "issuer")
+    issuer_cik = normalize_cik(child_text(issuer, "issuerCik"))
+    issuer_symbol = normalize_token(child_text(issuer, "issuerTradingSymbol"))
+    owners = direct_children(root, "reportingOwner")
+    notes, ambiguous_notes = footnote_map(root)
+    table = direct_child(root, "nonDerivativeTable")
+    rows = []
+    all_flags: dict[str, bool] = {}
+    tx_flags: dict[str, bool] = {}
+    context_flags: dict[str, bool] = {}
+    all_hashes: set[str] = set()
+    ref_counter: Counter[tuple[tuple[str, ...], str, str]] = Counter()
+    after_filing_unchecked = 0
+    for row in direct_children(table, "nonDerivativeTransaction"):
+        code = nested_text(row, "transactionCoding", "transactionCode").upper()
+        acquired = nested_text(row, "transactionAmounts", "transactionAcquiredDisposedCode").upper()
+        if code != "P" or acquired != "A":
+            continue
+        transaction_date = child_text(row, "transactionDate")
+        shares = nested_text(row, "transactionAmounts", "transactionShares")
+        price = nested_text(row, "transactionAmounts", "transactionPricePerShare")
+        security_title = child_text(row, "securityTitle")
+        direct_indirect = nested_text(row, "ownershipNature", "directOrIndirectOwnership")
+        refs = extract_xml_refs(row)
+        all_texts, tx_texts, context_texts = [], [], []
+        for ref in refs:
+            footnote_id = ref["footnote_id"]
+            if footnote_id in ambiguous_notes or footnote_id not in notes or not notes[footnote_id]:
+                continue
+            note_text = notes[footnote_id]
+            all_texts.append(note_text)
+            all_hashes.add(hashlib.sha256(note_text.encode("utf-8")).hexdigest())
+            if ref["bulk_field"] in TX_FIELDS:
+                tx_texts.append(note_text)
+            else:
+                context_texts.append(note_text)
+        flags_all = p717.classify_footnote_texts(all_texts)
+        flags_tx = p717.classify_footnote_texts(tx_texts)
+        flags_context = p717.classify_footnote_texts(context_texts)
+        for key, value in flags_all.items():
+            all_flags[key] = all_flags.get(key, False) or value
+        for key, value in flags_tx.items():
+            tx_flags[key] = tx_flags.get(key, False) or value
+        for key, value in flags_context.items():
+            context_flags[key] = context_flags.get(key, False) or value
+        fingerprint = row_fingerprint({
+            "transaction_date": transaction_date,
+            "transaction_code": code,
+            "acquired_disposed": acquired,
+            "shares": shares,
+            "price": price,
+            "security_title": security_title,
+            "direct_indirect": direct_indirect,
+        }, "xml")
+        for ref in refs:
+            ref_counter[(fingerprint, ref["bulk_field"], ref["footnote_id"])] += 1
+        rows.append({
+            "fingerprint": fingerprint,
+            "transaction_date": normalize_date(transaction_date),
+            "refs": refs,
+            "footnote_bucket": bucket_from_flags(bool(refs), flags_all),
+            "transaction_field_flags": flags_tx,
+            "context_field_flags": flags_context,
+            "footnote_text_hashes": sorted({
+                hashlib.sha256(notes[r["footnote_id"]].encode("utf-8")).hexdigest()
+                for r in refs
+                if r["footnote_id"] in notes and r["footnote_id"] not in ambiguous_notes and notes[r["footnote_id"]]
+            }),
+        })
+
+    remarks = [
+        clean_text("".join(node.itertext()))
+        for node in root.iter() if local_name(node.tag) == "remarks"
+    ]
+    remarks_flags = p717.classify_footnote_texts(remarks)
+    aff_nodes = [node for node in root.iter() if local_name(node.tag) == "aff10b5one"]
+    aff_value = clean_text("".join(aff_nodes[0].itertext())) if aff_nodes else None
+    return {
+        "issuer_cik": issuer_cik,
+        "issuer_symbol": issuer_symbol,
+        "owner_count": len(owners),
+        "aff10b5one": p717.normalize_aff10b5one(aff_value, bool(aff_nodes)),
+        "p_a_rows": rows,
+        "p_a_row_count": len(rows),
+        "all_flags": all_flags,
+        "transaction_field_flags": tx_flags,
+        "context_field_flags": context_flags,
+        "remarks_flags": remarks_flags,
+        "unique_footnote_text_hashes": sorted(all_hashes),
+        "bulk_field_reference_counter": ref_counter,
+        "remarks_text_persisted": False,
+        "footnote_text_persisted": False,
+    }
+
+
+def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) -> dict[str, Any]:
+    bulk_rows = candidate["bulk_rows"]
+    xml_rows = primary["p_a_rows"]
+    bulk_fingerprints = Counter(tuple(row["fingerprint"]) for row in bulk_rows)
+    xml_fingerprints = Counter(tuple(row["fingerprint"]) for row in xml_rows)
+    bulk_refs: Counter[tuple[tuple[str, ...], str, str]] = candidate["bulk_ref_counter"]
+    xml_refs: Counter[tuple[tuple[str, ...], str, str]] = primary["bulk_field_reference_counter"]
+    xml_bucket = bucket_from_flags(bool(xml_refs), primary["all_flags"])
+    bulk_after = candidate["bulk_after_filing_rows"]
+    xml_after = sum(
+        1 for row in xml_rows
+        if row["transaction_date"] and candidate["filing_date"]
+        and row["transaction_date"] > candidate["filing_date"]
+    )
+    exact_rows = bulk_fingerprints == xml_fingerprints
+    return {
+        "primary_xml_p_a_rows": len(xml_rows),
+        "bulk_xml_row_count_match": len(bulk_rows) == len(xml_rows),
+        "bulk_xml_row_fingerprint_multiset_match": exact_rows,
+        "bulk_xml_footnote_reference_multiset_match": bulk_refs == xml_refs,
+        "primary_xml_bucket": xml_bucket,
+        "bulk_bucket": candidate["bulk_bucket"],
+        "bucket_changed_on_primary_xml": xml_bucket != candidate["bulk_bucket"],
+        "primary_xml_open_market_transaction_field_mention": bool(primary["transaction_field_flags"].get("open_market_mention")),
+        "primary_xml_open_market_context_field_mention": bool(primary["context_field_flags"].get("open_market_mention")),
+        "primary_xml_private_transaction_field_mention": bool(primary["transaction_field_flags"].get("private_purchase_or_placement_mention")),
+        "primary_xml_private_context_field_mention": bool(primary["context_field_flags"].get("private_purchase_or_placement_mention")),
+        "primary_xml_remarks_open_market_mention": bool(primary["remarks_flags"].get("open_market_mention")),
+        "primary_xml_remarks_private_mention": bool(primary["remarks_flags"].get("private_purchase_or_placement_mention")),
+        "bulk_after_filing_rows": bulk_after,
+        "primary_xml_after_filing_rows": xml_after,
+        "after_filing_anomaly_confirmed_in_primary_xml": (
+            bulk_after > 0 and bulk_after == xml_after and exact_rows
+        ),
+        "issuer_cik_match": primary["issuer_cik"] == candidate["issuer_cik"],
+        "issuer_symbol_match": (
+            primary["issuer_symbol"] == candidate["issuer_symbol"]
+            if primary["issuer_symbol"] and candidate["issuer_symbol"] else None
+        ),
+        "reporting_owner_count_match": primary["owner_count"] == candidate["owner_count"],
+        "aff10b5one_primary": primary["aff10b5one"],
+        "aff10b5one_bulk": candidate["aff10b5one"],
+        "unique_footnote_text_hashes": len(primary["unique_footnote_text_hashes"]),
+        "unmapped_xml_footnote_reference_count": sum(
+            count for (_fingerprint, field, _id), count in xml_refs.items()
+            if field == "UNMAPPED_XML_FIELD"
+        ),
+    }
+
+
+def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, Any]:
+    accession = candidate["accession"]
+    retrieved_at = now_utc()
+    try:
+        submission, fetch_meta = fetch_complete_submission(accession, user_agent)
+        text = submission.decode("latin-1", "replace")
+        header = p715.parse_acceptance_header(text, accession, candidate["filing_date"])
+        xml = p496_extract_ownership_xml(submission)
+        if xml is None:
+            raise ValueError("ownership_xml_not_found_in_complete_submission")
+        primary = parse_ownership_xml(xml)
+        comparison = compare_primary_to_bulk(candidate, primary)
+        return {
+            "accession": accession,
+            "quarter": candidate["quarter"],
+            "sample_reasons": candidate["sample_reasons"],
+            "bulk_bucket": candidate["bulk_bucket"],
+            "bulk_pa_rows": candidate["bulk_pa_rows"],
+            "bulk_owner_count": candidate["owner_count"],
+            "bulk_after_filing_rows": candidate["bulk_after_filing_rows"],
+            "bulk_unresolved_or_ambiguous_footnote_refs": candidate["bulk_unresolved_or_ambiguous_footnote_refs"],
+            "filing_date": candidate["filing_date"],
+            "issuer_cik": candidate["issuer_cik"],
+            "issuer_symbol": candidate["issuer_symbol"],
+            "primary_submission_url": fetch_meta["url"],
+            "retrieved_at_utc": retrieved_at,
+            "primary_submission_sha256": fetch_meta["sha256"],
+            "primary_xml_sha256": hashlib.sha256(xml).hexdigest(),
+            "primary_submission_bytes": fetch_meta["bytes"],
+            "http_status": fetch_meta["http_status"],
+            "response_date_header": fetch_meta["date_header"],
+            "header_status": header.get("status"),
+            "acceptance_datetime_utc": header.get("acceptance_datetime_utc"),
+            "acceptance_is_exact_first_public_receipt": False,
+            "comparison": comparison,
+            "xml_parse_status": "PASS",
+            "raw_submission_persisted": False,
+            "raw_xml_persisted": False,
+            "raw_footnote_or_remarks_text_persisted": False,
+            "reporting_owner_names_persisted": False,
+        }
+    except Exception as exc:
+        return {
+            "accession": accession,
+            "quarter": candidate["quarter"],
+            "sample_reasons": candidate["sample_reasons"],
+            "bulk_bucket": candidate["bulk_bucket"],
+            "bulk_pa_rows": candidate["bulk_pa_rows"],
+            "filing_date": candidate["filing_date"],
+            "issuer_cik": candidate["issuer_cik"],
+            "issuer_symbol": candidate["issuer_symbol"],
+            "retrieved_at_utc": retrieved_at,
+            "retrieval_or_parse_status": "FAILED",
+            "error": f"{type(exc).__name__}:{str(exc)[:180]}",
+            "raw_submission_persisted": False,
+            "raw_xml_persisted": False,
+            "raw_footnote_or_remarks_text_persisted": False,
+            "reporting_owner_names_persisted": False,
+        }
+
+
+def p496_extract_ownership_xml(submission: bytes) -> bytes | None:
+    from research.phase496_form4_accession_payload_semantics_audit import extract_ownership_xml
+    return extract_ownership_xml(submission)
+
+
+def summarize_result(
+    listing_meta: dict[str, Any],
+    quarter_results: list[dict[str, Any]],
+    sample: list[dict[str, Any]],
+    primary_results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    retrieved = [x for x in primary_results if x.get("xml_parse_status") == "PASS"]
+    comparisons = [x["comparison"] for x in retrieved]
+    summary = {
+        "selected_accessions": len(sample),
+        "primary_retrieval_and_xml_parse_pass": len(retrieved),
+        "primary_retrieval_or_parse_failures": len(primary_results) - len(retrieved),
+        "header_pass": sum(x.get("header_status") == "PASS" for x in retrieved),
+        "bulk_xml_exact_row_multiset_match": sum(x.get("comparison", {}).get("bulk_xml_row_fingerprint_multiset_match") is True for x in retrieved),
+        "bulk_xml_exact_footnote_reference_match": sum(x.get("comparison", {}).get("bulk_xml_footnote_reference_multiset_match") is True for x in retrieved),
+        "issuer_cik_match": sum(x.get("comparison", {}).get("issuer_cik_match") is True for x in retrieved),
+        "owner_count_match": sum(x.get("comparison", {}).get("reporting_owner_count_match") is True for x in retrieved),
+        "bucket_changed_on_primary_xml": sum(x.get("comparison", {}).get("bucket_changed_on_primary_xml") is True for x in retrieved),
+        "after_filing_anomaly_sampled": sum("AFTER_FILING_DATE" in x.get("sample_reasons", []) for x in sample),
+        "after_filing_anomaly_confirmed": sum(x.get("comparison", {}).get("after_filing_anomaly_confirmed_in_primary_xml") is True for x in retrieved),
+        "open_market_transaction_field_mentions": sum(x.get("comparison", {}).get("primary_xml_open_market_transaction_field_mention") is True for x in retrieved),
+        "open_market_context_field_mentions": sum(x.get("comparison", {}).get("primary_xml_open_market_context_field_mention") is True for x in retrieved),
+        "private_transaction_field_mentions": sum(x.get("comparison", {}).get("primary_xml_private_transaction_field_mention") is True for x in retrieved),
+        "private_context_field_mentions": sum(x.get("comparison", {}).get("primary_xml_private_context_field_mention") is True for x in retrieved),
+        "remarks_open_market_mentions": sum(x.get("comparison", {}).get("primary_xml_remarks_open_market_mention") is True for x in retrieved),
+        "remarks_private_mentions": sum(x.get("comparison", {}).get("primary_xml_remarks_private_mention") is True for x in retrieved),
+        "selected_by_reason": dict(sorted(Counter(
+            reason for item in sample for reason in item["sample_reasons"]
+        ).items())),
+        "retrieved_by_quarter": dict(sorted(Counter(x["quarter"] for x in retrieved).items())),
+    }
+    all_hashes_match = all(x["archive_sha256_matches_phase714"] for x in quarter_results)
+    no_archive_failures = all(x["download_status"] == "PASS" for x in quarter_results)
+    full_primary = len(retrieved) == len(sample) and summary["header_pass"] == len(sample)
+    exact_primary = (
+        summary["bulk_xml_exact_row_multiset_match"] == len(sample)
+        and summary["bulk_xml_exact_footnote_reference_match"] == len(sample)
+        and summary["issuer_cik_match"] == len(sample)
+        and summary["owner_count_match"] == len(sample)
+    )
+    status = (
+        "PASS_STRATIFIED_PRIMARY_SOURCE_ADJUDICATION"
+        if all_hashes_match and no_archive_failures and full_primary and exact_primary
+        else "REVIEW_REQUIRED_PRIMARY_SOURCE_OR_RECONCILIATION_GAPS"
+    )
+    return {
+        "phase": PHASE,
+        "title": "SEC Form 4 P/A stratified primary-filing adjudication pilot",
+        "generated_utc": now_utc(),
+        "status": status,
+        "sampling_design": {
+            "quarters": list(SAMPLE_QUARTERS),
+            "max_per_quarter_per_stratum": MAX_PER_QUARTER_STRATUM,
+            "strata": list(STRATA),
+            "max_after_filing_anomalies_per_quarter": MAX_AFTER_FILING_ANOMALIES_PER_QUARTER,
+            "sampling_unit": "unique accession; no transaction-row pseudo-replication",
+            "selection": "deterministic SHA-256 rank within quarter and stratum",
+            "purpose": "primary-source adjudication and parser reconciliation; not a representative rate estimator",
+        },
+        "source": {
+            "listing_snapshot": listing_meta,
+            "quarter_count": len(quarter_results),
+            "archive_bytes": sum(x.get("archive_bytes", 0) for x in quarter_results),
+            "raw_archives_persisted": False,
+            "complete_submission_text_persisted": False,
+            "ownership_xml_persisted": False,
+            "footnote_or_remarks_text_persisted": False,
+        },
+        "summary": summary,
+        "quarters": quarter_results,
+        "sample": primary_results,
+        "controls": {
+            "p_code_treated_as_open_market_proof": False,
+            "footnote_mentions_treated_as_truth_or_polarity": False,
+            "remarks_mentions_treated_as_truth_or_polarity": False,
+            "transaction_date_used_as_public_availability": False,
+            "acceptance_datetime_treated_as_exact_first_public_receipt": False,
+            "multi_owner_transactions_attributed_to_individual_owner": False,
+            "historical_f80_membership_inferred_from_current_symbol": False,
+            "returns_tested": False,
+            "alpha_tested": False,
+            "chronological_oos_tested": False,
+            "bootstrap_loo_tested": False,
+            "holdout_used": False,
+            "signal_promoted": False,
+            "production_changed": False,
+            "f80_baseline_frozen": True,
+            "data_spend_usd": 0,
+        },
+    }
+
+
+def run_live(hash_catalog_path: str) -> dict[str, Any]:
+    from research.phase614_sec_13f_first_seen_capture import configure_sec_user_agent
+    user_agent = configure_sec_user_agent()
+    catalog = json.loads(Path(hash_catalog_path).read_text(encoding="utf-8"))
+    expected_hashes = p717.validate_phase714_hash_catalog(catalog)
+    html, listing_meta = p714.fetch_listing(user_agent)
+    links = p714.parse_archive_links(html, require_full=True)
+    url_map = dict(links)
+    missing = [q for q in SAMPLE_QUARTERS if q not in url_map or q not in expected_hashes]
+    if missing:
+        raise ValueError(f"sample_quarter_missing_from_listing_or_catalog:{missing}")
+    p713.SAMPLE_URLS = url_map
+
+    quarter_results = []
+    candidates_by_quarter: dict[str, dict[str, dict[str, Any]]] = {}
+    for index, quarter in enumerate(SAMPLE_QUARTERS):
+        if index:
+            time.sleep(1.1)
+        url = url_map[quarter]
+        try:
+            payload, meta = p713.download_archive(quarter, url, user_agent)
+            digest = hashlib.sha256(payload).hexdigest()
+            matches = digest == expected_hashes[quarter]
+            candidates = build_accession_candidates(quarter, payload)
+            candidates_by_quarter[quarter] = candidates
+            quarter_results.append({
+                "quarter": quarter, "url": url, "download_status": "PASS",
+                "http_status": meta.get("http_status"), "archive_bytes": len(payload),
+                "archive_sha256": digest, "phase714_sha256": expected_hashes[quarter],
+                "archive_sha256_matches_phase714": matches,
+                "candidate_accessions": len(candidates),
+                "candidate_pa_rows": sum(x["bulk_pa_rows"] for x in candidates.values()),
+                "after_filing_date_accessions": sum(x["bulk_after_filing_rows"] > 0 for x in candidates.values()),
+            })
+            print(f"PHASE718_ARCHIVE_PASS {quarter} candidates={len(candidates)} hash_match={matches}", flush=True)
+        except Exception as exc:
+            quarter_results.append({
+                "quarter": quarter, "url": url, "download_status": "FAILED",
+                "error": f"{type(exc).__name__}:{str(exc)[:180]}",
+                "archive_sha256_matches_phase714": False,
+            })
+            candidates_by_quarter[quarter] = {}
+            print(f"PHASE718_ARCHIVE_FAIL {quarter} {type(exc).__name__}", flush=True)
+
+    sample = select_sample(candidates_by_quarter)
+    primary_results = []
+    for index, candidate in enumerate(sample):
+        if index:
+            time.sleep(0.20)
+        result = adjudicate_sample(candidate, user_agent)
+        primary_results.append(result)
+        print(
+            f"PHASE718_PRIMARY {candidate['quarter']} {candidate['accession']} "
+            f"status={result.get('xml_parse_status', result.get('retrieval_or_parse_status'))}",
+            flush=True,
+        )
+    result = summarize_result(listing_meta, quarter_results, sample, primary_results)
+    validate_result(result)
+    return result
+
+
+def validate_result(result: dict[str, Any]) -> None:
+    if result.get("phase") != PHASE:
+        raise ValueError("wrong_phase")
+    if result.get("source", {}).get("quarter_count") != len(SAMPLE_QUARTERS):
+        raise ValueError("sample_archive_coverage_incomplete")
+    sample = result.get("sample", [])
+    accessions = [x.get("accession") for x in sample]
+    if len(accessions) != len(set(accessions)):
+        raise ValueError("duplicate_sample_accession")
+    forbidden = (
+        "p_code_treated_as_open_market_proof",
+        "footnote_mentions_treated_as_truth_or_polarity",
+        "remarks_mentions_treated_as_truth_or_polarity",
+        "transaction_date_used_as_public_availability",
+        "acceptance_datetime_treated_as_exact_first_public_receipt",
+        "multi_owner_transactions_attributed_to_individual_owner",
+        "historical_f80_membership_inferred_from_current_symbol",
+        "returns_tested", "alpha_tested", "chronological_oos_tested",
+        "bootstrap_loo_tested", "holdout_used", "signal_promoted", "production_changed",
+    )
+    if any(result.get("controls", {}).get(key) for key in forbidden):
+        raise ValueError("research_guardrail_violation")
+    if not result.get("controls", {}).get("f80_baseline_frozen"):
+        raise ValueError("baseline_not_frozen")
+    if result.get("controls", {}).get("data_spend_usd") != 0:
+        raise ValueError("data_spend_guardrail_violation")
+    serialized = json.dumps(result, sort_keys=True).lower()
+    for forbidden_text in ('"footnote_text":', '"remarks_text":', '"reporting_owner_name":'):
+        if forbidden_text in serialized:
+            raise ValueError("raw_or_personal_text_persisted")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--hash-catalog", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    if not args.live:
+        raise SystemExit("primary filing adjudication requires explicit --live")
+    result = run_live(args.hash_catalog)
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "phase": result["phase"], "status": result["status"],
+        "summary": result["summary"],
+    }, sort_keys=True))
+    if result["source"]["quarter_count"] != len(SAMPLE_QUARTERS):
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
