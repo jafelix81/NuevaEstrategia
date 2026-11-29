@@ -37,6 +37,19 @@ def load_manifest(path: str) -> dict[str, Any]:
     return manifest
 
 
+def candidate_with_selected_reasons(
+    candidate: dict[str, Any],
+    selected_item: dict[str, Any],
+    manifest_reasons: list[str],
+) -> dict[str, Any]:
+    selected_reasons = list(selected_item.get("sample_reasons", []))
+    if selected_reasons != manifest_reasons:
+        raise ValueError("phase718_deterministic_sample_reason_drift")
+    enriched = dict(candidate)
+    enriched["sample_reasons"] = selected_reasons
+    return enriched
+
+
 def validate_manifest(manifest: dict[str, Any]) -> None:
     if manifest.get("phase") != PHASE or manifest.get("source_phase") != 718:
         raise ValueError("invalid_phase719_target_manifest")
@@ -221,7 +234,8 @@ def run_live(hash_catalog_path: str, target_manifest_path: str) -> dict[str, Any
         print(f"PHASE719_ARCHIVE_PASS {quarter} hash_match={matches}", flush=True)
 
     selected = p718.select_sample(candidates_by_quarter)
-    selected_accessions = {x["accession"] for x in selected}
+    selected_by_accession = {x["accession"]: x for x in selected}
+    selected_accessions = set(selected_by_accession)
     target_accessions = {x[1] for x in manifest["targets"]}
     if len(selected) != manifest["expected_phase718_sample_size"]:
         raise ValueError(f"phase718_deterministic_sample_size_changed:{len(selected)}")
@@ -234,6 +248,9 @@ def run_live(hash_catalog_path: str, target_manifest_path: str) -> dict[str, Any
         candidate = candidates_by_quarter[quarter].get(accession)
         if candidate is None:
             raise ValueError(f"phase719_target_accession_missing_from_bulk:{accession}")
+        candidate = candidate_with_selected_reasons(
+            candidate, selected_by_accession[accession], reasons
+        )
         if index:
             time.sleep(0.20)
         result = p718.adjudicate_sample(candidate, user_agent)
