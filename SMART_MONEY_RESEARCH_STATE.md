@@ -1,34 +1,32 @@
-# Current research snapshot — Phase 703 (2026-11-29)
+# Current research snapshot — Phase 706 (2026-11-29)
 
-**Latest audit:** [Phase 703 — SEC 13F non-option CUSIP mismatch cluster census](research/PHASE703_SEC13F_NONOPTION_CUSIP_MISMATCH_CLUSTER_CENSUS_2026-11-29.md)  
-**Reproducible summary:** [Phase 703 JSON manifest](research/phase703_sec13f_nonoption_cusip_mismatch_cluster_census_2026-11-29.json)  
-**Addendum:** [Phase 703 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE703.md)  
-**Implementation PR:** [#276 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/276)
+**Latest audit:** [Phase 706 — Pacer 13F CUSIP cross-filer corroboration census](research/PHASE706_PACER_13F_CUSIP_CROSSFILER_CORROBORATION_2026-11-29.md)  
+**Reproducible summary:** [Phase 706 compact JSON manifest](research/phase706_pacer_cusip_crossfiler_corroboration_2026-11-29.json)  
+**Addendum:** [Phase 706 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE706.md)  
+**Implementation PR:** [#279 — pending final merge](https://github.com/jafelix81/NuevaEstrategia/pull/279)
 
 ## Current findings
 
-- Phase 703 scanned 5,710,005 rows in the two official SEC 13F archives (2018 Q1 and 2026 Jun–Aug) using a two-pass streaming census.
-- The 3,970 non-option-like check-digit mismatch rows form 2,601 distinct as-filed CUSIPs and 2,960 distinct issuer/class/PUTCALL cluster keys across the two snapshots.
-- 2018 Q1: 1,270 mismatch rows; 1,228 clusters; 38 repeated clusters; 80 rows in repeated clusters; 13 clusters span multiple accessions.
-- 2026 Jun–Aug: 2,700 mismatch rows; 1,755 clusters; 874 repeated clusters; 1,819 rows in repeated clusters; 867 clusters span multiple accessions.
-- Candidate check-digit values remain diagnostic only. There are 31 2018 clusters with exact issuer/class support and no other issuer labels; 2026 has zero unambiguous exact-support clusters. Many candidates have other issuer labels or no internal support.
-- No CUSIP was corrected; no row was dropped or deduplicated; no security master or F80 membership was created. No signal or backtest is eligible.
+- Phase 706 tested all 1,032 distinct Pacer non-option-like check-digit mismatch CUSIPs / 1,038 issuer-class clusters against other filers in the official 2018 Q1 and 2026 Jun–Aug SEC 13F archives.
+- The 1,032 check-digit-only candidates had zero cross-filer matches in either archive and zero exact issuer/class/report-period matches. The blind check-digit-only crosswalk hypothesis is killed for this Pacer cohort.
+- Original as-filed CUSIPs did recur, but without exact issuer/class matches: 118 unique values / 119 clusters in the 2026 archive and 77 / 78 in 2018. Occurrences were under same-issuer/different-class or different-issuer labels; these are unresolved, not identity confirmations.
+- The scan covered 5,710,005 rows in total, with zero unjoined accession rows and zero missing filer CIK rows. SUBMISSION.CIK is the filer identity; accession prefixes are not used.
+- No source CUSIP was changed, no row was dropped/deduplicated, and no security master or historical F80 membership was created.
 
 ## Mainline and Actions state
 
-- PR #276 squash-merged at `b228accad82b491da4341693c8168a5a0d76689b`.
-- Live archive run [46236991228](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46236991228): 9/9 offline tests; both SEC archive scans and artifact upload succeeded. Artifact [15299877985](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46236991228/artifacts/15299877985), SHA-256 `14776689623a63286d00ce25f1a8b90e84d19d9f7f1e4f5ffc611d8b0714a8f3`.
-- PR validation run [46237277884](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46237277884): 9/9 offline tests; live job correctly skipped.
-- Repository inventory after merge: 8,493 Actions runs; latest 100 = 81 success / 18 failure / 1 cancelled / 0 active / 0 queued; 436 branches; 86 open PRs; 111 workflow files.
-- No duplicate workflow was launched. The most recent natural main capture remains SEC Form 144 run [46219824418](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46219824418); the next scheduled source captures remain unchanged.
+- Push run [46249799008](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249799008): offline 5/5 and bounded live scan passed. Artifact [15305980466](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249799008/artifacts/15305980466), SHA-256 39a979ba4f8124a95a59a920f28b05444ce21ea9b237c317a04ab24937be3f12.
+- PR validation run [46249816393](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249816393): offline 5/5; live job correctly skipped.
+- The 2018 Q1 archive hash is a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff; 2026 Jun–Aug archive hash is 4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054.
+- PR #279 is ready for merge after live and PR validations. F80 production remains untouched.
 
 ## Research disposition
 
-Next: adjudicate a small, preregistered set of repeated multi-accession CUSIP clusters against raw SEC XML and independent SEC issuer/security records; resolve issuer aliases and effective dates before constructing any security master. Keep unresolved collisions quarantined. Then resume the amendment-aware 13F holdings reconstruction and historical F80 membership/availability gates.
+Next: use independent SEC N-PORT, 13D/G and issuer filings to test whether any as-filed values can be mapped to a unique security and class on an effective-dated basis. Keep all ambiguous identifiers quarantined. Do not substitute check-digit-only candidates or current ticker mappings.
 
-Other source gates remain unchanged: FINRA rights hold; SEC 13D/G 44-header live sample still requires manual dispatch; CFTC sample is insufficient for predictive validation; no historical options vendor approved or purchased.
+FINRA rights hold remains; SEC 13D/G live sample still requires manual dispatch; CFTC sample remains insufficient for predictive validation; no historical options vendor approved or purchased.
 
-`F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameter, universe, exposure, cost, capital or holding-period change. No signal promoted, no incremental alpha demonstrated, no new OOS/bootstrap/LOO result, and holdout untouched. Data spend USD 0.
+F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen. No signal promoted, no incremental alpha demonstrated, no new OOS/bootstrap/LOO result, and holdout untouched. Data spend USD 0.
 
 ---
 
@@ -2542,3 +2540,20 @@ Phase 705 resolved the Phase 704 raw-source gate. Both Pacer primary information
 See [Phase 705 report](research/PHASE705_PACER_13F_PRIMARY_XML_CROSSCHECK_2026-11-29.md), [manifest](research/phase705_pacer_13f_primary_xml_crosscheck_2026-11-29.json), and [Phase 704 concentration report](research/PHASE704_SEC13F_FILER_CIK_MISMATCH_CONCENTRATION_2026-11-29.md).
 
 Next: extract the 1,032 Pacer mismatch CUSIPs and compare them with independent SEC 13F/N-PORT/13D/G records and a dated security master. Do not apply check-digit-only candidates without independent issuer/class evidence. No CUSIP corrections, no security master, no historical F80 membership, no PIT availability, no trading signal, no alpha, no return/OOS, no bootstrap/LOO and no holdout use. Data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+---
+
+# Smart Money Research State Addendum — 2026-11-29 (Phase 706)
+
+## Phase 706 — Pacer 13F cross-filer CUSIP corroboration
+
+- The live scan tested all 1,032 distinct Pacer non-option-like check-digit mismatch CUSIPs / 1,038 issuer-class clusters across the 2018 Q1 and 2026 Jun–Aug SEC 13F archives.
+- Target cohort: 868 rows in Q1 RESTATEMENT accession 0000894189-26-017939 and 970 rows in Q2 original accession 0000894189-26-022265; total 1,838.
+- None of the 1,032 check-digit-only candidates appeared in other filers' non-option-like rows in either archive. Exact issuer/class/report-period candidate support: zero.
+- Original as-filed values did recur: 118 unique CUSIPs / 119 clusters in 2026 and 77 / 78 in 2018. However, exact issuer/class support was zero. The occurrences were under same-issuer/different-class labels or different issuer labels.
+- Decision: kill the blind check-digit-only repair/crosswalk hypothesis for this Pacer cohort. Preserve original values unchanged and quarantine identity. This is a negative data-quality result, not evidence that the entire 13F source or institutional-ownership hypothesis is invalid.
+- Run 46249799008 passed offline 5/5 and live scan; artifact 15305980466 (SHA-256 39a979ba4f8124a95a59a920f28b05444ce21ea9b237c317a04ab24937be3f12). PR validation run 46249816393 passed offline 5/5 with live job skipped.
+- Next: independent SEC N-PORT / 13D/G / issuer evidence, then effective-dated security identity and historical F80 membership. No current-ticker lookback or fuzzy alias mapping.
+
+No CUSIP correction, security master, historical F80 membership, PIT availability, signal, return/OOS, bootstrap/LOO or holdout result. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.

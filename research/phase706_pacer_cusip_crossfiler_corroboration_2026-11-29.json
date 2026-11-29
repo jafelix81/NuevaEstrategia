@@ -1,0 +1,74 @@
+{
+  "phase": 706,
+  "generated_utc": "2026-11-29T09:56:31Z",
+  "status": "PASS_BOUNDED_CROSS_FILER_CENSUS",
+  "workflow_run_id": 46249799008,
+  "pr_validation_run_id": 46249816393,
+  "pull_request": 279,
+  "artifact_id": 15305980466,
+  "artifact_sha256": "39a979ba4f8124a95a59a920f28b05444ce21ea9b237c317a04ab24937be3f12",
+  "data_spend_usd": 0,
+  "pacer_target": {
+    "filer_cik": "0001616667",
+    "q1_restatement_accession": "0000894189-26-017939",
+    "q1_rows": 868,
+    "q2_original_accession": "0000894189-26-022265",
+    "q2_rows": 970,
+    "total_mismatch_rows": 1838,
+    "distinct_as_filed_cusips": 1032,
+    "distinct_issuer_class_clusters": 1038,
+    "clusters_in_both_periods": 800,
+    "clusters_in_one_period": 238
+  },
+  "sources": {
+    "2018_q1": {
+      "url": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
+      "bytes": 45338425,
+      "sha256": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+      "infotable_rows_scanned": 1879731,
+      "unjoined_rows": 0,
+      "missing_filer_cik_rows": 0,
+      "candidate_cusips_with_any_match": 0,
+      "as_filed_cusips_with_any_match": 77,
+      "as_filed_clusters_with_any_match": 78,
+      "as_filed_match_rows": 79,
+      "same_issuer_different_class_cusips": 43,
+      "different_issuer_label_cusips": 34,
+      "exact_issuer_class_matches": 0
+    },
+    "2026_jun_jul_aug": {
+      "url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "bytes": 100719015,
+      "sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054",
+      "infotable_rows_scanned": 3830274,
+      "unjoined_rows": 0,
+      "missing_filer_cik_rows": 0,
+      "candidate_cusips_with_any_match": 0,
+      "as_filed_cusips_with_any_match": 118,
+      "as_filed_clusters_with_any_match": 119,
+      "as_filed_match_rows": 119,
+      "same_issuer_different_class_cusips": 72,
+      "different_issuer_label_cusips": 46,
+      "exact_issuer_class_matches": 0
+    }
+  },
+  "candidate_disposition": {
+    "unique_candidates_tested": 1032,
+    "candidate_matches_in_2018": 0,
+    "candidate_matches_in_2026": 0,
+    "exact_issuer_class_report_period_matches": 0,
+    "decision": "KILL_CHECK_DIGIT_ONLY_CROSSWALK_FOR_PACER_COHORT"
+  },
+  "controls": {
+    "source_cusips_modified": false,
+    "candidate_cusips_applied": false,
+    "rows_dropped": false,
+    "rows_deduplicated": false,
+    "historical_security_master_created": false,
+    "historical_f80_membership_verified": false,
+    "pit_availability_certified": false,
+    "trading_signal_eligible": false,
+    "holdout_used": false,
+    "f80_baseline_frozen": true
+  }
+}
