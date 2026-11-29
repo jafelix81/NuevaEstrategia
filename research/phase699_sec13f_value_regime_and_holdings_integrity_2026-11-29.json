@@ -212,5 +212,32 @@
     "signal_eligible": false,
     "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
     "baseline_frozen": true
+  },
+  "integration": {
+    "pr_number": 272,
+    "pr_url": "https://github.com/jafelix81/NuevaEstrategia/pull/272",
+    "merged": true,
+    "merge_method": "squash",
+    "merge_commit_sha": "f4798106d34f9bc4695c29c6821604638f4b355a",
+    "pr_head_checks": [
+      {
+        "run_id": 46230422067,
+        "workflow": "Phase 699 offline regression",
+        "conclusion": "success",
+        "tests": "15/15",
+        "live_job": "skipped"
+      },
+      {
+        "run_id": 46230422039,
+        "workflow": "Phase 460 Form 4 regression",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 46230422092,
+        "workflow": "Phase 461 Form 4 regression",
+        "conclusion": "success"
+      }
+    ],
+    "main_head_at_merge": "f4798106d34f9bc4695c29c6821604638f4b355a"
   }
 }

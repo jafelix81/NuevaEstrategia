@@ -120,3 +120,9 @@ Other Smart Money lines remain unchanged: FINRA rights hold remains; SEC 13D/G's
 - Data spend: USD 0.
 - New signals promoted: 0. Incremental alpha: none. New OOS/bootstrap/LOO: 0. Holdout: untouched.
 - F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen. No parameter, universe, exposure, cost, capital or holding-period change.
+
+## 8. Mainline integration
+
+PR [#272](https://github.com/jafelix81/NuevaEstrategia/pull/272) was squash-merged after all checks passed. Merge commit: f4798106d34f9bc4695c29c6821604638f4b355a. The PR-head validation ran Phase 699 offline regression (15/15), Phase 460 (success) and Phase 461 (success); the bounded live SEC audit remained skipped on the PR event and had already succeeded in run 46230057469. This integration changes research code, tests, workflow and documentation only; it does not alter strategy production code.
+
+Post-merge inventory: 8,462 Actions runs; latest 100 = 81 success / 15 failure / 4 cancelled / 0 active; 86 open PRs. Main HEAD at merge: f4798106d34f9bc4695c29c6821604638f4b355a.

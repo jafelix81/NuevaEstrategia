@@ -29,3 +29,5 @@ The SEC states that EDGAR acceptance confirms receipt, not substantive correctne
 
 ### Controls
 Final run 46230057469 passed 15/15 offline tests and the bounded live audit. Artifact 15297374281 is linked from the Phase 699 report. Data spend USD 0. No signals, alpha, OOS, bootstrap, LOO or holdout results. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+PR #272 was squash-merged after Phase 699 15/15 offline tests and Phase 460/461 regressions passed. Merge commit: f4798106d34f9bc4695c29c6821604638f4b355a. The live audit remains the successful run 46230057469; PR validation skipped live downloads.
