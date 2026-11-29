@@ -133,5 +133,32 @@
     "holdout_used": false,
     "signal_eligible": false,
     "baseline_frozen": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  },
+  "integration": {
+    "pull_request": 271,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/pull/271",
+    "merged": true,
+    "merge_method": "squash",
+    "merge_commit_sha": "9be0a07fd9ccf970fc6970d190bdfceea656a214",
+    "changed_files": 9,
+    "commits": 15,
+    "pr_workflows_passed": [
+      "Phase 696",
+      "Phase 698 offline",
+      "Phase 460",
+      "Phase 461"
+    ]
+  },
+  "final_repo_inventory": {
+    "actions_total": 8454,
+    "latest_100": {
+      "success": 84,
+      "failure": 12,
+      "cancelled": 4,
+      "active": 0
+    },
+    "branches": 431,
+    "open_prs": 85,
+    "main_head": "9be0a07fd9ccf970fc6970d190bdfceea656a214"
   }
 }
