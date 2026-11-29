@@ -13,3 +13,8 @@
 - No CUSIP corrections, signal, alpha, return/OOS, bootstrap/LOO or holdout result. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 
 Full report: `research/PHASE704_SEC13F_FILER_CIK_MISMATCH_CONCENTRATION_2026-11-29.md`. Reproducible manifest: `research/phase704_sec13f_filer_cik_mismatch_concentration_2026-11-29.json`.
+
+
+### Phase 705 closure
+
+Phase 705 [run 46243222598](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46243222598) verified both Pacer raw information-table XMLs against the quarterly archive with exact identity and full-row multiset matches. The Q1 amendment type is RESTATEMENT. The 868 Q1 and 970 Q2 non-option-like mismatch rows are present in the primary filings; the bulk parser did not introduce them. See the [Phase 705 report](PHASE705_PACER_13F_PRIMARY_XML_CROSSCHECK_2026-11-29.md). Root cause and alternative identifiers remain unresolved; no CUSIP repair is authorized.
