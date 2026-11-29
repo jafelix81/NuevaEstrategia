@@ -100,7 +100,7 @@ class Phase700CusipTests(unittest.TestCase):
         self.assertEqual(info["private_or_special_issue_code_check_digit_mismatch_rows"], 1)
         self.assertEqual(info["non_option_like_check_digit_mismatch_rows"], 1)
         self.assertEqual(result["by_instrument_bucket"]["OPTION_MARKED_EXPLICIT"]["CHECK_DIGIT_MISMATCH"], 2)
-        self.assertEqual(result["by_instrument_bucket"]["PRIVATE_OR_SPECIAL_ISSUE_CODE"]["CHECK_DIGIT_MISMATCH"], 1)
+        self.assertEqual(result["by_instrument_bucket"]["ISSUE_CODE_9X_UNCLASSIFIED"]["CHECK_DIGIT_MISMATCH"], 1)
         self.assertEqual(info["status_counts"]["MISSING"], 1)
         self.assertEqual(info["status_counts"]["INVALID_CUSIP_ALPHABET"], 1)
         self.assertEqual(info["filings_with_one_or_more_check_digit_mismatches"], 1)
