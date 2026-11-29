@@ -137,7 +137,7 @@ def _scan_table(
     duplicates = missing_keys = orphans = rows = 0
     with archive.open(member, "r") as raw:
         with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
-            reader = csv.DictReader(text, delimiter="\\t")
+            reader = csv.DictReader(text, delimiter="\t")
             columns = [norm(x).upper() for x in (reader.fieldnames or [])]
             missing_columns = sorted(REQUIRED_FIELDS[table] - set(columns))
             for raw_row in reader:
@@ -506,7 +506,8 @@ def run_live(universe_path: str) -> dict[str, Any]:
             "original_form4_table1_p_a_accessions": total_accessions,
             "static_f80_exact_symbol_candidate_rows": total_f80_rows,
             "static_f80_exact_symbol_candidate_row_share_pct": round(100 * total_f80_rows / total_rows, 4) if total_rows else None,
-            "all_six_archives_schema_and_key_integrity_pass": all_pass,
+            "all_six_archives_core_cohort_integrity_pass": all_pass,
+            "auxiliary_warning_quarter_count": sum(bool(x["integrity"]["warnings"]) for x in quarter_results),
         },
         "quarters": quarter_results,
         "controls": {
