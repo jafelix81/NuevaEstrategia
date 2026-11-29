@@ -147,7 +147,8 @@
       "Phase 698 offline",
       "Phase 460",
       "Phase 461"
-    ]
+    ],
+    "documentation_followups_on_main": true
   },
   "final_repo_inventory": {
     "actions_total": 8454,
@@ -158,7 +159,6 @@
       "active": 0
     },
     "branches": 431,
-    "open_prs": 85,
-    "main_head": "9be0a07fd9ccf970fc6970d190bdfceea656a214"
+    "open_prs": 85
   }
 }
