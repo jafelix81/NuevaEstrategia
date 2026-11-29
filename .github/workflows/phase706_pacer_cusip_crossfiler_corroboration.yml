@@ -1,0 +1,55 @@
+name: Phase 706 - Pacer 13F CUSIP cross-filer corroboration
+
+on:
+  push:
+    branches: [phase706-pacer-cusip-crossfiler-corroboration]
+    paths:
+      - "research/phase706_pacer_cusip_crossfiler_corroboration.py"
+      - "research/test_phase706_pacer_cusip_crossfiler_corroboration.py"
+      - ".github/workflows/phase706_pacer_cusip_crossfiler_corroboration.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase706_pacer_cusip_crossfiler_corroboration.py"
+      - "research/test_phase706_pacer_cusip_crossfiler_corroboration.py"
+      - ".github/workflows/phase706_pacer_cusip_crossfiler_corroboration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 706 tests
+        run: |
+          python -m py_compile research/phase706_pacer_cusip_crossfiler_corroboration.py research/test_phase706_pacer_cusip_crossfiler_corroboration.py
+          python -m unittest -v research.test_phase706_pacer_cusip_crossfiler_corroboration
+
+  bounded-live-cross-filer-census:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan Pacer check-digit candidates against other SEC 13F filers
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase706_pacer_cusip_crossfiler_corroboration.py --output phase706_output/summary.json
+      - name: Upload Phase 706 cross-filer census
+        if: always() && hashFiles('phase706_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase706-pacer-cusip-crossfiler-corroboration
+          path: phase706_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
