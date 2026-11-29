@@ -17,6 +17,13 @@ class Phase720Tests(unittest.TestCase):
         self.assertEqual(len(manifest["targets"]), 18)
         self.assertEqual(len({x[1] for x in manifest["targets"]}), 18)
 
+    def test_reconstruction_includes_target_free_phase718_quarters(self):
+        manifest = {"targets": [["2006Q1", "0000000001-06-000001"], ["2024Q1", "0000000002-24-000002"]]}
+        quarters = p.sample_reconstruction_quarters(manifest)
+        self.assertEqual(len(quarters), 12)
+        self.assertIn("2012Q1", quarters)
+        self.assertTrue({x[0] for x in manifest["targets"]}.issubset(set(quarters)))
+
     def test_manifest_rejects_duplicate_or_invalid_quarter(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         manifest["targets"][-1] = list(manifest["targets"][0])
