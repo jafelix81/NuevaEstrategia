@@ -36,6 +36,11 @@ def load_manifest(path: str) -> dict[str, Any]:
     return manifest
 
 
+def sample_reconstruction_quarters(manifest: dict[str, Any]) -> list[str]:
+    """All Phase 718 sample quarters are required, even if a residual target is absent."""
+    return list(p718.SAMPLE_QUARTERS)
+
+
 def validate_manifest(manifest: dict[str, Any]) -> None:
     if manifest.get("phase") != PHASE or manifest.get("source_phase") != 719:
         raise ValueError("invalid_phase720_target_manifest")
@@ -166,7 +171,7 @@ def run_live(hash_catalog_path: str, target_manifest_path: str) -> dict[str, Any
     candidates_by_quarter: dict[str, dict[str, dict[str, Any]]] = {}
     # Reconstruct the full 170-accession Phase 718 sample, not just target quarters.
     # A target-free quarter can still contribute selected rows to that deterministic sample.
-    required_quarters = list(p718.SAMPLE_QUARTERS)
+    required_quarters = sample_reconstruction_quarters(manifest)
     for index, quarter in enumerate(required_quarters):
         if index:
             time.sleep(1.1)
