@@ -19,6 +19,11 @@ This is a deterministic calendar mapping, not a first-public-receipt certificati
 
 ## Evidence
 
+- Corrected live run [46271852921](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921), artifact [15314362581](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921/artifacts/15314362581); artifact ZIP SHA-256 `49c80679da7653eb1b5e6251d856b3db4b9c14291c5c3884aac01dc503fe018f`, JSON SHA-256 `b436feea01c9e7061ca21911ce5545c4d9cdfb00932cf2ddc3737035e4dffe03`.
+- PR #285 merged at 2026-11-29 14:17:38 UTC, merge commit `2d81940e7a35453858cdad1d8f159a1b3233a242`; PR offline validation [46271971687](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971687) passed, as did Phase 460/461 regression runs [46271971525](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971525) and [46271971546](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971546).
+
+## Evidence
+
 - [Phase 715 source run](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076)
 - [Phase 715 source artifact](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076/artifacts/15312882281)
 - [Phase 716 implementation](phase716_form4_xnys_availability_clock.py)
