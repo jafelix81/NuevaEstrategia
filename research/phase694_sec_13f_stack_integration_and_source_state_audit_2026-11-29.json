@@ -1,0 +1,166 @@
+{
+  "phase": 694,
+  "audit_cutoff_utc": "2026-11-29T00:21:17Z",
+  "main_head": "bd0b7219a7009a35b7d6ff4cd192a76f31c0d70f",
+  "actions": {
+    "total_runs": 8435,
+    "latest_100": {
+      "success": 84,
+      "failure": 12,
+      "cancelled": 4,
+      "active_or_queued": 0
+    },
+    "branches": 427,
+    "open_prs": 86
+  },
+  "latest_form144": {
+    "run_id": 46193932626,
+    "conclusion": "success",
+    "jobs": {
+      "offline_regression": "success",
+      "live_capture": "success"
+    },
+    "feed_observations_added": 52,
+    "new_accessions": 0,
+    "event_accessions": 1104,
+    "structured_accessions": 996,
+    "detail_rows": 6473,
+    "detail_pending": 108,
+    "public_availability_certified": 0,
+    "signal_eligible": 0,
+    "proposed_sale_matches": 18,
+    "form4_accessions": 16,
+    "sale_rows": 96,
+    "sale_groups": 49,
+    "split_sale_groups": 16,
+    "ambiguous_groups_quarantined": 3,
+    "missing_owner_accessions": 7,
+    "multi_owner_accessions_quarantined": 9,
+    "missing_acceptance_clocks": 2,
+    "artifacts": [
+      {
+        "id": 15283215263,
+        "name": "phase403-sec-form144-first-seen",
+        "bytes": 11485,
+        "sha256": "ee678ba5d5f6cb03474ce0ca0e1547fb92a777def1ec6e7b1bb05ca1a0eef274"
+      },
+      {
+        "id": 15282966284,
+        "name": "phase665-form144-accession-pit-join",
+        "bytes": 1294,
+        "sha256": "658d5599f9e7d50a5b70550350cf7d0dffed7c6c88a32166be7a10dc2d7d8a67"
+      },
+      {
+        "id": 15282821787,
+        "name": "phase687-form144-form4-offline-crosswalk",
+        "bytes": 3657,
+        "sha256": "7a6e3084500ca193bacbc250e01b2be18002137ba7d7973401d912c9a6a4643c"
+      },
+      {
+        "id": 15282836793,
+        "name": "phase560-form144-10b5-current-refresh",
+        "bytes": 1551,
+        "sha256": "5792e4c9e99328871dbe2796dc84f5ec5f3849906262aea88722bfe795769e3f"
+      },
+      {
+        "id": 15282469698,
+        "name": "phase565-form144-10b5-post-capture",
+        "bytes": 1596,
+        "sha256": "07fe545ba13b153671c5b06da06ee2362043efe4c649c38e420cc46e00e21f08"
+      }
+    ]
+  },
+  "latest_form4": {
+    "run_id": 46099559273,
+    "conclusion": "success",
+    "new_form4_events": 156,
+    "new_form4a_events": 0,
+    "detail_rows_added": 32,
+    "owner_rows_added": 12,
+    "header_rows": 170,
+    "transaction_rows": 347,
+    "code_p_acquired_non_derivative_rows": 93,
+    "signal_eligible": 0,
+    "artifact": {
+      "id": 15244348107,
+      "bytes": 6065,
+      "sha256": "02ce6c7b2585954d0f79aac209d939266ed2976a417ebdc63d8eac4b88230605"
+    }
+  },
+  "cftc": {
+    "run_id": 46105422375,
+    "conclusion": "success",
+    "rows": 3043,
+    "new_reports_or_revisions": 0,
+    "prospective_russell_observations": 2,
+    "signal_eligible": 0
+  },
+  "finra": {
+    "last_known_run_id": 46105917821,
+    "conclusion": "success",
+    "predates_rights_hold": true,
+    "post_hold_capture": false
+  },
+  "sec13f": {
+    "run_id": 46084129349,
+    "conclusion": "success",
+    "new_metadata_observations": 4,
+    "raw_transaction_rows_persisted": false,
+    "research_observation_count": 0,
+    "signal_eligible_count": 0,
+    "artifact": {
+      "id": 15237828087,
+      "bytes": 864,
+      "sha256": "186048628561bbf04e72a092ca2e9ba8e5d23d40c6c02e1c6623a27175f462f0"
+    }
+  },
+  "phase13f_stack": {
+    "pr230": {
+      "base": "phase612-xnys-session-knowledge-clock-audit",
+      "head": "phase613-sec-13f-legal-dissemination-floor",
+      "draft": true,
+      "commits": 11
+    },
+    "pr262": {
+      "base": "phase613-sec-13f-legal-dissemination-floor",
+      "head": "phase675-13f-latest-report-period-selector",
+      "draft": true,
+      "commits": 8
+    },
+    "phase613_vs_main": {
+      "ahead": 137,
+      "behind": 789
+    },
+    "phase675_vs_main": {
+      "ahead": 145,
+      "behind": 789
+    },
+    "phase48_state_machine_on_main": false,
+    "phase675_tests": {
+      "passed": 22,
+      "failed": 0,
+      "synthetic_only": true,
+      "holdings_xml_downloaded": 0
+    },
+    "decision": "do_not_merge_or_cherry_pick_until_dependency_chain_reviewed_and_rebased"
+  },
+  "phase616": {
+    "workflow_on_main": true,
+    "dispatch_required": true,
+    "run_live_sample": true,
+    "sample_size": 44,
+    "live_sample_completed": false,
+    "dispatch_capability_available": false
+  },
+  "research": {
+    "signals_promoted": 0,
+    "incremental_alpha_demonstrated": false,
+    "new_oos": false,
+    "new_bootstrap": false,
+    "new_loo": false,
+    "holdout_used": false,
+    "paid_data_spend_usd": 0,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "baseline_frozen": true
+  }
+}
