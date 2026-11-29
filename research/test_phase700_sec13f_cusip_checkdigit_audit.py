@@ -20,7 +20,7 @@ def write_tsv(archive, name, header, rows):
     archive.writestr(name, buffer.getvalue())
 
 
-def write_fixture(path):
+def write_fixture(path, include_unjoined=False):
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         write_tsv(
             archive,
@@ -31,18 +31,21 @@ def write_fixture(path):
                 ["POST", "13F-HR", "27-NOV-2026", "30-SEP-2026"],
             ],
         )
+        info_rows = [
+            ["PRE", "1", "037833100", "COM", "", "SH"],
+            ["PRE", "2", "594918104", "COM", "", "SH"],
+            ["POST", "1", "023135106", "COM", "", "SH"],
+            ["POST", "2", "037833101", "COM", "", "SH"],
+            ["POST", "3", "", "COM", "", "SH"],
+            ["POST", "4", "12345678?", "COM", "", "SH"],
+        ]
+        if include_unjoined:
+            info_rows.append(["UNKNOWN", "1", "037833100", "COM", "", "SH"])
         write_tsv(
             archive,
             "INFOTABLE.tsv",
             ["ACCESSION_NUMBER", "INFOTABLE_SK", "CUSIP", "TITLEOFCLASS", "PUTCALL", "SSHPRNAMTTYPE"],
-            [
-                ["PRE", "1", "037833100", "COM", "", "SH"],
-                ["PRE", "2", "594918104", "COM", "", "SH"],
-                ["POST", "1", "023135106", "COM", "", "SH"],
-                ["POST", "2", "037833101", "COM", "", "SH"],
-                ["POST", "3", "", "COM", "", "SH"],
-                ["POST", "4", "12345678?", "COM", "", "SH"],
-            ],
+            info_rows,
         )
 
 
@@ -102,17 +105,9 @@ class Phase700CusipTests(unittest.TestCase):
     def test_unjoined_rows_are_reported_and_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "fixture.zip"
-            write_fixture(path)
-            with zipfile.ZipFile(path, "a", compression=zipfile.ZIP_DEFLATED) as archive:
-                buffer = StringIO()
-                writer = csv.writer(buffer, delimiter="\t", lineterminator="\n")
-                writer.writerow(["ACCESSION_NUMBER", "INFOTABLE_SK", "CUSIP", "TITLEOFCLASS", "PUTCALL", "SSHPRNAMTTYPE"])
-                writer.writerow(["UNKNOWN", "1", "037833100", "COM", "", "SH"])
-                archive.writestr("EXTRA.tsv", buffer.getvalue())
-            # The fixture is intentionally left unchanged: this test verifies that
-            # the standard audit does not silently infer an accession for known rows.
+            write_fixture(path, include_unjoined=True)
             result = audit_dataset_zip(path, label="fixture", source_url="offline://fixture")
-        self.assertEqual(result["infotable"]["unjoined_accession_rows"], 0)
+        self.assertEqual(result["infotable"]["unjoined_accession_rows"], 1)
         self.assertEqual(result["status"], "REVIEW_CHECK_DIGIT_EXCEPTIONS")
 
 
