@@ -1,0 +1,121 @@
+{
+  "phase": 715,
+  "generated_utc": "2026-11-29T13:36:50Z",
+  "status": "PASS_SAMPLE_ACCEPTANCE_HEADER_AUDIT",
+  "sample": {
+    "quarters": [
+      "2006Q1",
+      "2012Q1",
+      "2023Q1",
+      "2023Q2",
+      "2025Q3",
+      "2026Q3"
+    ],
+    "candidate_accessions_by_quarter": {
+      "2006Q1": 100,
+      "2012Q1": 48,
+      "2023Q1": 111,
+      "2023Q2": 122,
+      "2025Q3": 64,
+      "2026Q3": 201
+    },
+    "total_candidate_accessions": 646,
+    "sampled_accessions": 60,
+    "sampled_by_quarter": {
+      "2006Q1": 10,
+      "2012Q1": 10,
+      "2023Q1": 10,
+      "2023Q2": 10,
+      "2025Q3": 10,
+      "2026Q3": 10
+    },
+    "unique_symbols": 47,
+    "selection": "deterministic SHA-256 accession ordering, one accession per symbol, max ten per quarter",
+    "frozen_universe_commit": "1aa1b91f383ce9cef375a43e775c736a27356a5",
+    "frozen_universe_sha256": "f850655a22a8843dad90e9562b3152b9ca064560586109022b5bfd205a003dda"
+  },
+  "acceptance_header": {
+    "passed": 60,
+    "mismatches": 0,
+    "http_errors": 0,
+    "network_errors": 0,
+    "missing_or_invalid": 0,
+    "clock_buckets": {
+      "AFTER_HOURS_CLOCK": 40,
+      "REGULAR_HOURS_CLOCK": 18,
+      "PREMARKET_CLOCK": 2
+    },
+    "timezone": "America/New_York",
+    "converted_to_utc": true,
+    "parser": "SGML ACCEPTANCE-DATETIME tag with colon-format compatibility"
+  },
+  "transaction_to_filing_calendar_days": {
+    "based_on": "FILING_DATE minus latest TRANS_DATE within each sampled accession",
+    "count": 60,
+    "minimum": 0,
+    "median": 1,
+    "p90": 4,
+    "maximum": 188,
+    "outlier_accession": "0000018230-06-000180",
+    "outlier_symbol": "CAT"
+  },
+  "quarter_archives": [
+    {
+      "quarter": "2006Q1",
+      "bytes": 17306804,
+      "sha256": "62becdadbe5eaff68f03edefe2ba2357c8bb498a1f825b697003e087cf98e6ce"
+    },
+    {
+      "quarter": "2012Q1",
+      "bytes": 14219288,
+      "sha256": "0cac6f943813dae94c20ecc8bca63fda692e2b8ac6d02ce2c322ab411f45c357"
+    },
+    {
+      "quarter": "2023Q1",
+      "bytes": 13882049,
+      "sha256": "0b476188f52a0862e71886eb31a81f6345fc6616403b52188484aef0438cfcfb"
+    },
+    {
+      "quarter": "2023Q2",
+      "bytes": 10742628,
+      "sha256": "7e636787231ae0f00accf5c3627298402dedd1aefffd7c50fb48292e5d3a8fbb"
+    },
+    {
+      "quarter": "2025Q3",
+      "bytes": 7956025,
+      "sha256": "9c57f272b7230500771f661bc1fe181527ed6b76a6f45d23a910c7fc7e9fcfa4"
+    },
+    {
+      "quarter": "2026Q3",
+      "bytes": 8660776,
+      "sha256": "a4e6a681cfcfa43a3d9e4ca9cfec1fd26a59d0a01eac7e9f7b5a0122092c90f3"
+    }
+  ],
+  "actions": {
+    "corrected_live_run_id": 46268227076,
+    "offline_tests": 21,
+    "artifact_id": 15312882281,
+    "artifact_zip_sha256": "98263c01e3de93700f6a87dbe49dba4e3e4e5643d95c114ccd7edab7f20f84db",
+    "artifact_json_sha256": "4157bbb5028a1c18611953166e316c90b2de964109b7d236aa9ddd84ad502ae2",
+    "initial_parser_false_negative_run_id": 46267947324
+  },
+  "controls": {
+    "acceptance_datetime_recovered_from_original_sec_header": true,
+    "first_public_receipt_certified": false,
+    "next_xnys_session_open_computed": false,
+    "historical_f80_membership_verified": false,
+    "security_class_identity_verified": false,
+    "transaction_owner_attribution_certified": false,
+    "p_code_treated_as_open_market_proof": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  },
+  "interpretation": "Acceptance timestamps are recoverable in the stratified sample. They are not equated to exact first-public receipt; conservative backtests should use the next XNYS session open."
+}
