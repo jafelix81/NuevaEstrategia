@@ -169,6 +169,24 @@ class Phase724Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "phase724_raw_or_identity_field_persisted"):
             p.validate_result(bad)
 
+    def test_result_requires_target_linkage_for_candidate_rows(self):
+        result = {
+            "phase": 724, "targets": [], "candidate_filings": [{"accession": "candidate"}],
+            "controls": {
+                "owner_ciks_persisted": False, "owner_names_persisted": False,
+                "row_dates_persisted": False, "row_values_persisted": False,
+                "raw_xml_persisted": False, "raw_submissions_persisted": False,
+                "returns_tested": False, "alpha_tested": False, "oos_tested": False,
+                "bootstrap_loo_tested": False, "holdout_used": False,
+                "signal_promoted": False, "production_changed": False,
+                "f80_baseline_frozen": True, "data_spend_usd": 0,
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "phase724_candidate_target_linkage_missing"):
+            p.validate_result(result)
+        result["candidate_filings"][0]["target_accession"] = "target"
+        p.validate_result(result)
+
     def test_result_guardrails_require_frozen_baseline(self):
         result = {
             "phase": 724, "targets": [],
