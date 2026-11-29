@@ -205,6 +205,12 @@ def audit_dataset_zip(
         valid = counts["CHECK_DIGIT_MATCH"]
         mismatch = counts["CHECK_DIGIT_MISMATCH"]
         checkable = valid + mismatch
+        status_keys = (
+            "CHECK_DIGIT_MATCH", "CHECK_DIGIT_MISMATCH", "MISSING",
+            "INVALID_LENGTH", "INVALID_CUSIP_ALPHABET", "NON_DIGIT_CHECK_DIGIT",
+        )
+        status_counts = {key: counts[key] for key in status_keys}
+        rows_seen = counts["rows_seen"]
         return {
             "dataset": label,
             "source_url": source_url,
@@ -213,14 +219,15 @@ def audit_dataset_zip(
             "submission_unique_accessions": len(filings),
             "duplicate_submission_rows": duplicate_submission_rows,
             "infotable": {
-                "rows_seen": counts["rows_seen"],
+                "rows_seen": rows_seen,
                 "unjoined_accession_rows": unjoined_rows,
-                "status_counts": dict(sorted((k, v) for k, v in counts.items() if k != "NONCANONICAL_CASE_OR_WHITESPACE")),
+                "status_counts": status_counts,
                 "noncanonical_case_or_whitespace_rows": counts["NONCANONICAL_CASE_OR_WHITESPACE"],
                 "checkable_rows": checkable,
                 "check_digit_match_rows": valid,
                 "check_digit_mismatch_rows": mismatch,
-                "check_digit_match_fraction": (valid / checkable) if checkable else None,
+                "check_digit_match_fraction_among_checkable": (valid / checkable) if checkable else None,
+                "check_digit_match_fraction_all_rows": (valid / rows_seen) if rows_seen else None,
                 "filings_with_one_or_more_check_digit_mismatches": len(mismatch_accessions),
             },
             "by_filing_value_regime": {
@@ -243,7 +250,8 @@ def audit_dataset_zip(
             "status": (
                 "REVIEW_CHECK_DIGIT_EXCEPTIONS"
                 if mismatch or counts["INVALID_CUSIP_ALPHABET"] or counts["INVALID_LENGTH"]
-                   or counts["MISSING"] or unjoined_rows or duplicate_submission_rows
+                   or counts["NON_DIGIT_CHECK_DIGIT"] or counts["MISSING"]
+                   or unjoined_rows or duplicate_submission_rows
                 else "PASS_CHECK_DIGIT_AUDIT"
             ),
         }
