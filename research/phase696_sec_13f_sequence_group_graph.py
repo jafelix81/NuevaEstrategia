@@ -71,7 +71,11 @@ def build_sequence_groups(header: list[str], rows: list[list[str]]) -> dict:
         "sec_file": find_index(header, "SEC_FILENUMBER", "SEC_FILE_NUMBER"),
         "name": find_index(header, "NAME"),
     }
-    missing = [k for k,v in ix.items() if v is None]
+    # CRDNUMBER and SEC_FILENUMBER are not columns in the official SEC
+    # Form 13F Data Sets OTHERMANAGER2.tsv schema. They may appear in richer
+    # XML-derived fixtures, so retain them when present but never require them.
+    required = ("accession", "sequence", "cik", "file_number", "name")
+    missing = [k for k in required if ix[k] is None]
     if missing:
         raise ValueError("missing_othermanager2_fields:" + ",".join(missing))
     groups: dict[tuple[str,int], dict] = {}
@@ -145,7 +149,12 @@ def build_sequence_groups(header: list[str], rows: list[list[str]]) -> dict:
     }
 
 
-def attach_infotable_rows(group_graph: dict, header: list[str], rows: list[list[str]]) -> dict:
+def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_links: bool = True) -> dict:
+    """Audit an iterable of INFOTABLE rows; optionally retain per-row links.
+
+    Full-quarter SEC files contain millions of rows. Set retain_links=False
+    for scalable audits so memory use is bounded by counters and examples.
+    """
     ix = {
         "accession": find_index(header, "ACCESSION_NUMBER"),
         "line": find_index(header, "INFOTABLE_SK", "INFO_TABLE_SK"),
@@ -187,27 +196,30 @@ def attach_infotable_rows(group_graph: dict, header: list[str], rows: list[list[
                     stats["unmatched_sequence_tokens"] += 1
                     if len(unmatched_examples) < 12:
                         unmatched_examples.append({"accession": accession, "line": line_key, "sequence": sequence})
-                    links.append({
-                        "accession": accession, "line": line_key, "sequence_number": sequence,
-                        "status": "UNMATCHED_SEQUENCE", "member_count": 0, "member_attribution": "NONE",
-                    })
+                    if retain_links:
+                        links.append({
+                            "accession": accession, "line": line_key, "sequence_number": sequence,
+                            "status": "UNMATCHED_SEQUENCE", "member_count": 0, "member_attribution": "NONE",
+                        })
                 else:
                     stats["matched_group_tokens"] += 1
                     if group["member_count"] > 1:
                         stats["group_only_reference_tokens"] += 1
                     else:
                         stats["single_member_group_tokens"] += 1
-                    links.append({
-                        "accession": accession, "line": line_key, "sequence_number": sequence,
-                        "status": "MATCHED_GROUP", "group_id": group["group_id"],
-                        "member_count": group["member_count"],
-                        "member_attribution": group["member_attribution"],
-                    })
+                    if retain_links:
+                        links.append({
+                            "accession": accession, "line": line_key, "sequence_number": sequence,
+                            "status": "MATCHED_GROUP", "group_id": group["group_id"],
+                            "member_count": group["member_count"],
+                            "member_attribution": group["member_attribution"],
+                        })
     return {
         "audit": dict(stats),
         "nonnumeric_as_filed_values": dict(nonnumeric_labels.most_common(20)),
         "unmatched_examples": unmatched_examples,
         "links": links,
+        "links_retained": retain_links,
     }
 
 
@@ -242,10 +254,12 @@ def reconcile_summary_page(group_graph: dict, header: list[str], rows: list[list
 
 
 def build_group_aware_graph(othermanager2_header: list[str], othermanager2_rows: list[list[str]],
-                            infotable_header: list[str], infotable_rows: list[list[str]],
-                            summary_header: list[str], summary_rows: list[list[str]]) -> dict:
+                            infotable_header: list[str], infotable_rows,
+                            summary_header: list[str], summary_rows: list[list[str]], *,
+                            retain_links: bool = False) -> dict:
+    """Build a graph with bounded-memory INFOTABLE processing by default."""
     graph = build_sequence_groups(othermanager2_header, othermanager2_rows)
-    info = attach_infotable_rows(graph, infotable_header, infotable_rows)
+    info = attach_infotable_rows(graph, infotable_header, infotable_rows, retain_links=retain_links)
     summary = reconcile_summary_page(graph, summary_header, summary_rows)
     group_audit = graph["audit"]
     info_audit = info["audit"]
@@ -263,6 +277,7 @@ def build_group_aware_graph(othermanager2_header: list[str], othermanager2_rows:
         "groups": sorted(graph["groups"].values(), key=lambda g:(g["accession"],g["sequence_number"])),
         "nonnumeric_as_filed_values": info["nonnumeric_as_filed_values"],
         "unmatched_examples": info["unmatched_examples"],
+        "infotable_links_retained": retain_links,
         "signal_eligible": False,
     }
     return result
