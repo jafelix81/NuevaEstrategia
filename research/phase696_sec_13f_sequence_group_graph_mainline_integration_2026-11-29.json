@@ -120,5 +120,19 @@
     "data_spend_usd": 0,
     "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
     "baseline_changed": false
+  },
+  "post_merge": {
+    "pr": 269,
+    "merged_at_utc": "2026-11-29T02:36:11Z",
+    "merge_commit": "06c87338c2802728d3b4873566e91efc4923ecc2",
+    "workflow_run_id": 46216528293,
+    "workflow_conclusion": "success",
+    "offline_tests_passed": 16,
+    "demo_status": "PASS_GROUP_STRUCTURE",
+    "signal_eligible": false,
+    "artifact_id": 15291524750,
+    "artifact_sha256": "58068ee1a341be4837dc9fdb62bedd9d0188a2f1a6fae698ffa30e1a6b435b61",
+    "active_runs": 0,
+    "queued_runs": 0
   }
 }
