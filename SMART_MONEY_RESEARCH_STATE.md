@@ -2312,3 +2312,15 @@ This section supersedes any older “in progress” status above where later com
 - PR #268 merged as `ee150e9fad95a4d48082945d49ae76773791df8c`.
 - Phase 695 offline workflow [46209950456](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46209950456) passed 22/22 tests. The automatically triggered existing Form 4 regressions also passed: Phase 460 [46209950451] 16/16 and Phase 461 [46209950374] 21/21. No live capture ran.
 - Main HEAD verified at the merge commit; latest Actions page showed zero active/queued runs. The utility remains data-only and signal-ineligible; actual holdings XML, OTHERMANAGER graph, exact acceptance/public clock and effective-dated F80 identity remain unbuilt.
+
+
+---
+
+## Phase 696 — SEC 13F sequence-group graph clean-mainline integration (2026-11-29)
+
+- Main preflight: 8,438 total Actions runs; explicit active and queued queries both returned zero. Branches 428; open PRs 86 before Phase 696 PR creation. No duplicate live workflow was started.
+- Prior source evidence: Phase 607 reconciled six original SEC 13F filing document sets and established that OTHERMANAGER sequence numbers identify groups, not unique manager rows. Phase 608 graph regression passed 11/11. Phase 609 parsed full 2018 Q1 and 2026 Jun–Aug SEC datasets: 18,422 accessions, 5,710,005 INFOTABLE rows, 98.43% of numeric group-reference tokens matched to accession-scoped groups, zero SummaryPage member-count mismatches; 39,258 numeric references remained unmatched and are not repaired.
+- Added pure-Python group graph utility at research/phase696_sec_13f_sequence_group_graph.py and 16 offline tests at research/test_phase696_sec_13f_sequence_group_graph.py. It preserves member rows, scopes groups by accession + sequence number, keeps multi-member attribution at GROUP_ONLY, and preserves zero, nonnumeric, and unmatched-reference semantics. Invalid/duplicate member rows, invalid or mismatched SummaryPage counts, and unmatched numeric references force REVIEW.
+- PR #269 merged on 2026-11-29 02:36:11 UTC as 06c87338c2802728d3b4873566e91efc4923ecc2. Phase 696 run 46216528293 passed compilation and 16/16 tests; the demo returned PASS_GROUP_STRUCTURE with signal_eligible=false. Artifact 15291524750, SHA-256 58068ee1a341be4837dc9fdb62bedd9d0188a2f1a6fae698ffa30e1a6b435b61.
+- This utility is not yet wired to live 13F ingestion. Actual holdings XML and full-quarter TSV parser integration, acceptance/first-seen clock completeness, effective-dated F80 CUSIP/FIGI/ticker coverage, and holdings-change research remain open.
+- No signal, alpha, OOS, bootstrap, LOO or holdout result. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen. No strategy, parameter, universe, exposure, cost, capital or holding-period change. Data spend USD 0.
