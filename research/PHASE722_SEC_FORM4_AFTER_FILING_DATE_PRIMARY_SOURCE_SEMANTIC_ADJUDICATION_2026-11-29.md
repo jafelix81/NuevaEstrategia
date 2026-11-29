@@ -21,7 +21,6 @@ This is a data-quality and event-semantics result, not evidence of illegal condu
 
 ## Results
 
-<box/>
 
 | Metric | Result |
 |---|---:|
