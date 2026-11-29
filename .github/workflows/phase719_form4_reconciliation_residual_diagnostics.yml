@@ -10,6 +10,7 @@ on:
       - research/phase719_form4_reconciliation_residual_diagnostics.py
       - research/test_phase719_form4_reconciliation_residual_diagnostics.py
       - research/phase719_phase718_reconciliation_target_manifest_2026-11-29.json
+      - research/PHASE719_PREFLIGHT_NOTE_2026-11-29.md
       - .github/workflows/phase719_form4_reconciliation_residual_diagnostics.yml
   pull_request:
     branches:
