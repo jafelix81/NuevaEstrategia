@@ -11,7 +11,7 @@ Phase 700 extended Phase 699's 9-character CUSIP presence audit to the ANSI X9.6
 - No missing CUSIPs, invalid lengths, invalid body alphabet, or unjoined accession rows.
 - 931 filings had at least one check-digit mismatch.
 
-The important stratification is that 39,992 (90.26%) of mismatches are explicitly option-marked by PUTCALL or title class; another 345 are in standard unclassified issue-code-pattern buckets; 3,970 remain outside those buckets. The special issue-code bucket is not assumed to be options. Option and private/special rows must be separated from ordinary common-equity CUSIPs.
+The important stratification is that 39,992 (90.26%) of mismatches are explicitly option-marked by PUTCALL or title class; another 345 are in unclassified issue-code-pattern buckets; 3,970 remain outside those buckets. The issue-code pattern is not assigned an economic meaning. Option-marked and unclassified issue-code-pattern rows must be separated from ordinary common-equity CUSIPs.
 
 The 3,970 non-option-like mismatches are unresolved and must be adjudicated against primary filing XML and an independent identifier source. No automatic correction or row deletion is permitted. A valid check digit does not prove issuer/security-class identity or PIT availability.
 
