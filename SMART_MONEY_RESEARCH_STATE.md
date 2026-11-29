@@ -1,3 +1,23 @@
+# Current research snapshot — Phase 699 (2026-11-29)
+
+**Latest audit:** [Phase 699 — SEC 13F filing-date value regime and holdings integrity](research/PHASE699_SEC13F_VALUE_REGIME_AND_HOLDINGS_INTEGRITY_2026-11-29.md)  
+**Reproducible summary:** [Phase 699 JSON](research/phase699_sec13f_value_regime_and_holdings_integrity_2026-11-29.json)  
+**Addendum:** [Phase 699 state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE699.md)  
+**Implementation PR:** [#272](https://github.com/jafelix81/NuevaEstrategia/pull/272)
+
+- Preflight before Phase 699: main HEAD 9f6735aabbdb6cc2b59d57f55e985753effada4f; 8,458 Actions runs; latest 100 = 81 success / 15 failure / 4 cancelled / 0 active; 86 open PRs before PR #272. First 100 branches were inspected; no active/queued workflow was duplicated. Phase 699 branch is 4 commits ahead / 0 behind main.
+- Final live run [46230057469](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46230057469) succeeded; offline regression 15/15. Artifact [15297374281](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46230057469/artifacts/15297374281), ZIP SHA-256 256136e741ca05ce3b4040afaab86c660e0e4d3d3c857b72f3a23bcb791a61e2.
+- **Actual holdings data:** 18,422 filings and 5,710,005 INFOTABLE rows across 2018 Q1 and 2026 Jun–Aug. CUSIP is 100% present/9 characters; zero duplicate line keys, orphan rows or missing line keys. FIGI is 0/1,879,731 in 2018 and 447,779/3,830,274 (11.69%) in 2026.
+- **Filing-date unit regime:** nearest thousand before 2023-01-03; nearest dollar from 2023-01-03. Values remain as filed; no automatic rescaling. The AMS Q3 2026 raw XML case has a retrospective 1,000x price-ratio candidate despite the post-2023 dollar rule; quarantined.
+- **Amendment/confidentiality-aware comparison:** 4,758 full-table comparable filings in 2018 (entry matches 4,513; 245 mismatches; large value mismatches 229) and 9,674 in 2026 (entry matches 9,525; 149 mismatches; large value mismatches 130). 767/147 additional value totals are within a conservative per-row rounding bound. Confidential omissions and additive NEW HOLDINGS amendments are excluded from full-table comparison.
+- **Primary XML exceptions:** Ascentis Q2 2026 original/restatement share the same 1,917-row information-table hash and 37,141,506 row sum, while both cover pages state 67,453 entries / 1,714,726,809; quarantine. BSN Q1 2026 is a 14-row NEW HOLDINGS amendment and must be applied additively. AMS Q3 2026's 15 rows sum to cover total 289,276 but the prior price screen suggests a 1,000x candidate; no normalization.
+- Phase 698's earlier SummaryPage checks were manager-group cardinality checks, not row-level entry/value reconciliation. Phase 699 is the first actual holdings row/value reconciliation.
+- 13F is a delayed quarterly snapshot (generally due within 45 days after quarter-end), not real-time flow. It omits short positions and written options. Exact acceptance timestamps were recovered for four sample SEC index pages only; the index does not label timezone and these are not a universe-wide first-seen/public-availability clock.
+- FINRA rights hold remains. SEC 13D/G's 44-header live sample still requires manual workflow dispatch. CFTC has no new outcome evidence. No historical options vendor has been approved or purchased.
+- **Disposition:** source feasibility continues, but 13F is not signal-ready. Signals promoted 0; incremental alpha none; no new OOS/bootstrap/LOO; holdout untouched. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen; no strategy, universe, parameter, exposure, cost, capital or holding-period change.
+
+---
+
 # Current research snapshot — Phase 698 (2026-11-29)
 
 **Latest audit:** [Phase 698 — SEC 13F actual full-quarter dataset revalidation](research/PHASE698_SEC_13F_ACTUAL_DATASET_REVALIDATION_2026-11-29.md)  

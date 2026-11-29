@@ -1,0 +1,216 @@
+{
+  "phase": 699,
+  "generated_utc": "2026-11-29T05:40:26Z",
+  "status": "COMPLETED_WITH_DATA_EXCEPTIONS",
+  "data_spend_usd": 0,
+  "datasets": {
+    "2018_q1": {
+      "filings": 6570,
+      "submission_types": {
+        "13F-HR": 4713,
+        "13F-HR/A": 285,
+        "13F-NT": 1564,
+        "13F-NT/A": 8
+      },
+      "filing_date_range": [
+        "2018-01-02",
+        "2018-03-29"
+      ],
+      "infotable_rows": 1879731,
+      "cusip_complete_rows": 1879731,
+      "cusip_missing_rows": 0,
+      "cusip_non_nine_character_rows": 0,
+      "figi_nonblank_rows": 0,
+      "figi_coverage_pct": 0,
+      "call_rows": 44045,
+      "put_rows": 44446,
+      "duplicate_line_keys": 0,
+      "orphan_rows": 0,
+      "missing_line_keys": 0,
+      "amendment_role_counts": {
+        "NEW_HOLDINGS": 105,
+        "NOTICE_ONLY": 1572,
+        "ORIGINAL": 4712,
+        "RESTATEMENT": 181
+      },
+      "confidential_omission_flag_counts": {
+        "N_OR_BLANK": 6436,
+        "Y": 134
+      },
+      "expected_value_unit": "USD_THOUSANDS",
+      "full_table_comparable_filings": 4758,
+      "entry_total_matches": 4513,
+      "entry_total_mismatches": 245,
+      "entry_match_rate_pct": 94.85,
+      "value_total_exact_matches": 3762,
+      "value_total_within_rounding_bound": 767,
+      "value_total_large_mismatches": 229,
+      "value_total_exact_or_within_rate_pct": 95.19,
+      "missing_summary_rows": 1,
+      "raw_value_sum_as_filed": "336177886060"
+    },
+    "2026_jun_jul_aug": {
+      "filings": 11852,
+      "submission_types": {
+        "13F-HR": 9501,
+        "13F-HR/A": 399,
+        "13F-NT": 1946,
+        "13F-NT/A": 6
+      },
+      "filing_date_range": [
+        "2026-06-01",
+        "2026-08-31"
+      ],
+      "infotable_rows": 3830274,
+      "cusip_complete_rows": 3830274,
+      "cusip_missing_rows": 0,
+      "cusip_non_nine_character_rows": 0,
+      "figi_nonblank_rows": 447779,
+      "figi_coverage_pct": 11.69,
+      "call_rows": 64778,
+      "put_rows": 58305,
+      "duplicate_line_keys": 0,
+      "orphan_rows": 0,
+      "missing_line_keys": 0,
+      "amendment_role_counts": {
+        "NEW_HOLDINGS": 142,
+        "NOTICE_ONLY": 1952,
+        "ORIGINAL": 9500,
+        "RESTATEMENT": 258
+      },
+      "confidential_omission_flag_counts": {
+        "N_OR_BLANK": 11768,
+        "Y": 84
+      },
+      "expected_value_unit": "USD_NEAREST_DOLLAR",
+      "full_table_comparable_filings": 9674,
+      "entry_total_matches": 9525,
+      "entry_total_mismatches": 149,
+      "entry_match_rate_pct": 98.46,
+      "value_total_exact_matches": 9397,
+      "value_total_within_rounding_bound": 147,
+      "value_total_large_mismatches": 130,
+      "value_total_exact_or_within_rate_pct": 98.66,
+      "missing_summary_rows": 0,
+      "raw_value_sum_as_filed": "82795011152397"
+    }
+  },
+  "raw_primary_source_cases": {
+    "AMS_Q3_2026_VALUE_SCALE_CASE": {
+      "accession": "0001717977-26-000005",
+      "filing_date": "2026-11-27",
+      "report_period": "2026-09-30",
+      "accepted_timestamp_as_displayed": "2026-11-27 14:32:31",
+      "acceptance_timezone_labelled": false,
+      "information_table_rows": 15,
+      "raw_value_sum": "289276",
+      "cover_entry_total": "15",
+      "cover_value_total": "289276",
+      "raw_sum_matches_cover": true,
+      "prior_empirical_price_scale_factor": 1000,
+      "required_value_unit": "USD_NEAREST_DOLLAR",
+      "adjudication": "POST_2023_AS_FILED_1000X_ANOMALY_CANDIDATE",
+      "information_table_sha256": "af639086206aab11680ed11482a8581a1a5dfd1801ff0f662c62bb843971e7b9",
+      "cover_page_sha256": "a3dadee01223cefb981ac2cb0c4066a58293b772c7edf8b4cc4a1c8549695cab"
+    },
+    "ASCENTIS_Q2_2026_ORIGINAL": {
+      "accession": "0001845003-26-000005",
+      "filing_date": "2026-07-30",
+      "report_period": "2026-06-30",
+      "accepted_timestamp_as_displayed": "2026-07-30 11:33:18",
+      "acceptance_timezone_labelled": false,
+      "information_table_rows": 1917,
+      "raw_value_sum": "37141506",
+      "cover_entry_total": "67453",
+      "cover_value_total": "1714726809",
+      "raw_sum_matches_cover": false,
+      "information_table_sha256": "3b189c2ebf961ac267464f2271222624f705ef402832104712d8ad397ce42cd5",
+      "cover_page_sha256": "0e050cae5cbc3ea3d0f91353f17a04920c4bf67ffee21ef519383b0a70fc1911"
+    },
+    "ASCENTIS_Q2_2026_RESTATEMENT": {
+      "accession": "0001845003-26-000007",
+      "filing_date": "2026-08-04",
+      "report_period": "2026-06-30",
+      "accepted_timestamp_as_displayed": "2026-08-04 09:15:39",
+      "acceptance_timezone_labelled": false,
+      "filing_role": "RESTATEMENT",
+      "information_table_rows": 1917,
+      "raw_value_sum": "37141506",
+      "cover_entry_total": "67453",
+      "cover_value_total": "1714726809",
+      "raw_sum_matches_cover": false,
+      "information_table_sha256": "3b189c2ebf961ac267464f2271222624f705ef402832104712d8ad397ce42cd5",
+      "cover_page_sha256": "217c2317da84a470ae061276b15b58ec5ce8e9a6a808a86ee0c25201f9595ab4",
+      "same_information_table_as_original": true
+    },
+    "BSN_Q1_2026_NEW_HOLDINGS_AMENDMENT": {
+      "accession": "0001911876-26-000019",
+      "filing_date": "2026-06-30",
+      "report_period": "2026-03-31",
+      "accepted_timestamp_as_displayed": "2026-06-30 10:15:47",
+      "acceptance_timezone_labelled": false,
+      "filing_role": "NEW_HOLDINGS",
+      "information_table_rows": 14,
+      "raw_value_sum": "1803547507",
+      "cover_entry_total": "1",
+      "cover_value_total": "0",
+      "full_portfolio_comparison_applicable": false,
+      "information_table_sha256": "2aefa1e6d0f77625e55870f866f7158a0538ac04f82dc66eaffc6b02f502a082",
+      "cover_page_sha256": "5d0cdd5528c523545e51b72d1f30d966fe9f2167c769e6ea47715551ed7ff83d"
+    }
+  },
+  "selected_unadjudicated_mismatch_candidates": [
+    {
+      "accession": "0000859872-18-000002",
+      "expected_value": "2717391000",
+      "observed_row_sum": "2717381",
+      "scale_ratio_approx": 1000.0037,
+      "classification": "UNADJUDICATED_1000X_CANDIDATE"
+    },
+    {
+      "accession": "0001806226-26-000003",
+      "expected_value": "214513499",
+      "observed_row_sum": "214514",
+      "scale_ratio_approx": 999.9976,
+      "classification": "UNADJUDICATED_1000X_CANDIDATE"
+    },
+    {
+      "accession": "0001846236-26-000005",
+      "expected_value": "1729351315",
+      "observed_row_sum": "21801556",
+      "scale_ratio_approx": 79.32,
+      "classification": "UNADJUDICATED_LARGE_VALUE_MISMATCH"
+    },
+    {
+      "accession": "0001690370-18-000001",
+      "expected_value": "7992653",
+      "observed_row_sum": "875062",
+      "scale_ratio_approx": 9.13,
+      "classification": "UNADJUDICATED_LARGE_VALUE_MISMATCH"
+    }
+  ],
+  "workflow": {
+    "run_id": 46230057469,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46230057469",
+    "offline_tests_passed": 15,
+    "offline_tests_total": 15,
+    "live_audit_conclusion": "success",
+    "artifact_id": 15297374281,
+    "url_artifact": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46230057469/artifacts/15297374281",
+    "artifact_zip_sha256": "256136e741ca05ce3b4040afaab86c660e0e4d3d3c857b72f3a23bcb791a61e2"
+  },
+  "controls": {
+    "values_preserved_as_filed": true,
+    "automatic_rescaling": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "alpha_test_run": false,
+    "chronological_oos_run": false,
+    "bootstrap_run": false,
+    "loo_run": false,
+    "holdout_used": false,
+    "signal_eligible": false,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "baseline_frozen": true
+  }
+}
