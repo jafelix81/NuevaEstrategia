@@ -69,10 +69,10 @@ def make_zip(transaction_date: str = "02-JAN-2026") -> bytes:
 
 
 class Phase718Tests(unittest.TestCase):
-    def test_accession_url_uses_filer_cik_and_unhyphenated_accession(self):
+    def test_accession_url_uses_issuer_cik_and_canonical_filename(self):
         self.assertEqual(
             p.accession_submission_url(ACCESSION),
-            "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/000012345626000001.txt",
+            "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/0000123456-26-000001.txt",
         )
 
     def test_invalid_accession_rejected(self):
