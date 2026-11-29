@@ -202,6 +202,8 @@ def audit_records(records, filings: dict, *, submission_stats: dict | None = Non
                 "cusip_as_filed": raw_cusip,
             })
 
+    for key in ("infotable_rows_seen", "unjoined_accession_rows", "all_check_digit_mismatch_rows", "non_option_like_mismatch_rows", "missing_filer_cik_rows"):
+        counts.setdefault(key, 0)
     total = counts["non_option_like_mismatch_rows"]
     filer_rows = []
     shares = []
@@ -254,8 +256,8 @@ def audit_records(records, filings: dict, *, submission_stats: dict | None = Non
         }
         for prefix, n in submitter_prefix_rows.most_common(25)
     ]
-    prefix_matches = sum(x["submitter_prefix_matches_filer_cik"] for x in filer_rows)
-    prefix_mismatches = sum(x["submitter_prefix_mismatches_filer_cik"] for x in filer_rows)
+    prefix_matches = sum(x["submitter_prefix_matches_filer_cik_rows"] for x in filer_rows)
+    prefix_mismatches = sum(x["submitter_prefix_mismatches_filer_cik_rows"] for x in filer_rows)
     result = {
         "status": "PASS_FILER_CIK_ATTRIBUTION" if counts["unjoined_accession_rows"] == 0 and counts["missing_filer_cik_rows"] == 0 else "REVIEW_FILER_CIK_ATTRIBUTION",
         "counts": dict(counts),
