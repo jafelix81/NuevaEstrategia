@@ -1,4 +1,8 @@
+import csv
+import hashlib
+import json
 import unittest
+from pathlib import Path
 
 from research.phase708_nport_isin_nsin_crosswalk import (
     build_crosswalk,
@@ -154,6 +158,42 @@ class Phase708IsinNsinTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "three expected snapshots"):
             build_crosswalk(incomplete)
+
+    def test_committed_crosswalk_csv_hash_matches_manifest(self):
+        root = Path(__file__).parent
+        manifest = json.loads(
+            (root / "phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json").read_text()
+        )
+        csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
+        actual = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+        self.assertEqual(actual, manifest["crosswalk_csv_sha256"], f"actual CSV SHA-256: {actual}")
+
+    def test_committed_csv_rows_have_exact_nsin_and_valid_non_us_isin(self):
+        root = Path(__file__).parent
+        csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
+        with csv_path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), 64)
+        self.assertEqual(len({row["cusip_column_as_filed"] for row in rows}), 62)
+        for row in rows:
+            self.assertEqual(row["cusip_column_as_filed"], row["isin_nsin"])
+            self.assertNotEqual(row["isin_country_prefix"], "US")
+            self.assertEqual(row["isin_luhn_valid"], "true")
+            self.assertTrue(isin_is_valid_luhn(row["isin_observed"]))
+
+    def test_committed_summary_counts_and_persistence(self):
+        root = Path(__file__).parent
+        manifest = json.loads(
+            (root / "phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json").read_text()
+        )
+        self.assertEqual(manifest["nport_cross_source_matches"]["unique_as_filed_values"], 62)
+        self.assertEqual(manifest["nport_cross_source_matches"]["issuer_class_clusters"], 64)
+        self.assertEqual(manifest["nport_cross_source_matches"]["pacer_rows_2026Q3"], 114)
+        self.assertEqual(manifest["unresolved_after_nsin_screen"]["unique_as_filed_values"], 970)
+        self.assertEqual(
+            manifest["persistence_counts_unique_identifiers_by_number_of_snapshots"],
+            {"1": 6, "2": 5, "3": 51},
+        )
 
 
 if __name__ == "__main__":
