@@ -312,3 +312,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# Bounded PDF download and extraction requested after offline regression passed.
