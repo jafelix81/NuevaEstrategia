@@ -1,0 +1,36 @@
+name: Phase 696 - SEC 13F sequence-group graph clean-mainline regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/phase696_sec_13f_sequence_group_graph.py'
+      - 'research/test_phase696_sec_13f_sequence_group_graph.py'
+      - '.github/workflows/phase696_sec_13f_sequence_group_regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run group-graph regressions
+        run: |
+          python -m py_compile research/phase696_sec_13f_sequence_group_graph.py research/test_phase696_sec_13f_sequence_group_graph.py
+          python -m unittest -v research.test_phase696_sec_13f_sequence_group_graph
+      - name: Build deterministic structural demo
+        run: python research/phase696_sec_13f_sequence_group_graph.py
+      - name: Upload structural demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase696-sec-13f-sequence-group-demo
+          path: phase696_sec_13f_sequence_group_graph_demo.json
+          retention-days: 30

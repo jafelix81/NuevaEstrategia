@@ -1,0 +1,124 @@
+{
+  "phase": 696,
+  "audit_cutoff_utc": "2026-11-29T02:30:00Z",
+  "base_main_head": "b2905f8c0de648ec06518b162565c9895a14849c",
+  "disposition": "research_utility_only_no_holdings_ingestion_no_signal",
+  "preflight": {
+    "actions_total": 8438,
+    "active_runs": 0,
+    "queued_runs": 0,
+    "branches": 428,
+    "open_prs": 86
+  },
+  "prior_evidence": {
+    "phase607": {
+      "run_id": 45532361067,
+      "artifact_id": 14985766313,
+      "source_filings": 6,
+      "years": [
+        2018,
+        2026
+      ],
+      "finding": "sequence numbers identify groups, not unique manager rows"
+    },
+    "phase608": {
+      "run_id": 45532947764,
+      "artifact_id": 14985222973,
+      "offline_tests_passed": 11
+    },
+    "phase609": {
+      "run_id": 45533301261,
+      "artifact_id": 14984944160,
+      "offline_tests_passed": 5,
+      "dataset_metrics": [
+        {
+          "period": "2018Q1",
+          "submissions": 6570,
+          "coverpages": 6570,
+          "othermanager_member_rows": 2764,
+          "sequence_groups": 2744,
+          "multi_member_groups": 6,
+          "max_group_members": 12,
+          "summarypage_comparisons": 5017,
+          "summarypage_mismatches": 0,
+          "infotable_rows": 1879731,
+          "numeric_refs": 1042851,
+          "matched_refs": 1018107,
+          "matched_pct": 97.63,
+          "unmatched_refs": 24744,
+          "unmatched_pct": 2.37,
+          "multi_member_refs": 4086,
+          "zero_tokens": 81014,
+          "nonnumeric_rows": 8520,
+          "no_reference_rows": 973176
+        },
+        {
+          "period": "2026Jun-Aug",
+          "submissions": 11852,
+          "coverpages": 11852,
+          "othermanager_member_rows": 3890,
+          "sequence_groups": 3887,
+          "multi_member_groups": 2,
+          "max_group_members": 3,
+          "summarypage_comparisons": 10036,
+          "summarypage_mismatches": 0,
+          "infotable_rows": 3830274,
+          "numeric_refs": 1463186,
+          "matched_refs": 1448672,
+          "matched_pct": 99.01,
+          "unmatched_refs": 14514,
+          "unmatched_pct": 0.99,
+          "multi_member_refs": 3632,
+          "zero_tokens": 310179,
+          "nonnumeric_rows": 40155,
+          "no_reference_rows": 2272853
+        }
+      ]
+    }
+  },
+  "combined": {
+    "accessions": 18422,
+    "infotable_rows": 5710005,
+    "numeric_refs": 2506037,
+    "matched_refs": 2466779,
+    "matched_pct": 98.43,
+    "unmatched_refs": 39258,
+    "unmatched_pct": 1.57
+  },
+  "implementation": {
+    "group_key": [
+      "ACCESSION_NUMBER",
+      "SEQUENCENUMBER"
+    ],
+    "member_rows_preserved": true,
+    "member_identity_requires_cik_or_form13f_file_number": true,
+    "group_reference_only": true,
+    "unmatched_numeric_repaired": false,
+    "nonnumeric_preserved": true,
+    "zero_sentinel_separate": true,
+    "summarypage_reconciled": true,
+    "review_on_invalid_or_duplicate_member_rows": true,
+    "review_on_summary_mismatch_or_invalid": true,
+    "review_on_unmatched_numeric_refs": true,
+    "signal_eligible": false,
+    "network_access": false,
+    "production_side_effects": false
+  },
+  "validation": {
+    "workflow": "phase696_sec_13f_sequence_group_regression.yml",
+    "offline_tests_expected": 16,
+    "live_capture": false,
+    "synthetic_demo": true
+  },
+  "economics": {
+    "signals_promoted": 0,
+    "incremental_alpha": null,
+    "oos_tests": 0,
+    "bootstrap_tests": 0,
+    "loo_tests": 0,
+    "holdout_used": false,
+    "data_spend_usd": 0,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "baseline_changed": false
+  }
+}
