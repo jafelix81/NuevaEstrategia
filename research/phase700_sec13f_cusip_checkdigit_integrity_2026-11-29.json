@@ -19,8 +19,8 @@
       "noncanonical_case_or_whitespace": 16113,
       "mismatch_rows_by_bucket": {
         "explicit_option_marked": 13802,
-        "private_or_special_issue_code": 152,
-        "other_non_option_like": 1270
+        "other_non_option_like": 1270,
+        "issue_code_9x_pattern": 152
       }
     },
     "2026_jun_jul_aug": {
@@ -38,8 +38,8 @@
       "noncanonical_case_or_whitespace": 7021,
       "mismatch_rows_by_bucket": {
         "explicit_option_marked": 26190,
-        "private_or_special_issue_code": 193,
-        "other_non_option_like": 2700
+        "other_non_option_like": 2700,
+        "issue_code_9x_pattern": 193
       }
     }
   },
@@ -53,8 +53,8 @@
     "filings_with_mismatches": 931,
     "mismatch_share_by_bucket": {
       "explicit_option_marked": 0.9026113255241835,
-      "private_or_special_issue_code": 0.007786579998645812,
-      "other_non_option_like": 0.08960209447717064
+      "other_non_option_like": 0.08960209447717064,
+      "issue_code_9x_pattern": 0.007786579998645812
     },
     "match_fraction_all_rows": 0.9921570996873067,
     "match_fraction_numeric_check_characters": 0.99223981522819
@@ -67,7 +67,8 @@
     "historical_f80_membership_verified": false,
     "public_availability_certified": false,
     "trading_signal_eligible": false,
-    "f80_baseline_frozen": true
+    "f80_baseline_frozen": true,
+    "issue_code_9x_semantics": "UNCLASSIFIED_PATTERN_NOT_PROVEN_PRIVATE_OR_OPTION"
   },
   "workflow": {
     "run_id": 46231689110,

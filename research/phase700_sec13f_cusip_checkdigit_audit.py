@@ -150,7 +150,7 @@ def audit_dataset_zip(
         by_title_class = defaultdict(Counter)
         mismatch_accessions = set()
         option_marked_explicit_mismatch_rows = 0
-        private_or_special_issue_code_mismatch_rows = 0
+        issue_code_9x_pattern_mismatch_rows = 0
         non_option_like_mismatch_rows = 0
         unjoined_rows = 0
         examples = []
@@ -194,14 +194,14 @@ def audit_dataset_zip(
                 option_marked_explicitly = bool(put_call_key != "<BLANK>") or (
                     "OPTION" in title_key or title_key in {"CALL", "PUT"}
                 )
-                private_or_special_issue_code = (
+                issue_code_9x_pattern = (
                     issue_code in {str(value) for value in range(90, 100)}
                     or (len(issue_code) == 2 and issue_code[0] == "9" and issue_code[1] in "ABCDEFGHIJKLMNOPQRSTUVWXY")
                 )
                 if option_marked_explicitly:
                     instrument_bucket = "OPTION_MARKED_EXPLICIT"
-                elif private_or_special_issue_code:
-                    instrument_bucket = "PRIVATE_OR_SPECIAL_ISSUE_CODE"
+                elif issue_code_9x_pattern:
+                    instrument_bucket = "ISSUE_CODE_9X_UNCLASSIFIED"
                 else:
                     instrument_bucket = "NON_OPTION_LIKE"
                 status = classified["status"]
@@ -214,8 +214,8 @@ def audit_dataset_zip(
                 if status == "CHECK_DIGIT_MISMATCH":
                     if instrument_bucket == "OPTION_MARKED_EXPLICIT":
                         option_marked_explicit_mismatch_rows += 1
-                    elif instrument_bucket == "PRIVATE_OR_SPECIAL_ISSUE_CODE":
-                        private_or_special_issue_code_mismatch_rows += 1
+                    elif instrument_bucket == "ISSUE_CODE_9X_UNCLASSIFIED":
+                        issue_code_9x_pattern_mismatch_rows += 1
                     else:
                         non_option_like_mismatch_rows += 1
                 if classified["noncanonical_case_or_whitespace"]:
@@ -266,7 +266,7 @@ def audit_dataset_zip(
                 "check_digit_match_fraction_all_rows": (valid / rows_seen) if rows_seen else None,
                 "filings_with_one_or_more_check_digit_mismatches": len(mismatch_accessions),
                 "option_marked_explicit_check_digit_mismatch_rows": option_marked_explicit_mismatch_rows,
-                "private_or_special_issue_code_check_digit_mismatch_rows": private_or_special_issue_code_mismatch_rows,
+                "issue_code_9x_pattern_check_digit_mismatch_rows": issue_code_9x_pattern_mismatch_rows,
                 "non_option_like_check_digit_mismatch_rows": non_option_like_mismatch_rows,
             },
             "by_instrument_bucket": {

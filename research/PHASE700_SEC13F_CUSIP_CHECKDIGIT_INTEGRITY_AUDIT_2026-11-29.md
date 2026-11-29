@@ -25,12 +25,12 @@ A CUSIP is a nine-character identifier; the final character is the check digit. 
 
 The standard character mapping includes digits, A–Z and the PPN characters `*`, `@`, `#`. Input case and surrounding whitespace are normalized only for the calculation; the exact as-filed value is retained in the result and source data is never overwritten.
 
-The standard reserves issue codes 90–99 and 9A–9Y for private use. The audit therefore separates:
+The audit also tracks issue-segment values 90–99 or 9A–9Y as an unclassified diagnostic pattern. We have not established the economic meaning of this pattern from an authoritative mapping and do not label it private-placement or option exposure. The audit therefore separates:
 1. Explicit option-marked rows (PUTCALL populated or title class CALL/PUT/OPTION).
-2. Private/special issue-code rows (issue code 90–99 or 9A–9Y, absent an explicit option marker).
-3. Other rows not explicitly option-marked and not in the special issue-code bucket.
+2. Unclassified issue-code-pattern rows (issue code 90–99 or 9A–9Y, absent an explicit option marker).
+3. Other rows not explicitly option-marked and not in the unclassified issue-code-pattern bucket.
 
-The second bucket is **not** assumed to be an option bucket. It is only a standard-defined special/private issue-code classification.
+The second bucket is **not** assumed to be an option bucket. It is only a diagnostic grouping by the two-character issue segment; no standard semantics are asserted for that pattern.
 
 References:
 - CUSIP Global Services: https://www.cusip.com/
@@ -61,7 +61,7 @@ Combined: 5,710,005 rows, 44,307 check-digit mismatches, 476 non-digit check cha
 | Bucket | 2018 Q1 mismatches | 2026 Jun–Aug mismatches | Combined |
 |---|---:|---:|---:|
 | Explicit option marker | 13,802 | 26,190 | 39,992 |
-| Private/special issue code | 152 | 193 | 345 |
+| Unclassified issue-code pattern | 152 | 193 | 345 |
 | Other / non-option-like | 1,270 | 2,700 | 3,970 |
 | **Total** | **15,224** | **29,083** | **44,307** |
 
@@ -71,20 +71,20 @@ Explicitly option-marked rows account for **90.26%** of all check-digit mismatch
 |---|---:|---:|
 | Explicit option-marked | 84.42% | 78.95% |
 | Other / non-option-like | 99.93% | 99.93% |
-| Private/special issue code | 77.61% | 58.41% |
+| Unclassified issue-code pattern | 77.61% | 58.41% |
 
-This is a data-classification result, not evidence that every option-marked row is invalid. SEC 13F source XML itself contains option-marked records such as CUSIP 74251V902 with title class CALL and CUSIP 48019R908 in a PUTCALL Call row. These are retained in the option/special buckets rather than treated as ordinary common-equity identifiers:
+This is a data-classification result, not evidence that every option-marked row is invalid. SEC 13F source XML itself contains option-marked records such as CUSIP 74251V902 with title class CALL and CUSIP 48019R908 in a PUTCALL Call row. These are retained in the option/unclassified issue-code-pattern buckets rather than treated as ordinary common-equity identifiers:
 - https://www.sec.gov/Archives/edgar/data/1297376/000199937126018931/infotable.xml
 - https://www.sec.gov/Archives/edgar/data/1571902/000114420416133706/infotable.xml
 
-The **3,970** mismatches outside the explicit-option and special-issue buckets remain unresolved and require filing-level primary-source adjudication before they can enter a common-equity security master. Examples include 28176E109 in a row labelled Common; this is not auto-replaced with another CUSIP.
+The **3,970** mismatches outside the explicit-option and unclassified issue-code-pattern buckets remain unresolved and require filing-level primary-source adjudication before they can enter a common-equity security master. Examples include 28176E109 in a row labelled Common; this is not auto-replaced with another CUSIP.
 
 ## 4. Interpretation and research disposition
 
 The Phase 699 statement “100% CUSIP present and nine characters” remains correct as a shape/presence statistic, but it must not be described as 100% identifier validity.
 
 For the eventual F80 holdings panel:
-- Keep option-marked and special/private issue-code rows separate from ordinary common-equity holdings.
+- Keep option-marked and unclassified issue-code-pattern rows separate from ordinary common-equity holdings.
 - Do not use the check digit alone to infer the underlying issuer, share class, ticker, or option contract.
 - Quarantine the 3,970 non-option-like mismatches pending raw XML and independent identifier-source adjudication.
 - Preserve noncanonical source strings; any normalized lookup key must be a separate derived field with provenance.
