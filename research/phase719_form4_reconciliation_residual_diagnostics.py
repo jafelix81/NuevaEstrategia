@@ -92,6 +92,39 @@ def summarize(
     retrieved = [x for x in results if x.get("xml_parse_status") == "PASS" and isinstance(x.get("comparison"), dict)]
     comparisons = [x["comparison"] for x in retrieved]
     field_names = list(p718.FIELD_NAMES)
+    numeric_diagnostics = [x.get("numeric_precision_diagnostics", {}) for x in comparisons]
+    def median_or_none(values: list[float]) -> float | None:
+        ordered = sorted(values)
+        if not ordered:
+            return None
+        middle = len(ordered) // 2
+        if len(ordered) % 2:
+            return round(ordered[middle], 12)
+        return round((ordered[middle - 1] + ordered[middle]) / 2, 12)
+    def numeric_field_summary(field: str, places: tuple[int, ...]) -> dict[str, Any]:
+        prefix = field
+        diff_summaries = [x.get(f"{prefix}_sorted_abs_diff_summary", {}) for x in numeric_diagnostics]
+        medians = [x["median"] for x in diff_summaries if x.get("median") is not None]
+        maxima = [x["max"] for x in diff_summaries if x.get("max") is not None]
+        return {
+            "exact_group_matches": sum(x.get(f"{prefix}_exact_group_matches", 0) for x in numeric_diagnostics),
+            "group_mismatches": sum(x.get(f"{prefix}_group_mismatches", 0) for x in numeric_diagnostics),
+            "rounding_group_matches_by_dp": {
+                str(dp): sum(x.get(f"{prefix}_rounding_group_matches_by_dp", {}).get(str(dp), 0) for x in numeric_diagnostics)
+                for dp in places
+            },
+            "sorted_abs_diff_value_count": sum(x.get("count", 0) for x in diff_summaries),
+            "median_of_accession_medians": median_or_none(medians),
+            "max_of_accession_maxima": max(maxima) if maxima else None,
+        }
+    numeric_summary = {
+        "accessions_with_matching_non_numeric_key_multisets": sum(
+            x.get("non_numeric_key_multiset_match") is True for x in numeric_diagnostics
+        ),
+        "non_numeric_key_groups_compared": sum(x.get("groups_compared", 0) for x in numeric_diagnostics),
+        "price": numeric_field_summary("price", (0, 2, 3, 4, 6)),
+        "shares": numeric_field_summary("shares", (0, 2, 4, 6)),
+    }
     mismatch_counts = Counter(
         field for comp in comparisons for field in comp.get("bulk_xml_field_mismatch_names", [])
     )
@@ -120,6 +153,7 @@ def summarize(
             for name in field_names
         },
         "individual_field_multiset_mismatches": dict(sorted(mismatch_counts.items())),
+        "numeric_precision_diagnostics": numeric_summary,
         "xml_only_footnote_reference_counts": dict(sorted(xml_only_counts.items())),
         "unmapped_xml_footnote_reference_counts": dict(sorted(unmapped_counts.items())),
         "unmapped_xml_footnote_reference_total": sum(unmapped_counts.values()),
