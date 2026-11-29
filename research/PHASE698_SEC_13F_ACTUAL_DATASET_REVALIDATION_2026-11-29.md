@@ -101,5 +101,5 @@ The two datasets are structural samples, not a complete quarterly historical cen
 ## 7. Mainline integration
 
 - [PR #271](https://github.com/jafelix81/NuevaEstrategia/pull/271) passed all four PR workflows: Phase 696, Phase 698, Phase 460 and Phase 461 offline regressions. Phase 698 PR validation did not repeat the live SEC download.
-- PR #271 was marked ready and squash-merged. Merge commit / final main HEAD: `9be0a07fd9ccf970fc6970d190bdfceea656a214`.
+- PR #271 was marked ready and squash-merged. Merge commit: `9be0a07fd9ccf970fc6970d190bdfceea656a214`; subsequent documentation-only follow-ups updated the report and research state on main.
 - The merged PR contained 15 commits and 9 changed files. No strategy or production files were changed.
