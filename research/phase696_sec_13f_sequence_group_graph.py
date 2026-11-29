@@ -149,11 +149,14 @@ def build_sequence_groups(header: list[str], rows: list[list[str]]) -> dict:
     }
 
 
-def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_links: bool = False) -> dict:
-    """Audit an iterable of INFOTABLE rows; optionally retain per-row links.
+def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_links: bool = False,
+                           max_nonnumeric_labels: int = 4096) -> dict:
+    """Audit an iterable of INFOTABLE rows with bounded diagnostic cardinality.
 
-    Full-quarter SEC files contain millions of rows. Set retain_links=False
-    for scalable audits so memory use is bounded by counters and examples.
+    Full-quarter SEC files contain millions of rows. Per-row links are opt-in,
+    and distinct raw nonnumeric labels are capped. Rows beyond the label cap
+    remain counted as nonnumeric but are not retained; the output explicitly
+    marks label-frequency diagnostics incomplete when that occurs.
     """
     ix = {
         "accession": find_index(header, "ACCESSION_NUMBER"),
@@ -163,6 +166,8 @@ def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_
     missing = [k for k,v in ix.items() if v is None]
     if missing:
         raise ValueError("missing_infotable_fields:" + ",".join(missing))
+    if not isinstance(max_nonnumeric_labels, int) or max_nonnumeric_labels < 1:
+        raise ValueError("max_nonnumeric_labels must be a positive integer")
     groups = group_graph["groups"]
     stats = Counter({
         "infotable_rows": 0, "zero_sentinel_count": 0, "no_reference_rows": 0,
@@ -173,6 +178,7 @@ def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_
     })
     links = []
     nonnumeric_labels = Counter()
+    nonnumeric_label_overflow_rows = 0
     unmatched_examples = []
     for row in rows:
         accession = cell(row, ix["accession"])
@@ -186,7 +192,11 @@ def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_
             stats["zero_only_rows"] += 1
         elif parsed["status"] == "NONNUMERIC_AS_FILED":
             stats["nonnumeric_as_filed_rows"] += 1
-            nonnumeric_labels[parsed["raw_value"]] += 1
+            raw_label = parsed["raw_value"]
+            if raw_label in nonnumeric_labels or len(nonnumeric_labels) < max_nonnumeric_labels:
+                nonnumeric_labels[raw_label] += 1
+            else:
+                nonnumeric_label_overflow_rows += 1
         elif parsed["status"] == "NUMERIC_GROUP_REFS":
             stats["numeric_reference_rows"] += 1
             for sequence in parsed["sequence_refs"]:
@@ -217,6 +227,9 @@ def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_
     return {
         "audit": dict(stats),
         "nonnumeric_as_filed_values": dict(nonnumeric_labels.most_common(20)),
+        "nonnumeric_label_overflow_rows": nonnumeric_label_overflow_rows,
+        "nonnumeric_label_counts_complete": nonnumeric_label_overflow_rows == 0,
+        "nonnumeric_label_cardinality_cap": max_nonnumeric_labels,
         "unmatched_examples": unmatched_examples,
         "links": links,
         "links_retained": retain_links,
@@ -256,10 +269,12 @@ def reconcile_summary_page(group_graph: dict, header: list[str], rows: list[list
 def build_group_aware_graph(othermanager2_header: list[str], othermanager2_rows: list[list[str]],
                             infotable_header: list[str], infotable_rows,
                             summary_header: list[str], summary_rows: list[list[str]], *,
-                            retain_links: bool = False) -> dict:
+                            retain_links: bool = False,
+                            max_nonnumeric_labels: int = 4096) -> dict:
     """Build a graph with bounded-memory INFOTABLE processing by default."""
     graph = build_sequence_groups(othermanager2_header, othermanager2_rows)
-    info = attach_infotable_rows(graph, infotable_header, infotable_rows, retain_links=retain_links)
+    info = attach_infotable_rows(graph, infotable_header, infotable_rows, retain_links=retain_links,
+                                  max_nonnumeric_labels=max_nonnumeric_labels)
     summary = reconcile_summary_page(graph, summary_header, summary_rows)
     group_audit = graph["audit"]
     info_audit = info["audit"]
@@ -276,6 +291,8 @@ def build_group_aware_graph(othermanager2_header: list[str], othermanager2_rows:
         "summarypage_reconciliation": summary,
         "groups": sorted(graph["groups"].values(), key=lambda g:(g["accession"],g["sequence_number"])),
         "nonnumeric_as_filed_values": info["nonnumeric_as_filed_values"],
+        "nonnumeric_label_overflow_rows": info["nonnumeric_label_overflow_rows"],
+        "nonnumeric_label_counts_complete": info["nonnumeric_label_counts_complete"],
         "unmatched_examples": info["unmatched_examples"],
         "infotable_links_retained": retain_links,
         "signal_eligible": False,
