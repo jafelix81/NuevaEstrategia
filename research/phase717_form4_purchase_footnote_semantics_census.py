@@ -308,6 +308,20 @@ def _iter_tsv_rows(archive: zipfile.ZipFile, member: str):
                 yield columns, {norm(k).upper(): str(v or "") for k, v in raw_row.items() if k is not None}
 
 
+def summarize_pa_document_types(counts: dict[str, int] | Counter[str]) -> dict[str, Any]:
+    """Separate Form 4/4-A submissions from other/missing document types."""
+    normalized = {norm(key).upper() or "MISSING": int(value) for key, value in counts.items()}
+    form4 = normalized.get("4", 0)
+    form4a = normalized.get("4/A", 0)
+    total = sum(normalized.values())
+    return {
+        "p_a_rows_by_submission_document_type": dict(sorted(normalized.items())),
+        "all_trans_form_type_4_p_a_rows_across_submission_types": total,
+        "form4_and_4a_trans_form_type_4_p_a_rows": form4 + form4a,
+        "other_or_missing_submission_document_type_p_a_rows": total - form4 - form4a,
+    }
+
+
 def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         bad_member = archive.testzip()
@@ -341,8 +355,7 @@ def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any
                 owner_counts[accession] += 1
 
         candidate_rows: list[dict[str, Any]] = []
-        form4a_p_a_rows = 0
-        p_code_acquired_rows = 0
+        submission_doc_type_counts: Counter[str] = Counter()
         refs_needed: set[tuple[str, str]] = set()
         reference_field_occurrences = Counter()
         for _columns, row in _iter_tsv_rows(archive, members["NONDERIV_TRANS"]):
@@ -353,9 +366,7 @@ def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any
             code = norm(row.get("TRANS_CODE")).upper()
             acquired = norm(row.get("TRANS_ACQUIRED_DISP_CD")).upper()
             if trans_form == "4" and code == "P" and acquired == "A":
-                p_code_acquired_rows += 1
-                if doc_type == "4/A":
-                    form4a_p_a_rows += 1
+                submission_doc_type_counts[doc_type or "MISSING"] += 1
             if doc_type != "4" or trans_form != "4" or code != "P" or acquired != "A":
                 continue
             refs = extract_row_footnote_refs(row)
@@ -396,8 +407,9 @@ def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any
             ambiguous_keys,
             "AFF10B5ONE" in submission_fields,
         )
-        summary["form4a_p_a_rows_excluded"] = form4a_p_a_rows
-        summary["all_form_type_4_p_a_rows_including_4a"] = p_code_acquired_rows
+        doc_type_summary = summarize_pa_document_types(submission_doc_type_counts)
+        summary["form4a_p_a_rows_excluded"] = doc_type_summary["p_a_rows_by_submission_document_type"].get("4/A", 0)
+        summary.update(doc_type_summary)
         summary["aff10b5one_schema"] = "PRESENT" if "AFF10B5ONE" in submission_fields else "ABSENT"
         summary["distinct_footnote_reference_field_counts"] = dict(sorted(reference_field_occurrences.items()))
         return summary
@@ -417,6 +429,7 @@ def aggregate_quarters(
     flag_accessions = Counter()
     class_accessions = Counter()
     owner_accessions = Counter()
+    submission_doc_type_counts = Counter()
     source_drift = []
     missing_prior_hashes = []
     for quarter in quarters:
@@ -424,7 +437,10 @@ def aggregate_quarters(
         totals["candidate_rows"] += sem["candidate_rows"]
         totals["candidate_accessions_quarterly_sum"] += sem["candidate_accessions"]
         totals["form4a_p_a_rows_excluded"] += sem["form4a_p_a_rows_excluded"]
-        totals["all_form_type_4_p_a_rows_including_4a"] += sem["all_form_type_4_p_a_rows_including_4a"]
+        totals["all_trans_form_type_4_p_a_rows_across_submission_types"] += sem["all_trans_form_type_4_p_a_rows_across_submission_types"]
+        totals["form4_and_4a_trans_form_type_4_p_a_rows"] += sem["form4_and_4a_trans_form_type_4_p_a_rows"]
+        totals["other_or_missing_submission_document_type_p_a_rows"] += sem["other_or_missing_submission_document_type_p_a_rows"]
+        submission_doc_type_counts.update(sem["p_a_rows_by_submission_document_type"])
         for key, value in sem["rows_by_context"].items():
             context_rows[key] += value
         for key, value in sem["accessions_by_footnote_flag"].items():
@@ -514,7 +530,10 @@ def aggregate_quarters(
             "original_form4_table1_p_a_rows": totals["candidate_rows"],
             "quarterly_sum_candidate_accessions": totals["candidate_accessions_quarterly_sum"],
             "form4a_p_a_rows_excluded": totals["form4a_p_a_rows_excluded"],
-            "all_form_type_4_p_a_rows_including_4a": totals["all_form_type_4_p_a_rows_including_4a"],
+            "all_trans_form_type_4_p_a_rows_across_submission_types": totals["all_trans_form_type_4_p_a_rows_across_submission_types"],
+            "form4_and_4a_trans_form_type_4_p_a_rows": totals["form4_and_4a_trans_form_type_4_p_a_rows"],
+            "other_or_missing_submission_document_type_p_a_rows": totals["other_or_missing_submission_document_type_p_a_rows"],
+            "p_a_rows_by_submission_document_type": dict(sorted(submission_doc_type_counts.items())),
             "footnote_reference_pairs": totals["distinct_accession_footnote_pairs"],
             "resolved_footnote_reference_pairs": totals["resolved_footnote_pairs"],
             "unresolved_footnote_reference_pairs": totals["unresolved_footnote_pairs"],
@@ -610,9 +629,28 @@ def validate_result(result: dict[str, Any]) -> None:
         raise ValueError("quarter_download_failures")
     if result.get("coverage", {}).get("core_quarantine_quarters") != 0:
         raise ValueError("core_archive_integrity_quarantine")
-    hash_check = result.get("prior_phase714", {}).get("source_hash_comparison", {})
-    if not hash_check.get("all_83_quarters_compared"):
+    prior = result.get("prior_phase714", {})
+    if (
+        not prior.get("all_83_quarters_compared")
+        or prior.get("quarters_compared") != p714.EXPECTED_ARCHIVES
+        or prior.get("uncompared_quarters") != []
+    ):
         raise ValueError("phase714_hash_baseline_incomplete")
+    drift = prior.get("source_hash_drift_quarters")
+    if not isinstance(drift, list):
+        raise ValueError("phase714_hash_drift_diagnostics_missing")
+    expected_hash_match = not drift
+    if prior.get("all_archive_hashes_match_phase714") is not expected_hash_match:
+        raise ValueError("phase714_hash_comparison_inconsistent")
+    expected_status = (
+        "PASS_83_QUARTER_SEMANTICS_CENSUS_WITH_SOURCE_HASH_DRIFT"
+        if drift else
+        "PASS_83_QUARTER_SEMANTICS_CENSUS_EXACT_SOURCE_VINTAGE"
+    )
+    if result.get("status") != expected_status:
+        raise ValueError("phase717_source_vintage_status_mismatch")
+    if prior.get("candidate_row_delta") != 0:
+        raise ValueError("phase714_candidate_cohort_drift")
     summary = result.get("summary", {})
     if summary.get("original_form4_table1_p_a_rows", 0) <= 0:
         raise ValueError("empty_candidate_cohort")
@@ -620,6 +658,8 @@ def validate_result(result: dict[str, Any]) -> None:
         raise ValueError("unresolved_candidate_footnotes")
     if summary.get("ambiguous_duplicate_footnote_pairs") != 0:
         raise ValueError("ambiguous_candidate_footnotes")
+    if summary.get("resolved_footnote_reference_pairs") != summary.get("footnote_reference_pairs"):
+        raise ValueError("candidate_footnote_resolution_count_mismatch")
     controls = result.get("controls", {})
     forbidden_true = (
         "footnote_mentions_interpreted_as_polarity_or_truth",

@@ -11,6 +11,8 @@ from research.phase717_form4_purchase_footnote_semantics_census import (
     split_footnote_refs,
     summarize_candidates,
     validate_phase714_hash_catalog,
+    summarize_pa_document_types,
+    validate_result,
 )
 from research import phase713_sec_form4_bulk_six_quarter_audit as p713
 from research import phase714_sec_form4_full_quarter_census as p714
@@ -195,6 +197,74 @@ class Phase717Tests(unittest.TestCase):
         self.assertEqual(result["rows_by_context"]["footnote_mention_bucket:REFERENCED_NO_TARGET_KEYWORD"], 1)
 
 
+
+    def valid_live_result(self):
+        controls = {
+            "footnote_mentions_interpreted_as_polarity_or_truth": False,
+            "p_code_treated_as_open_market_proof": False,
+            "aff10b5one_treated_as_transaction_level": False,
+            "blank_or_absent_aff10b5one_treated_as_false": False,
+            "multi_owner_transactions_attributed_to_individual_owner": False,
+            "filing_date_or_archive_publication_used_as_exact_public_availability": False,
+            "historical_f80_membership_verified": False,
+            "security_class_identity_verified": False,
+            "returns_tested": False,
+            "alpha_tested": False,
+            "chronological_oos_tested": False,
+            "bootstrap_loo_tested": False,
+            "holdout_used": False,
+            "signal_promoted": False,
+            "production_changed": False,
+            "f80_baseline_frozen": True,
+            "data_spend_usd": 0,
+        }
+        return {
+            "phase": 717,
+            "status": "PASS_83_QUARTER_SEMANTICS_CENSUS_EXACT_SOURCE_VINTAGE",
+            "quarters": [{} for _ in range(p714.EXPECTED_ARCHIVES)],
+            "coverage": {"download_failures": [], "core_quarantine_quarters": 0},
+            "prior_phase714": {
+                "all_83_quarters_compared": True,
+                "quarters_compared": p714.EXPECTED_ARCHIVES,
+                "uncompared_quarters": [],
+                "source_hash_drift_quarters": [],
+                "all_archive_hashes_match_phase714": True,
+                "candidate_row_delta": 0,
+            },
+            "summary": {
+                "original_form4_table1_p_a_rows": 1,
+                "footnote_reference_pairs": 1,
+                "resolved_footnote_reference_pairs": 1,
+                "unresolved_footnote_reference_pairs": 0,
+                "ambiguous_duplicate_footnote_pairs": 0,
+            },
+            "controls": controls,
+        }
+
+    def test_document_type_breakdown_does_not_mislabel_non_form4_rows(self):
+        result = summarize_pa_document_types({"4": 10, "4/A": 2, "5": 3, "": 1})
+        self.assertEqual(result["all_trans_form_type_4_p_a_rows_across_submission_types"], 16)
+        self.assertEqual(result["form4_and_4a_trans_form_type_4_p_a_rows"], 12)
+        self.assertEqual(result["other_or_missing_submission_document_type_p_a_rows"], 4)
+        self.assertEqual(result["p_a_rows_by_submission_document_type"], {"4": 10, "4/A": 2, "5": 3, "MISSING": 1})
+
+    def test_validate_result_accepts_actual_prior_phase714_schema(self):
+        validate_result(self.valid_live_result())
+
+    def test_validate_result_rejects_incomplete_prior_phase714_comparison(self):
+        result = self.valid_live_result()
+        result["prior_phase714"]["quarters_compared"] = p714.EXPECTED_ARCHIVES - 1
+        result["prior_phase714"]["uncompared_quarters"] = ["2026Q3"]
+        result["prior_phase714"]["all_83_quarters_compared"] = False
+        with self.assertRaisesRegex(ValueError, "phase714_hash_baseline_incomplete"):
+            validate_result(result)
+
+    def test_validate_result_allows_only_explicitly_flagged_hash_drift(self):
+        result = self.valid_live_result()
+        result["prior_phase714"]["source_hash_drift_quarters"] = ["2026Q3"]
+        result["prior_phase714"]["all_archive_hashes_match_phase714"] = False
+        result["status"] = "PASS_83_QUARTER_SEMANTICS_CENSUS_WITH_SOURCE_HASH_DRIFT"
+        validate_result(result)
 
 if __name__ == "__main__":
     unittest.main()
