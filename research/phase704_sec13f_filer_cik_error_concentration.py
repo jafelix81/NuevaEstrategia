@@ -398,3 +398,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# Bounded live SEC archive audit trigger; source values remain immutable.
