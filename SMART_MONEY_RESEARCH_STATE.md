@@ -2294,3 +2294,15 @@ This section supersedes any older “in progress” status above where later com
 - Footnote context is not exclusive: 11 Rule 10b5-1 rows / 2 accessions, 13 trust rows / 5, 3 compensation/vesting rows / 3, 1 option/cashless row / 1.
 - Form 4 code-P purchase hypothesis is not admitted for F80: no static-universe overlap, no historical F80 membership and no certified public-availability clock. No return/alpha/OOS/bootstrap/LOO test; no holdout or baseline change. FINRA rights hold unchanged; data spend USD 0.
 - Full report: [Phase 688](research/PHASE688_FORM4_PURCHASE_UNIVERSE_COVERAGE_AND_PIT_ANOMALY_AUDIT_2026-11-28.md).
+
+
+---
+
+## Phase 695 — SEC 13F as-of state machine clean mainline integration (2026-11-29)
+
+- Current preflight: main `0d3503aca2405379335c8611c20da6b80a5e54b9`; 8,435 Actions runs; latest 100 = 84 success / 12 failure / 4 cancelled; zero active/queued; 86 open PRs. The Phase 675 source branch is 145 ahead / 793 behind main, so the 145-commit stack was not merged.
+- Isolated the Phase 48/675 pure-Python manager-period state machine and its 22 synthetic tests onto a clean branch. The helper has no network, capture-ledger or signal side effects. It handles original/restatement/new-holdings/13F-NT semantics, future-event exclusion, fail-closed amendment chains and latest-report-period selection. All outputs remain signal-ineligible.
+- A dedicated PR-only offline workflow compiles the helper and runs the 22 tests. This is not a holdings parser or production data pipeline; actual 13F XML and F80 CUSIP/FIGI coverage remain absent.
+- Latest source state: Form 144 run 46193932626 (52 feed observations, zero new canonical accessions, 996 structured accessions / 6,473 rows); Form 4 run 46099559273 (successful bounded capture/backfill, zero eligible signals); FINRA run 46105917821 is pre-rights-hold and its 327 parsed symbol rows remain excluded from predictive use; CFTC run 46105422375 (3,043 rows, no new report/revision); SEC 13F run 46084129349 (four metadata observations, zero holdings XML); SEC 13D/G run 45988473657 (offline passed, live sample skipped).
+- FINRA direct CDN remains on the Phase 683/684 rights hold; no API migration, vendor contact or data purchase. SEC 13D/G live sample remains a manual workflow-dispatch gate.
+- No signal, alpha, return/OOS, bootstrap, LOO or holdout result. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no parameter, universe, exposure, cost or capital change. Data spend USD 0.
