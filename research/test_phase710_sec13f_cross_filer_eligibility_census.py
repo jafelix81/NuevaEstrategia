@@ -24,6 +24,7 @@ def target(cik, period, cusip, issuer, rows=1):
 
 class Phase710CrossFilerEligibilityTests(unittest.TestCase):
     def test_report_period_maps_to_its_own_quarter(self):
+        self.assertEqual(report_quarter_label("2025-12-31"), "2025Q4")
         self.assertEqual(report_quarter_label("2026-03-31"), "2026Q1")
         self.assertEqual(report_quarter_label("2026-06-30"), "2026Q2")
         self.assertEqual(report_quarter_label("2026-09-30"), "2026Q3")
@@ -68,6 +69,18 @@ class Phase710CrossFilerEligibilityTests(unittest.TestCase):
         self.assertEqual(q2["distinct_filers"], 2)
         self.assertEqual(q2["distinct_as_filed_ids"], 1)
         self.assertEqual(q2["rows"], 5)
+
+    def test_2025q4_reportability_uses_2025q4_list(self):
+        rows = [target("0000000003", "2025-12-31", "000182663", "ISSUER C", 4)]
+        result = audit_reportability(rows, {
+            "2025Q4": {"000182663"},
+            "2026Q1": set(),
+            "2026Q2": set(),
+        })
+        q4 = result["by_report_quarter"]["2025Q4"]
+        self.assertEqual(q4["listed_ids"], 1)
+        self.assertEqual(q4["rows_with_listed_ids"], 4)
+        self.assertEqual(result["targets"][0]["official_list_membership"], "LISTED_AS_FILED")
 
     def test_no_cross_quarter_fallback_when_list_is_missing(self):
         with self.assertRaisesRegex(ValueError, "missing_official_list_for_report_quarter"):
