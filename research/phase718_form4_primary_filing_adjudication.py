@@ -50,18 +50,31 @@ STRATA = (
     "AFF10B5ONE_TRUE",
 )
 MAX_AFTER_FILING_ANOMALIES_PER_QUARTER = 2
+FIELD_NAMES = (
+    "transaction_date", "transaction_code", "acquired_disposed",
+    "shares", "price", "security_title", "direct_indirect",
+)
 TX_FIELDS = {
-    "TRANS_DATE_FN", "TRANS_CODE_FN", "TRANS_SHARES_FN",
-    "TRANS_PRICEPERSHARE_FN", "TRANS_ACQUIRED_DISP_CD_FN",
+    "TRANS_DATE_FN", "DEEMED_EXECUTION_DATE_FN",
+    "EQUITY_SWAP_TRANS_CD_FN", "TRANS_TIMELINESS_FN",
+    "TRANS_SHARES_FN", "TRANS_PRICEPERSHARE_FN",
+    "TRANS_ACQUIRED_DISP_CD_FN", "XML_ONLY_FIELD:TRANSACTION_CODE",
 }
+# Mappings are grounded in the SEC NONDERIV_TRANS table definition.
+# XML-only means the source XML has a footnote-bearing field with no corresponding
+# *_FN column in the published NONDERIV_TRANS table.
 XML_TO_BULK_FIELD = {
     "securitytitle": "SECURITY_TITLE_FN",
     "transactiondate": "TRANS_DATE_FN",
-    "transactioncoding.transactioncode": "TRANS_CODE_FN",
+    "deemedexecutiondate": "DEEMED_EXECUTION_DATE_FN",
+    "transactioncoding.transactioncode": "XML_ONLY_FIELD:TRANSACTION_CODE",
+    "transactioncoding.equityswapinvolved": "EQUITY_SWAP_TRANS_CD_FN",
+    "transactiontimeliness": "TRANS_TIMELINESS_FN",
     "transactionamounts.transactionshares": "TRANS_SHARES_FN",
     "transactionamounts.transactionpricepershare": "TRANS_PRICEPERSHARE_FN",
-    "transactionamounts.transactionacquireddisposedcode": "TRANS_ACQUIRED_DISP_CD_FN",
+    "transactionamounts.transactionacquireddispcode": "TRANS_ACQUIRED_DISP_CD_FN",
     "posttransactionamounts.sharesownedfollowingtransaction": "SHRS_OWND_FOLWNG_TRANS_FN",
+    "posttransactionamounts.valueownedfollowingtransaction": "VALU_OWND_FOLWNG_TRANS_FN",
     "ownershipnature.directorindirectownership": "DIRECT_INDIRECT_OWNERSHIP_FN",
     "ownershipnature.natureofownership": "NATURE_OF_OWNERSHIP_FN",
 }
@@ -120,27 +133,41 @@ def normalize_token(value: Any) -> str:
     return clean_text(value).upper()
 
 
-def row_fingerprint(row: dict[str, Any], source: str) -> tuple[str, ...]:
+def normalized_row_fields(row: dict[str, Any], source: str) -> dict[str, str]:
     if source == "bulk":
-        values = (
-            row.get("TRANS_DATE"), row.get("TRANS_CODE"),
-            row.get("TRANS_ACQUIRED_DISP_CD"), row.get("TRANS_SHARES"),
-            row.get("TRANS_PRICEPERSHARE"), row.get("SECURITY_TITLE"),
-            row.get("DIRECT_INDIRECT_OWNERSHIP"),
-        )
+        values = {
+            "transaction_date": row.get("TRANS_DATE"),
+            "transaction_code": row.get("TRANS_CODE"),
+            "acquired_disposed": row.get("TRANS_ACQUIRED_DISP_CD"),
+            "shares": row.get("TRANS_SHARES"),
+            "price": row.get("TRANS_PRICEPERSHARE"),
+            "security_title": row.get("SECURITY_TITLE"),
+            "direct_indirect": row.get("DIRECT_INDIRECT_OWNERSHIP"),
+        }
     else:
-        values = (
-            row.get("transaction_date"), row.get("transaction_code"),
-            row.get("acquired_disposed"), row.get("shares"),
-            row.get("price"), row.get("security_title"),
-            row.get("direct_indirect"),
-        )
-    return (
-        normalize_date(values[0]), normalize_token(values[1]),
-        normalize_token(values[2]), normalize_decimal(values[3]),
-        normalize_decimal(values[4]), normalize_token(values[5]),
-        normalize_token(values[6]),
-    )
+        values = {
+            "transaction_date": row.get("transaction_date"),
+            "transaction_code": row.get("transaction_code"),
+            "acquired_disposed": row.get("acquired_disposed"),
+            "shares": row.get("shares"),
+            "price": row.get("price"),
+            "security_title": row.get("security_title"),
+            "direct_indirect": row.get("direct_indirect"),
+        }
+    return {
+        "transaction_date": normalize_date(values["transaction_date"]),
+        "transaction_code": normalize_token(values["transaction_code"]),
+        "acquired_disposed": normalize_token(values["acquired_disposed"]),
+        "shares": normalize_decimal(values["shares"]),
+        "price": normalize_decimal(values["price"]),
+        "security_title": normalize_token(values["security_title"]),
+        "direct_indirect": normalize_token(values["direct_indirect"]),
+    }
+
+
+def row_fingerprint(row: dict[str, Any], source: str) -> tuple[str, ...]:
+    fields = normalized_row_fields(row, source)
+    return tuple(fields[name] for name in FIELD_NAMES)
 
 
 def bucket_from_flags(has_refs: bool, flags: dict[str, bool]) -> str:
@@ -230,6 +257,7 @@ def build_accession_candidates(quarter: str, payload: bytes) -> dict[str, dict[s
         after_filing = 0
         row_summaries = []
         bulk_ref_counter: Counter[tuple[tuple[str, ...], str, str]] = Counter()
+        bulk_ref_field_id_counter: Counter[tuple[str, str]] = Counter()
         unresolved_refs = 0
         for wrapped in wrapped_rows:
             row = wrapped["row"]
@@ -251,8 +279,10 @@ def build_accession_candidates(quarter: str, payload: bytes) -> dict[str, dict[s
             fingerprint = row_fingerprint(row, "bulk")
             for field, footnote_id in refs:
                 bulk_ref_counter[(fingerprint, field, footnote_id)] += 1
+                bulk_ref_field_id_counter[(field, footnote_id)] += 1
             row_summaries.append({
                 "fingerprint": fingerprint,
+                "normalized_fields": normalized_row_fields(row, "bulk"),
                 "transaction_date": normalize_date(row.get("TRANS_DATE")),
                 "refs": refs,
             })
@@ -276,6 +306,7 @@ def build_accession_candidates(quarter: str, payload: bytes) -> dict[str, dict[s
             "bulk_unresolved_or_ambiguous_footnote_refs": unresolved_refs,
             "bulk_rows": row_summaries,
             "bulk_ref_counter": bulk_ref_counter,
+            "bulk_ref_field_id_counter": bulk_ref_field_id_counter,
         }
     return candidates
 
@@ -460,6 +491,9 @@ def parse_ownership_xml(raw: bytes) -> dict[str, Any]:
     context_flags: dict[str, bool] = {}
     all_hashes: set[str] = set()
     ref_counter: Counter[tuple[tuple[str, ...], str, str]] = Counter()
+    ref_field_id_counter: Counter[tuple[str, str]] = Counter()
+    xml_only_field_counter: Counter[str] = Counter()
+    unmapped_field_counter: Counter[str] = Counter()
     after_filing_unchecked = 0
     for row in direct_children(table, "nonDerivativeTransaction"):
         code = nested_text(row, "transactionCoding", "transactionCode").upper()
@@ -503,9 +537,25 @@ def parse_ownership_xml(raw: bytes) -> dict[str, Any]:
             "direct_indirect": direct_indirect,
         }, "xml")
         for ref in refs:
-            ref_counter[(fingerprint, ref["bulk_field"], ref["footnote_id"])] += 1
+            field = ref["bulk_field"]
+            if field.startswith("XML_ONLY_FIELD:"):
+                xml_only_field_counter[field] += 1
+            elif field == "UNMAPPED_XML_FIELD":
+                unmapped_field_counter[ref["xml_field_path"]] += 1
+            else:
+                ref_counter[(fingerprint, field, ref["footnote_id"])] += 1
+                ref_field_id_counter[(field, ref["footnote_id"])] += 1
         rows.append({
             "fingerprint": fingerprint,
+            "normalized_fields": normalized_row_fields({
+                "transaction_date": transaction_date,
+                "transaction_code": code,
+                "acquired_disposed": acquired,
+                "shares": shares,
+                "price": price,
+                "security_title": security_title,
+                "direct_indirect": direct_indirect,
+            }, "xml"),
             "transaction_date": normalize_date(transaction_date),
             "refs": refs,
             "footnote_bucket": bucket_from_flags(bool(refs), flags_all),
@@ -538,6 +588,9 @@ def parse_ownership_xml(raw: bytes) -> dict[str, Any]:
         "remarks_flags": remarks_flags,
         "unique_footnote_text_hashes": sorted(all_hashes),
         "bulk_field_reference_counter": ref_counter,
+        "bulk_field_reference_field_id_counter": ref_field_id_counter,
+        "xml_only_field_reference_counter": xml_only_field_counter,
+        "unmapped_xml_field_reference_counter": unmapped_field_counter,
         "remarks_text_persisted": False,
         "footnote_text_persisted": False,
     }
@@ -550,7 +603,16 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
     xml_fingerprints = Counter(tuple(row["fingerprint"]) for row in xml_rows)
     bulk_refs: Counter[tuple[tuple[str, ...], str, str]] = candidate["bulk_ref_counter"]
     xml_refs: Counter[tuple[tuple[str, ...], str, str]] = primary["bulk_field_reference_counter"]
-    xml_bucket = bucket_from_flags(bool(xml_refs), primary["all_flags"])
+    bulk_field_id_refs: Counter[tuple[str, str]] = candidate.get("bulk_ref_field_id_counter") or Counter(
+        {(field, footnote_id): count for (_fingerprint, field, footnote_id), count in bulk_refs.items()}
+    )
+    xml_field_id_refs: Counter[tuple[str, str]] = primary.get("bulk_field_reference_field_id_counter") or Counter(
+        {(field, footnote_id): count for (_fingerprint, field, footnote_id), count in xml_refs.items()}
+    )
+    xml_bucket = bucket_from_flags(
+        bool(xml_refs) or bool(primary.get("xml_only_field_reference_counter")),
+        primary["all_flags"],
+    )
     bulk_after = candidate["bulk_after_filing_rows"]
     xml_after = sum(
         1 for row in xml_rows
@@ -558,11 +620,24 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         and row["transaction_date"] > candidate["filing_date"]
     )
     exact_rows = bulk_fingerprints == xml_fingerprints
+    field_multiset_match = {}
+    for field_name in FIELD_NAMES:
+        bulk_values = Counter(row.get("normalized_fields", {}).get(field_name, "") for row in bulk_rows)
+        xml_values = Counter(row.get("normalized_fields", {}).get(field_name, "") for row in xml_rows)
+        field_multiset_match[field_name] = bulk_values == xml_values
+    field_mismatch_names = [name for name, matched in field_multiset_match.items() if not matched]
+    date_count_match = bulk_after == xml_after
     return {
         "primary_xml_p_a_rows": len(xml_rows),
         "bulk_xml_row_count_match": len(bulk_rows) == len(xml_rows),
         "bulk_xml_row_fingerprint_multiset_match": exact_rows,
+        "bulk_xml_field_multiset_match": field_multiset_match,
+        "bulk_xml_field_mismatch_names": field_mismatch_names,
+        "all_individual_field_multisets_match": not field_mismatch_names,
         "bulk_xml_footnote_reference_multiset_match": bulk_refs == xml_refs,
+        "bulk_xml_footnote_reference_field_id_multiset_match": bulk_field_id_refs == xml_field_id_refs,
+        "xml_only_footnote_reference_counts": dict(sorted(primary.get("xml_only_field_reference_counter", {}).items())),
+        "unmapped_xml_footnote_reference_counts": dict(sorted(primary.get("unmapped_xml_field_reference_counter", {}).items())),
         "primary_xml_bucket": xml_bucket,
         "bulk_bucket": candidate["bulk_bucket"],
         "bucket_changed_on_primary_xml": xml_bucket != candidate["bulk_bucket"],
@@ -574,8 +649,12 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         "primary_xml_remarks_private_mention": bool(primary["remarks_flags"].get("private_purchase_or_placement_mention")),
         "bulk_after_filing_rows": bulk_after,
         "primary_xml_after_filing_rows": xml_after,
+        "after_filing_date_count_match": date_count_match,
         "after_filing_anomaly_confirmed_in_primary_xml": (
-            bulk_after > 0 and bulk_after == xml_after and exact_rows
+            bulk_after > 0 and date_count_match
+        ),
+        "after_filing_row_identity_reconciled": (
+            bulk_after > 0 and date_count_match and exact_rows
         ),
         "issuer_cik_match": primary["issuer_cik"] == candidate["issuer_cik"],
         "issuer_symbol_match": (
@@ -586,10 +665,8 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         "aff10b5one_primary": primary["aff10b5one"],
         "aff10b5one_bulk": candidate["aff10b5one"],
         "unique_footnote_text_hashes": len(primary["unique_footnote_text_hashes"]),
-        "unmapped_xml_footnote_reference_count": sum(
-            count for (_fingerprint, field, _id), count in xml_refs.items()
-            if field == "UNMAPPED_XML_FIELD"
-        ),
+        "unmapped_xml_footnote_reference_count": sum(primary.get("unmapped_xml_field_reference_counter", {}).values()),
+        "xml_only_footnote_reference_count": sum(primary.get("xml_only_field_reference_counter", {}).values()),
     }
 
 
