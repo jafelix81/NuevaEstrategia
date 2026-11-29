@@ -325,14 +325,33 @@ def classify_candidate(form: str, period_match: bool, owner_overlap: int,
     return "UNRELATED_SAME_OWNER_FORM4"
 
 
+def parse_candidate_header(text: str, accession: str, filing_date: str) -> dict[str, Any]:
+    """Validate both Form 4 and Form 4/A without weakening Phase 715's Form-4-only gate."""
+    parsed = p715.parse_acceptance_header(text, accession, filing_date)
+    form = str(parsed.get("header_form_type") or "").upper()
+    form_match = form in FORM_TYPES
+    parsed["form_type_match"] = form_match
+    if not parsed.get("accession_match") or not form_match or not parsed.get("filed_date_match"):
+        parsed["header_status"] = "HEADER_MISMATCH_OR_INVALID"
+    elif not parsed.get("acceptance_datetime_et"):
+        parsed["header_status"] = "MISSING_OR_INVALID_ACCEPTANCE_DATETIME"
+    elif not parsed.get("acceptance_date_match"):
+        parsed["header_status"] = "HEADER_MISMATCH_OR_INVALID"
+    else:
+        parsed["header_status"] = "PASS"
+    return parsed
+
+
 def inspect_candidate(candidate: dict[str, str], target: dict[str, Any],
                       target_owners: list[str], target_period: str,
                       target_future_rows: list[dict[str, str]], user_agent: str) -> dict[str, Any]:
     accession = candidate["accession"]
     submission, _fetch_meta = p718.fetch_complete_submission(accession, user_agent, target["issuer_cik"])
-    header = p715.parse_acceptance_header(
+    header = parse_candidate_header(
         submission.decode("latin-1", "replace"), accession, candidate["filing_date"]
     )
+    if header.get("header_status") != "PASS":
+        raise ValueError("candidate_header_validation_failed")
     xml = p718.p496_extract_ownership_xml(submission)
     if xml is None:
         raise ValueError("candidate_ownership_xml_missing")
