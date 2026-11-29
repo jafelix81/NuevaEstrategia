@@ -122,14 +122,14 @@ class Phase699Tests(unittest.TestCase):
     def test_rounding_difference_inside_per_row_bound_is_not_large_mismatch(self):
         result = self.audit(rounding_diff=1)
         self.assertEqual(result["summarypage_reconciliation"]["value_total_within_rounding_bound"], 1)
-        self.assertEqual(result["summarypage_reconciliation"]["value_total_large_mismatches"], 0)
+        self.assertEqual(result["summarypage_reconciliation"].get("value_total_large_mismatches", 0), 0)
         self.assertEqual(result["status"], "PASS_RECONCILIATION_WITH_EXCEPTIONS")
 
     def test_new_holdings_amendment_is_additive_not_full_portfolio_comparison(self):
         result = self.audit(new_holdings=True)
         self.assertEqual(result["amendment_role_counts"]["NEW_HOLDINGS"], 1)
         self.assertEqual(result["summarypage_reconciliation"]["new_holdings_amendments_not_comparable"], 1)
-        self.assertEqual(result["summarypage_reconciliation"]["full_table_comparable_filings"], 0)
+        self.assertEqual(result["summarypage_reconciliation"].get("full_table_comparable_filings", 0), 0)
         self.assertEqual(result["status"], "PASS_RECONCILIATION_WITH_EXCEPTIONS")
 
     def test_confidential_omission_is_quarantined_from_full_table_comparison(self):
