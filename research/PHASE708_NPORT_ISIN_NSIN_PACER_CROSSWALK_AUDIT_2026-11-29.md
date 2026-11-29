@@ -89,7 +89,7 @@ The Phase 707 artifact is the input to this offline transformation.
 
 Reproducible files:
 - [Phase 708 script](phase708_nport_isin_nsin_crosswalk.py)
-- [14 offline tests](test_phase708_nport_isin_nsin_crosswalk.py)
+- [17 offline tests](test_phase708_nport_isin_nsin_crosswalk.py)
 - [64-row issuer/class crosswalk CSV](phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv)
 - [Phase 708 summary manifest](phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json)
 
