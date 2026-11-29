@@ -196,7 +196,7 @@ def parse_acceptance_header(
     )
     if not accession_match or not form_match or not filed_date_match:
         status = "HEADER_MISMATCH_OR_INVALID"
-    elif not acceptance or not re.fullmatch(r"\\d{14}", acceptance) or not acceptance_et:
+    elif not acceptance or not re.fullmatch(r"\d{14}", acceptance) or not acceptance_et:
         status = "MISSING_OR_INVALID_ACCEPTANCE_DATETIME"
     elif not acceptance_date_match:
         status = "HEADER_MISMATCH_OR_INVALID"
