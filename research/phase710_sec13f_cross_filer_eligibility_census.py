@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 710 — cross-filer SEC 13F reportability and N-PORT NSIN census.
+# Bounded SEC public-source retrieval runs only on an explicitly marked push.\n"""Phase 710 — cross-filer SEC 13F reportability and N-PORT NSIN census.
 
 Public SEC data-quality audit only. The report-period-matched Official List is
 an eligibility gate; the N-PORT ISIN/NSIN join is an identity clue, not a
