@@ -2324,3 +2324,16 @@ This section supersedes any older “in progress” status above where later com
 - PR #269 merged on 2026-11-29 02:36:11 UTC as 06c87338c2802728d3b4873566e91efc4923ecc2. Phase 696 run 46216528293 passed compilation and 16/16 tests; the demo returned PASS_GROUP_STRUCTURE with signal_eligible=false. Artifact 15291524750, SHA-256 58068ee1a341be4837dc9fdb62bedd9d0188a2f1a6fae698ffa30e1a6b435b61.
 - This utility is not yet wired to live 13F ingestion. Actual holdings XML and full-quarter TSV parser integration, acceptance/first-seen clock completeness, effective-dated F80 CUSIP/FIGI/ticker coverage, and holdings-change research remain open.
 - No signal, alpha, OOS, bootstrap, LOO or holdout result. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen. No strategy, parameter, universe, exposure, cost, capital or holding-period change. Data spend USD 0.
+
+
+---
+
+## Phase 697 — SEC 13F official dataset schema compatibility and bounded-memory graph (2026-11-28)
+
+- Preflight at 2026-11-28 19:59 America/Hermosillo: 8,439 Actions runs; latest 100 = 84 success / 12 failure / 4 cancelled; explicit active/queued filters = 0 / 0; 430 branches; 86 open PRs. Latest Phase 696 run [46216528293](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293) passed 16/16 tests and uploaded artifact [15291524750](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293/artifacts/15291524750).
+- Primary-source schema check found a critical mismatch: SEC Form 13F Data Sets readme section 5.6 defines OTHERMANAGER2.tsv with exactly ACCESSION_NUMBER, SEQUENCENUMBER, CIK, FORM13FFILENUMBER and NAME. The Phase 696 helper incorrectly required CRDNUMBER and SEC_FILENUMBER, which are not in the official flat-file schema. The earlier Phase 609 full-quarter audit used the Phase 608 parser and did not validate the Phase 696 helper against the official five-column schema.
+- Corrected Phase 696 helper on a clean Phase 697 branch: CRDNUMBER / SEC_FILENUMBER are optional enrichments; per-row INFOTABLE links are opt-in and default to bounded-memory counters/examples. This matters because the previously audited full-quarter files contain 1,879,731 and 3,830,274 INFOTABLE rows.
+- Added four regressions: official five-column schema, optional extended fields, 10,000-row generator streaming without link retention, and bounded-memory default in the graph wrapper. Expected suite 20 tests; CI result pending at checkpoint.
+- SEC 13F first-seen run [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349) succeeded for four feed pages, but current events still lack accepted-at timestamps and certified public-availability intervals; current first-seen observations remain signal-ineligible. Latest natural Form 144 [46193932626], Form 4 [46099559273] and CFTC [46105422375] captures completed successfully. SEC 13D/G [45988473657] skipped its live sample; Phase 616's 44-header sample remains a manual dispatch gate.
+- No full-quarter download or live SEC request was started. No new signal, alpha, return/OOS, bootstrap, LOO or holdout test. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen; data spend USD 0.
+- Report: [Phase 697](research/PHASE697_SEC_13F_OFFICIAL_SCHEMA_AND_BOUNDED_MEMORY_AUDIT_2026-11-28.md).
