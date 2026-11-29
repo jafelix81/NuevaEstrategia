@@ -1,3 +1,37 @@
+# Current research snapshot — Phase 712 (2026-11-29)
+
+**Latest audit:** [Phase 712 — SEC 13F Official List membership as of filing date](research/PHASE712_SEC13F_ASOF_FILING_DATE_OFFICIAL_LIST_AUDIT_2026-11-29.md)  
+**Reproducible manifest:** [Phase 712 JSON](research/phase712_sec13f_asof_filing_date_official_list_audit_2026-11-29.json)  
+**Addendum:** [Phase 712 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE712.md)  
+**Implementation:** [Phase 712 branch / pending PR](https://github.com/jafelix81/NuevaEstrategia/tree/phase712-sec13f-asof-filing-date-audit)
+
+## Current findings
+
+- SEC Rule 13f-1(c) allows reliance on the most recent Official List published by the Commission. A late amendment must therefore be evaluated against the latest list available on its filing date, not solely against the list edition named by its historical report period.
+- Phase 712 reprocessed 3,830,274 INFOTABLE rows from the 2026 Jun–Aug SEC 13F archive. It found 2,700 non-option-like CUSIP check-digit-mismatch rows across 1,588 distinct as-filed CUSIPs, 2,652 accession/security clusters, 179 accessions and 167 filers.
+- **All 2,700/2,700 as-filed identifiers were absent from the latest Official List selected by filing date**: 895 rows against 2026Q1 and 1,805 against 2026Q2. No CUSIP repair, fuzzy matching or ADR substitution was applied.
+- The 22 older-report-quarter rows from Phase 711 are included in the 2,700: 13 (2019Q2), 1 (2021Q3), 2 (2024Q4) and 6 (2025Q3). All 22 are also absent from the list available on their 2026 filing dates.
+- Among the 2,678 rows with a report-period list comparison, 12 used a different list version under the filing-date rule (7: 2025Q4→2026Q2; 5: 2026Q1→2026Q2). No membership outcome changed: zero rows were reclassified as listed or not listed.
+- Phase 711's historical-quarter PDF comparison remains useful descriptively, but Phase 712 is the controlling filing-date eligibility screen for these 2026 amendments.
+- This is a reportability/data-quality quarantine, not evidence of informed trading, filer intent, or alpha. No effective-dated security master, historical F80 membership, or first-public-availability ledger was created.
+
+## Actions and integration state
+
+- Live run [46261206699](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699) passed both jobs: 8/8 offline tests and the full SEC live audit. Artifact [15310491018](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699/artifacts/15310491018), ZIP SHA-256 `a3170edb43e73ad6407856f36d1280554f9b023999c0030416dabc19d976afb8`.
+- Phase 712 branch was created from main HEAD `866d72a8d2ba7e648a72f1e6303dde0b382588bb`; it does not depend on the unmerged Phase 707–711 branch.
+- PR #280 remains a draft and was 43 commits ahead / 4 behind main at preflight; do not merge it until its branch is rebased and its stacked dependency chain is reviewed. Phase 712 is a separate, main-based integration.
+- The run did not alter production or strategy code. Data spend USD 0.
+
+## Research disposition
+
+Quarantine all 2,700 as-filed identifiers from 13F signal features pending independent identity adjudication. Next: apply filing-date list selection to additional historical cohorts, resolve intended security/class identity with primary sources, and build a first-public-availability ledger before any F80 join. Keep 13F as a delayed quarterly snapshot hypothesis, not trade flow.
+
+FINRA rights hold remains; the SEC 13D/G 44-header live sample still requires manual dispatch; the CFTC sample remains insufficient for an outcome test; no historical options vendor has been approved or purchased.
+
+Signals promoted 0; incremental alpha none; no new OOS/bootstrap/LOO; holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No strategy, universe, parameter, exposure, cost, capital or holding-period changes.
+
+---
+
 # Current research snapshot — Phase 706 (2026-11-29)
 
 **Latest audit:** [Phase 706 — Pacer 13F CUSIP cross-filer corroboration census](research/PHASE706_PACER_13F_CUSIP_CROSSFILER_CORROBORATION_2026-11-29.md)  

@@ -1,0 +1,134 @@
+{
+  "phase": 712,
+  "label": "SEC 13F Official List as-of filing-date audit",
+  "status": "PASS_ASOF_FILING_DATE_OFFICIAL_LIST_AUDIT",
+  "generated_utc": "2026-11-29T12:14:51Z",
+  "workflow": {
+    "run_id": 46261206699,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699",
+    "artifact_id": 15310491018,
+    "artifact_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699/artifacts/15310491018",
+    "artifact_zip_sha256": "a3170edb43e73ad6407856f36d1280554f9b023999c0030416dabc19d976afb8",
+    "summary_json_sha256": "5fb890f5ab66da0a83f9ccf9b3f5b3703000306d1384d2483ca4efbd469a2e80",
+    "offline_tests": "8/8 passed"
+  },
+  "sources": {
+    "form13f": {
+      "url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "bytes": 100719015,
+      "sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054"
+    },
+    "2025Q4": {
+      "url": "https://www.sec.gov/files/investment/13flist2025q4.txt",
+      "bytes": 994842,
+      "lines": 12282,
+      "unique_ids": 12282,
+      "current_as_of": "2025-12-31",
+      "conservative_effective_from": "2026-01-01",
+      "sha256": "6a70489393bc1d1977d00fabedb58550e904fe9c0a4a98cf35361920b91847c9"
+    },
+    "2026Q1": {
+      "url": "https://www.sec.gov/files/investment/13flist2026q1.txt",
+      "bytes": 1995921,
+      "lines": 24641,
+      "unique_ids": 22659,
+      "current_as_of": "2026-03-31",
+      "conservative_effective_from": "2026-04-01",
+      "sha256": "8c6b35079ccadbadda946d59523aadc697e5e8dc64b60ae1aae3c4c3047555fb"
+    },
+    "2026Q2": {
+      "url": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
+      "bytes": 2051973,
+      "lines": 25333,
+      "unique_ids": 23277,
+      "current_as_of": "2026-06-30",
+      "conservative_effective_from": "2026-07-01",
+      "sha256": "42e524a7d6901bdba97d517441452453b3630466f614a6fe9d9b282b200e0849"
+    }
+  },
+  "cohort": {
+    "infotable_rows_seen": 3830274,
+    "non_option_like_check_digit_mismatch_rows": 2700,
+    "rows_with_asof_list": 2700,
+    "listed_as_filed_rows": 0,
+    "not_listed_as_filed_rows": 2700,
+    "unique_as_filed_cusips": 1588,
+    "accession_security_clusters": 2652,
+    "accessions_with_target_rows": 179,
+    "distinct_filers": 167,
+    "excluded_non_nonoption_mismatch_rows": 26383
+  },
+  "by_asof_list": {
+    "2026Q1": {
+      "rows": 895,
+      "unique_cusips": 895,
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 895
+    },
+    "2026Q2": {
+      "rows": 1805,
+      "unique_cusips": 1510,
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 1805
+    }
+  },
+  "older_report_period_rows": {
+    "2019Q2": {
+      "rows": 13,
+      "asof_list": "2026Q2",
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 13
+    },
+    "2021Q3": {
+      "rows": 1,
+      "asof_list": "2026Q2",
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 1
+    },
+    "2024Q4": {
+      "rows": 2,
+      "asof_list": "2026Q1",
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 2
+    },
+    "2025Q3": {
+      "rows": 6,
+      "asof_list": "2026Q2",
+      "listed_as_filed_rows": 0,
+      "not_listed_as_filed_rows": 6
+    }
+  },
+  "comparison": {
+    "rows_with_report_period_list_comparable": 2678,
+    "report_period_listed_rows": 0,
+    "report_period_not_listed_rows": 2678,
+    "rows_where_asof_list_version_differs": 12,
+    "version_transition_rows": {
+      "2025Q4_to_2026Q2": 7,
+      "2026Q1_to_2026Q2": 5
+    },
+    "rows_reclassified_to_listed_by_asof_rule": 0,
+    "rows_reclassified_to_not_listed_by_asof_rule": 0,
+    "older_report_period_rows_asof_checked": 22
+  },
+  "controls": {
+    "latest_official_list_selected_by_filing_date": true,
+    "same_day_list_boundary_uses_prior_version_conservatively": true,
+    "source_cusips_preserved": true,
+    "cusip_repairs": false,
+    "adr_substitution": false,
+    "fuzzy_matching": false,
+    "rows_dropped": false,
+    "historical_f80_membership": false,
+    "pit_availability_certified": false,
+    "signal_eligible": false,
+    "alpha_tested": false,
+    "oos_tested": false,
+    "bootstrap_loo": false,
+    "holdout_used": false,
+    "production_changed": false,
+    "data_spend_usd": 0,
+    "f80_baseline_frozen": true
+  },
+  "disposition": "QUARANTINE_ALL_2700_AS_FILED_IDS_PENDING_INDEPENDENT_IDENTITY_ADJUDICATION"
+}

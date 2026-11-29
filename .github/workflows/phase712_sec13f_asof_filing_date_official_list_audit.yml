@@ -1,0 +1,57 @@
+name: Phase 712 — SEC 13F Official List as-of filing-date audit
+
+on:
+  push:
+    branches:
+      - phase712-sec13f-asof-filing-date-audit
+    paths:
+      - ".github/workflows/phase712_sec13f_asof_filing_date_official_list_audit.yml"
+      - "research/phase712_sec13f_asof_filing_date_official_list_audit.py"
+      - "research/test_phase712_sec13f_asof_filing_date_official_list_audit.py"
+  pull_request:
+    paths:
+      - ".github/workflows/phase712_sec13f_asof_filing_date_official_list_audit.yml"
+      - "research/phase712_sec13f_asof_filing_date_official_list_audit.py"
+      - "research/test_phase712_sec13f_asof_filing_date_official_list_audit.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase712-asof-filing-date-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 712 tests
+        run: |
+          python -m py_compile research/phase712_sec13f_asof_filing_date_official_list_audit.py
+          python -m unittest -v research.test_phase712_sec13f_asof_filing_date_official_list_audit
+
+  live-asof-filing-date-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and adjudicate SEC 13F filings by the latest list available on filing date
+        run: |
+          python research/phase712_sec13f_asof_filing_date_official_list_audit.py --output phase712_output/summary.json
+      - name: Upload Phase 712 audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase712-asof-filing-date-official-list-audit
+          path: phase712_output/summary.json
+          retention-days: 30
+          if-no-files-found: error
