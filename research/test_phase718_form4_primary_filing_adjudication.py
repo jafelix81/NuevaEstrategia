@@ -111,6 +111,11 @@ class Phase718Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported_http_content_encoding"):
             p.decode_http_body(b"payload", "br")
 
+    def test_http_body_multiple_encodings_are_decoded_in_reverse_order(self):
+        payload = b"<ownershipDocument/>"
+        encoded = zlib.compress(gzip.compress(payload))
+        self.assertEqual(p.decode_http_body(encoded, "gzip, deflate"), payload)
+
     def test_bulk_xml_fingerprint_equivalence(self):
         bulk = {
             "TRANS_DATE": "02-JAN-2026", "TRANS_CODE": "P",
