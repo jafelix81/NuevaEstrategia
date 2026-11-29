@@ -31,9 +31,9 @@ from research.phase699_sec13f_value_regime_and_holdings_integrity import (
 )
 from research.phase700_sec13f_cusip_checkdigit_audit import classify_cusip
 from research.phase703_sec13f_cusip_mismatch_cluster_census import instrument_bucket
-from research.phase704_sec13f_filer_cik_error_concentration import (
-    read_filing_index, read_infotable_header,
-)
+from research.phase704_sec13f_filer_cik_error_concentration import read_filing_index
+from research.phase706_pacer_cusip_crossfiler_corroboration import read_infotable_header
+
 from research.phase707_nport_pacer_independent_cusip_audit import (
     iter_tsv, normalize_label, select_snapshot_filings,
 )
