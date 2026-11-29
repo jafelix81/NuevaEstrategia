@@ -111,3 +111,8 @@ In particular, every one of Pacer's 1,838 mismatch rows has an accession prefix 
 - No trading signal, return test, OOS, bootstrap or LOO result.
 - Holdout untouched.
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+## Phase 705 follow-up — primary XML verification completed
+
+The next-phase check in this report is now resolved. Phase 705 downloaded both Pacer primary information-table XMLs and matched them exactly to the SEC quarterly archive on identity and full-row multisets. The Q1 amendment is confirmed as RESTATEMENT; the Q2 filing is an original. The 868 Q1 and 970 Q2 non-option-like check-digit mismatches are therefore present in the original SEC filing XMLs, not introduced by the quarterly archive parser. See [Phase 705 report](PHASE705_PACER_13F_PRIMARY_XML_CROSSCHECK_2026-11-29.md), [manifest](phase705_pacer_13f_primary_xml_crosscheck_2026-11-29.json), and [live artifact](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46243222598/artifacts/15303055962). No CUSIP correction is authorized.
