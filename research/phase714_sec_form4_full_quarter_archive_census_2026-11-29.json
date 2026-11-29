@@ -1,0 +1,76 @@
+{
+  "phase": 714,
+  "generated_utc": "2026-11-29T12:49:00Z",
+  "status": "PASS_83_QUARTER_CENSUS_AUXILIARY_WARNINGS",
+  "source": {
+    "name": "SEC Insider Transactions Data Sets",
+    "page": "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets",
+    "listing_http_status": 200,
+    "listing_snapshot_bytes": 131285,
+    "listing_snapshot_sha256": "92601e4a333d25ec09ee675b7db6e18af851a2a6065513071e908a0aaa4a1e40",
+    "expected_quarters": 83,
+    "downloaded_quarters": 83,
+    "first_quarter": "2006Q1",
+    "last_quarter": "2026Q3",
+    "archive_bytes": 930565342,
+    "raw_archives_committed": false
+  },
+  "core_integrity": {
+    "pass_quarters": 83,
+    "quarantined_quarters": 0,
+    "download_failures": 0
+  },
+  "summary": {
+    "original_form4_table1_p_a_rows": 809273,
+    "quarterly_summed_accessions": 393127,
+    "multi_owner_accessions": 37982,
+    "multi_owner_accession_share_pct": 9.6615,
+    "footnote_references": 355718,
+    "footnote_references_resolved": 355718,
+    "footnote_references_unresolved": 0,
+    "static_335_symbol_exact_match_rows": 13709,
+    "static_335_symbol_exact_match_share_pct": 1.694,
+    "phase271_anchor_reproductions": [
+      "2012Q1",
+      "2026Q3"
+    ]
+  },
+  "schema": {
+    "aff10b5one_absent_quarters": 68,
+    "aff10b5one_present_quarters": 15,
+    "present_from": "2023Q1",
+    "present_through": "2026Q3"
+  },
+  "auxiliary_owner_signature": {
+    "warning_quarters": 83,
+    "duplicate_key_rows_quarterly_sum": 15834,
+    "affected_accessions_quarterly_sum": 5515,
+    "duplicate_key_groups_multiple_dates": 83,
+    "duplicate_key_groups_same_date_only": 5731,
+    "auto_deduplication": false
+  },
+  "actions": {
+    "live_run_id": 46263548782,
+    "pr_regression_run_id": 46263585364,
+    "artifact_id": 15311595254,
+    "artifact_zip_sha256": "c8689254837205a8ccd767b4338a4b35b3598ece039901631f97194abd2b313f"
+  },
+  "controls": {
+    "acceptance_datetime_certified": false,
+    "first_public_receipt_certified": false,
+    "historical_f80_membership_verified": false,
+    "security_class_identity_verified": false,
+    "owner_transaction_attribution_certified": false,
+    "p_code_treated_as_open_market_proof": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  },
+  "interpretation": "Historical source-coverage and core-integrity pass only; not a PIT event panel or predictive signal. Exact per-quarter archive hashes and diagnostics are preserved in the Actions artifact."
+}
