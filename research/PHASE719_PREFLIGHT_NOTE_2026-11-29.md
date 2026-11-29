@@ -33,4 +33,4 @@ The SEC documentation describes the bulk files as as-filed extracts and cautions
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 - Data spend remains USD 0.
 
-The live run will decide whether the residual differences are explained by field-level normalization, schema omissions, row pairing or unresolved source discrepancies. No signal is promoted in this phase.
+The live run will decide whether the residual differences are explained by field-level normalization, schema omissions, row pairing or unresolved source discrepancies. The first live attempt revalidated all 12 source-archive hashes but stopped before primary-filing requests because the target rows lacked the deterministic sample-reason metadata required by the Phase 718 adjudicator. The runner now restores those reasons from the independently reconstructed 170-row sample and verifies them against the pinned manifest before fetching any primary filing. No signal is promoted in this phase.
