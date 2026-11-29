@@ -1,0 +1,67 @@
+{
+  "phase": 697,
+  "audit_cutoff_local": "2026-11-28T19:59:27-07:00",
+  "audit_cutoff_utc": "2026-11-29T02:59:27Z",
+  "repository": "jafelix81/NuevaEstrategia",
+  "base_main_sha": "c918178c22b0dcb7b1917a0e5bb41115442af198",
+  "findings": {
+    "official_othermanager2_columns": [
+      "ACCESSION_NUMBER",
+      "SEQUENCENUMBER",
+      "CIK",
+      "FORM13FFILENUMBER",
+      "NAME"
+    ],
+    "incorrectly_required_extended_columns": [
+      "CRDNUMBER",
+      "SEC_FILENUMBER"
+    ],
+    "full_quarter_infotable_rows": {
+      "2018_Q1": 1879731,
+      "2026_JUN_AUG": 3830274
+    },
+    "first_seen_13f_acceptance_datetime_retrieved": false,
+    "first_seen_13f_public_availability_certified": false
+  },
+  "preflight": {
+    "total_actions_runs": 8439,
+    "latest_100": {
+      "success": 84,
+      "failure": 12,
+      "cancelled": 4
+    },
+    "in_progress": 0,
+    "queued": 0,
+    "branches": 430,
+    "open_pull_requests": 86,
+    "latest_phase696_run": 46216528293,
+    "latest_natural_form144_run": 46193932626,
+    "latest_natural_form4_run": 46099559273,
+    "latest_cftc_run": 46105422375,
+    "latest_13f_feed_run": 46084129349,
+    "latest_13dg_run": 45988473657
+  },
+  "changes": {
+    "optional_extended_manager_columns": true,
+    "infotable_link_retention_default": false,
+    "bounded_examples": true,
+    "live_downloads": false,
+    "signal_eligible": false
+  },
+  "tests": {
+    "existing": 16,
+    "added": 4,
+    "expected_total": 20,
+    "ci_status": "PENDING_AT_REPORT_CREATION"
+  },
+  "research": {
+    "signals_promoted": 0,
+    "incremental_alpha_demonstrated": false,
+    "new_oos": false,
+    "bootstrap": false,
+    "loo": false,
+    "holdout_accessed": false,
+    "data_spend_usd": 0
+  },
+  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20_FROZEN"
+}
