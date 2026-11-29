@@ -73,7 +73,7 @@ class Phase696Tests(unittest.TestCase):
     def test_group_references_attach_to_group_not_individual_members(self):
         group_graph = build_sequence_groups(OM_HEADER, self.allspring_members())
         rows = [["A","1","1"],["A","2","2"],["A","3","1,2"]]
-        out = attach_infotable_rows(group_graph, INFO_HEADER, rows)
+        out = attach_infotable_rows(group_graph, INFO_HEADER, rows, retain_links=True)
         self.assertEqual(out["audit"]["numeric_reference_tokens"], 4)
         self.assertEqual(out["audit"]["matched_group_tokens"], 4)
         self.assertEqual(out["audit"]["group_only_reference_tokens"], 4)
@@ -85,7 +85,7 @@ class Phase696Tests(unittest.TestCase):
             ["D","1","","","","","A"],["D","2","","","","","B"],
             ["D","3","","","","","C"],["D","8","","","","","D"],
         ])
-        out = attach_infotable_rows(group_graph, INFO_HEADER, [["D","1","4"]])
+        out = attach_infotable_rows(group_graph, INFO_HEADER, [["D","1","4"]], retain_links=True)
         self.assertEqual(out["audit"]["unmatched_sequence_tokens"], 1)
         self.assertEqual(out["links"][0]["status"], "UNMATCHED_SEQUENCE")
 
@@ -117,7 +117,7 @@ class Phase696Tests(unittest.TestCase):
             ["B","1","0000000002","028-00002","","","Manager B"],
         ]
         graph = build_sequence_groups(OM_HEADER, members)
-        out = attach_infotable_rows(graph, INFO_HEADER, [["A","1","1"],["B","1","1"]])
+        out = attach_infotable_rows(graph, INFO_HEADER, [["A","1","1"],["B","1","1"]], retain_links=True)
         self.assertEqual(out["audit"]["matched_group_tokens"], 2)
         self.assertNotEqual(out["links"][0]["group_id"], out["links"][1]["group_id"])
 
