@@ -56,6 +56,7 @@ jobs:
             research.test_phase724_form4_correction_lineage_audit
 
   live-correction-lineage-search:
+    needs: offline-regression
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
     runs-on: ubuntu-latest
     timeout-minutes: 90
