@@ -1,0 +1,54 @@
+{
+  "phase": 723,
+  "date": "2026-11-29",
+  "title": "SEC Form 4 deemed-execution and transaction-timeliness field audit",
+  "status": "PASS_DEEMED_EXECUTION_FIELD_AUDIT",
+  "source_phase722_run_id": 46318921610,
+  "source_phase722_artifact_id": 15332957070,
+  "evidence": {
+    "live_run_id": 46319401573,
+    "artifact_id": 15333092430,
+    "artifact_zip_sha256": "62ef3f9778ce84d17884d67f2b1143cd9bb88b36355d6334af12960d50b6c26f",
+    "extracted_json_sha256": "4c119fe900277c89594bf16f71cd96807ce25f8a0626624aa6e64ba2525750d0",
+    "offline_tests": 121
+  },
+  "results": {
+    "filings": 15,
+    "future_p_a_rows": 25,
+    "original_xml_hash_matches_phase722": 15,
+    "edgar_header_and_form4_checks": 15,
+    "deemed_execution_date": {
+      "absent": 15,
+      "present_empty": 10,
+      "nonblank": 0
+    },
+    "transaction_timeliness": {
+      "absent": 16,
+      "present_empty": 9,
+      "nonblank": 0
+    },
+    "transaction_form_type_4_rows": 25,
+    "equity_swap_involved_no": 25,
+    "security_category_common_stock": 25,
+    "ownership_form": {
+      "direct": 22,
+      "indirect": 3
+    }
+  },
+  "controls": {
+    "deemed_execution_date_assumed_from_transaction_date": false,
+    "transaction_timeliness_assumed_from_date_gap": false,
+    "future_transaction_date_treated_as_public_availability": false,
+    "p_code_treated_as_open_market_proof": false,
+    "rows_admitted_to_signal": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  }
+}
