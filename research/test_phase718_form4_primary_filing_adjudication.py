@@ -107,6 +107,10 @@ class Phase718Tests(unittest.TestCase):
         encoded = compressor.compress(payload) + compressor.flush()
         self.assertEqual(p.decode_http_body(encoded, "deflate"), payload)
 
+    def test_unsupported_http_content_encoding_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unsupported_http_content_encoding"):
+            p.decode_http_body(b"payload", "br")
+
     def test_bulk_xml_fingerprint_equivalence(self):
         bulk = {
             "TRANS_DATE": "02-JAN-2026", "TRANS_CODE": "P",
