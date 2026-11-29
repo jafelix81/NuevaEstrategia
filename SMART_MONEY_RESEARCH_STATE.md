@@ -1,3 +1,19 @@
+# Current research snapshot — Phase 694 (2026-11-29)
+
+**Latest audit:** [Phase 694 — SEC 13F stacked-branch integration gate and source-state reconciliation](research/PHASE694_SEC_13F_STACK_INTEGRATION_AND_SOURCE_STATE_AUDIT_2026-11-29.md)  
+**Reproducible summary:** [Phase 694 JSON](research/phase694_sec_13f_stack_integration_and_source_state_audit_2026-11-29.json)  
+**Addendum:** [Phase 694 state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE694.md)
+
+- Preflight: main HEAD `bd0b7219a7009a35b7d6ff4cd192a76f31c0d70f`; 8,435 Actions runs; latest 100 = 84 success / 12 failure / 4 cancelled / 0 active/queued; 427 branches; 86 open PRs.
+- Latest Form 144 [46193932626](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46193932626): both offline and live jobs succeeded; 52 feed observations, no new accessions/events; 1,104 event accessions, 996 structured accessions / 6,473 detail rows, 108 pending; 908 research-observation-eligible, 392 formal plan-date, 352 bounded plan-date, 40 initial-baseline plan-date without lower bound; zero public-availability-certified and zero signal-eligible. Crosswalk: 18 proposed-sale rows / 16 Form 4 accessions; 96 sale rows / 49 groups / 16 split groups; 3 ambiguous groups quarantined; 7 missing owner identities; 9 multi-owner accessions quarantined; 2 missing acceptance clocks; zero signal matches. Five artifacts and SHA-256 digests are recorded in the Phase 694 report.
+- Latest natural Form 4 [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273): both jobs succeeded; 156 new accession events, 32 detail rows and 12 owner rows appended; 170 filing headers / 347 transaction rows; 93 code-P/acquired/non-derivative rows remain signal-ineligible. Artifact SHA-256 is recorded in the Phase 694 report.
+- CFTC [46105422375]: 3,043 rows, no new reports/revisions, two prospective Russell observations only; insufficient for an outcome test. FINRA [46105917821] predates the rights hold. SEC 13F [46084129349] added four metadata observations but persisted zero raw transaction rows; zero research/signal rows.
+- **13F integration block:** PR #230 (Phase 613) is stacked on Phase 612; PR #262 (Phase 675) is stacked on Phase 613. Phase 613 is 137 ahead / 789 behind main; Phase 675 is 145 ahead / 789 behind main. `research/phase48_sec_13f_asof_amendment_state_machine.py` is absent from main. Phase 675's eight new cases are synthetic (22/22 pass), with no holdings XML downloaded. Do not merge either PR directly to main or cherry-pick the selector alone; review/rebase the full dependency chain and validate actual holdings first.
+- **SEC 13D/G:** Phase 616 workflow remains on main; the preregistered 44-header sample requires manual `workflow_dispatch` with `run_live_sample=true`. The connected GitHub interface cannot dispatch it.
+- No new signal promoted, no incremental alpha, no new OOS/bootstrap/LOO, holdout untouched. FINRA rights hold remains. No vendor contact, quote, paid data or spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no universe, parameter, exposure, cost, capital, production or holding-period change.
+
+---
+
 # Current research snapshot — Phase 693 (2026-11-28)
 
 **Latest audit:** [Phase 693 — Form 4 current-ledger PIT interval extension and source-state reconciliation](research/PHASE693_FORM4_CURRENT_LEDGER_PIT_INTERVAL_EXTENSION_2026-11-28.md)  
