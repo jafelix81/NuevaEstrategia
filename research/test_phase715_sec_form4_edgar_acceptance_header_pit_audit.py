@@ -55,13 +55,23 @@ class Phase715Tests(unittest.TestCase):
         header = """ACCESSION NUMBER: 0000320193-26-000058
 CONFORMED SUBMISSION TYPE: 4
 FILED AS OF DATE: 20261127
-ACCEPTANCE-DATETIME: 20261127162233
+<ACCEPTANCE-DATETIME>20261127162233
 """
         result = parse_acceptance_header(header, "0000320193-26-000058", "2026-11-27")
         self.assertEqual(result["header_status"], "PASS")
         self.assertTrue(result["acceptance_datetime_et"].startswith("2026-11-27T16:22:33-05:00"))
         self.assertEqual(result["acceptance_datetime_utc"], "2026-11-27T21:22:33Z")
         self.assertEqual(result["acceptance_clock_bucket"], "AFTER_HOURS_CLOCK")
+
+
+    def test_acceptance_header_supports_colon_delimited_legacy_fixture(self):
+        header = """ACCESSION NUMBER: 0000320193-26-000058
+CONFORMED SUBMISSION TYPE: 4
+FILED AS OF DATE: 20261127
+ACCEPTANCE-DATETIME: 20261127162233
+"""
+        result = parse_acceptance_header(header, "0000320193-26-000058", "2026-11-27")
+        self.assertEqual(result["header_status"], "PASS")
 
     def test_accession_mismatch_fails_closed(self):
         header = """ACCESSION NUMBER: 0000320193-26-000059
