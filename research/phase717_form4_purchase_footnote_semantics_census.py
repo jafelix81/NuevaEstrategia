@@ -567,6 +567,7 @@ def run_live(universe_path: str, prior_census_path: str, prior_hash_catalog_path
     for index, (quarter, url) in enumerate(links):
         if index:
             time.sleep(1.1)
+        print(f"PHASE717_QUARTER_START {quarter}", flush=True)
         try:
             payload, download_meta = p713.download_archive(quarter, url, user_agent)
             core = p713.audit_archive_bytes(quarter, payload, universe, download_meta)
@@ -584,8 +585,15 @@ def run_live(universe_path: str, prior_census_path: str, prior_hash_catalog_path
                 "core_integrity_warnings": core["integrity"]["warnings"],
                 "semantics": semantics,
             })
+            print(
+                f"PHASE717_QUARTER_PASS {quarter} bytes={len(payload)} "
+                f"candidate_rows={semantics['candidate_rows']} sha256={archive_hash}",
+                flush=True,
+            )
         except Exception as exc:
-            failures.append({"quarter": quarter, "url": url, "error": f"{type(exc).__name__}:{str(exc)[:240]}"})
+            failure = {"quarter": quarter, "url": url, "error": f"{type(exc).__name__}:{str(exc)[:240]}"}
+            failures.append(failure)
+            print(f"PHASE717_QUARTER_FAIL {quarter} error={failure['error']}", flush=True)
 
     return aggregate_quarters(
         quarters, failures, listing_meta, prior_census,
@@ -647,9 +655,10 @@ def main() -> None:
     if not args.live:
         raise SystemExit("full SEC semantics census requires explicit --live")
     result = run_live(args.universe, args.prior_census, args.prior_hash_catalog)
-    validate_result(result)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    # Persist metadata-only partial diagnostics before enforcing the pass gate so
+    # failed live runs still leave an auditable artifact.
     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "phase": PHASE,
@@ -658,6 +667,7 @@ def main() -> None:
         "prior_phase714": result["prior_phase714"],
         "summary": result["summary"],
     }, sort_keys=True))
+    validate_result(result)
 
 
 if __name__ == "__main__":
