@@ -119,7 +119,7 @@ FILED AS OF DATE: 20261127
         self.assertEqual(aaa["transaction_date_min"], "2026-11-26")
 
     def test_summary_does_not_claim_first_public_availability(self):
-        q = [{"quarter":q} for q in p713.SAMPLE_URLS]
+        q = [{"quarter":q,"candidate_accessions":0,"sampled_accessions":[]} for q in p713.SAMPLE_URLS]
         result = summarize(q, [])
         self.assertEqual(result["status"], "PARTIAL_SAMPLE_ACCEPTANCE_HEADER_AUDIT")
         self.assertFalse(result["controls"]["first_public_receipt_certified"])
