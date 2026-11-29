@@ -16,7 +16,7 @@ def _tsv(headers, rows):
         writer.writerow(row)
     return out.getvalue().encode("utf-8")
 
-def _zip_bytes(submission_headers=None, submission_rows=None, owner_rows=None, trans_rows=None, footnote_rows=None):
+def _zip_bytes(submission_headers=None, submission_rows=None, owner_rows=None, trans_rows=None, footnote_rows=None, signature_rows=None):
     submission_headers = submission_headers or [
         "ACCESSION_NUMBER","FILING_DATE","PERIOD_OF_REPORT","DATE_OF_ORIG_SUB",
         "DOCUMENT_TYPE","ISSUERCIK","ISSUERNAME","ISSUERTRADINGSYMBOL","AFF10B5ONE",
@@ -44,12 +44,14 @@ def _zip_bytes(submission_headers=None, submission_rows=None, owner_rows=None, t
     footnote_rows = footnote_rows if footnote_rows is not None else [
         {"ACCESSION_NUMBER":"a1","FOOTNOTE_ID":"F1","FOOTNOTE_TXT":"Open market purchase."},
     ]
+    signature_rows = signature_rows if signature_rows is not None else []
     payload = io.BytesIO()
     with zipfile.ZipFile(payload, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("SUBMISSION.tsv", _tsv(submission_headers, submission_rows))
         zf.writestr("REPORTINGOWNER.tsv", _tsv(["ACCESSION_NUMBER","RPTOWNERCIK"], owner_rows))
         zf.writestr("NONDERIV_TRANS.tsv", _tsv(trans_headers, trans_rows))
         zf.writestr("FOOTNOTES.tsv", _tsv(["ACCESSION_NUMBER","FOOTNOTE_ID","FOOTNOTE_TXT"], footnote_rows))
+        zf.writestr("OWNER_SIGNATURE.tsv", _tsv(["ACCESSION_NUMBER","OWNERSIGNATURENAME","OWNERSIGNATUREDATE"], signature_rows))
     return payload.getvalue()
 
 class Phase713Tests(unittest.TestCase):
@@ -64,7 +66,7 @@ class Phase713Tests(unittest.TestCase):
     def test_broad_original_form4_p_a_cohort_and_static_symbol_overlap(self):
         result = audit_archive_bytes("2026Q3", _zip_bytes(), {"ABC"})
         tx = result["transactions"]
-        self.assertEqual(result["integrity"]["status"], "PASS_SCHEMA_AND_KEY_INTEGRITY_NO_PIT")
+        self.assertEqual(result["integrity"]["status"], "PASS_CORE_COHORT_INTEGRITY_AUXILIARY_WARNINGS")
         self.assertEqual(tx["original_form4_table1_p_a_rows"], 2)
         self.assertEqual(tx["original_form4_table1_p_a_accessions"], 2)
         self.assertEqual(tx["original_form4_table1_p_a_rows_with_static_f80_exact_symbol"], 1)
@@ -102,6 +104,19 @@ class Phase713Tests(unittest.TestCase):
         result = audit_archive_bytes("2026Q3", _zip_bytes(trans_rows=trans), {"ABC"})
         self.assertGreater(result["tables"]["NONDERIV_TRANS"]["orphan_accession_rows"], 0)
         self.assertTrue(result["integrity"]["status"].startswith("QUARANTINE"))
+
+    def test_owner_signature_duplicate_keys_are_auxiliary_not_core_failure(self):
+        signatures = [
+            {"ACCESSION_NUMBER":"a1","OWNERSIGNATURENAME":"Same Signer","OWNERSIGNATUREDATE":"01-JUN-2026"},
+            {"ACCESSION_NUMBER":"a1","OWNERSIGNATURENAME":"Same Signer","OWNERSIGNATUREDATE":"02-JUN-2026"},
+        ]
+        result = audit_archive_bytes("2026Q3", _zip_bytes(signature_rows=signatures), {"ABC"})
+        self.assertEqual(result["integrity"]["status"], "PASS_CORE_COHORT_INTEGRITY_AUXILIARY_WARNINGS")
+        self.assertTrue(result["integrity"]["core_table_keys_unique"])
+        self.assertEqual(result["tables"]["OWNER_SIGNATURE"]["duplicate_primary_keys"], 1)
+        self.assertEqual(result["tables"]["OWNER_SIGNATURE"]["duplicate_accessions"], 1)
+        self.assertEqual(result["tables"]["OWNER_SIGNATURE"]["duplicate_keys_with_multiple_signature_dates"], 1)
+        self.assertTrue(any("duplicate_primary_keys:OWNER_SIGNATURE" in x for x in result["integrity"]["warnings"]))
 
     def test_p_code_is_not_open_market_proof(self):
         result = audit_archive_bytes("2026Q3", _zip_bytes(), {"ABC"})
