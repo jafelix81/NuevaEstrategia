@@ -2502,3 +2502,20 @@ No new signal promoted, no incremental alpha demonstrated, no new OOS/return/boo
 4. Continue the SEC 13D/G live-sample manual dispatch gate and keep FINRA predictive work paused pending affirmative rights clearance.
 
 No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 704)
+
+**Main HEAD before this branch:** `276b2331f2549ee84320250ef5ee84efdc77b93a`. **Phase 704 branch head before this state update:** `1b07e2d67107444427c30869a8bf524b64e025e4`. Live run [46242479806](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46242479806) completed successfully; offline regression 6/6; no active Phase 704 jobs remain.
+
+Phase 704 joined the two SEC 13F archive snapshots to actual reporting-manager identity through `SUBMISSION.CIK`, rather than assuming the accession prefix is the manager. The audit covered 1,879,731 rows / 6,570 accessions in 2018 Q1 and 3,830,274 rows / 11,852 accessions in 2026 Jun–Aug. All INFOTABLE rows joined; zero missing filer CIKs and zero duplicate SUBMISSION accessions.
+
+The 2018 snapshot contains 1,270 non-option-like check-digit mismatch rows across 253 filer CIKs (top-1 share 19.13%, HHI 0.055782, effective filer count 17.927). The 2026 snapshot contains 2,700 such rows across 167 CIKs (top-1 share 68.07%, HHI 0.467855, effective filer count 2.137). Pacer Advisors, Inc. (CIK 0001616667) accounts for 1,838 rows (68.07%) across two accessions, 1,032 distinct as-filed CUSIPs and 1,038 issuer/class clusters. SEC filing-index pages identify its Q1 amendment accession 0000894189-26-017939 (filed 2026-06-18) and Q2 original 0000894189-26-022265 (filed 2026-08-13). The raw information-table XMLs have not yet been compared row-for-row; do not infer the cause or repair any CUSIP.
+
+The accession prefix differs from actual filer CIK for 37.09% of 2018 mismatch rows and 81.07% of 2026 mismatch rows. This validates the need to use SUBMISSION.CIK for manager attribution. Cross-filer clusters account for only 1.26% of the 2018 mismatch cohort and 4.85% of the 2026 cohort. The 2026 archive contains two report periods and is not a continuous quarterly panel.
+
+See [Phase 704 report](research/PHASE704_SEC13F_FILER_CIK_MISMATCH_CONCENTRATION_2026-11-29.md), [manifest](research/phase704_sec13f_filer_cik_mismatch_concentration_2026-11-29.json), and [live artifact](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46242479806/artifacts/15302442863).
+
+Next: retrieve Pacer's two primary information-table XMLs and compare their row counts, mismatch counts and normalized row multisets to the SEC quarterly archive; confirm the Q1 amendment type; then extend filer attribution to the next-largest CIKs. No CUSIP repairs, security master, historical F80 membership, PIT availability, trading signal, alpha, return/OOS, bootstrap/LOO or holdout result. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
