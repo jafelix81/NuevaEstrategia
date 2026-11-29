@@ -1,0 +1,55 @@
+name: Phase 703 - SEC 13F non-option CUSIP mismatch cluster census
+
+on:
+  push:
+    branches: [phase703-sec13f-cusip-mismatch-cluster-census]
+    paths:
+      - "research/phase703_sec13f_cusip_mismatch_cluster_census.py"
+      - "research/test_phase703_sec13f_cusip_mismatch_cluster_census.py"
+      - ".github/workflows/phase703_sec13f_cusip_mismatch_cluster_census.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase703_sec13f_cusip_mismatch_cluster_census.py"
+      - "research/test_phase703_sec13f_cusip_mismatch_cluster_census.py"
+      - ".github/workflows/phase703_sec13f_cusip_mismatch_cluster_census.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 703 tests
+        run: |
+          python -m py_compile research/phase703_sec13f_cusip_mismatch_cluster_census.py research/test_phase703_sec13f_cusip_mismatch_cluster_census.py
+          python -m unittest -v research.test_phase703_sec13f_cusip_mismatch_cluster_census
+
+  bounded-live-census:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Census non-option-like check-digit mismatches in both official SEC archives
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase703_sec13f_cusip_mismatch_cluster_census.py --output phase703_output/summary.json
+      - name: Upload Phase 703 cluster census artifact
+        if: always() && hashFiles('phase703_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase703-sec13f-cusip-mismatch-cluster-census
+          path: phase703_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn

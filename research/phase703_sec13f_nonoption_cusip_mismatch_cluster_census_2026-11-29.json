@@ -1,0 +1,169 @@
+{
+  "phase": 703,
+  "generated_utc": "2026-11-29T07:13:37.244862+00:00",
+  "status": "COMPLETED_CLUSTER_CENSUS",
+  "data_spend_usd": 0,
+  "source_archives": {
+    "2018_q1": {
+      "url": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
+      "zip_sha256": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+      "rows": 1879731,
+      "filings": 6570,
+      "check_digit_mismatch_rows": 15224,
+      "non_option_like_mismatch_rows": 1270,
+      "unique_non_option_as_filed_cusips": 1130,
+      "unique_issuer_class_clusters": 1228,
+      "repeated_clusters": 38,
+      "rows_in_repeated_clusters": 80,
+      "clusters_spanning_multiple_accessions": 13,
+      "candidate_status_counts": {
+        "EXACT_ISSUER_CLASS_SUPPORT_WITHIN_ARCHIVE": 31,
+        "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION": 41,
+        "CANDIDATE_USED_ONLY_UNDER_OTHER_ISSUER": 277,
+        "NO_INTERNAL_CANDIDATE_SUPPORT": 879
+      }
+    },
+    "2026_jun_jul_aug": {
+      "url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "zip_sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054",
+      "rows": 3830274,
+      "filings": 11852,
+      "check_digit_mismatch_rows": 29083,
+      "non_option_like_mismatch_rows": 2700,
+      "unique_non_option_as_filed_cusips": 1588,
+      "unique_issuer_class_clusters": 1755,
+      "repeated_clusters": 874,
+      "rows_in_repeated_clusters": 1819,
+      "clusters_spanning_multiple_accessions": 867,
+      "candidate_status_counts": {
+        "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION": 77,
+        "CANDIDATE_USED_ONLY_UNDER_OTHER_ISSUER": 81,
+        "SAME_ISSUER_OTHER_CLASS_ONLY": 2,
+        "NO_INTERNAL_CANDIDATE_SUPPORT": 1595
+      }
+    }
+  },
+  "combined": {
+    "infotable_rows": 5710005,
+    "check_digit_mismatch_rows": 44307,
+    "non_option_like_mismatch_rows": 3970,
+    "unique_non_option_as_filed_cusips_union": 2601,
+    "unique_issuer_class_clusters_union": 2960,
+    "repeated_cluster_instances_across_dataset_snapshots": 912,
+    "rows_in_repeated_cluster_instances": 1899,
+    "multi_accession_cluster_instances": 880,
+    "exact_candidate_issuer_class_support_cluster_instances": 149,
+    "unambiguous_exact_candidate_support_cluster_instances": 31,
+    "no_internal_candidate_support_cluster_instances": 2474
+  },
+  "selected_2026_repeated_clusters": [
+    {
+      "as_filed": "75513E105",
+      "candidate_only": "75513E101",
+      "issuer": "RTX CORPORATION",
+      "rows": 15,
+      "accessions": 10,
+      "exact_candidate_rows": 3726,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    },
+    {
+      "as_filed": "04609E107",
+      "candidate_only": "04609E106",
+      "issuer": "INVESCO QQQ TR",
+      "rows": 8,
+      "accessions": 6,
+      "exact_candidate_rows": 0,
+      "status": "NO_INTERNAL_CANDIDATE_SUPPORT"
+    },
+    {
+      "as_filed": "74762E106",
+      "candidate_only": "74762E102",
+      "issuer": "QUANTA SVCS INC",
+      "rows": 8,
+      "accessions": 6,
+      "exact_candidate_rows": 2193,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    },
+    {
+      "as_filed": "28176E112",
+      "candidate_only": "28176E116",
+      "issuer": "EDWARDS LIFESCIENCES CORP",
+      "rows": 7,
+      "accessions": 5,
+      "exact_candidate_rows": 0,
+      "status": "NO_INTERNAL_CANDIDATE_SUPPORT"
+    },
+    {
+      "as_filed": "34959E113",
+      "candidate_only": "34959E117",
+      "issuer": "FORTINET INC",
+      "rows": 10,
+      "accessions": 4,
+      "exact_candidate_rows": 0,
+      "status": "NO_INTERNAL_CANDIDATE_SUPPORT"
+    },
+    {
+      "as_filed": "87612E110",
+      "candidate_only": "87612E114",
+      "issuer": "TARGET CORP",
+      "rows": 8,
+      "accessions": 4,
+      "exact_candidate_rows": 0,
+      "status": "NO_INTERNAL_CANDIDATE_SUPPORT"
+    },
+    {
+      "as_filed": "92343E106",
+      "candidate_only": "92343E102",
+      "issuer": "VERISIGN INC",
+      "rows": 6,
+      "accessions": 3,
+      "exact_candidate_rows": 1227,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    },
+    {
+      "as_filed": "37959E106",
+      "candidate_only": "37959E102",
+      "issuer": "GLOBE LIFE INC",
+      "rows": 5,
+      "accessions": 3,
+      "exact_candidate_rows": 941,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    },
+    {
+      "as_filed": "46090E107",
+      "candidate_only": "46090E103",
+      "issuer": "INVESCO QQQ TR",
+      "rows": 5,
+      "accessions": 3,
+      "exact_candidate_rows": 4949,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    },
+    {
+      "as_filed": "03073E108",
+      "candidate_only": "03073E105",
+      "issuer": "CENCORA INC",
+      "rows": 4,
+      "accessions": 2,
+      "exact_candidate_rows": 1710,
+      "status": "EXACT_SUPPORT_WITH_OTHER_ISSUER_COLLISION"
+    }
+  ],
+  "controls": {
+    "source_cusips_modified": false,
+    "candidate_cusips_applied": false,
+    "rows_dropped": false,
+    "positions_deduplicated": false,
+    "issuer_security_identity_proven": false,
+    "effective_dated_security_master_created": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "trading_signal_eligible": false,
+    "f80_baseline_frozen": true
+  },
+  "workflow": {
+    "run_id": 46236991228,
+    "offline_tests": "9/9",
+    "artifact_id": 15299877985,
+    "artifact_zip_sha256": "14776689623a63286d00ce25f1a8b90e84d19d9f7f1e4f5ffc611d8b0714a8f3"
+  }
+}
