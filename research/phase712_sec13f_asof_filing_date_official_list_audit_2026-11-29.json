@@ -130,5 +130,13 @@
     "data_spend_usd": 0,
     "f80_baseline_frozen": true
   },
-  "disposition": "QUARANTINE_ALL_2700_AS_FILED_IDS_PENDING_INDEPENDENT_IDENTITY_ADJUDICATION"
+  "disposition": "QUARANTINE_ALL_2700_AS_FILED_IDS_PENDING_INDEPENDENT_IDENTITY_ADJUDICATION",
+  "integration": {
+    "pull_request": 281,
+    "pull_request_url": "https://github.com/jafelix81/NuevaEstrategia/pull/281",
+    "merge_method": "squash",
+    "merged": true,
+    "merge_commit_sha": "dee9696c84b448ecd39b7199173e360b78b61340",
+    "main_head_at_merge": "dee9696c84b448ecd39b7199173e360b78b61340"
+  }
 }
