@@ -75,6 +75,13 @@ class Phase718Tests(unittest.TestCase):
             "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/0000123456-26-000001.txt",
         )
 
+    def test_submission_url_uses_issuer_cik_when_prefix_differs(self):
+        url = p.accession_submission_url("0000999999-26-000001", "0000123456")
+        self.assertEqual(
+            url,
+            "https://www.sec.gov/Archives/edgar/data/123456/000099999926000001/0000999999-26-000001.txt",
+        )
+
     def test_invalid_accession_rejected(self):
         with self.assertRaises(ValueError):
             p.accession_submission_url("bad")
