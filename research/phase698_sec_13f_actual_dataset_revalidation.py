@@ -39,6 +39,7 @@ from research.phase696_sec_13f_sequence_group_graph import (
 )
 
 # The live job requires an explicit [run-sec-live] commit marker; PR validation remains offline-only.
+# This run marker follows the repository-root import fix validated by offline CI.
 
 DATASETS = {
     "2018_q1": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
