@@ -1,0 +1,55 @@
+name: Phase 705 - Pacer 13F primary XML crosscheck
+
+on:
+  push:
+    branches: [phase705-pacer-13f-primary-xml-crosscheck]
+    paths:
+      - "research/phase705_pacer_13f_primary_xml_crosscheck.py"
+      - "research/test_phase705_pacer_13f_primary_xml_crosscheck.py"
+      - ".github/workflows/phase705_pacer_13f_primary_xml_crosscheck.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase705_pacer_13f_primary_xml_crosscheck.py"
+      - "research/test_phase705_pacer_13f_primary_xml_crosscheck.py"
+      - ".github/workflows/phase705_pacer_13f_primary_xml_crosscheck.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 705 tests
+        run: |
+          python -m py_compile research/phase705_pacer_13f_primary_xml_crosscheck.py research/test_phase705_pacer_13f_primary_xml_crosscheck.py
+          python -m unittest -v research.test_phase705_pacer_13f_primary_xml_crosscheck
+
+  bounded-live-primary-source-crosscheck:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare raw Pacer SEC filings with the quarterly dataset
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase705_pacer_13f_primary_xml_crosscheck.py --output phase705_output/summary.json
+      - name: Upload Phase 705 primary-source crosscheck
+        if: always() && hashFiles('phase705_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase705-pacer-13f-primary-xml-crosscheck
+          path: phase705_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
