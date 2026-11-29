@@ -1,0 +1,114 @@
+{
+  "phase": 717,
+  "title": "SEC Form 4 original P/A footnote-semantics census",
+  "generated_utc": "2026-11-29T17:44:08Z",
+  "status": "PASS_83_QUARTER_SEMANTICS_CENSUS_EXACT_SOURCE_VINTAGE",
+  "coverage": {
+    "first_quarter": "2006Q1",
+    "last_quarter": "2026Q3",
+    "quarters": 83,
+    "archive_bytes": 930565342,
+    "download_failures": 0,
+    "core_integrity_issues": 0,
+    "core_integrity_warnings": 83
+  },
+  "source_vintage": {
+    "all_83_archive_hashes_match_phase714": true,
+    "source_hash_drift_quarters": [],
+    "phase714_hash_catalog": "research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json",
+    "phase714_hash_catalog_sha256": "5cc655d020812e144594fcbaf2af860a81a34291af9f86e5a5e6fce6c288faad",
+    "phase714_source_artifact_id": 15311595254,
+    "phase714_source_artifact_run_id": 46263548782
+  },
+  "cohort": {
+    "document_type_4_original_form4_pa_rows": 809273,
+    "document_type_4a_pa_rows_excluded": 24966,
+    "document_type_5_pa_rows_excluded": 7605,
+    "document_type_5a_pa_rows_excluded": 383,
+    "all_types_pa_rows": 842227,
+    "quarter_summed_accession_events": 393127
+  },
+  "footnotes": {
+    "accession_footnote_pairs": 355718,
+    "resolved": 355718,
+    "unresolved": 0,
+    "ambiguous": 0,
+    "blank_text": 0,
+    "rows_with_reference": 428754,
+    "rows_without_reference": 380519,
+    "field_reference_occurrences": 746311,
+    "distinct_row_level_footnote_ids": 699547,
+    "raw_text_persisted": false
+  },
+  "row_level_keyword_mentions": {
+    "open_market": 11333,
+    "private_purchase_or_placement": 2464,
+    "rule_10b5_1": 66544,
+    "trust": 56190,
+    "compensation_or_vesting": 21156,
+    "employee_plan": 16349,
+    "option_exercise_or_cashless": 13421,
+    "tax_or_withholding": 910,
+    "gift_or_donation": 148,
+    "mutually_exclusive_buckets": {
+      "open_market_only": 11288,
+      "private_only": 2419,
+      "both_open_market_and_private": 45,
+      "other_context": 151888,
+      "referenced_no_target_keyword": 263114,
+      "no_footnote_reference": 380519
+    },
+    "interpretation": "Keyword mentions only; not proof of venue, execution, intent, discretion, or truth."
+  },
+  "filing_level_10b5_1": {
+    "absent_schema": 724243,
+    "blank_unknown": 4880,
+    "false": 76020,
+    "true": 4130,
+    "transaction_level": false
+  },
+  "attribution_and_date_controls": {
+    "multiple_owner_accession_events_quarter_summed": 37982,
+    "rows_in_multiple_owner_accessions": 148229,
+    "individual_owner_attribution_performed": false,
+    "transaction_date_before_filing_date": 685368,
+    "same_date": 123658,
+    "after_filing_date_flagged": 247,
+    "unknown_or_invalid_dates": 0,
+    "filing_date_used_as_exact_public_availability": false
+  },
+  "auxiliary_warning": "duplicate_primary_keys:OWNER_SIGNATURE in all 83 quarter audits; auxiliary signer table remains quarantined. Core SUBMISSION/REPORTINGOWNER/NONDERIV_TRANS checks passed.",
+  "tests": {
+    "offline_regression": 43,
+    "passed": 43,
+    "failed": 0,
+    "pr_live_job_skipped": true
+  },
+  "actions": {
+    "live_run_id": 46290073873,
+    "live_run_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290073873",
+    "pr_validation_run_id": 46290078932,
+    "pr_validation_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290078932",
+    "artifact_id": 15322142080,
+    "artifact_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290073873/artifacts/15322142080",
+    "artifact_zip_sha256": "5b8663179a51b8ad4f56a6f4f8c1eb2828109faa13e7411c1bfdcc58c41940c5",
+    "artifact_json_sha256": "ccc99752cda54889944dbbfbccfc5fd76ccc2103a6b978107a2dd6cd96183d6d"
+  },
+  "controls": {
+    "p_code_treated_as_open_market_proof": false,
+    "footnote_mentions_treated_as_truth_or_polarity": false,
+    "multi_owner_transactions_attributed_to_individual_owner": false,
+    "security_class_identity_verified": false,
+    "historical_f80_membership_verified": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  },
+  "next_gate": "Stratified primary-filing review of open-market/private/conflicting/no-keyword rows; resolve multi-owner attribution and 247 post-filing transaction-date anomalies; build effective-dated security master and historical F80 membership before any event study."
+}

@@ -2706,3 +2706,29 @@ Next: reconcile Form 4 acceptance with prospective first-seen/retrieval clocks; 
 - Initial Phase 716 live attempt [46271763539](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271763539) failed only because the mapper referenced the wrong Phase 715 JSON key. The key was corrected and the final run passed; no SEC source or network failure occurred.
 - Post-merge repository inventory: 8,720 Actions runs; latest 100 = 87 success / 8 failure / 5 cancelled; 0 active / 0 queued; 446 branches; 87 open PRs.
 
+
+
+---
+
+# Smart Money Research State Addendum — 2026-11-29 (Phase 717 complete)
+
+## SEC Form 4 P/A footnote-semantics census
+
+Phase 717 completed the full 83-quarter SEC Insider Transactions Data Sets census from 2006Q1 through 2026Q3. Live run [46290073873](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290073873) passed the full live job and produced artifact [15322142080](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290073873/artifacts/15322142080). PR regression [46290078932](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46290078932) passed 43/43 offline tests; the live job was correctly skipped on the PR event, avoiding a duplicate 83-archive download.
+
+- 83/83 archive hashes exactly match the Phase 714 83-entry hash catalog; zero download failures, zero source hash drift, 930,565,342 bytes processed.
+- Original Form 4 non-derivative Table-I P/A cohort: 809,273 rows across 393,127 quarter-summed accession events. Form 4/A P/A rows: 24,966 excluded from original-trade cohort; Form 5 and 5/A P/A rows: 7,605 and 383, excluded.
+- Footnote integrity: 355,718/355,718 distinct accession/footnote pairs resolved; zero unresolved, ambiguous or blank-text pairs. No raw footnote text or transaction-level rows persisted.
+- Row-level keyword mentions: open-market 11,333 (1.40%); private purchase/placement 2,464 (0.30%); Rule 10b5-1 66,544; trust 56,190; compensation/vesting 21,156; employee plan 16,349; option/exercise/cashless 13,421; tax/withholding 910; gift/donation 148. These categories overlap and are text mentions only, not evidence of execution venue, truth, intent or discretion.
+- Mutually exclusive row buckets: 11,288 open-market mention only; 2,419 private mention only; 45 both; 151,888 other context; 263,114 referenced without target keyword; 380,519 with no footnote reference.
+- Filing-level AFF10B5ONE: 724,243 absent-schema; 4,880 blank/unknown; 76,020 false; 4,130 true. Absent/blank are not false and the field is not transaction-level.
+- 37,982 quarter-summed accessions have multiple reporting-owner rows, covering 148,229 candidate rows. No transaction-to-owner attribution is invented.
+- Date-only diagnostics: 685,368 transaction dates before filing date; 123,658 same date; 247 after filing date (flagged, not dropped); zero unparseable after supporting SEC DD-MON-YYYY format. Filing date is not treated as exact public availability.
+- Auxiliary `duplicate_primary_keys:OWNER_SIGNATURE` warning appears in all 83 quarterly audits; signer-level research remains quarantined. Core SUBMISSION/REPORTINGOWNER/NONDERIV_TRANS integrity passed with zero core issues.
+- Artifact ZIP SHA-256: `5b8663179a51b8ad4f56a6f4f8c1eb2828109faa13e7411c1bfdcc58c41940c5`; artifact JSON SHA-256: `ccc99752cda54889944dbbfbccfc5fd76ccc2103a6b978107a2dd6cd96183d6d`.
+
+See [Phase 717 report](research/PHASE717_FORM4_PURCHASE_FOOTNOTE_SEMANTICS_CENSUS_2026-11-29.md), [compact manifest](research/phase717_sec_form4_purchase_footnote_semantics_census_2026-11-29.json), and [Phase 714 hash catalog](research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json).
+
+**Disposition:** source-semantics census only; no high-specificity open-market label promoted. A footnote keyword may occur in any referenced field and is not necessarily a transaction-venue statement. Next gate: inspect a stratified sample of original filings from open-market, private, conflicting and no-target-keyword cohorts; adjudicate the 247 post-filing transaction-date rows; resolve multi-owner attribution; build effective-dated security identity and historical F80 membership; then test any defensible insider features against frozen LTM/F80 using conservative availability clocks and chronological OOS.
+
+No returns/event study, alpha, OOS, bootstrap/LOO or holdout use. No signal promotion or strategy/production changes. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.

@@ -1,0 +1,77 @@
+name: Phase 717 SEC Form 4 purchase footnote semantics census
+
+on:
+  push:
+    branches:
+      - phase717-form4-purchase-footnote-semantics-census
+    paths:
+      - research/phase717_form4_purchase_footnote_semantics_census.py
+      - research/test_phase717_form4_purchase_footnote_semantics_census.py
+      - .github/workflows/phase717_form4_purchase_footnote_semantics_census.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase717_form4_purchase_footnote_semantics_census.py
+      - research/test_phase717_form4_purchase_footnote_semantics_census.py
+      - .github/workflows/phase717_form4_purchase_footnote_semantics_census.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase717-form4-purchase-footnote-semantics-census
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile and run Phase 713/714/717 offline regressions
+        run: |
+          python -m py_compile research/phase717_form4_purchase_footnote_semantics_census.py research/test_phase717_form4_purchase_footnote_semantics_census.py
+          python -m unittest -v research.test_phase713_sec_form4_bulk_six_quarter_audit research.test_phase714_sec_form4_full_quarter_census research.test_phase717_form4_purchase_footnote_semantics_census
+
+  # Full archive downloads run only on an explicit [run-live] push, never on PR checks.
+  live-full-census:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Recover and verify frozen 335-symbol comparison snapshot
+        run: |
+          mkdir -p phase717_input phase717_output
+          git show 1aa1b91f383ce9cef375a43e775c736a27356a5:research/phase44_frozen_universe_335_tickers.csv > phase717_input/frozen_universe_335_tickers.csv
+          test "$(git hash-object phase717_input/frozen_universe_335_tickers.csv)" = "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+          test "$(sha256sum phase717_input/frozen_universe_335_tickers.csv | cut -d' ' -f1)" = "f850655a22a8843dad90e9562b3152b9ca064560586109022b5bfd205a003dda"
+      - name: Download and audit all SEC Form 4 quarterly archives
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python -m research.phase717_form4_purchase_footnote_semantics_census             --live             --universe phase717_input/frozen_universe_335_tickers.csv             --prior-census research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json             --prior-hash-catalog research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json             --output phase717_output/phase717_form4_purchase_footnote_semantics_census.json
+      - name: Upload metadata-only semantic census
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase717-form4-purchase-footnote-semantics-census
+          path: phase717_output/phase717_form4_purchase_footnote_semantics_census.json
+          if-no-files-found: warn
+          retention-days: 90
