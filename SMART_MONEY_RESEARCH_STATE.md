@@ -1,3 +1,32 @@
+# Current research snapshot — Phase 721 (2026-11-29)
+
+**Latest completed major phase:** [Phase 721 — SEC Form 4 precision-aware primary-source reconciliation](research/PHASE721_SEC_FORM4_PRECISION_AWARE_PRIMARY_RECONCILIATION_2026-11-29.md)  
+**Compact manifest:** [Phase 721 JSON](research/phase721_sec_form4_precision_aware_primary_reconciliation_2026-11-29.json)  
+**State addendum:** [Phase 721 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE721.md)  
+**Live evidence:** [Actions run 46316078498](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46316078498) · [artifact 15330979582](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46316078498/artifacts/15330979582)  
+**Integration:** [PR #287 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/287), merge commit `ad3818cee56c170e17af85ec4cd64a229d60503e`.
+
+## Current findings
+
+- Phase 718 retrieved and parsed 170/170 deterministic Form 4 primary filings across 12 stratified quarters. Initial exact row and footnote-reference fingerprints matched 116/170 and 114/170.
+- Phase 719 rechecked the 67-accession union of residuals. Remaining numeric differences were concentrated in price (50 accessions) and shares (8); maximum sorted absolute difference was 0.005. At two decimals, price and shares distributions matched across 131 non-numeric-key groups.
+- Phase 720 corrected transaction-code footnote field mapping.
+- Phase 721 rechecked 74 accessions (67 residuals + 7 controls). Issuer CIK, reporting-owner counts, stable non-numeric row keys, explicit two-decimal row multisets, stable-key footnote references and mapped footnote field/ID multisets all matched 74/74. Twenty retained exact full fingerprints; the 54 numeric residuals reconciled at the documented two-decimal representation level. Combined with the 96 accessions outside the residual/control union that were already exact matches, the 170-accession sample is reconciled under these comparator rules.
+- All 15 after-filing-date targets (25 P/A rows) match the original XML on date counts and precision-aware row multisets. This confirms the dates are present in the primary source, not their legal/economic meaning or actual execution timing.
+- Twelve sample archive hashes match the Phase 714 catalog; zero unmapped/XML-only footnote fields; zero accession bucket changes.
+- The 74 primary filings contain sparse open-market/private keyword mentions. These remain text observations, not proof of venue, execution, discretion or informed intent.
+- Phase 721 offline regression passed 105 tests; both live and offline jobs succeeded. PR #287's four offline PR checks passed; live downloads were skipped on PR validation to avoid duplicate SEC requests.
+
+## Research disposition and next gate
+
+SEC Form 4 remains a viable historical source for event-panel construction, **not a validated predictive signal**. Next: adjudicate the 15 after-filing-date cases and 25 rows from original XML context; build effective-dated issuer/security/class/listing identity and historical F80 membership; only then construct high-specificity insider features and test incremental value against frozen LTM/F80 using chronological OOS, identical exposure/costs, bootstrap/LOO and untouched holdout.
+
+FINRA rights hold remains. SEC 13D/G's 44-header sample still requires manual workflow dispatch. CFTC history remains insufficient for an outcome test. No historical options vendor has been approved or purchased.
+
+No signal promoted; no incremental alpha; no new OOS/bootstrap/LOO result; holdout untouched. No production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+---
+
 # Current research snapshot — Phase 715 (2026-11-29)
 
 **Latest completed major phase:** [Phase 715 — SEC Form 4 EDGAR acceptance-header PIT audit](research/PHASE715_SEC_FORM4_EDGAR_ACCEPTANCE_HEADER_PIT_AUDIT_2026-11-29.md)  
