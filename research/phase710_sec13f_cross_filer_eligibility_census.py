@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Bounded SEC public-source retrieval runs only on an explicitly marked push.
 # The live workflow is gated by the [run-sec-live] commit-message marker.
+# Report-quarter eligibility is always checked against the matching quarterly list.
 """Phase 710 — cross-filer SEC 13F reportability and N-PORT NSIN census.
 
 Public SEC data-quality audit only. The report-period-matched Official List is
