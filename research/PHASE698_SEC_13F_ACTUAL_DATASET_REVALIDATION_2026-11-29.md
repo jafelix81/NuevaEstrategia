@@ -97,3 +97,9 @@ The two datasets are structural samples, not a complete quarterly historical cen
 - `F80_TOP20_PARTIAL50_BASELINE_C20`: unchanged and frozen.
 - No production, universe, parameter, exposure, cost, capital or holding-period changes.
 - Data spend: USD 0.
+
+## 7. Mainline integration
+
+- [PR #271](https://github.com/jafelix81/NuevaEstrategia/pull/271) passed all four PR workflows: Phase 696, Phase 698, Phase 460 and Phase 461 offline regressions. Phase 698 PR validation did not repeat the live SEC download.
+- PR #271 was marked ready and squash-merged. Merge commit / final main HEAD: `9be0a07fd9ccf970fc6970d190bdfceea656a214`.
+- The merged PR contained 15 commits and 9 changed files. No strategy or production files were changed.
