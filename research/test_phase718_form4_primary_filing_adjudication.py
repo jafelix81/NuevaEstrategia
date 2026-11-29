@@ -122,7 +122,7 @@ class Phase718Tests(unittest.TestCase):
 
     def test_primary_xml_parser_preserves_transaction_vs_context_mentions(self):
         parsed = p.parse_ownership_xml(XML)
-        self.assertEqual(parsed["issuer_cik"], "00000123456")
+        self.assertEqual(parsed["issuer_cik"], "0000123456")
         self.assertEqual(parsed["issuer_symbol"], "XYZ")
         self.assertEqual(parsed["owner_count"], 1)
         self.assertEqual(parsed["p_a_row_count"], 1)
