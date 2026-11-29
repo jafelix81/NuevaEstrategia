@@ -2337,3 +2337,9 @@ This section supersedes any older “in progress” status above where later com
 - SEC 13F first-seen run [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349) succeeded for four feed pages, but current events still lack accepted-at timestamps and certified public-availability intervals; current first-seen observations remain signal-ineligible. Latest natural Form 144 [46193932626], Form 4 [46099559273] and CFTC [46105422375] captures completed successfully. SEC 13D/G [45988473657] skipped its live sample; Phase 616's 44-header sample remains a manual dispatch gate.
 - No full-quarter download or live SEC request was started. No new signal, alpha, return/OOS, bootstrap, LOO or holdout test. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen; data spend USD 0.
 - Report: [Phase 697](research/PHASE697_SEC_13F_OFFICIAL_SCHEMA_AND_BOUNDED_MEMORY_AUDIT_2026-11-28.md).
+
+
+### Phase 697 post-merge verification (2026-11-29)
+- PR #270 merged by squash on 2026-11-29 03:04:30 UTC as `9bc678c623b2fb0ae85886b1674e4fa7b63d8268`.
+- Phase 696 official-schema/bounded-memory regression [46218628869](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869) passed **20/20 tests**; artifact [15292992867](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869/artifacts/15292992867), ZIP SHA-256 `72f2c50a41c835d6bd9b2b9cdd8655668a71bb25eee91bec13508a31028341b2`.
+- Cross-line Form 4 regressions passed: Phase 460 [46218628895] 16/16; Phase 461 [46218628928] 21/21. All three runs were offline-only; no live SEC capture ran.
