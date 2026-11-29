@@ -353,3 +353,5 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 # Explicit bounded public-SEC audit trigger; no strategy or production side effects.
+
+# Re-run bounded public-SEC archive audit with option-aware checksum stratification.
