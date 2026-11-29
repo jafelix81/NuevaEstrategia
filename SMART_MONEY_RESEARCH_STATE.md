@@ -2381,3 +2381,40 @@ This section supersedes any older “in progress” status above where later com
 - PR #270 merged by squash on 2026-11-29 03:04:30 UTC as `9bc678c623b2fb0ae85886b1674e4fa7b63d8268`.
 - Phase 696 official-schema/bounded-memory regression [46218628869](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869) passed **20/20 tests**; artifact [15292992867](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869/artifacts/15292992867), ZIP SHA-256 `72f2c50a41c835d6bd9b2b9cdd8655668a71bb25eee91bec13508a31028341b2`.
 - Cross-line Form 4 regressions passed: Phase 460 [46218628895] 16/16; Phase 461 [46218628928] 21/21. All three runs were offline-only; no live SEC capture ran.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 700)
+
+**Main HEAD:** `d8aa0461f7e823f41d85a9c6a1c41057fbaed669`. **Actions preflight:** 8,480 total runs; latest 100 = 81 success / 18 failure / 1 cancelled; 0 active / 0 queued. Branches 433; open PRs 86. The latest-window failure count includes an intermediate Phase 700 test run caused by a stale assertion during the option/special-issue stratification update; it was corrected before the final 8/8 regression and live archive run. No workflow remains active or queued.
+
+## SEC 13F — Phases 695–700
+
+- Phase 695: clean mainline integration of the as-of/amendment state machine. It distinguishes original filings, restatements, NEW HOLDINGS amendments and 13F-NT notices; it does not substitute a stale period when a later period is blocked.
+- Phase 696/697: manager sequence-group graph, official five-column OTHERMANAGER2 compatibility and bounded-memory defaults.
+- Phase 698: actual processing of 5,710,005 INFOTABLE rows across the 2018 Q1 and 2026 Jun–Aug SEC archives; SummaryPage structural controls passed in both datasets.
+- Phase 699: filing-date-dependent value-unit regime and holdings-summary integrity audit. 359 large summary/value discrepancies remained (229 in 2018 Q1, 130 in 2026 Jun–Aug); they are not auto-corrected. The audit included primary-source cases demonstrating why restatements and NEW HOLDINGS amendments must be handled differently.
+- Phase 700: ANSI X9.6 CUSIP check-digit audit across the same 5,710,005 rows. 5,665,222 matched; 44,307 mismatched; 476 had a non-digit check character; 23,134 had noncanonical case/whitespace. No missing CUSIPs, invalid lengths, invalid body alphabet or unjoined accession rows. Explicit option-marked rows account for 39,992 (90.26%) of mismatches; 345 are in private/special issue-code buckets; 3,970 remain outside those buckets and require primary-source adjudication. The special/private issue bucket is not assumed to be options. No rows were dropped or repaired.
+- Phase 700 PR #273 merged as `d8aa0461f7e823f41d85a9c6a1c41057fbaed669`. Live run [46231689110](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46231689110) completed successfully; offline regression 8/8; artifact [15298067791](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46231689110/artifacts/15298067791).
+- The two archive snapshots are not a full historical panel. Holdings XML integration, effective-dated CUSIP-to-issuer/security-class/ticker mapping, actual first-public-availability intervals, historical F80 membership, and quarter-to-quarter holdings reconstruction remain incomplete. A valid check digit is not proof of issuer/class identity or PIT availability.
+
+## Latest source-capture state
+
+- **Form 144:** latest natural run [46219824418](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46219824418) succeeded. Crosswalk: 997 proposed-sale rows; 18 descriptive Form 144/Form 4 matches; 16 split-sale groups; seven sale accessions missing single-owner identity; two acceptance-clock rows unresolved; zero signal-eligible matches.
+- **Form 4:** latest known natural run [46099559273](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46099559273) succeeded. One new metadata accession was observed; no raw transaction rows were persisted by that prospective poll and zero research/signal-eligible rows resulted. Structured purchase coverage and owner attribution remain incomplete.
+- **CFTC TFF:** latest known run [46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375) succeeded with 3,043 historical rows and zero signal-eligible historical rows; no new report/revision was identified in the prior audit.
+- **FINRA Reg SHO:** latest known run [46105917821](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105917821) succeeded with 327 static-335-symbol panel rows and one research-observation-eligible first-seen row, but zero signal-eligible rows. The separate rights/use hold remains in force; do not use or extend FINRA data predictively until rights are affirmatively cleared.
+- **SEC 13F first-seen:** latest known run [46084129349](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46084129349) succeeded with four metadata observations, but zero holdings XML downloads and zero raw transaction rows persisted.
+- **SEC 13D/G:** latest known Phase 616 run [45988473657](https://github.com/jafelix81/NuevaEstrategia/actions/runs/45988473657) passed offline tests but skipped its live sample. The 44-header sample remains a manual dispatch gate; no live sample has been admitted.
+- **Options:** no historical source has passed the combined rights, history, PIT timestamp, universe-coverage and reproducibility gates. No provider contacted or paid data acquired.
+
+## Research disposition and next work
+
+1. Adjudicate the 3,970 non-option-like CUSIP check-digit mismatches against raw filing XML and an independent security-identifier source; do not infer or overwrite identifiers.
+2. Build the effective-dated CUSIP/issuer/security-class/ticker master, keeping options and private/special issue codes separate.
+3. Reconstruct manager-period holdings across original/restatement/NEW HOLDINGS/13F-NT chains and join only after actual availability and historical F80 membership are established.
+4. Complete the SEC 13D/G 44-header live sample when a human can dispatch the prepared workflow.
+5. Keep FINRA predictive work paused pending rights clearance; continue other public sources only after their historical coverage and ex-ante availability are verified.
+
+No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no parameter, universe, exposure, cost, capital or holding-period change.
