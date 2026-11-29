@@ -149,7 +149,7 @@ def build_sequence_groups(header: list[str], rows: list[list[str]]) -> dict:
     }
 
 
-def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_links: bool = True) -> dict:
+def attach_infotable_rows(group_graph: dict, header: list[str], rows, *, retain_links: bool = False) -> dict:
     """Audit an iterable of INFOTABLE rows; optionally retain per-row links.
 
     Full-quarter SEC files contain millions of rows. Set retain_links=False
