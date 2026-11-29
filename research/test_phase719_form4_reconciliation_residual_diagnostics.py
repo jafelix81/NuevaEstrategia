@@ -84,6 +84,18 @@ class Phase719Tests(unittest.TestCase):
             "primary_xml_remarks_private_mention": False,
             "issuer_cik_match": True,
             "reporting_owner_count_match": True,
+            "numeric_precision_diagnostics": {
+                "non_numeric_key_multiset_match": True,
+                "groups_compared": 1,
+                "price_exact_group_matches": 0,
+                "price_group_mismatches": 1,
+                "price_rounding_group_matches_by_dp": {"0": 0, "2": 1, "3": 1, "4": 0, "6": 0},
+                "price_sorted_abs_diff_summary": {"count": 2, "median": 0.0028, "p90": 0.00328, "max": 0.0034},
+                "shares_exact_group_matches": 0,
+                "shares_group_mismatches": 1,
+                "shares_rounding_group_matches_by_dp": {"0": 0, "2": 1, "4": 0, "6": 0},
+                "shares_sorted_abs_diff_summary": {"count": 2, "median": 0.003, "p90": 0.0038, "max": 0.004},
+            },
         }
         results = [
             {"xml_parse_status": "PASS", "sample_reasons": ["AFTER_FILING_DATE"], "comparison": dict(base)},
@@ -105,6 +117,9 @@ class Phase719Tests(unittest.TestCase):
         self.assertEqual(summary["xml_only_footnote_reference_counts"], {"XML_ONLY_FIELD:TRANSACTION_CODE": 1})
         self.assertEqual(summary["after_filing_anomaly_targets_rechecked"], 1)
         self.assertEqual(summary["after_filing_date_count_matches_in_rechecked_targets"], 1)
+        self.assertEqual(summary["numeric_precision_diagnostics"]["non_numeric_key_groups_compared"], 2)
+        self.assertEqual(summary["numeric_precision_diagnostics"]["price"]["rounding_group_matches_by_dp"]["2"], 2)
+        self.assertEqual(summary["numeric_precision_diagnostics"]["shares"]["group_mismatches"], 2)
 
     def test_result_validation_rejects_raw_owner_or_footnote_text(self):
         manifest = {
