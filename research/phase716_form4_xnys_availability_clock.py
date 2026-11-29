@@ -237,7 +237,7 @@ def build_result(input_path: str | Path, calendar=None) -> dict:
             "filing_date": filing["filing_date"],
             "transaction_date_min": filing["transaction_date_min"],
             "transaction_date_max": filing["transaction_date_max"],
-            "p_a_rows_in_accession": filing["p_a_rows"],
+            "p_a_rows_in_accession": filing["p_a_rows_in_accession"],
             "acceptance_clock_bucket": filing["acceptance_clock_bucket"],
             **clocks,
         })
