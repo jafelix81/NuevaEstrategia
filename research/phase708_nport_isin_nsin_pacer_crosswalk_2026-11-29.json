@@ -1,0 +1,90 @@
+{
+  "controls": {
+    "bootstrap_or_loo": false,
+    "checkdigit_repair_applied": false,
+    "data_spend_usd": 0,
+    "f80_baseline_frozen": true,
+    "holdout_used": false,
+    "pit_certified": false,
+    "returns_tested": false,
+    "signal_eligible": false,
+    "source_values_modified": false,
+    "ticker_mapping_used": false
+  },
+  "country_counts_unique_identifiers": {
+    "GB": 56,
+    "IE": 3,
+    "IM": 1,
+    "JE": 2
+  },
+  "crosswalk_csv": "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv",
+  "crosswalk_csv_sha256": "7987ca18f93763d8bbd8c03ccc3dc8b56b3e745ae4b8193bf7cbeb54682185ab",
+  "duplicate_title_variants": [
+    {
+      "cusip_column_as_filed": "00BD6K457",
+      "isin": "GB00BD6K4575",
+      "issuer": "COMPASS GROUP PLC",
+      "title_variants": ["COMMON STOCK - FOREIGN US", "COMMON STOCK - FOREIGN US$"]
+    },
+    {
+      "cusip_column_as_filed": "00BHJYC05",
+      "isin": "GB00BHJYC057",
+      "issuer": "INTERCONTINENTAL HOTELS GROUP PLC",
+      "title_variants": ["COMMON STOCK - FOREIGN US", "COMMON STOCK - FOREIGN US$"]
+    }
+  ],
+  "nport_cross_source_matches": {
+    "issuer_class_clusters": 64,
+    "pacer_rows_2026Q3": 114,
+    "unique_as_filed_values": 62
+  },
+  "pacer_cohort": {
+    "issuer_class_clusters": 1038,
+    "rows": 1838,
+    "unique_as_filed_values": 1032
+  },
+  "persistence_counts_unique_identifiers_by_number_of_snapshots": {
+    "1": 6,
+    "2": 5,
+    "3": 51
+  },
+  "phase": 708,
+  "phase707_artifact_id": 15305791684,
+  "phase707_artifact_zip_sha256": "b717566a1100e5de176463761cd7460487eed0acc843c1e9781baab3cb687d2a",
+  "phase707_summary_sha256": "1854cab97a9864a856e768149af05584450575f2b4161870b859d5b4028c31ca",
+  "snapshot_summary": [
+    {
+      "issuer_class_clusters": 53,
+      "pacer_13f_rows": 92,
+      "report_date": "2019-09-30",
+      "snapshot": "2019Q4",
+      "unique_identifiers": 51
+    },
+    {
+      "issuer_class_clusters": 58,
+      "pacer_13f_rows": 102,
+      "report_date": "2023-09-30",
+      "snapshot": "2023Q4",
+      "unique_identifiers": 56
+    },
+    {
+      "issuer_class_clusters": 64,
+      "pacer_13f_rows": 114,
+      "report_date": "2026-06-30",
+      "snapshot": "2026Q3",
+      "unique_identifiers": 62
+    }
+  ],
+  "source_sha256": {
+    "nport_2019q4": "f8e10bce83ac2251bcdb80111faa362b7c2b1ffb6581513e11559af0eac31390",
+    "nport_2023q4": "238ca64537a7b6febcb7adbc444645db7a847cdf1bd7579eb8372f2ae29f1c55",
+    "nport_2026q3": "2f5ee059234d2e28f16d0451d9fcb405aab3dad5d92cded74c8ea9ffc4b66c38",
+    "pacer_13f_2026": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054"
+  },
+  "status": "PASS_ISIN_NSIN_CROSSWALK_CANDIDATES",
+  "unresolved_after_nsin_screen": {
+    "issuer_class_clusters": 974,
+    "pacer_rows_2026Q3": 1724,
+    "unique_as_filed_values": 970
+  }
+}
