@@ -1,3 +1,40 @@
+# Current research snapshot — Phase 714 (2026-11-29)
+
+**Latest completed major phase:** [Phase 714 — full SEC Form 3/4/5 quarterly archive coverage census](research/PHASE714_SEC_FORM4_FULL_QUARTER_ARCHIVE_CENSUS_2026-11-29.md)  
+**Reproducible compact manifest:** [Phase 714 JSON](research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json)  
+**Detailed per-quarter evidence:** [Actions artifact 15311595254](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46263548782/artifacts/15311595254)  
+**Implementation:** [PR #283 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/283)
+
+## Current findings
+
+- The full SEC Insider Transactions archive listing contained 83 unique quarterly archives from 2006Q1 through 2026Q3. All 83 were downloaded once and ZIP-verified: 930,565,342 bytes total, zero download failures.
+- Core SUBMISSION / REPORTINGOWNER / NONDERIV_TRANS integrity passed in 83/83 quarters; zero core quarantines.
+- The archive census contains 809,273 original Form 4 Table-I P/A candidate rows across 393,127 quarterly-summed accessions. These are not 809,273 confirmed open-market trades: code P includes open-market or private purchases.
+- All 355,718 candidate footnote references resolved. 37,982 accessions (9.6615%) have multiple reporting owners; transaction-to-owner attribution is not certified.
+- 13,709 rows match the immutable 335-symbol snapshot by exact symbol (1.6940%). This is static overlap only, not historical F80 membership.
+- Phase 271 anchor counts reproduced exactly: 2012Q1 = 6,702 and 2026Q3 = 5,007.
+- AFF10B5ONE is absent in 68 quarters and present in 15 (2023Q1–2026Q3); absent/blank is never interpreted as FALSE.
+- All 83 quarters carry auxiliary OWNER_SIGNATURE duplicate-key warnings (15,834 duplicate-key rows; 5,515 affected accessions, quarterly sums). Core transaction cohort integrity passes independently; no auxiliary records were silently deduplicated or repaired.
+- Exact per-quarter ZIP hashes, table counts and diagnostics are preserved in the Actions artifact. The compact manifest records the listing hash, aggregate counts and artifact digest. Raw archives, transaction rows and owner details were not committed.
+
+## Actions and integration state
+
+- Live census [46263548782](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46263548782): both jobs succeeded.
+- PR regression [46263585364](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46263585364): offline regression succeeded; live census was skipped to avoid duplicate downloads.
+- PR #283 was squash-merged at `299a3fa76e1a16ae93f6236b1da6d04f53d2a1e3`. Main HEAD at integration: `299a3fa76e1a16ae93f6236b1da6d04f53d2a1e3`.
+- Follow-up PR checks after final report/manifest updates [46267593741](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46267593741), [46267596410](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46267596410), and [46267629525](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46267629525) all completed successfully.
+- Phase 714 branch and workflow are integrated; no live SEC download remains active or queued.
+
+## Research disposition
+
+SEC Form 4 is admitted as a **historically viable source for further event-panel construction**, not yet as a predictive signal. Required next gates: recover original EDGAR acceptance headers and conservative first-public availability; distinguish market-open from private P-code transactions using footnotes and primary filings; resolve multi-owner transaction attribution; build an effective-dated security master and historical F80 membership. Only after these gates should Form 4 features be tested against frozen LTM/F80 with chronological validation and identical costs/exposure.
+
+FINRA rights hold remains. SEC 13D/G's 44-header sample still requires manual workflow dispatch. CFTC history remains insufficient for an outcome test. No historical options vendor has been approved or purchased.
+
+No signal promoted, no incremental alpha demonstrated, no new OOS/bootstrap/LOO result, and holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0.
+
+---
+
 # Current research snapshot — Phase 712 (2026-11-29)
 
 **Latest audit:** [Phase 712 — SEC 13F Official List membership as of filing date](research/PHASE712_SEC13F_ASOF_FILING_DATE_OFFICIAL_LIST_AUDIT_2026-11-29.md)  
