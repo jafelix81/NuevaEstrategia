@@ -2441,3 +2441,30 @@ Phase 701 corrected that taxonomy without changing counts or rerunning the live 
 The next data task is primary-source adjudication of the 3,970 non-option-like check-digit mismatches, followed by effective-dated CUSIP-to-issuer/security-class/ticker mapping and historical F80 membership. The latest Form 144, Form 4, CFTC, FINRA, SEC 13F and 13D/G capture states remain as listed in the Phase 700 snapshot above. FINRA rights hold and the manual SEC 13D/G live-sample dispatch gate remain unchanged.
 
 No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 702)
+
+**Main HEAD before this state-file commit:** `566bac6ca0e10502e9103ac8ed95ff73669512e2`. **Actions preflight:** 8,491 total runs; latest 100 = 81 success / 18 failure / 1 cancelled; 0 active / 0 queued. Branches 435; open PRs 86. The latest-window failures include intermediate Phase 700/701/702 assertion failures during taxonomy/test iteration; the final Phase 700 live audit, Phase 701 correction suite, and Phase 702 offline/live jobs passed. No workflow remains active or queued.
+
+## Phase 702 — primary-source adjudication of CUSIP mismatches
+
+- Scanned both SEC 13F archives again: 1,879,731 rows (2018 Q1) and 3,830,274 rows (2026 Jun–Aug), zero unjoined accession rows.
+- Fetched six independent SEC primary documents; all returned HTTP 200 and all required issuer/CUSIP tokens were present.
+- Candidate pairs (not applied): 28176E109 → 28176E108 (one as-filed common row in 2018 Q1); 87612E109 → 87612E106 (one in 2018 Q1); 74251V109 → 74251V102 (one in 2026 Jun–Aug).
+- Each as-filed row matched the expected issuer and common-like title with PUTCALL blank. The candidate CUSIPs appeared under the expected issuer in 1,193/2,194, 1,823/3,331, and 300/1,534 rows respectively across 2018/2026.
+- No same-accession wrong/candidate overlap appeared in the two archive snapshots. A separate 2023 Edwards 13F XML contains both 28176E108 and 28176E109 under Edwards Lifesciences / COM, demonstrating a source-level conflict that must remain quarantined.
+- These are candidate mappings only. No CUSIP was changed, no row dropped or deduplicated, and no security-master mapping, F80 membership or PIT availability was asserted.
+- PR #275 merged by squash as `566bac6ca0e10502e9103ac8ed95ff73669512e2`. Live run [46232454305](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46232454305) completed successfully; offline regression 8/8; six SEC documents verified; artifact [15298173747](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46232454305/artifacts/15298173747).
+- Full report: [Phase 702](research/PHASE702_SEC13F_CUSIP_MISMATCH_PRIMARY_SOURCE_ADJUDICATION_2026-11-29.md). Reproducible manifest: [Phase 702 JSON](research/phase702_sec13f_cusip_mismatch_primary_source_adjudication_2026-11-29.json).
+
+## Next research work
+
+1. Adjudicate the remaining 3,970 non-option-like check-digit mismatches, prioritizing repeated CUSIPs and issuer/class clusters; candidate mappings remain quarantined.
+2. Build a provenance-backed, effective-dated CUSIP-to-issuer/security-class/ticker master and preserve corporate-action history.
+3. Only then reconstruct manager-period holdings through 13F original/restatement/NEW HOLDINGS/13F-NT chains and join to historical F80 membership using conservative public-availability clocks.
+4. Continue the SEC 13D/G live-sample manual dispatch gate and keep FINRA predictive work paused pending affirmative rights clearance.
+
+No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
