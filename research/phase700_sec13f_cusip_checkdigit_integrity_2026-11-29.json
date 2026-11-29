@@ -1,0 +1,78 @@
+{
+  "phase": 700,
+  "generated_utc": "2026-11-29T06:02:31.568845+00:00",
+  "status": "COMPLETED_WITH_CHECK_DIGIT_EXCEPTIONS",
+  "data_spend_usd": 0,
+  "datasets": {
+    "2018_q1": {
+      "source_url": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
+      "zip_bytes": 45338425,
+      "zip_sha256": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+      "filings": 6570,
+      "rows": 1879731,
+      "check_digit_matches": 1864250,
+      "check_digit_mismatches": 15224,
+      "non_digit_check_characters": 257,
+      "check_digit_match_fraction_all_rows": 0.9917642471183377,
+      "check_digit_match_fraction_numeric_check_characters": 0.9918998613441846,
+      "filings_with_mismatches": 437,
+      "noncanonical_case_or_whitespace": 16113,
+      "mismatch_rows_by_bucket": {
+        "explicit_option_marked": 13802,
+        "private_or_special_issue_code": 152,
+        "other_non_option_like": 1270
+      }
+    },
+    "2026_jun_jul_aug": {
+      "source_url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "zip_bytes": 100719015,
+      "zip_sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054",
+      "filings": 11852,
+      "rows": 3830274,
+      "check_digit_matches": 3800972,
+      "check_digit_mismatches": 29083,
+      "non_digit_check_characters": 219,
+      "check_digit_match_fraction_all_rows": 0.9923498945506248,
+      "check_digit_match_fraction_numeric_check_characters": 0.9924066364582231,
+      "filings_with_mismatches": 494,
+      "noncanonical_case_or_whitespace": 7021,
+      "mismatch_rows_by_bucket": {
+        "explicit_option_marked": 26190,
+        "private_or_special_issue_code": 193,
+        "other_non_option_like": 2700
+      }
+    }
+  },
+  "combined": {
+    "filings": 18422,
+    "rows": 5710005,
+    "check_digit_matches": 5665222,
+    "check_digit_mismatches": 44307,
+    "non_digit_check_characters": 476,
+    "noncanonical_case_or_whitespace": 23134,
+    "filings_with_mismatches": 931,
+    "mismatch_share_by_bucket": {
+      "explicit_option_marked": 0.9026113255241835,
+      "private_or_special_issue_code": 0.007786579998645812,
+      "other_non_option_like": 0.08960209447717064
+    },
+    "match_fraction_all_rows": 0.9921570996873067,
+    "match_fraction_numeric_check_characters": 0.99223981522819
+  },
+  "controls": {
+    "source_values_preserved": true,
+    "rows_dropped": false,
+    "cusips_repaired": false,
+    "security_identity_proven": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "trading_signal_eligible": false,
+    "f80_baseline_frozen": true
+  },
+  "workflow": {
+    "run_id": 46231689110,
+    "artifact_id": 15298067791,
+    "artifact_zip_sha256": "c4a7a5fc71b332fbb07c70ca46677e9d0b5203ef0b874c48ff0d445ee83874a0",
+    "offline_tests": "8/8"
+  }
+}
