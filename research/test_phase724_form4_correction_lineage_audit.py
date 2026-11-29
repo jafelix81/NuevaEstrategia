@@ -106,6 +106,28 @@ class Phase724Tests(unittest.TestCase):
     def test_multiset_overlap_does_not_overcount(self):
         self.assertEqual(p.multiset_overlap(["a", "a", "b"], ["a", "c"]), 1)
 
+    def test_candidate_header_accepts_form4a_and_form4(self):
+        base = (
+            "ACCESSION NUMBER: 0000000001-20-000001\\n"
+            "CONFORMED SUBMISSION TYPE: {form}\\n"
+            "FILED AS OF DATE: 20200324\\n"
+            "<ACCEPTANCE-DATETIME>20200324123456\\n"
+        )
+        for form in ("4", "4/A"):
+            parsed = p.parse_candidate_header(base.format(form=form), "0000000001-20-000001", "2020-03-24")
+            self.assertEqual(parsed["header_status"], "PASS")
+            self.assertTrue(parsed["form_type_match"])
+
+    def test_candidate_header_rejects_non_form4(self):
+        raw = (
+            "ACCESSION NUMBER: 0000000001-20-000001\\n"
+            "CONFORMED SUBMISSION TYPE: 3\\n"
+            "FILED AS OF DATE: 20200324\\n"
+            "<ACCEPTANCE-DATETIME>20200324123456\\n"
+        )
+        parsed = p.parse_candidate_header(raw, "0000000001-20-000001", "2020-03-24")
+        self.assertEqual(parsed["header_status"], "HEADER_MISMATCH_OR_INVALID")
+
     def test_candidate_classification_is_conservative(self):
         self.assertEqual(
             p.classify_candidate("4/A", True, 1, 1, 1),
