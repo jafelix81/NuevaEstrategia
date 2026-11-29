@@ -1,0 +1,56 @@
+name: Phase 710 - cross-filer SEC 13F eligibility and N-PORT NSIN census
+
+on:
+  push:
+    branches: [phase707-nport-pacer-independent-cusip-audit]
+    paths:
+      - "research/phase710_sec13f_cross_filer_eligibility_census.py"
+      - "research/test_phase710_sec13f_cross_filer_eligibility_census.py"
+      - ".github/workflows/phase710_sec13f_cross_filer_eligibility_census.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase710_sec13f_cross_filer_eligibility_census.py"
+      - "research/test_phase710_sec13f_cross_filer_eligibility_census.py"
+      - ".github/workflows/phase710_sec13f_cross_filer_eligibility_census.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 710 tests
+        run: |
+          python -m py_compile research/phase710_sec13f_cross_filer_eligibility_census.py research/test_phase710_sec13f_cross_filer_eligibility_census.py
+          python -m unittest -v research.test_phase710_sec13f_cross_filer_eligibility_census
+
+  live-cross-filer-census:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download SEC 13F, Official Lists and N-PORT public archives
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python research/phase710_sec13f_cross_filer_eligibility_census.py --output phase710_output/summary.json
+      - name: Upload Phase 710 cross-filer census
+        if: always() && hashFiles('phase710_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase710-sec13f-cross-filer-eligibility-nport-census
+          path: phase710_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
