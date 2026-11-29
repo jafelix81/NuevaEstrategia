@@ -34,3 +34,8 @@ The SEC documentation describes the bulk files as as-filed extracts and cautions
 - Data spend remains USD 0.
 
 The first live diagnostic localized the 54 row-fingerprint mismatches to numeric fields: 50 accessions had a price-field multiset mismatch and 8 had a shares-field multiset mismatch; the other five fields matched in all 67 targeted accessions. It also found 32 footnote references attached to the `transactionCoding` container, which is not a `NONDERIV_TRANS` bulk footnote column. The parser now classifies that container as a known XML-only transaction field and adds within-non-numeric-key precision sensitivity diagnostics (rounding grids and sorted value-distribution differences, with no values persisted). The second live run rechecks the same 67 accessions against the same 12 hash-pinned archives. No signal is promoted in this phase.
+
+
+## Mapping correction after Phase 720 field diagnosis
+
+The prior diagnostic temporarily treated footnotes attached directly to `transactionCoding` as XML-only. Phase 720 showed that all 18 remaining accession-level reference mismatches were in bulk column `EQUITY_SWAP_TRANS_CD_FN` (32 bulk references, zero XML references under the old map). The SEC *EDGAR Ownership XML Technical Specification* explicitly maps the `transactionCoding` container and its `footnoteId` to Table I's Transaction Code column. The parser now maps the container and its children to `EQUITY_SWAP_TRANS_CD_FN`; the earlier XML-only classification is superseded and will be revalidated across all 67 accessions.
