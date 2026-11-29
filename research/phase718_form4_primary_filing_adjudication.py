@@ -306,16 +306,20 @@ def select_sample(candidates_by_quarter: dict[str, dict[str, dict[str, Any]]]) -
     return sorted(selected.values(), key=lambda x: (x["quarter"], x["accession"]))
 
 
-def accession_submission_url(accession: str) -> str:
+def accession_submission_url(accession: str, issuer_cik: str | None = None) -> str:
     digits = re.sub(r"\D", "", accession)
     if len(digits) != 18:
         raise ValueError("invalid_accession")
-    cik = str(int(digits[:10]))
-    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{digits}/{digits}.txt"
+    cik_digits = re.sub(r"\D", "", norm(issuer_cik)) if issuer_cik else digits[:10]
+    if not cik_digits:
+        raise ValueError("invalid_issuer_cik")
+    cik = str(int(cik_digits))
+    canonical_accession = f"{digits[:10]}-{digits[10:12]}-{digits[12:]}"
+    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{digits}/{canonical_accession}.txt"
 
 
-def fetch_complete_submission(accession: str, user_agent: str) -> tuple[bytes, dict[str, Any]]:
-    url = accession_submission_url(accession)
+def fetch_complete_submission(accession: str, user_agent: str, issuer_cik: str) -> tuple[bytes, dict[str, Any]]:
+    url = accession_submission_url(accession, issuer_cik)
     last_error = None
     for attempt in range(3):
         request = Request(url, headers={
@@ -569,7 +573,7 @@ def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, A
     accession = candidate["accession"]
     retrieved_at = now_utc()
     try:
-        submission, fetch_meta = fetch_complete_submission(accession, user_agent)
+        submission, fetch_meta = fetch_complete_submission(accession, user_agent, candidate["issuer_cik"])
         text = submission.decode("latin-1", "replace")
         header = p715.parse_acceptance_header(text, accession, candidate["filing_date"])
         xml = p496_extract_ownership_xml(submission)
@@ -596,7 +600,7 @@ def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, A
             "primary_submission_bytes": fetch_meta["bytes"],
             "http_status": fetch_meta["http_status"],
             "response_date_header": fetch_meta["date_header"],
-            "header_status": header.get("status"),
+            "header_status": header.get("header_status"),
             "acceptance_datetime_utc": header.get("acceptance_datetime_utc"),
             "acceptance_is_exact_first_public_receipt": False,
             "comparison": comparison,
