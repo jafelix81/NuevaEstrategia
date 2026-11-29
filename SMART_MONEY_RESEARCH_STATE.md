@@ -1,3 +1,30 @@
+# Current research snapshot — Phase 724 (2026-11-29)
+
+**Latest completed major phase:** [Phase 724 — SEC Form 4/A correction lineage and later same-owner filing search](research/PHASE724_SEC_FORM4_CORRECTION_LINEAGE_AND_LATER_OWNER_FILING_SEARCH_2026-11-29.md)  
+**Compact manifest:** [Phase 724 JSON](research/phase724_sec_form4_correction_lineage_audit_2026-11-29.json)  
+**State addendum:** [Phase 724 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE724.md)  
+**Live evidence:** [Actions run 46325369769](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46325369769) · [artifact 15335806953](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46325369769/artifacts/15335806953)  
+**Integration:** [PR #290 — draft](https://github.com/jafelix81/NuevaEstrategia/pull/290).
+
+## Current findings
+
+- Phase 724 revalidated the 15 original Form 4 XML files and queried 30 issuer/reporting-owner SEC submissions histories from 2006-03-21 through 2026-11-29. All 15/15 target accessions were present; 30 submissions JSON files were sufficient, with no archive chunks required.
+- 176 candidate Form 4/4A filings were inspected: 115 Form 4/A and 61 Form 4. Of these, 142 same-issuer filings passed the 4/A-aware accession, filing-date and acceptance-header checks. No issuer-history fetch failures or candidate caps.
+- There were 30 same-owner candidates: 18 Form 4/A and 12 later Form 4. Seven same-owner/same-period Form 4/A candidates had relevant row overlap: six possible date-correction candidates and one unresolved same-period amendment.
+- The six possible date-correction candidates match 16 of the 25 anomalous P/A rows on all compared non-date transaction fields; the date-inclusive fingerprints do not match. This suggests the reported transaction date changed in those amendments, but the corrected dates have not yet been adjudicated relative to the original filing date. Candidate linkage is inferred from issuer, exact owner set, period and row economics; it is not an explicit prior-accession link.
+- The 2020 same-owner/same-period 4/A candidate has no economic-row overlap. Twelve later same-owner Form 4 candidates around the reported future dates yielded zero exact or date-agnostic row matches.
+- All 25 original rows remain quarantined. No P-code is treated as proof of open-market execution or of informed intent.
+
+## Research disposition and next gate
+
+Phase 725: compare the complete P/A row sets in each of the seven original/4/A pairs; test whether the 16 date-agnostic matches are true one-to-one date-only amendments and whether replacement dates fall on/before the original filing date; inspect remarks/footnotes for correction language using flags only. Keep unresolved observations quarantined.
+
+After that, resolve effective-dated issuer/security/class/listing identity and historical F80 membership before constructing high-specificity insider features. SEC Form 4 is a viable historical event source, not a validated predictive signal. FINRA rights hold remains; SEC 13D/G's 44-header sample still requires manual dispatch; CFTC history remains insufficient for an outcome test; no historical options vendor has been approved or purchased.
+
+Offline regression: 136 tests passed. No returns/alpha/OOS/bootstrap/LOO result; holdout untouched. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+---
+
 # Current research snapshot — Phase 723 (2026-11-29)
 
 **Latest completed major phase:** [Phase 723 — SEC Form 4 deemed-execution and transaction-timeliness audit](research/PHASE723_SEC_FORM4_DEEMED_EXECUTION_TIMELINESS_FIELD_AUDIT_2026-11-29.md)  
