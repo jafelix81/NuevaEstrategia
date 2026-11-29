@@ -31,6 +31,23 @@ class Phase719Tests(unittest.TestCase):
         self.assertEqual(sum(not x[3] for x in manifest["targets"]), 56)
         self.assertEqual(len(manifest["targets"]), 67)
 
+    def test_candidate_reuses_deterministic_phase718_sample_reasons(self):
+        candidate = {"accession": "0000000001-06-000001", "bulk_pa_rows": 1}
+        selected = {"accession": "0000000001-06-000001", "sample_reasons": ["OPEN_MARKET_ONLY", "MULTI_OWNER"]}
+        enriched = p.candidate_with_selected_reasons(
+            candidate, selected, ["OPEN_MARKET_ONLY", "MULTI_OWNER"]
+        )
+        self.assertEqual(enriched["sample_reasons"], selected["sample_reasons"])
+        self.assertNotIn("sample_reasons", candidate)
+
+    def test_candidate_rejects_sample_reason_drift(self):
+        with self.assertRaises(ValueError):
+            p.candidate_with_selected_reasons(
+                {"accession": "0000000001-06-000001"},
+                {"accession": "0000000001-06-000001", "sample_reasons": ["OPEN_MARKET_ONLY"]},
+                ["PRIVATE_ONLY"],
+            )
+
     def test_summary_separates_field_mismatches_from_row_pairing(self):
         manifest = {
             "expected_phase718_sample_size": 170,
