@@ -1,0 +1,76 @@
+{
+  "phase": 722,
+  "date": "2026-11-29",
+  "title": "SEC Form 4 after-filing-date primary-source semantic adjudication",
+  "status": "PASS_PRIMARY_DATE_SEMANTICS_AUDIT",
+  "source_phase721_run_id": 46316078498,
+  "source_phase721_artifact_id": 15330979582,
+  "source_phase721_json_sha256": "4e71f5cade8052755f244e3ce57e5409dfe39988a25c92963949c1e23bf8498",
+  "evidence": {
+    "live_run_id": 46318921610,
+    "artifact_id": 15332957070,
+    "artifact_zip_sha256": "7b1d14e14ade3c916dcc9668c566d1f9f1f0011cd9617d4d3ef64c70c90b15a5",
+    "extracted_json_sha256": "6df18980e49b18749b2162470d83dd9ea270e641d18d1774918baeacfe153748",
+    "offline_validation_run_id": 46318958777,
+    "offline_tests": 114
+  },
+  "results": {
+    "filings_retrieved_and_parsed": 15,
+    "edgar_headers_pass": 15,
+    "form_type_4": 15,
+    "issuer_cik_matches": 15,
+    "issuer_symbol_matches": 15,
+    "reporting_owner_count_matches": 15,
+    "p_a_rows": 41,
+    "after_filing_p_a_rows": 25,
+    "after_filing_rows_confirmed_in_primary_xml": 25,
+    "original_xml_hash_matches_phase721": 15,
+    "after_filing_gap_days": {
+      "count": 25,
+      "min": 1,
+      "median": 9,
+      "p90": 298,
+      "max": 365
+    },
+    "period_of_report_vs_filing": {
+      "before": 10,
+      "on": 4,
+      "after": 1
+    },
+    "future_rows_vs_period_of_report": {
+      "after": 24,
+      "on": 1
+    },
+    "date_field_footnote_references": 0,
+    "other_footnote_references_on_future_rows": 15,
+    "after_filing_footnote_keyword_accessions": {
+      "plan_or_10b5": 2,
+      "agreement_or_contract": 1,
+      "grant_award_or_exercise": 1
+    },
+    "aff10b5one_accessions": {
+      "schema_absent": 13,
+      "false": 2,
+      "true": 0
+    },
+    "remarks_keyword_accessions": 0
+  },
+  "controls": {
+    "transaction_date_is_public_availability": false,
+    "transaction_date_proves_post_filing_execution": false,
+    "p_code_is_open_market_proof": false,
+    "footnote_or_remarks_flags_are_truth_or_intent": false,
+    "multi_owner_transactions_attributed_individually": false,
+    "historical_f80_membership_inferred_from_current_symbol": false,
+    "after_filing_rows_admitted_to_signal": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  }
+}
