@@ -85,7 +85,9 @@ class Phase724Tests(unittest.TestCase):
         </nonDerivativeTable></ownershipDocument>"""
         rows = p.pa_rows_from_xml(xml)
         self.assertEqual(len(rows), 1)
-        self.assertNotIn("100", json.dumps(rows[0]))
+        self.assertEqual(rows[0]["shares"], "100")
+        self.assertEqual(len(rows[0]["strict_fingerprint"]), 64)
+        self.assertEqual(len(rows[0]["date_agnostic_fingerprint"]), 64)
 
     def test_candidate_windows_include_all_later_4a_and_near_date_4(self):
         target = {"accession": "0000000001-20-000001", "filing_date": "2020-03-20"}
