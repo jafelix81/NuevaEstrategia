@@ -128,7 +128,7 @@ class Phase725Tests(unittest.TestCase):
     def test_result_guardrails_reject_raw_row_fields(self):
         result = {
             "phase": 725, "status": "PASS_XML_PAIR_ADJUDICATION_COMPLETE",
-            "pairs": [{"transaction_date": "2020-03-30"}],
+            "pairs": [{"transaction_date": "2020-03-30"}] + [{} for _ in range(6)],
             "controls": {"f80_baseline_frozen": True, "data_spend_usd": 0},
         }
         with self.assertRaisesRegex(ValueError, "phase725_raw_or_identity_field_persisted"):
