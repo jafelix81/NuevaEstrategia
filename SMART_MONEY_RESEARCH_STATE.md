@@ -2306,3 +2306,9 @@ This section supersedes any older “in progress” status above where later com
 - Latest source state: Form 144 run 46193932626 (52 feed observations, zero new canonical accessions, 996 structured accessions / 6,473 rows); Form 4 run 46099559273 (successful bounded capture/backfill, zero eligible signals); FINRA run 46105917821 is pre-rights-hold and its 327 parsed symbol rows remain excluded from predictive use; CFTC run 46105422375 (3,043 rows, no new report/revision); SEC 13F run 46084129349 (four metadata observations, zero holdings XML); SEC 13D/G run 45988473657 (offline passed, live sample skipped).
 - FINRA direct CDN remains on the Phase 683/684 rights hold; no API migration, vendor contact or data purchase. SEC 13D/G live sample remains a manual workflow-dispatch gate.
 - No signal, alpha, return/OOS, bootstrap, LOO or holdout result. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no parameter, universe, exposure, cost or capital change. Data spend USD 0.
+
+
+### Phase 695 post-merge verification (2026-11-29)
+- PR #268 merged as `ee150e9fad95a4d48082945d49ae76773791df8c`.
+- Phase 695 offline workflow [46209950456](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46209950456) passed 22/22 tests. The automatically triggered existing Form 4 regressions also passed: Phase 460 [46209950451] 16/16 and Phase 461 [46209950374] 21/21. No live capture ran.
+- Main HEAD verified at the merge commit; latest Actions page showed zero active/queued runs. The utility remains data-only and signal-ineligible; actual holdings XML, OTHERMANAGER graph, exact acceptance/public clock and effective-dated F80 identity remain unbuilt.
