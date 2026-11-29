@@ -1,4 +1,5 @@
 import csv
+from collections import Counter
 import hashlib
 import json
 import unittest
@@ -166,20 +167,47 @@ class Phase708IsinNsinTests(unittest.TestCase):
         )
         csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
         actual = hashlib.sha256(csv_path.read_bytes()).hexdigest()
-        self.assertEqual(actual, manifest["crosswalk_csv_sha256"], f"actual CSV SHA-256: {actual}")
-
-    def test_committed_csv_rows_have_exact_nsin_and_valid_non_us_isin(self):
+        self.assertEqual(actual, manifest["crosswalk_csv_sha256"], f"    def test_committed_csv_rows_have_exact_nsin_and_valid_non_us_isin(self):
         root = Path(__file__).parent
         csv_path = root / "phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
         with csv_path.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
         self.assertEqual(len(rows), 64)
-        self.assertEqual(len({row["cusip_column_as_filed"] for row in rows}), 62)
+        ids = {}
+        countries = {}
+        snapshots_by_id = {}
+        row_totals = Counter()
         for row in rows:
-            self.assertEqual(row["cusip_column_as_filed"], row["isin_nsin"])
+            original = row["cusip_column_as_filed"]
+            isin = row["isin_observed"]
+            self.assertEqual(original, row["isin_nsin"])
             self.assertNotEqual(row["isin_country_prefix"], "US")
             self.assertEqual(row["isin_luhn_valid"], "true")
-            self.assertTrue(isin_is_valid_luhn(row["isin_observed"]))
+            self.assertTrue(isin_is_valid_luhn(isin))
+            if original in ids:
+                self.assertEqual(ids[original], isin)
+            else:
+                ids[original] = isin
+                countries[original] = row["isin_country_prefix"]
+                snapshots_by_id[original] = set(row["snapshots"].split(" | "))
+            for label in ("2019Q4", "2023Q4", "2026Q3"):
+                row_totals[label] += int(row[f"pacer_rows_{label}"])
+        self.assertEqual(len(ids), 62)
+        self.assertEqual(len(set(ids.values())), 62)
+        self.assertEqual(
+            dict(Counter(countries.values())),
+            {"GB": 56, "IE": 3, "JE": 2, "IM": 1},
+        )
+        self.assertEqual(
+            dict(Counter(len(value) for value in snapshots_by_id.values())),
+            {3: 51, 2: 5, 1: 6},
+        )
+        self.assertEqual(
+            dict(row_totals),
+            {"2019Q4": 92, "2023Q4": 102, "2026Q3": 114},
+        )
+
+id_luhn(row["isin_observed"]))
 
     def test_committed_summary_counts_and_persistence(self):
         root = Path(__file__).parent

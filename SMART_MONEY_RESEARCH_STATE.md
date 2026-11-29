@@ -2580,7 +2580,7 @@ PR #279 was squash-merged at 5c84c2521d80cf3723b0c5edd1b1d93af8f7c133 after the 
 - Form N-PORT asks for CUSIP if any and at least one of ISIN/ticker/other. N-PORT ISSUER_TITLE is an issue title/description and is not text-equivalent to Form 13F TITLEOFCLASS; Phase 707's zero exact-title count is not a failed identity test.
 - Two CUSIPs have two 13F title variants with the same ISIN (Compass Group and InterContinental Hotels Group); all variants remain separate, with no deduplication.
 - Remaining cohort: 970 unique identifiers, 974 issuer/class clusters and 1,724 Pacer rows are not explained by the NSIN screen.
-- Phase 708 script and 17 offline tests added. Derived CSV SHA-256: '7987ca18f93763d8bbd8c03ccc3dc8b56b3e745ae4b8193bf7cbeb54682185ab'.
+- Phase 708 script and 17 offline tests added. Derived CSV SHA-256: '39fa6d956cd18d79241a2201f8fd1af3b9f93224d8954f9ba5b22af8ced86172'.
 - This does not reopen the killed N-PORT share-balance-growth or amendment-delta hypotheses. No CUSIP changes, security master, ticker mapping, historical F80 membership, PIT certification, signal, alpha, return/OOS, bootstrap/LOO or holdout test. Data spend USD 0. 'F80_TOP20_PARTIAL50_BASELINE_C20' remains frozen.
 
 Next: validate the 62 candidate crosswalks against independent issuer/security-class evidence, extend the NSIN screen to other filers, and resolve the remaining cohort before any historical F80 join.

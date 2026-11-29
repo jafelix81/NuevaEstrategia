@@ -18,7 +18,7 @@
     "JE": 2
   },
   "crosswalk_csv": "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv",
-  "crosswalk_csv_sha256": "7987ca18f93763d8bbd8c03ccc3dc8b56b3e745ae4b8193bf7cbeb54682185ab",
+  "crosswalk_csv_sha256": "39fa6d956cd18d79241a2201f8fd1af3b9f93224d8954f9ba5b22af8ced86172",
   "duplicate_title_variants": [
     {
       "cusip_column_as_filed": "00BD6K457",
