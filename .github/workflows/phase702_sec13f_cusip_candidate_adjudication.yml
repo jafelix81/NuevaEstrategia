@@ -1,0 +1,55 @@
+name: Phase 702 - SEC 13F CUSIP mismatch primary-source adjudication
+
+on:
+  push:
+    branches: [phase702-sec13f-cusip-mismatch-primary-source-adjudication]
+    paths:
+      - "research/phase702_sec13f_cusip_candidate_adjudication.py"
+      - "research/test_phase702_sec13f_cusip_candidate_adjudication.py"
+      - ".github/workflows/phase702_sec13f_cusip_candidate_adjudication.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase702_sec13f_cusip_candidate_adjudication.py"
+      - "research/test_phase702_sec13f_cusip_candidate_adjudication.py"
+      - ".github/workflows/phase702_sec13f_cusip_candidate_adjudication.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 702 tests
+        run: |
+          python -m py_compile research/phase702_sec13f_cusip_candidate_adjudication.py research/test_phase702_sec13f_cusip_candidate_adjudication.py
+          python -m unittest -v research.test_phase702_sec13f_cusip_candidate_adjudication
+
+  bounded-live-adjudication:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify primary SEC filing documents and scan candidate CUSIPs in both archives
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase702_sec13f_cusip_candidate_adjudication.py --output phase702_output/summary.json
+      - name: Upload Phase 702 adjudication artifact
+        if: always() && hashFiles('phase702_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase702-sec13f-cusip-candidate-adjudication
+          path: phase702_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
