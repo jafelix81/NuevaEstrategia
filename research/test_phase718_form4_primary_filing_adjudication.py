@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import unittest
 import zipfile
+import zlib
 from collections import Counter
 
 from research import phase718_form4_primary_filing_adjudication as p
@@ -85,6 +87,25 @@ class Phase718Tests(unittest.TestCase):
     def test_invalid_accession_rejected(self):
         with self.assertRaises(ValueError):
             p.accession_submission_url("bad")
+
+    def test_http_body_identity_is_unchanged(self):
+        payload = b"<ownershipDocument/>"
+        self.assertEqual(p.decode_http_body(payload, None), payload)
+        self.assertEqual(p.decode_http_body(payload, "identity"), payload)
+
+    def test_http_body_gzip_is_decompressed(self):
+        payload = b"<ownershipDocument/>"
+        self.assertEqual(p.decode_http_body(gzip.compress(payload), "gzip"), payload)
+
+    def test_http_body_zlib_deflate_is_decompressed(self):
+        payload = b"<ownershipDocument/>"
+        self.assertEqual(p.decode_http_body(zlib.compress(payload), "deflate"), payload)
+
+    def test_http_body_raw_deflate_is_decompressed(self):
+        payload = b"<ownershipDocument/>"
+        compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+        encoded = compressor.compress(payload) + compressor.flush()
+        self.assertEqual(p.decode_http_body(encoded, "deflate"), payload)
 
     def test_bulk_xml_fingerprint_equivalence(self):
         bulk = {
