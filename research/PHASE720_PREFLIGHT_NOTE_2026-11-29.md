@@ -29,3 +29,8 @@ Footnote IDs and footnote prose are not persisted. The target manifest is pinned
 - No alpha, returns, OOS, bootstrap, LOO or holdout analysis.
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 - Data spend: USD 0.
+
+
+## First live attempt correction
+
+The first Phase 720 attempt verified all 11 target-containing quarterly archive hashes, then stopped before fetching any primary filing. The 18-target subset did not itself include 2012 Q1, but the deterministic Phase 718 sample does; reconstructing the full 170-row sample therefore requires all 12 quarters, not only quarters containing residual targets. The runner now always downloads and hash-checks all 12 Phase 718 sample quarters before selecting the 18 target accessions. No primary filing was fetched in the failed attempt.
