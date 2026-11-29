@@ -51,8 +51,8 @@
   "tests": {
     "existing": 16,
     "added": 4,
-    "expected_total": 20,
-    "ci_status": "PENDING_AT_REPORT_CREATION"
+    "total": 20,
+    "ci_status": "PASSED"
   },
   "research": {
     "signals_promoted": 0,
@@ -63,5 +63,19 @@
     "holdout_accessed": false,
     "data_spend_usd": 0
   },
-  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20_FROZEN"
+  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20_FROZEN",
+  "post_merge": {
+    "pr": 270,
+    "merged_at": "2026-11-29T03:04:30Z",
+    "merge_commit_sha": "9bc678c623b2fb0ae85886b1674e4fa7b63d8268",
+    "phase696_run": 46218628869,
+    "phase696_tests": "20/20",
+    "artifact_id": 15292992867,
+    "artifact_zip_sha256": "72f2c50a41c835d6bd9b2b9cdd8655668a71bb25eee91bec13508a31028341b2",
+    "phase460_run": 46218628895,
+    "phase460_tests": "16/16",
+    "phase461_run": 46218628928,
+    "phase461_tests": "21/21",
+    "all_checks_offline": true
+  }
 }
