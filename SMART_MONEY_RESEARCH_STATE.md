@@ -2668,3 +2668,31 @@ No CUSIP correction, security master, historical F80 membership, PIT availabilit
 ### Phase 706 mainline integration
 
 PR #279 was squash-merged at 5c84c2521d80cf3723b0c5edd1b1d93af8f7c133 after the live and PR regression workflows passed. The final inventory was 8,532 Actions runs, 440 branches, 86 open PRs and 114 workflow files; no active or queued runs remained.
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 716)
+
+**Main HEAD before Phase 716:** `bca6bc6524e2533db4290bde6f56499e1e7930a3`. **Actions preflight before Phase 716:** 8,715 total runs; latest 100 = 88 success / 7 failure / 5 cancelled; 0 in progress / 0 queued. Branches: 445. Open PRs: 87. Latest Phase 715 PR-triggered run [46268544808](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268544808) passed offline regression; its live sample was correctly skipped. Phase 715 push run [46268227076](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076) passed both jobs and produced artifact [15312882281](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076/artifacts/15312882281).
+
+## SEC Form 4 historical source and PIT state
+
+- **Phase 713:** six stratified SEC quarterly archives passed core-integrity checks. 42,944 original Form 4 Table-I P/A candidate rows; 22,943 original Form 4 accessions; 21,893 footnote references resolved. P-code includes open-market or private purchases and is not proof of exchange execution. Multi-owner attribution and PIT availability remained unresolved.
+- **Phase 714:** all 83 SEC-listed quarterly archives from 2006Q1 through 2026Q3 downloaded once and passed ZIP/core-integrity checks; 930,565,342 archive bytes; 809,273 P/A candidate rows across 393,127 accession events; 37,982 multi-owner accessions (9.6615%); 355,718/355,718 footnote references resolved. Static 335-symbol overlap is not historical F80 membership.
+- **Phase 715:** original EDGAR acceptance headers recovered and reconciled in 60/60 deterministic sample filings from six quarters, 47 unique symbols. Clock buckets: 40 after-hours, 18 regular-hours, 2 premarket. Acceptance is not asserted to equal exact first-public web receipt. Run [46268227076](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076), artifact [15312882281](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076/artifacts/15312882281).
+- **Phase 716:** the frozen Phase 715 artifact was mapped to XNYS using pinned `exchange_calendars==4.13.1`; no new SEC requests. 3,496 sessions and 29 early closes in the Phase 612 audit interval; selected holiday, early-close, special-closure and DST checks passed. On the 60 filings, the event-only next open was on the same ET filing date for the two premarket filings; the other 58 mapped to a later session. For daily-bar-derived use, the next-open clock equaled the event-only open for 18 regular-hours filings and was one session later for the other 42. Median wait: 1,030.9 minutes to event-only next open; 2,468.775 minutes to daily-bar signal next open. Offline tests 12/12.
+- Phase 716 report: [PHASE716_FORM4_XNYS_ACCEPTANCE_CLOCK_MAPPING_2026-11-29.md](research/PHASE716_FORM4_XNYS_ACCEPTANCE_CLOCK_MAPPING_2026-11-29.md); manifest: [phase716 JSON](research/phase716_form4_xnys_acceptance_clock_mapping_2026-11-29.json).
+
+## PIT and eligibility guardrails
+
+- EDGAR acceptance is not certified as exact first-public receipt. Prefer prospective collector first-seen/retrieval upper bounds when available; otherwise retain a conservative filing-date-end fallback. A scheduled XNYS open is not a fill guarantee.
+- No transaction-to-owner attribution for multi-owner filings, no full footnote-based open-market/private classification, no effective-dated security master, and no historical F80 membership are certified.
+- Do not promote P/A rows to a buy signal. Keep 10b5-1 absent/blank/false semantics distinct.
+- The 13F Pacer residual identity cohort remains unresolved; PR #280 remains a draft and must not be merged while its residual 970 identifiers / 974 clusters / 1,724 rows remain unadjudicated.
+- FINRA predictive use remains on hold pending affirmative rights clearance. SEC 13D/G 44-header live sample remains a manual dispatch gate. No historical options source has passed rights, coverage, PIT timestamp and reproducibility gates. CFTC TFF remains a limited-history candidate only.
+
+## Research disposition
+
+No new signal promoted; no incremental alpha demonstrated; no new returns, chronological OOS, bootstrap/LOO or holdout result. No paid data; spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameter, universe, exposure, cost, capital or holding-period change.
+
+Next: reconcile Form 4 acceptance with prospective first-seen/retrieval clocks; resolve owner attribution and footnote semantics; build the effective-dated security master and historical F80 membership; only then test high-specificity insider features incrementally against frozen LTM/F80 with identical exposure/costs and chronological validation.
