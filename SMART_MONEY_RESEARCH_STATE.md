@@ -2395,7 +2395,7 @@ This section supersedes any older “in progress” status above where later com
 - Phase 696/697: manager sequence-group graph, official five-column OTHERMANAGER2 compatibility and bounded-memory defaults.
 - Phase 698: actual processing of 5,710,005 INFOTABLE rows across the 2018 Q1 and 2026 Jun–Aug SEC archives; SummaryPage structural controls passed in both datasets.
 - Phase 699: filing-date-dependent value-unit regime and holdings-summary integrity audit. 359 large summary/value discrepancies remained (229 in 2018 Q1, 130 in 2026 Jun–Aug); they are not auto-corrected. The audit included primary-source cases demonstrating why restatements and NEW HOLDINGS amendments must be handled differently.
-- Phase 700: ANSI X9.6 CUSIP check-digit audit across the same 5,710,005 rows. 5,665,222 matched; 44,307 mismatched; 476 had a non-digit check character; 23,134 had noncanonical case/whitespace. No missing CUSIPs, invalid lengths, invalid body alphabet or unjoined accession rows. Explicit option-marked rows account for 39,992 (90.26%) of mismatches; 345 are in private/special issue-code buckets; 3,970 remain outside those buckets and require primary-source adjudication. The special/private issue bucket is not assumed to be options. No rows were dropped or repaired.
+- Phase 700: ANSI X9.6 CUSIP check-digit audit across the same 5,710,005 rows. 5,665,222 matched; 44,307 mismatched; 476 had a non-digit check character; 23,134 had noncanonical case/whitespace. No missing CUSIPs, invalid lengths, invalid body alphabet or unjoined accession rows. Explicit option-marked rows account for 39,992 (90.26%) of mismatches; 345 fall in an unclassified issue-segment pattern (90–99 or 9A–9Y; no economic semantics inferred); 3,970 remain outside the explicit-option and issue-pattern buckets and require primary-source adjudication. The special/private issue bucket is not assumed to be options. No rows were dropped or repaired.
 - Phase 700 PR #273 merged as `d8aa0461f7e823f41d85a9c6a1c41057fbaed669`. Live run [46231689110](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46231689110) completed successfully; offline regression 8/8; artifact [15298067791](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46231689110/artifacts/15298067791).
 - The two archive snapshots are not a full historical panel. Holdings XML integration, effective-dated CUSIP-to-issuer/security-class/ticker mapping, actual first-public-availability intervals, historical F80 membership, and quarter-to-quarter holdings reconstruction remain incomplete. A valid check digit is not proof of issuer/class identity or PIT availability.
 
@@ -2412,9 +2412,32 @@ This section supersedes any older “in progress” status above where later com
 ## Research disposition and next work
 
 1. Adjudicate the 3,970 non-option-like CUSIP check-digit mismatches against raw filing XML and an independent security-identifier source; do not infer or overwrite identifiers.
-2. Build the effective-dated CUSIP/issuer/security-class/ticker master, keeping options and private/special issue codes separate.
+2. Build the effective-dated CUSIP/issuer/security-class/ticker master, keeping option-marked rows and unclassified issue-segment patterns separate.
 3. Reconstruct manager-period holdings across original/restatement/NEW HOLDINGS/13F-NT chains and join only after actual availability and historical F80 membership are established.
 4. Complete the SEC 13D/G 44-header live sample when a human can dispatch the prepared workflow.
 5. Keep FINRA predictive work paused pending rights clearance; continue other public sources only after their historical coverage and ex-ante availability are verified.
 
 No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; no parameter, universe, exposure, cost, capital or holding-period change.
+
+
+### Phase 701 post-merge taxonomy correction (2026-11-29)
+
+- Review of ANSI X9.6 material supported the nine-character CUSIP structure and modulus-10 double-add-double check digit, but did not establish that the Phase 700 issue-segment pattern 90–99 / 9A–9Y represents private placements or options. The previous wording was too strong.
+- Renamed the diagnostic bucket to `ISSUE_CODE_9X_UNCLASSIFIED`; no economic semantics are assigned. Phase 700 counts are unchanged: 39,992 explicit-option mismatches, 345 rows in the unclassified issue-segment pattern, and 3,970 outside both categories.
+- PR #274 merged by squash as `23f332b0e7f4d402ceb279e952674913441b39b0`. Offline regression [46232104886](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46232104886) passed 8/8. No new SEC download was run; the Phase 700 live artifact remains the source of counts.
+- Final post-correction state: no row deletion or repair, no signal, no backtest, no OOS/bootstrap/LOO or holdout use. Data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 701)
+
+**Main HEAD before this state-file commit:** `23f332b0e7f4d402ceb279e952674913441b39b0`. **Actions preflight:** 8,483 total runs; latest 100 = 82 success / 17 failure / 1 cancelled; 0 active / 0 queued. Branches 434; open PRs 86. The latest-window failures include two intermediate taxonomy/test assertion failures during Phase 700/701 iteration; the final Phase 700 live audit and Phase 701 offline suite both passed.
+
+Phase 700 remains the latest full SEC 13F identifier audit: 5,710,005 rows, 44,307 check-digit mismatches and 476 non-digit check characters. 39,992 mismatches are explicitly option-marked; 345 fall in an unclassified two-character issue-segment pattern; 3,970 remain outside both diagnostic buckets. No private-placement or option semantics are inferred for the issue-segment pattern. See [Phase 700 report](research/PHASE700_SEC13F_CUSIP_CHECKDIGIT_INTEGRITY_AUDIT_2026-11-29.md) and [live artifact](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46231689110/artifacts/15298067791).
+
+Phase 701 corrected that taxonomy without changing counts or rerunning the live archive audit. PR #274 merged as `23f332b0e7f4d402ceb279e952674913441b39b0`; the offline suite passed 8/8. No source values changed, no rows dropped, and no new signal/backtest was created.
+
+The next data task is primary-source adjudication of the 3,970 non-option-like check-digit mismatches, followed by effective-dated CUSIP-to-issuer/security-class/ticker mapping and historical F80 membership. The latest Form 144, Form 4, CFTC, FINRA, SEC 13F and 13D/G capture states remain as listed in the Phase 700 snapshot above. FINRA rights hold and the manual SEC 13D/G live-sample dispatch gate remain unchanged.
+
+No new signal promoted, no incremental alpha demonstrated, no new OOS/return/bootstrap/LOO result, and no holdout use. No data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
