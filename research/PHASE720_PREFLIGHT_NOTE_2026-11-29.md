@@ -1,0 +1,31 @@
+# Phase 720 preflight — mapped Form 4 footnote-reference residuals
+
+Date: 2026-11-29
+
+## Starting evidence from Phase 719
+
+- Reconstructed the 170-accession Phase 718 deterministic sample from 12 quarterly archives; all 12 SHA-256 hashes matched the Phase 714 catalog.
+- Re-fetched and parsed the 67-accession union of Phase 718 row and footnote-reference residuals: 67/67 primary documents parsed, issuer CIK 67/67, reporting-owner count 67/67.
+- All 67 accessions had matching multisets for transaction date, transaction code, acquired/disposed indicator, security title and direct/indirect ownership.
+- Numeric differences were confined to price and shares. Within 131 groups keyed by the five non-numeric fields, both price and shares distributions matched 131/131 groups after 2-decimal rounding; maximum sorted absolute difference was USD 0.005 for price and 0.005 shares. This is consistent with a two-decimal representation difference, not yet a claim about which file is canonical.
+- The 32 footnote references attached to the `transactionCoding` XML container are now classified as known XML-only fields; they are not treated as unexplained bulk omissions. Unknown/unmapped XML field references are zero.
+- 49/67 accessions had matching mapped footnote field/ID multisets; 18 remain.
+
+## Phase 720 scope
+
+Re-fetch only those 18 residual accessions, after reconstructing the same 170-row sample and verifying the same 12 quarterly archive hashes. For each remaining mismatch, report only:
+- the `NONDERIV_TRANS` footnote column name,
+- bulk and XML reference instance counts,
+- bulk-extra and XML-extra instance counts.
+
+Footnote IDs and footnote prose are not persisted. The target manifest is pinned to Phase 719 artifact 15330809396 and its verified SHA-256.
+
+## Guardrails
+
+- XML-only fields are not counted as bulk mismatches.
+- Unknown fields are not silently ignored; any remaining unmapped field fails validation.
+- No owner names, footnote IDs, footnote prose, raw XML, remarks or transaction values are persisted.
+- No interpretation of P/A or footnote language as proof of market execution or informed intent.
+- No alpha, returns, OOS, bootstrap, LOO or holdout analysis.
+- `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+- Data spend: USD 0.
