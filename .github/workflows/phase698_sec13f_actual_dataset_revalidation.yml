@@ -36,7 +36,7 @@ jobs:
           python -m unittest -v research.test_phase696_sec_13f_sequence_group_graph research.test_phase698_sec_13f_actual_dataset_revalidation
 
   bounded-live-sec-audit:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
     needs: offline-regression
     runs-on: ubuntu-latest
     timeout-minutes: 45
