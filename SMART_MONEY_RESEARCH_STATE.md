@@ -1,4 +1,38 @@
-# Current research snapshot — Phase 699 (2026-11-29)
+# Current research snapshot — Phase 703 (2026-11-29)
+
+**Latest audit:** [Phase 703 — SEC 13F non-option CUSIP mismatch cluster census](research/PHASE703_SEC13F_NONOPTION_CUSIP_MISMATCH_CLUSTER_CENSUS_2026-11-29.md)  
+**Reproducible summary:** [Phase 703 JSON manifest](research/phase703_sec13f_nonoption_cusip_mismatch_cluster_census_2026-11-29.json)  
+**Addendum:** [Phase 703 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE703.md)  
+**Implementation PR:** [#276 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/276)
+
+## Current findings
+
+- Phase 703 scanned 5,710,005 rows in the two official SEC 13F archives (2018 Q1 and 2026 Jun–Aug) using a two-pass streaming census.
+- The 3,970 non-option-like check-digit mismatch rows form 2,601 distinct as-filed CUSIPs and 2,960 distinct issuer/class/PUTCALL cluster keys across the two snapshots.
+- 2018 Q1: 1,270 mismatch rows; 1,228 clusters; 38 repeated clusters; 80 rows in repeated clusters; 13 clusters span multiple accessions.
+- 2026 Jun–Aug: 2,700 mismatch rows; 1,755 clusters; 874 repeated clusters; 1,819 rows in repeated clusters; 867 clusters span multiple accessions.
+- Candidate check-digit values remain diagnostic only. There are 31 2018 clusters with exact issuer/class support and no other issuer labels; 2026 has zero unambiguous exact-support clusters. Many candidates have other issuer labels or no internal support.
+- No CUSIP was corrected; no row was dropped or deduplicated; no security master or F80 membership was created. No signal or backtest is eligible.
+
+## Mainline and Actions state
+
+- PR #276 squash-merged at `b228accad82b491da4341693c8168a5a0d76689b`.
+- Live archive run [46236991228](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46236991228): 9/9 offline tests; both SEC archive scans and artifact upload succeeded. Artifact [15299877985](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46236991228/artifacts/15299877985), SHA-256 `14776689623a63286d00ce25f1a8b90e84d19d9f7f1e4f5ffc611d8b0714a8f3`.
+- PR validation run [46237277884](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46237277884): 9/9 offline tests; live job correctly skipped.
+- Repository inventory after merge: 8,493 Actions runs; latest 100 = 81 success / 18 failure / 1 cancelled / 0 active / 0 queued; 436 branches; 86 open PRs; 111 workflow files.
+- No duplicate workflow was launched. The most recent natural main capture remains SEC Form 144 run [46219824418](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46219824418); the next scheduled source captures remain unchanged.
+
+## Research disposition
+
+Next: adjudicate a small, preregistered set of repeated multi-accession CUSIP clusters against raw SEC XML and independent SEC issuer/security records; resolve issuer aliases and effective dates before constructing any security master. Keep unresolved collisions quarantined. Then resume the amendment-aware 13F holdings reconstruction and historical F80 membership/availability gates.
+
+Other source gates remain unchanged: FINRA rights hold; SEC 13D/G 44-header live sample still requires manual dispatch; CFTC sample is insufficient for predictive validation; no historical options vendor approved or purchased.
+
+`F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameter, universe, exposure, cost, capital or holding-period change. No signal promoted, no incremental alpha demonstrated, no new OOS/bootstrap/LOO result, and holdout untouched. Data spend USD 0.
+
+---
+
+## Historical snapshot — Phase 699 (2026-11-29)
 
 **Latest audit:** [Phase 699 — SEC 13F filing-date value regime and holdings integrity](research/PHASE699_SEC13F_VALUE_REGIME_AND_HOLDINGS_INTEGRITY_2026-11-29.md)  
 **Reproducible summary:** [Phase 699 JSON](research/phase699_sec13f_value_regime_and_holdings_integrity_2026-11-29.json)  
