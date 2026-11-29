@@ -145,7 +145,12 @@ def audit_dataset_zip(
         counts = Counter()
         by_regime = defaultdict(Counter)
         by_form = defaultdict(Counter)
+        by_instrument_bucket = defaultdict(Counter)
+        by_put_call = defaultdict(Counter)
+        by_title_class = defaultdict(Counter)
         mismatch_accessions = set()
+        option_like_mismatch_rows = 0
+        non_option_like_mismatch_rows = 0
         unjoined_rows = 0
         examples = []
         line_number = 1
@@ -178,11 +183,27 @@ def audit_dataset_zip(
                     regime = filing["value_unit_regime"]
                     form = filing["form"]
 
+                title = cell(row, title_ix)
+                put_call = cell(row, put_call_ix)
+                title_key = " ".join(title.upper().split()) or "<BLANK>"
+                put_call_key = " ".join(put_call.upper().split()) or "<BLANK>"
+                option_like = bool(put_call_key != "<BLANK>") or (
+                    "OPTION" in title_key or title_key in {"CALL", "PUT"}
+                )
+                instrument_bucket = "OPTION_LIKE" if option_like else "NON_OPTION_LIKE"
                 classified = classify_cusip(cell(row, cusip_ix))
                 status = classified["status"]
                 counts[status] += 1
                 by_regime[regime][status] += 1
                 by_form[form][status] += 1
+                by_instrument_bucket[instrument_bucket][status] += 1
+                by_put_call[put_call_key][status] += 1
+                by_title_class[title_key][status] += 1
+                if status == "CHECK_DIGIT_MISMATCH":
+                    if option_like:
+                        option_like_mismatch_rows += 1
+                    else:
+                        non_option_like_mismatch_rows += 1
                 if classified["noncanonical_case_or_whitespace"]:
                     counts["NONCANONICAL_CASE_OR_WHITESPACE"] += 1
                     by_regime[regime]["NONCANONICAL_CASE_OR_WHITESPACE"] += 1
@@ -196,8 +217,9 @@ def audit_dataset_zip(
                         "filing_date": filing["filing_date"] if filing else None,
                         "report_period": filing["report_period"] if filing else None,
                         "submission_type": form,
-                        "title_of_class": cell(row, title_ix),
-                        "put_call": cell(row, put_call_ix),
+                        "title_of_class": title,
+                        "put_call": put_call,
+                        "instrument_bucket": instrument_bucket,
                         "share_amount_type": cell(row, amount_type_ix),
                         **classified,
                     })
@@ -229,6 +251,21 @@ def audit_dataset_zip(
                 "check_digit_match_fraction_among_checkable": (valid / checkable) if checkable else None,
                 "check_digit_match_fraction_all_rows": (valid / rows_seen) if rows_seen else None,
                 "filings_with_one_or_more_check_digit_mismatches": len(mismatch_accessions),
+                "option_like_check_digit_mismatch_rows": option_like_mismatch_rows,
+                "non_option_like_check_digit_mismatch_rows": non_option_like_mismatch_rows,
+            },
+            "by_instrument_bucket": {
+                key: dict(sorted(value.items())) for key, value in sorted(by_instrument_bucket.items())
+            },
+            "by_put_call": {
+                key: dict(sorted(value.items())) for key, value in sorted(by_put_call.items())
+            },
+            "by_title_class_top_30": {
+                key: dict(sorted(value.items()))
+                for key, value in sorted(
+                    by_title_class.items(),
+                    key=lambda item: (-sum(item[1].values()), item[0])
+                )[:30]
             },
             "by_filing_value_regime": {
                 key: dict(sorted(value.items())) for key, value in sorted(by_regime.items())
