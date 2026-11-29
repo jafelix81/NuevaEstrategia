@@ -112,6 +112,8 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str, zip_bytes:
                 "as_filed_rows_expected_issuer": 0,
                 "as_filed_rows_common_title_no_putcall": 0,
                 "as_filed_rows_other_issuer_or_class": 0,
+                "candidate_rows_expected_issuer": 0,
+                "candidate_rows_common_title_no_putcall": 0,
                 "accessions_with_as_filed_variant": set(),
                 "accessions_with_candidate_variant": set(),
                 "as_filed_keys": set(),
@@ -171,13 +173,18 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str, zip_bytes:
                         pair["as_filed_rows_common_title_no_putcall"] += 1
                     else:
                         pair["as_filed_rows_other_issuer_or_class"] += 1
-                    pair["as_filed_keys"].add((accession, issuer_upper, title_upper, put_call_upper))
+                    if issuer_match and common_title and not put_call_upper:
+                        pair["as_filed_keys"].add((accession, issuer_upper, title_upper, put_call_upper))
                     examples = pair["as_filed_examples"]
                 else:
                     variant = "CANDIDATE_CHECKDIGIT_VALID"
                     pair["candidate_checkdigit_valid_rows"] += 1
                     pair["accessions_with_candidate_variant"].add(accession)
-                    pair["candidate_keys"].add((accession, issuer_upper, title_upper, put_call_upper))
+                    if issuer_match:
+                        pair["candidate_rows_expected_issuer"] += 1
+                    if issuer_match and common_title and not put_call_upper:
+                        pair["candidate_rows_common_title_no_putcall"] += 1
+                        pair["candidate_keys"].add((accession, issuer_upper, title_upper, put_call_upper))
                     examples = pair["candidate_examples"]
                 if len(examples) < MAX_EXAMPLES:
                     examples.append({
@@ -214,6 +221,8 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str, zip_bytes:
                 "as_filed_rows_expected_issuer": pair["as_filed_rows_expected_issuer"],
                 "as_filed_rows_common_title_no_putcall": pair["as_filed_rows_common_title_no_putcall"],
                 "as_filed_rows_other_issuer_or_class": pair["as_filed_rows_other_issuer_or_class"],
+                "candidate_rows_expected_issuer": pair["candidate_rows_expected_issuer"],
+                "candidate_rows_common_title_no_putcall": pair["candidate_rows_common_title_no_putcall"],
                 "as_filed_accessions": len(pair["accessions_with_as_filed_variant"]),
                 "candidate_accessions": len(pair["accessions_with_candidate_variant"]),
                 "same_accession_both_variants": len(both_accessions),
