@@ -2524,3 +2524,21 @@ Next: retrieve Pacer's two primary information-table XMLs and compare their row 
 ### Phase 704 accession-level rerun
 
 The final accession-level live rerun [46242881276](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46242881276) passed both jobs and 6/6 offline tests. Artifact [15302269242](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46242881276/artifacts/15302269242). It confirms the two Pacer accessions exactly: 0000894189-26-017939 (13F-HR/A; report 2026-03-31; 868 mismatch rows and 868 distinct CUSIPs) and 0000894189-26-022265 (13F-HR; report 2026-06-30; 970 mismatch rows and 970 distinct CUSIPs). The two sets share 806 as-filed CUSIP strings (78.10% Jaccard overlap). This persistence is a reason to inspect the original XMLs; it is not proof of a particular data-generation fault or an investment signal.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-29 (Phase 705)
+
+Phase 705 resolved the Phase 704 raw-source gate. Both Pacer primary information-table XMLs were downloaded and compared against the SEC 2026 Jun–Aug quarterly archive. For each filing, raw-vs-bulk row counts, identity multisets and full-row multisets matched exactly across CUSIP, issuer, title, value, share/principal amount and type, put/call, investment discretion, other-manager and voting-authority fields.
+
+- Q1 amendment 0000894189-26-017939: Pacer Advisors, Inc. (CIK 0001616667), 13F-HR/A, report 2026-03-31, accepted 2026-06-18 09:45:13 ET. The primary document confirms amendment no. 1 / RESTATEMENT. It has 2,354 rows, 956 total numeric check-digit mismatches and 868 non-option-like mismatches (36.87% of all rows).
+- Q2 original 0000894189-26-022265: same filer, 13F-HR, report 2026-06-30, accepted 2026-08-13 13:46:55 ET. It has 2,626 rows, 1,072 total numeric check-digit mismatches and 970 non-option-like mismatches (36.94% of all rows).
+- Thus the 1,838 non-option-like mismatch rows identified in Phase 704 are present in the original SEC filing XMLs, not introduced by the quarterly archive parser. Root cause and valid alternative identifiers remain unresolved.
+- Phase 704 found 806 shared as-filed CUSIP strings across the two mismatch sets (78.10% Jaccard overlap). The exact raw-vs-bulk matches preserve this overlap in the primary-source rows.
+- Q1 amendment is RESTATEMENT and must replace the original Q1 filing, not be added as NEW HOLDINGS. SEC EDGAR Filer Manual explains that restatements supersede originals while new-holdings amendments supplement them.
+- Live run [46243222598](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46243222598) passed; four offline tests passed; artifact [15303055962](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46243222598/artifacts/15303055962).
+
+See [Phase 705 report](research/PHASE705_PACER_13F_PRIMARY_XML_CROSSCHECK_2026-11-29.md), [manifest](research/phase705_pacer_13f_primary_xml_crosscheck_2026-11-29.json), and [Phase 704 concentration report](research/PHASE704_SEC13F_FILER_CIK_MISMATCH_CONCENTRATION_2026-11-29.md).
+
+Next: extract the 1,032 Pacer mismatch CUSIPs and compare them with independent SEC 13F/N-PORT/13D/G records and a dated security master. Do not apply check-digit-only candidates without independent issuer/class evidence. No CUSIP corrections, no security master, no historical F80 membership, no PIT availability, no trading signal, no alpha, no return/OOS, no bootstrap/LOO and no holdout use. Data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
