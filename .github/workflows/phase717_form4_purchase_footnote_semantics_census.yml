@@ -42,6 +42,7 @@ jobs:
           python -m py_compile research/phase717_form4_purchase_footnote_semantics_census.py research/test_phase717_form4_purchase_footnote_semantics_census.py
           python -m unittest -v research.test_phase713_sec_form4_bulk_six_quarter_audit research.test_phase714_sec_form4_full_quarter_census research.test_phase717_form4_purchase_footnote_semantics_census
 
+  # Full archive downloads run only on an explicit [run-live] push, never on PR checks.
   live-full-census:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
     runs-on: ubuntu-latest
