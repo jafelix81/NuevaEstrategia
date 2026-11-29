@@ -100,3 +100,10 @@ Do not rank a candidate as high confidence merely because its corrected check di
 After the security master is resolved, the remaining gates are unchanged: manager-period reconstruction through original/restatement/NEW HOLDINGS/13F-NT chains, conservative public-availability clocks, historical F80 membership, and only then a holdings-change hypothesis tested against LTM/F80 with chronological OOS validation and identical exposure/costs.
 
 No new signal promoted, no incremental alpha demonstrated, no return/OOS/bootstrap/LOO result, and no holdout use. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameter, universe, exposure, cost, capital or holding-period change.
+
+
+## 5. Mainline integration
+
+PR [#276](https://github.com/jafelix81/NuevaEstrategia/pull/276) was squash-merged after the pull-request regression passed. Merge commit: `b228accad82b491da4341693c8168a5a0d76689b`. Main HEAD at integration: the same commit. PR workflow [46237277884](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46237277884) passed the 9/9 offline regression; the live archive scan was correctly skipped on the pull-request event because it had already completed on push in run [46236991228](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46236991228).
+
+This is research-only code, tests, workflow and documentation. No production strategy files were changed.
