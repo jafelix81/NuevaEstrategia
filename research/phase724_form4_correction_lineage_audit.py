@@ -645,6 +645,7 @@ def run_live(target_manifest_path: str, user_agent: str) -> dict[str, Any]:
             "candidate_filings_found": sum(x["candidate_filings_found"] for x in outputs),
             "candidate_filings_inspected": sum(x["candidate_filings_inspected"] for x in outputs),
             "candidate_header_validations_passed": sum(x["candidate_header_validations_passed"] for x in outputs),
+            "candidate_target_linkage_complete": all(bool(x.get("target_accession")) for x in candidate_outputs),
             "candidate_form4a_inspected": sum(x["candidate_form4a_inspected"] for x in outputs),
             "candidate_form4_inspected": sum(x["candidate_form4_inspected"] for x in outputs),
             "same_issuer_candidates": sum(x["same_issuer_candidates"] for x in outputs),
