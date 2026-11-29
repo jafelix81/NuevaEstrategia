@@ -81,6 +81,14 @@ Consequently:
 - Multi-owner transaction attribution, footnote-based open-market/private classification, effective-dated security identity and historical F80 membership remain unresolved.
 - P-code still means open-market **or private** purchase; it is not proof of exchange execution or informed intent.
 
+## Actions and integration
+
+- Corrected live run: [46271852921](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921), both jobs successful; 12/12 offline tests and 60/60 artifact mappings passed.
+- Output artifact: [15314362581](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921/artifacts/15314362581); ZIP SHA-256 `49c80679da7653eb1b5e6251d856b3db4b9c14291c5c3884aac01dc503fe018f`; JSON SHA-256 `b436feea01c9e7061ca21911ce5545c4d9cdfb00932cf2ddc3737035e4dffe03`.
+- PR validation: [46271971687](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971687) passed offline; Phase 460 [46271971525](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971525) and Phase 461 [46271971546](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971546) regressions also passed.
+- [PR #285](https://github.com/jafelix81/NuevaEstrategia/pull/285) squash-merged at 2026-11-29 14:17:38 UTC; merge commit `2d81940e7a35453858cdad1d8f159a1b3233a242`.
+- The first push run [46271763539](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271763539) failed on a local artifact-field name mismatch (`p_a_rows` vs `p_a_rows_in_accession`). The field mapping was corrected; the final live run above passed. No SEC request or source-data failure was involved.
+
 ## Decision
 
 **PASS for deterministic XNYS clock mapping only.** This closes the calendar-mapping feasibility gap for the Phase 715 sample. It does not make any Form 4 row signal-eligible.
