@@ -1,0 +1,28 @@
+name: Phase 695 - SEC 13F as-of state machine offline regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/phase48_sec_13f_asof_amendment_state_machine.py'
+      - 'research/test_phase48_sec_13f_asof_amendment_state_machine.py'
+      - '.github/workflows/phase695_sec_13f_asof_state_machine_regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile state machine and tests
+        run: python -m py_compile research/phase48_sec_13f_asof_amendment_state_machine.py research/test_phase48_sec_13f_asof_amendment_state_machine.py
+      - name: Run 22 offline regressions
+        run: python -m unittest research.test_phase48_sec_13f_asof_amendment_state_machine -v

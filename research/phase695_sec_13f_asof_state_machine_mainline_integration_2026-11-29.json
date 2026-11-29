@@ -1,0 +1,95 @@
+{
+  "phase": 695,
+  "date_utc": "2026-11-29",
+  "title": "SEC 13F as-of state machine clean mainline integration",
+  "base_sha": "0d3503aca2405379335c8611c20da6b80a5e54b9",
+  "source_branch": "phase675-13f-latest-report-period-selector",
+  "source_pr": 262,
+  "source_branch_divergence": {
+    "ahead_by": 145,
+    "behind_by": 793
+  },
+  "preflight": {
+    "actions_total": 8435,
+    "last_100": {
+      "success": 84,
+      "failure": 12,
+      "cancelled": 4
+    },
+    "active_or_queued": 0,
+    "open_prs": 86
+  },
+  "source_runs": {
+    "form144": {
+      "run_id": 46193932626,
+      "conclusion": "success",
+      "feed_observations": 52,
+      "new_canonical_accessions": 0,
+      "ledger_accessions": 1104,
+      "structured_accessions": 996,
+      "detail_rows": 6473,
+      "unstructured_accessions": 108,
+      "signal_eligible": 0
+    },
+    "form4": {
+      "run_id": 46099559273,
+      "conclusion": "success",
+      "signal_eligible": 0
+    },
+    "finra_regsho": {
+      "run_id": 46105917821,
+      "conclusion": "success",
+      "trade_date": "2026-11-27",
+      "symbol_rows": 327,
+      "research_observation_eligible_dates": 1,
+      "signal_eligible": 0,
+      "disposition": "PRE_RIGHTS_HOLD; DIRECT_CDN_PREDICTIVE_USE_BLOCKED"
+    },
+    "cftc_tff": {
+      "run_id": 46105422375,
+      "conclusion": "success",
+      "total_rows": 3043,
+      "new_reports_or_revisions": 0,
+      "signal_eligible_historical_rows": 0
+    },
+    "sec_13f": {
+      "run_id": 46084129349,
+      "conclusion": "success",
+      "metadata_observations": 4,
+      "holdings_xml_downloaded": 0,
+      "holdings_rows": 0
+    },
+    "sec_13dg": {
+      "run_id": 45988473657,
+      "conclusion": "success",
+      "offline_tests": "passed",
+      "live_sample": "skipped"
+    }
+  },
+  "implementation": {
+    "files": [
+      "research/phase48_sec_13f_asof_amendment_state_machine.py",
+      "research/test_phase48_sec_13f_asof_amendment_state_machine.py"
+    ],
+    "dependencies": "python_standard_library_only",
+    "network_access": false,
+    "data_capture": false,
+    "signal_eligible": false,
+    "functions": [
+      "reconstruct_as_of",
+      "select_latest_holdings_period"
+    ],
+    "test_count": 22,
+    "test_origin_run": 46092474064
+  },
+  "controls": {
+    "holdout_used": false,
+    "return_test": false,
+    "alpha_claim": false,
+    "oos": false,
+    "bootstrap": false,
+    "loo": false,
+    "baseline_changed": false,
+    "data_spend_usd": 0
+  }
+}
