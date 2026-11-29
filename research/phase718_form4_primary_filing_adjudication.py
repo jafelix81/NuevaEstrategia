@@ -58,7 +58,7 @@ TX_FIELDS = {
     "TRANS_DATE_FN", "DEEMED_EXECUTION_DATE_FN",
     "EQUITY_SWAP_TRANS_CD_FN", "TRANS_TIMELINESS_FN",
     "TRANS_SHARES_FN", "TRANS_PRICEPERSHARE_FN",
-    "TRANS_ACQUIRED_DISP_CD_FN", "XML_ONLY_FIELD:TRANSACTION_CODE",
+    "TRANS_ACQUIRED_DISP_CD_FN", "XML_ONLY_FIELD:TRANSACTION_CODE", "XML_ONLY_FIELD:TRANSACTION_CODING",
 }
 # Mappings are grounded in the SEC NONDERIV_TRANS table definition.
 # XML-only means the source XML has a footnote-bearing field with no corresponding
@@ -67,6 +67,7 @@ XML_TO_BULK_FIELD = {
     "securitytitle": "SECURITY_TITLE_FN",
     "transactiondate": "TRANS_DATE_FN",
     "deemedexecutiondate": "DEEMED_EXECUTION_DATE_FN",
+    "transactioncoding": "XML_ONLY_FIELD:TRANSACTION_CODING",
     "transactioncoding.transactioncode": "XML_ONLY_FIELD:TRANSACTION_CODE",
     "transactioncoding.equityswapinvolved": "EQUITY_SWAP_TRANS_CD_FN",
     "transactiontimeliness": "TRANS_TIMELINESS_FN",
@@ -596,6 +597,121 @@ def parse_ownership_xml(raw: bytes) -> dict[str, Any]:
     }
 
 
+def numeric_precision_diagnostics(
+    bulk_rows: list[dict[str, Any]],
+    xml_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Compare numeric value distributions inside matching non-numeric row-key groups.
+
+    Values are used only in memory. Output is counts and absolute-difference summaries;
+    sorted-value pairing is explicitly a distribution diagnostic, not transaction-level
+    identity when multiple rows share the same non-numeric key.
+    """
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+    key_fields = (
+        "transaction_date", "transaction_code", "acquired_disposed",
+        "security_title", "direct_indirect",
+    )
+    numeric_fields = {
+        "price": (0, 2, 3, 4, 6),
+        "shares": (0, 2, 4, 6),
+    }
+
+    def grouped(rows: list[dict[str, Any]]) -> dict[tuple[str, ...], list[dict[str, str]]]:
+        result: dict[tuple[str, ...], list[dict[str, str]]] = defaultdict(list)
+        for row in rows:
+            fields = row.get("normalized_fields", {})
+            key = tuple(fields.get(name, "") for name in key_fields)
+            result[key].append(fields)
+        return result
+
+    bulk_groups = grouped(bulk_rows)
+    xml_groups = grouped(xml_rows)
+    bulk_group_counts = Counter({key: len(rows) for key, rows in bulk_groups.items()})
+    xml_group_counts = Counter({key: len(rows) for key, rows in xml_groups.items()})
+    key_match = bulk_group_counts == xml_group_counts
+    result: dict[str, Any] = {
+        "non_numeric_key_multiset_match": key_match,
+        "groups_compared": 0,
+        "price_exact_group_matches": 0,
+        "price_group_mismatches": 0,
+        "price_rounding_group_matches_by_dp": {str(dp): 0 for dp in numeric_fields["price"]},
+        "price_sorted_abs_diff_summary": {"count": 0, "median": None, "p90": None, "max": None},
+        "shares_exact_group_matches": 0,
+        "shares_group_mismatches": 0,
+        "shares_rounding_group_matches_by_dp": {str(dp): 0 for dp in numeric_fields["shares"]},
+        "shares_sorted_abs_diff_summary": {"count": 0, "median": None, "p90": None, "max": None},
+    }
+    if not key_match:
+        return result
+
+    def numeric_values(fields: list[dict[str, str]], field: str) -> list[Decimal | None]:
+        values: list[Decimal | None] = []
+        for row in fields:
+            token = row.get(field, "")
+            if token == "":
+                values.append(None)
+                continue
+            try:
+                values.append(Decimal(token))
+            except InvalidOperation:
+                values.append(None)
+        return values
+
+    def rounded_counter(values: list[Decimal | None], places: int) -> Counter[Any]:
+        quantum = Decimal("1").scaleb(-places)
+        counter: Counter[Any] = Counter()
+        for value in values:
+            if value is None:
+                counter["<BLANK>"] += 1
+            else:
+                counter[value.quantize(quantum, rounding=ROUND_HALF_UP)] += 1
+        return counter
+
+    def diff_summary(values: list[float]) -> dict[str, Any]:
+        ordered = sorted(values)
+        if not ordered:
+            return {"count": 0, "median": None, "p90": None, "max": None}
+        def quantile(q: float) -> float:
+            position = (len(ordered) - 1) * q
+            lower = int(position)
+            upper = min(lower + 1, len(ordered) - 1)
+            fraction = position - lower
+            return round(ordered[lower] + (ordered[upper] - ordered[lower]) * fraction, 12)
+        return {
+            "count": len(ordered),
+            "median": quantile(0.50),
+            "p90": quantile(0.90),
+            "max": round(ordered[-1], 12),
+        }
+
+    abs_diffs: dict[str, list[float]] = {"price": [], "shares": []}
+    for key in sorted(bulk_groups):
+        bulk_group = bulk_groups[key]
+        xml_group = xml_groups[key]
+        result["groups_compared"] += 1
+        for field, places_grid in numeric_fields.items():
+            bulk_values = numeric_values(bulk_group, field)
+            xml_values = numeric_values(xml_group, field)
+            bulk_exact = Counter(bulk_values)
+            xml_exact = Counter(xml_values)
+            if bulk_exact == xml_exact:
+                result[f"{field}_exact_group_matches"] += 1
+            else:
+                result[f"{field}_group_mismatches"] += 1
+            for places in places_grid:
+                if rounded_counter(bulk_values, places) == rounded_counter(xml_values, places):
+                    result[f"{field}_rounding_group_matches_by_dp"][str(places)] += 1
+            bulk_numeric = sorted(value for value in bulk_values if value is not None)
+            xml_numeric = sorted(value for value in xml_values if value is not None)
+            if len(bulk_numeric) == len(xml_numeric):
+                abs_diffs[field].extend(float(abs(left - right)) for left, right in zip(bulk_numeric, xml_numeric))
+    for field in numeric_fields:
+        result[f"{field}_sorted_abs_diff_summary"] = diff_summary(abs_diffs[field])
+    return result
+
+
 def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) -> dict[str, Any]:
     bulk_rows = candidate["bulk_rows"]
     xml_rows = primary["p_a_rows"]
@@ -629,6 +745,7 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         field_multiset_match[field_name] = bulk_values == xml_values
     field_mismatch_names = [name for name, matched in field_multiset_match.items() if not matched]
     date_count_match = bulk_after == xml_after
+    numeric_diagnostics = numeric_precision_diagnostics(bulk_rows, xml_rows)
     return {
         "primary_xml_p_a_rows": len(xml_rows),
         "bulk_xml_row_count_match": len(bulk_rows) == len(xml_rows),
@@ -636,6 +753,7 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         "bulk_xml_field_multiset_match": field_multiset_match,
         "bulk_xml_field_mismatch_names": field_mismatch_names,
         "all_individual_field_multisets_match": not field_mismatch_names,
+        "numeric_precision_diagnostics": numeric_diagnostics,
         "bulk_xml_footnote_reference_multiset_match": bulk_refs == xml_refs,
         "bulk_xml_footnote_reference_field_id_multiset_match": bulk_field_id_refs == xml_field_id_refs,
         "xml_only_footnote_reference_counts": dict(sorted(primary.get("xml_only_field_reference_counter", {}).items())),
