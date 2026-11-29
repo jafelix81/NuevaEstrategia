@@ -65,7 +65,7 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
-          python -m research.phase717_form4_purchase_footnote_semantics_census             --live             --universe phase717_input/frozen_universe_335_tickers.csv             --prior-census research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json             --output phase717_output/phase717_form4_purchase_footnote_semantics_census.json
+          python -m research.phase717_form4_purchase_footnote_semantics_census             --live             --universe phase717_input/frozen_universe_335_tickers.csv             --prior-census research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json             --prior-hash-catalog research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json             --output phase717_output/phase717_form4_purchase_footnote_semantics_census.json
       - name: Upload metadata-only semantic census
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
