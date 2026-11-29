@@ -351,6 +351,8 @@ def run_live(pair_manifest_path: str, target_manifest_path: str, user_agent: str
         "source": {
             "phase724_live_run_id": 46325369769,
             "phase724_artifact_id": 15335806953,
+            "correction_text_context_parser_version": "1.1.0",
+            "candidate_acceptance_timestamp_semantics": "EDGAR_ACCEPTANCE_DATETIME_ET",
             "phase724_candidate_pairs": 7,
             "phase722_target_manifest": "phase722_form4_after_filing_date_target_manifest_2026-11-29.json",
             "original_and_candidate_xml_documents": 14,
