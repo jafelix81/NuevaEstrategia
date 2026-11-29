@@ -1,0 +1,166 @@
+{
+  "phase": 710,
+  "phase_label": "710B",
+  "status": "PASS_CROSS_FILER_13F_ELIGIBILITY_AND_NPORT_IDENTITY_CENSUS",
+  "generated_utc": "2026-11-29T11:58:08Z",
+  "workflow": {
+    "run_id": 46259670408,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46259670408",
+    "artifact_id": 15309671737,
+    "artifact_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46259670408/artifacts/15309671737",
+    "artifact_zip_sha256": "55ce5de56692c1e17c18aa5d76324fcbba90946f81d07e9b256f63352f05c121",
+    "summary_json_sha256": "6c4069fb600ff681750083cd80d76ab6bb5cd7955ae8dd5bc953fad65fdd2f8f",
+    "summary_bytes": 222652,
+    "offline_tests": "9/9 passed"
+  },
+  "sources": {
+    "form13f": {
+      "url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "bytes": 100719015,
+      "sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054"
+    },
+    "nport": {
+      "url": "https://www.sec.gov/files/dera/data/form-n-port-data-sets/2026q3_nport.zip",
+      "bytes": 462371568,
+      "sha256": "2f5ee059234d2e28f16d0451d9fcb405aab3dad5d92cded74c8ea9ffc4b66c38",
+      "report_date": "2026-06-30",
+      "filing_date_cutoff": "2026-09-13"
+    },
+    "official_lists": {
+      "2025Q4": {
+        "url": "https://www.sec.gov/files/investment/13flist2025q4.txt",
+        "lines": 12282,
+        "unique_ids": 12282,
+        "bytes": 994842,
+        "sha256": "6a70489393bc1d1977d00fabedb58550e904fe9c0a4a98cf35361920b91847c9"
+      },
+      "2026Q1": {
+        "url": "https://www.sec.gov/files/investment/13flist2026q1.txt",
+        "lines": 24641,
+        "unique_ids": 22659,
+        "bytes": 1995921,
+        "sha256": "8c6b35079ccadbadda946d59523aadc697e5e8dc64b60ae1aae3c4c3047455fb"
+      },
+      "2026Q2": {
+        "url": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
+        "lines": 25333,
+        "unique_ids": 23277,
+        "bytes": 2051973,
+        "sha256": "42e524a7d6901bdba97d517441452453b3630466f614a6fe9d9b282b200e0849"
+      }
+    }
+  },
+  "cohort": {
+    "infotable_rows": 3830274,
+    "non_option_like_mismatch_rows": 2700,
+    "covered_rows": 2678,
+    "unsupported_rows": 22,
+    "target_clusters": 2607,
+    "supported_filers": 164,
+    "pacer_rows": 1838,
+    "pacer_share_pct": 68.07,
+    "by_quarter": {
+      "2025Q4": {
+        "rows": 7,
+        "ids": 6,
+        "filers": 2,
+        "listed": 0,
+        "not_listed": 6
+      },
+      "2026Q1": {
+        "rows": 898,
+        "ids": 898,
+        "filers": 5,
+        "listed": 0,
+        "not_listed": 898
+      },
+      "2026Q2": {
+        "rows": 1773,
+        "ids": 1494,
+        "filers": 162,
+        "listed": 0,
+        "not_listed": 1494
+      }
+    },
+    "unsupported_by_quarter": {
+      "2019Q2": 13,
+      "2021Q3": 1,
+      "2024Q4": 2,
+      "2025Q3": 6
+    },
+    "excluded_option_marked_mismatch_rows": 26190,
+    "excluded_9x_unclassified_mismatch_rows": 193
+  },
+  "nport_nsin": {
+    "target_keys": 1563,
+    "matched_keys": 80,
+    "matched_distinct_cusips": 77,
+    "form13f_rows": 99,
+    "form13f_clusters": 99,
+    "filers": 10,
+    "non_pacer_filers": 9,
+    "all_80_absent_from_q2_official_list": true,
+    "key_filer_count_distribution": {
+      "1": 61,
+      "2": 19
+    },
+    "pacer_keys": 56,
+    "pacer_only_keys": 40,
+    "pacer_shared_keys": 16,
+    "non_pacer_only_keys": 24,
+    "country_prefixes": {
+      "GB": 52,
+      "IE": 13,
+      "JE": 4,
+      "CH": 3,
+      "NL": 2,
+      "AU": 2,
+      "IM": 1,
+      "JP": 1,
+      "LR": 1,
+      "LU": 1
+    },
+    "filer_ciks": [
+      "0001616667",
+      "0001034549",
+      "0000315297",
+      "0001317583",
+      "0002056690",
+      "0001013538",
+      "0001133742",
+      "0001640951",
+      "0002131047",
+      "0000040729"
+    ],
+    "selection": {
+      "candidate_submissions": 7059,
+      "selected_accessions": 6553,
+      "selected_series": 6553,
+      "nport_p": 6541,
+      "nport_p_amendment": 12,
+      "submissions_without_series_id": 492
+    },
+    "scan_counts": {
+      "selected_holding_rows": 2068236,
+      "target_issuer_equity_long_holdings": 112367,
+      "target_issuer_identifier_rows": 176478,
+      "exact_issuer_nsin_matches": 13661
+    }
+  },
+  "controls": {
+    "source_values_modified": false,
+    "cusip_repairs": false,
+    "adr_substitution": false,
+    "fuzzy_matching": false,
+    "historical_f80_membership": false,
+    "pit_availability_certified": false,
+    "signal_eligible": false,
+    "alpha_tested": false,
+    "oos_tested": false,
+    "bootstrap_loo": false,
+    "holdout_used": false,
+    "production_changed": false,
+    "data_spend_usd": 0,
+    "f80_baseline_frozen": true
+  }
+}
