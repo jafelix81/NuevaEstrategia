@@ -33,6 +33,8 @@ from research.phase696_sec_13f_sequence_group_graph import (
     reconcile_summary_page,
 )
 
+# The live job requires an explicit [run-sec-live] commit marker; PR validation remains offline-only.
+
 DATASETS = {
     "2018_q1": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
     "2026_jun_jul_aug": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
