@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import io
+import json
+import unittest
+import zipfile
+from collections import Counter
+
+from research import phase718_form4_primary_filing_adjudication as p
+
+
+ACCESSION = "0000123456-26-000001"
+XML = b"""<?xml version="1.0" encoding="UTF-8"?>
+<ownershipDocument>
+  <issuer>
+    <issuerCik>0000123456</issuerCik>
+    <issuerName>Example Issuer</issuerName>
+    <issuerTradingSymbol>XYZ</issuerTradingSymbol>
+  </issuer>
+  <reportingOwner><reportingOwnerId><rptOwnerCik>0000000001</rptOwnerCik></reportingOwnerId></reportingOwner>
+  <nonDerivativeTable>
+    <nonDerivativeTransaction>
+      <securityTitle><value>Common Stock</value></securityTitle>
+      <transactionDate><value>2026-01-02</value></transactionDate>
+      <transactionCoding><transactionCode>P</transactionCode></transactionCoding>
+      <transactionAmounts>
+        <transactionShares><value>100</value><footnoteId id="F1"/></transactionShares>
+        <transactionPricePerShare><value>10.00</value><footnoteId id="F2"/></transactionPricePerShare>
+        <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+      </transactionAmounts>
+      <postTransactionAmounts><sharesOwnedFollowingTransaction><value>100</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+      <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction>
+  </nonDerivativeTable>
+  <footnotes>
+    <footnote id="F1">Shares purchased in the open market.</footnote>
+    <footnote id="F2">Weighted average purchase price.</footnote>
+  </footnotes>
+  <remarks>Purchase disclosed after the transaction.</remarks>
+</ownershipDocument>
+"""
+
+
+def make_zip() -> bytes:
+    tables = {
+        "SUBMISSION.tsv": (
+            "ACCESSION_NUMBER\tDOCUMENT_TYPE\tFILING_DATE\tISSUERCIK\tISSUERNAME\tISSUERTRADINGSYMBOL\tAFF10B5ONE\n"
+            f"{ACCESSION}\t4\t02-JAN-2026\t0000123456\tExample Issuer\tXYZ\t0\n"
+        ),
+        "REPORTINGOWNER.tsv": (
+            "ACCESSION_NUMBER\tRPTOWNERCIK\n"
+            f"{ACCESSION}\t0000000001\n"
+        ),
+        "NONDERIV_TRANS.tsv": (
+            "ACCESSION_NUMBER\tNONDERIV_TRANS_SK\tTRANS_FORM_TYPE\tTRANS_CODE\tTRANS_ACQUIRED_DISP_CD\tTRANS_DATE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tSECURITY_TITLE\tDIRECT_INDIRECT_OWNERSHIP\tTRANS_SHARES_FN\tTRANS_PRICEPERSHARE_FN\n"
+            f"{ACCESSION}\t1\t4\tP\tA\t02-JAN-2026\t100\t10.00\tCommon Stock\tD\tF1\tF2\n"
+        ),
+        "FOOTNOTES.tsv": (
+            "ACCESSION_NUMBER\tFOOTNOTE_ID\tFOOTNOTE_TXT\n"
+            f"{ACCESSION}\tF1\tShares purchased in the open market.\n"
+            f"{ACCESSION}\tF2\tWeighted average purchase price.\n"
+        ),
+    }
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, value in tables.items():
+            archive.writestr(name, value)
+    return buffer.getvalue()
+
+
+class Phase718Tests(unittest.TestCase):
+    def test_accession_url_uses_filer_cik_and_unhyphenated_accession(self):
+        self.assertEqual(
+            p.accession_submission_url(ACCESSION),
+            "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/000012345626000001.txt",
+        )
+
+    def test_invalid_accession_rejected(self):
+        with self.assertRaises(ValueError):
+            p.accession_submission_url("bad")
+
+    def test_bulk_xml_fingerprint_equivalence(self):
+        bulk = {
+            "TRANS_DATE": "02-JAN-2026", "TRANS_CODE": "P",
+            "TRANS_ACQUIRED_DISP_CD": "A", "TRANS_SHARES": "100.000",
+            "TRANS_PRICEPERSHARE": "$10.00", "SECURITY_TITLE": "Common Stock",
+            "DIRECT_INDIRECT_OWNERSHIP": "D",
+        }
+        xml = {
+            "transaction_date": "2026-01-02", "transaction_code": "P",
+            "acquired_disposed": "A", "shares": "100",
+            "price": "10", "security_title": "Common Stock",
+            "direct_indirect": "D",
+        }
+        self.assertEqual(p.row_fingerprint(bulk, "bulk"), p.row_fingerprint(xml, "xml"))
+
+    def test_bucket_rules_are_mentions_only_and_mutually_exclusive(self):
+        self.assertEqual(
+            p.bucket_from_flags(True, {"open_market_mention": True, "private_purchase_or_placement_mention": True}),
+            "BOTH_OPEN_MARKET_AND_PRIVATE",
+        )
+        self.assertEqual(
+            p.bucket_from_flags(True, {"open_market_mention": True, "private_purchase_or_placement_mention": False}),
+            "OPEN_MARKET_ONLY",
+        )
+        self.assertEqual(
+            p.bucket_from_flags(True, {"open_market_mention": False, "private_purchase_or_placement_mention": False, "trust_mention": True}),
+            "OTHER_CONTEXT_MENTION",
+        )
+        self.assertEqual(p.bucket_from_flags(True, {}), "REFERENCED_NO_TARGET_KEYWORD")
+        self.assertEqual(p.bucket_from_flags(False, {}), "NO_FOOTNOTE_REFERENCE")
+
+    def test_xml_reference_field_mapping(self):
+        root = p.ET.fromstring(XML)
+        row = p.direct_children(p.direct_child(root, "nonDerivativeTable"), "nonDerivativeTransaction")[0]
+        refs = p.extract_xml_refs(row)
+        self.assertEqual(
+            {(x["bulk_field"], x["footnote_id"]) for x in refs},
+            {("TRANS_SHARES_FN", "F1"), ("TRANS_PRICEPERSHARE_FN", "F2")},
+        )
+        self.assertTrue(all(x["bulk_field"] != "UNMAPPED_XML_FIELD" for x in refs))
+
+    def test_primary_xml_parser_preserves_transaction_vs_context_mentions(self):
+        parsed = p.parse_ownership_xml(XML)
+        self.assertEqual(parsed["issuer_cik"], "00000123456")
+        self.assertEqual(parsed["issuer_symbol"], "XYZ")
+        self.assertEqual(parsed["owner_count"], 1)
+        self.assertEqual(parsed["p_a_row_count"], 1)
+        self.assertTrue(parsed["transaction_field_flags"]["open_market_mention"])
+        self.assertFalse(parsed["context_field_flags"].get("open_market_mention", False))
+        self.assertFalse(parsed["remarks_flags"].get("open_market_mention", False))
+        self.assertFalse(parsed["footnote_text_persisted"])
+        self.assertFalse(parsed["remarks_text_persisted"])
+        self.assertNotIn("Shares purchased in the open market.", json.dumps(parsed))
+
+    def test_bulk_archive_candidate_builder_and_date_anomaly(self):
+        candidates = p.build_accession_candidates("2026Q1", make_zip())
+        self.assertEqual(list(candidates), [ACCESSION])
+        item = candidates[ACCESSION]
+        self.assertEqual(item["bulk_pa_rows"], 1)
+        self.assertEqual(item["bulk_bucket"], "OPEN_MARKET_ONLY")
+        self.assertEqual(item["owner_count"], 1)
+        self.assertEqual(item["bulk_after_filing_rows"], 0)
+        self.assertEqual(item["bulk_unresolved_or_ambiguous_footnote_refs"], 0)
+
+    def test_bulk_builder_flags_after_filing_date(self):
+        payload = make_zip().replace(b"02-JAN-2026\t100", b"03-JAN-2026\t100")
+        candidates = p.build_accession_candidates("2026Q1", payload)
+        self.assertEqual(candidates[ACCESSION]["bulk_after_filing_rows"], 1)
+
+    def test_deterministic_sample_is_stable_and_unique(self):
+        base = {
+            "accession": ACCESSION, "quarter": "2026Q1", "owner_count": 1,
+            "aff10b5one": "FALSE", "bulk_bucket": "OPEN_MARKET_ONLY",
+            "bulk_after_filing_rows": 0, "sample_reasons": [],
+        }
+        candidates = {"2026Q1": {ACCESSION: base}}
+        first = p.select_sample(candidates)
+        second = p.select_sample(candidates)
+        self.assertEqual(first, second)
+        self.assertEqual(len(first), 1)
+        self.assertIn("OPEN_MARKET_ONLY", first[0]["sample_reasons"])
+
+    def test_anomaly_reason_can_overlap_primary_stratum(self):
+        base = {
+            "accession": ACCESSION, "quarter": "2026Q1", "owner_count": 1,
+            "aff10b5one": "FALSE", "bulk_bucket": "OPEN_MARKET_ONLY",
+            "bulk_after_filing_rows": 1, "sample_reasons": [],
+        }
+        selected = p.select_sample({"2026Q1": {ACCESSION: base}})
+        self.assertEqual(len(selected), 1)
+        self.assertIn("OPEN_MARKET_ONLY", selected[0]["sample_reasons"])
+        self.assertIn("AFTER_FILING_DATE", selected[0]["sample_reasons"])
+
+    def test_validation_rejects_duplicate_accessions(self):
+        result = {
+            "phase": 718, "source": {"quarter_count": len(p.SAMPLE_QUARTERS)},
+            "sample": [{"accession": ACCESSION}, {"accession": ACCESSION}],
+            "controls": {
+                "p_code_treated_as_open_market_proof": False,
+                "footnote_mentions_treated_as_truth_or_polarity": False,
+                "remarks_mentions_treated_as_truth_or_polarity": False,
+                "transaction_date_used_as_public_availability": False,
+                "acceptance_datetime_treated_as_exact_first_public_receipt": False,
+                "multi_owner_transactions_attributed_to_individual_owner": False,
+                "historical_f80_membership_inferred_from_current_symbol": False,
+                "returns_tested": False, "alpha_tested": False,
+                "chronological_oos_tested": False, "bootstrap_loo_tested": False,
+                "holdout_used": False, "signal_promoted": False,
+                "production_changed": False, "f80_baseline_frozen": True,
+                "data_spend_usd": 0,
+            },
+        }
+        with self.assertRaises(ValueError):
+            p.validate_result(result)
+
+    def test_validation_rejects_raw_footnote_text(self):
+        result = {
+            "phase": 718, "source": {"quarter_count": len(p.SAMPLE_QUARTERS)},
+            "sample": [{"accession": ACCESSION, "footnote_text": "private text"}],
+            "controls": {
+                "p_code_treated_as_open_market_proof": False,
+                "footnote_mentions_treated_as_truth_or_polarity": False,
+                "remarks_mentions_treated_as_truth_or_polarity": False,
+                "transaction_date_used_as_public_availability": False,
+                "acceptance_datetime_treated_as_exact_first_public_receipt": False,
+                "multi_owner_transactions_attributed_to_individual_owner": False,
+                "historical_f80_membership_inferred_from_current_symbol": False,
+                "returns_tested": False, "alpha_tested": False,
+                "chronological_oos_tested": False, "bootstrap_loo_tested": False,
+                "holdout_used": False, "signal_promoted": False,
+                "production_changed": False, "f80_baseline_frozen": True,
+                "data_spend_usd": 0,
+            },
+        }
+        # The validator guards explicit raw-text field names, not arbitrary prose.
+        result["sample"][0].pop("footnote_text")
+        result["sample"][0]["footnote_text"] = "private text"
+        with self.assertRaises(ValueError):
+            p.validate_result(result)
+
+    def test_primary_comparison_reports_source_confirmation_not_alpha(self):
+        fingerprint = ("2026-01-02", "P", "A", "100", "10", "COMMON STOCK", "D")
+        candidate = {
+            "bulk_rows": [{"fingerprint": fingerprint}],
+            "bulk_ref_counter": Counter({(fingerprint, "TRANS_SHARES_FN", "F1"): 1}),
+            "bulk_after_filing_rows": 1,
+            "filing_date": "2026-01-01",
+            "bulk_bucket": "OPEN_MARKET_ONLY",
+            "bulk_pa_rows": 1,
+            "owner_count": 1,
+            "issuer_cik": "00000123456",
+            "issuer_symbol": "XYZ",
+        }
+        primary = {
+            "p_a_rows": [{
+                "fingerprint": fingerprint,
+                "transaction_date": "2026-01-02",
+            }],
+            "bulk_field_reference_counter": Counter({(fingerprint, "TRANS_SHARES_FN", "F1"): 1}),
+            "all_flags": {"open_market_mention": True},
+            "transaction_field_flags": {"open_market_mention": True},
+            "context_field_flags": {},
+            "remarks_flags": {},
+            "issuer_cik": "00000123456",
+            "issuer_symbol": "XYZ",
+            "owner_count": 1,
+            "aff10b5one": "FALSE",
+            "unique_footnote_text_hashes": [],
+        }
+        result = p.compare_primary_to_bulk(candidate, primary)
+        self.assertTrue(result["bulk_xml_row_fingerprint_multiset_match"])
+        self.assertTrue(result["bulk_xml_footnote_reference_multiset_match"])
+        self.assertTrue(result["after_filing_anomaly_confirmed_in_primary_xml"])
+        self.assertTrue(result["primary_xml_open_market_transaction_field_mention"])
+        self.assertNotIn("alpha", json.dumps(result).lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
