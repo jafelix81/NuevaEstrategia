@@ -1,0 +1,55 @@
+name: Phase 704 - SEC 13F filer CIK mismatch concentration
+
+on:
+  push:
+    branches: [phase704-sec13f-filer-cik-error-concentration]
+    paths:
+      - "research/phase704_sec13f_filer_cik_error_concentration.py"
+      - "research/test_phase704_sec13f_filer_cik_error_concentration.py"
+      - ".github/workflows/phase704_sec13f_filer_cik_error_concentration.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase704_sec13f_filer_cik_error_concentration.py"
+      - "research/test_phase704_sec13f_filer_cik_error_concentration.py"
+      - ".github/workflows/phase704_sec13f_filer_cik_error_concentration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 704 tests
+        run: |
+          python -m py_compile research/phase704_sec13f_filer_cik_error_concentration.py research/test_phase704_sec13f_filer_cik_error_concentration.py
+          python -m unittest -v research.test_phase704_sec13f_filer_cik_error_concentration
+
+  bounded-live-filer-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Attribute non-option-like mismatches to actual filer CIK
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase704_sec13f_filer_cik_error_concentration.py --output phase704_output/summary.json
+      - name: Upload Phase 704 filer attribution artifact
+        if: always() && hashFiles('phase704_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase704-sec13f-filer-cik-error-concentration
+          path: phase704_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
