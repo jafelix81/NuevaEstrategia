@@ -374,3 +374,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# Explicit bounded SEC primary-document and archive scan trigger.
