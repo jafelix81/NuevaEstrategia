@@ -108,10 +108,10 @@ class Phase724Tests(unittest.TestCase):
 
     def test_candidate_header_accepts_form4a_and_form4(self):
         base = (
-            "ACCESSION NUMBER: 0000000001-20-000001\\n"
-            "CONFORMED SUBMISSION TYPE: {form}\\n"
-            "FILED AS OF DATE: 20200324\\n"
-            "<ACCEPTANCE-DATETIME>20200324123456\\n"
+            "ACCESSION NUMBER: 0000000001-20-000001\n"
+            "CONFORMED SUBMISSION TYPE: {form}\n"
+            "FILED AS OF DATE: 20200324\n"
+            "<ACCEPTANCE-DATETIME>20200324123456\n"
         )
         for form in ("4", "4/A"):
             parsed = p.parse_candidate_header(base.format(form=form), "0000000001-20-000001", "2020-03-24")
@@ -120,10 +120,10 @@ class Phase724Tests(unittest.TestCase):
 
     def test_candidate_header_rejects_non_form4(self):
         raw = (
-            "ACCESSION NUMBER: 0000000001-20-000001\\n"
-            "CONFORMED SUBMISSION TYPE: 3\\n"
-            "FILED AS OF DATE: 20200324\\n"
-            "<ACCEPTANCE-DATETIME>20200324123456\\n"
+            "ACCESSION NUMBER: 0000000001-20-000001\n"
+            "CONFORMED SUBMISSION TYPE: 3\n"
+            "FILED AS OF DATE: 20200324\n"
+            "<ACCEPTANCE-DATETIME>20200324123456\n"
         )
         parsed = p.parse_candidate_header(raw, "0000000001-20-000001", "2020-03-24")
         self.assertEqual(parsed["header_status"], "HEADER_MISMATCH_OR_INVALID")
