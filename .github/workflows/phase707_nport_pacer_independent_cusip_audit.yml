@@ -8,6 +8,8 @@ on:
       - "research/test_phase707_nport_pacer_independent_cusip_audit.py"
       - "research/phase708_nport_isin_nsin_crosswalk.py"
       - "research/test_phase708_nport_isin_nsin_crosswalk.py"
+      - "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
+      - "research/phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json"
       - ".github/workflows/phase707_nport_pacer_independent_cusip_audit.yml"
   pull_request:
     branches: [main]

@@ -1,0 +1,67 @@
+name: Phase 709 - SEC 13F official-list eligibility audit
+
+on:
+  push:
+    branches: [phase707-nport-pacer-independent-cusip-audit]
+    paths:
+      - "research/phase708_nport_isin_nsin_crosswalk.py"
+      - "research/test_phase708_nport_isin_nsin_crosswalk.py"
+      - "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
+      - "research/phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json"
+      - "research/phase709_sec_13f_official_list_eligibility_audit.py"
+      - "research/test_phase709_sec_13f_official_list_eligibility_audit.py"
+      - ".github/workflows/phase709_sec_13f_official_list_eligibility_audit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase708_nport_isin_nsin_crosswalk.py"
+      - "research/test_phase708_nport_isin_nsin_crosswalk.py"
+      - "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv"
+      - "research/phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json"
+      - "research/phase709_sec_13f_official_list_eligibility_audit.py"
+      - "research/test_phase709_sec_13f_official_list_eligibility_audit.py"
+      - ".github/workflows/phase709_sec_13f_official_list_eligibility_audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 708/709 tests
+        run: |
+          python -m py_compile research/phase708_nport_isin_nsin_crosswalk.py research/test_phase708_nport_isin_nsin_crosswalk.py research/phase709_sec_13f_official_list_eligibility_audit.py research/test_phase709_sec_13f_official_list_eligibility_audit.py
+          python -m unittest -v research.test_phase708_nport_isin_nsin_crosswalk research.test_phase709_sec_13f_official_list_eligibility_audit
+
+  live-official-list-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-list]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and screen SEC 13F Official Lists
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python research/phase709_sec_13f_official_list_eligibility_audit.py \
+            --crosswalk-csv research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv \
+            --phase708-manifest research/phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json \
+            --output phase709_output/summary.json
+      - name: Upload Phase 709 Official List audit
+        if: always() && hashFiles('phase709_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase709-sec-13f-official-list-eligibility-audit
+          path: phase709_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
