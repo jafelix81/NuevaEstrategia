@@ -62,3 +62,12 @@ Expected total after CI: 20 tests. CI result is pending at report creation; no p
 - Any later holdings-change feature must distinguish filing-level snapshots from trades, price-driven value changes, additive amendments, restatements, notice-only filings and unresolved manager groups.
 
 **Quantitative status:** 0 new signals promoted; no incremental alpha result; no return/OOS/bootstrap/LOO run; holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No changes to production, universe, parameters, exposure, costs, capital or holding period. Data spend: USD 0.
+
+
+## Post-merge verification
+
+- PR [#270](https://github.com/jafelix81/NuevaEstrategia/pull/270) was marked ready after all checks passed and merged by squash on 2026-11-29 03:04:30 UTC.
+- Merge commit: `9bc678c623b2fb0ae85886b1674e4fa7b63d8268`.
+- Phase 696 workflow [46218628869](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869): success; **20/20 tests**. The log reports `Ran 20 tests` and `OK`. Artifact [15292992867](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628869/artifacts/15292992867), uploaded ZIP SHA-256 `72f2c50a41c835d6bd9b2b9cdd8655668a71bb25eee91bec13508a31028341b2`.
+- Cross-line regressions also passed: Phase 460 run [46218628895](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628895), 16/16; Phase 461 run [46218628928](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46218628928), 21/21.
+- All three runs were PR-only offline checks; no SEC network request or live capture ran.
