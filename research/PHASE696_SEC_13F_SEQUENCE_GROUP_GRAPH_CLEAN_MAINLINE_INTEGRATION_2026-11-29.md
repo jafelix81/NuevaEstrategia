@@ -96,3 +96,12 @@ Phase 695's manager-period amendment state machine remains a separate, tested ut
 6. Treat changes in reported positions as delayed snapshots, not trades; control for prior returns, size, sector, liquidity and report lag before any incremental test versus frozen LTM/F80.
 
 No signal was promoted. No alpha, OOS, bootstrap or LOO result is claimed. Holdout untouched. No parameters, universe, exposure, costs, capital or holding period changed. Data spend: USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+## 7. Post-merge verification
+
+- PR [#269](https://github.com/jafelix81/NuevaEstrategia/pull/269) was marked ready after CI and squash-merged on 2026-11-29 02:36:11 UTC.
+- Merge commit: 06c87338c2802728d3b4873566e91efc4923ecc2. Main HEAD was rechecked at this commit.
+- Phase 696 workflow [46216528293](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293) completed successfully. The log confirms compilation and **16/16 offline tests passed**; the deterministic demo reported PASS_GROUP_STRUCTURE and signal_eligible=false.
+- Artifact [15291524750](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46216528293/artifacts/15291524750) was uploaded, remains unexpired, and has SHA-256 58068ee1a341be4837dc9fdb62bedd9d0188a2f1a6fae698ffa30e1a6b435b61.
+- PR #269 is closed/merged. Post-merge Actions status queries returned 0 in-progress and 0 queued runs.
+- Mainline now contains the group-graph utility and its tests. It is still not connected to the live 13F collector and does not create a holdings feature or signal.
