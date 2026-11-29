@@ -48,6 +48,55 @@ def now_utc() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def parse_sec_date(value: Any) -> date | None:
+    """Parse SEC bulk dates (DD-MON-YYYY) plus ISO dates used in tests."""
+    token = norm(value)
+    if not token:
+        return None
+    for candidate, fmt in (
+        (token, "%Y-%m-%d"),
+        (token.title(), "%d-%b-%Y"),
+        (token.title(), "%d-%B-%Y"),
+    ):
+        try:
+            return datetime.strptime(candidate, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def configure_phase713_archive_urls(links: list[tuple[str, str]]) -> None:
+    """Keep Phase 713's archive URL lookup aligned with the full live SEC listing."""
+    p713.SAMPLE_URLS = dict(links)
+
+
+def validate_phase714_hash_catalog(catalog: dict[str, Any]) -> dict[str, str]:
+    if catalog.get("phase") != 714 or catalog.get("expected_quarters") != p714.EXPECTED_ARCHIVES:
+        raise ValueError("invalid_phase714_hash_catalog_metadata")
+    entries = catalog.get("quarters")
+    if not isinstance(entries, list) or len(entries) != p714.EXPECTED_ARCHIVES:
+        raise ValueError("incomplete_phase714_hash_catalog")
+    hashes: dict[str, str] = {}
+    for entry in entries:
+        quarter = norm(entry.get("quarter"))
+        digest = norm(entry.get("zip_sha256")).lower()
+        if quarter in hashes:
+            raise ValueError(f"duplicate_phase714_hash_quarter:{quarter}")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"invalid_phase714_hash:{quarter}")
+        hashes[quarter] = digest
+    if list(hashes) != p714.expected_quarters():
+        raise ValueError("phase714_hash_catalog_quarter_order_mismatch")
+    return hashes
+
+
+def load_phase714_hash_catalog(path: str) -> tuple[dict[str, Any], dict[str, str], str]:
+    raw = Path(path).read_bytes()
+    catalog = json.loads(raw.decode("utf-8"))
+    hashes = validate_phase714_hash_catalog(catalog)
+    return catalog, hashes, hashlib.sha256(raw).hexdigest()
+
+
 def norm(value: Any) -> str:
     return str(value or "").strip()
 
@@ -117,10 +166,9 @@ def positive_decimal(value: Any) -> bool:
 
 
 def date_relation(transaction_date: Any, filing_date: Any) -> str:
-    try:
-        tx = date.fromisoformat(norm(transaction_date)[:10])
-        filing = date.fromisoformat(norm(filing_date)[:10])
-    except ValueError:
+    tx = parse_sec_date(transaction_date)
+    filing = parse_sec_date(filing_date)
+    if tx is None or filing is None:
         return "UNKNOWN_OR_INVALID"
     if tx < filing:
         return "BEFORE_FILING_DATE"
@@ -143,6 +191,7 @@ def summarize_candidates(
     accessions_per_transaction = Counter()
     refs_needed: set[tuple[str, str]] = set()
     refs_resolved: set[tuple[str, str]] = set()
+    refs_blank_text: set[tuple[str, str]] = set()
     refs_ambiguous: set[tuple[str, str]] = set()
     refs_unresolved: set[tuple[str, str]] = set()
     unique_text_hashes: set[str] = set()
@@ -176,8 +225,12 @@ def summarize_candidates(
                 refs_ambiguous.add(key)
             elif key in footnote_texts:
                 refs_resolved.add(key)
-                texts.append(footnote_texts[key])
-                unique_text_hashes.add(hashlib.sha256(footnote_texts[key].encode("utf-8")).hexdigest())
+                text_value = footnote_texts[key]
+                if text_value:
+                    texts.append(text_value)
+                else:
+                    refs_blank_text.add(key)
+                unique_text_hashes.add(hashlib.sha256(text_value.encode("utf-8")).hexdigest())
             else:
                 refs_unresolved.add(key)
         row_count["footnote_field_reference_occurrences"] += len(refs)
@@ -227,6 +280,8 @@ def summarize_candidates(
         "footnote_reference_integrity": {
             "distinct_accession_footnote_pairs": len(refs_needed),
             "resolved_pairs": len(refs_resolved),
+            "nonblank_text_pairs": len(refs_resolved) - len(refs_blank_text),
+            "blank_text_pairs": len(refs_blank_text),
             "unresolved_pairs": len(refs_unresolved),
             "ambiguous_duplicate_pairs": len(refs_ambiguous),
             "unique_referenced_text_hashes": len(unique_text_hashes),
@@ -330,7 +385,8 @@ def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any
             if key in footnote_texts or key in ambiguous_keys:
                 ambiguous_keys.add(key)
                 footnote_texts.pop(key, None)
-            elif text_value:
+            else:
+                # An existing row with blank text is resolved-but-empty, not a missing key.
                 footnote_texts[key] = text_value
 
         summary = summarize_candidates(
@@ -347,13 +403,22 @@ def audit_semantics_archive_bytes(quarter: str, payload: bytes) -> dict[str, Any
         return summary
 
 
-def aggregate_quarters(quarters: list[dict[str, Any]], failures: list[dict[str, str]], listing_meta: dict, prior_census: dict) -> dict[str, Any]:
+def aggregate_quarters(
+    quarters: list[dict[str, Any]],
+    failures: list[dict[str, str]],
+    listing_meta: dict,
+    prior_census: dict,
+    prior_hash_catalog: dict[str, Any],
+    prior_by_quarter: dict[str, str],
+    catalog_sha256: str,
+) -> dict[str, Any]:
     totals = Counter()
     context_rows = Counter()
     flag_accessions = Counter()
     class_accessions = Counter()
     owner_accessions = Counter()
     source_drift = []
+    missing_prior_hashes = []
     for quarter in quarters:
         sem = quarter["semantics"]
         totals["candidate_rows"] += sem["candidate_rows"]
@@ -373,7 +438,10 @@ def aggregate_quarters(quarters: list[dict[str, Any]], failures: list[dict[str, 
         totals["unresolved_footnote_pairs"] += sem["footnote_reference_integrity"]["unresolved_pairs"]
         totals["ambiguous_footnote_pairs"] += sem["footnote_reference_integrity"]["ambiguous_duplicate_pairs"]
         totals["unique_referenced_text_hashes_quarterly_sum"] += sem["footnote_reference_integrity"]["unique_referenced_text_hashes"]
-        if quarter["archive_sha256"] != quarter["phase714_sha256"]:
+        expected_hash = prior_by_quarter.get(quarter["quarter"])
+        if expected_hash is None:
+            missing_prior_hashes.append(quarter["quarter"])
+        elif quarter["archive_sha256"] != expected_hash:
             source_drift.append(quarter["quarter"])
 
     prior_summary = prior_census.get("summary", {})
@@ -383,12 +451,19 @@ def aggregate_quarters(quarters: list[dict[str, Any]], failures: list[dict[str, 
     all_core_pass = all(q["core_integrity_status"] in PASS_CORE for q in quarters)
     complete = len(quarters) == p714.EXPECTED_ARCHIVES and not failures
     refs_complete = totals["unresolved_footnote_pairs"] == 0 and totals["ambiguous_footnote_pairs"] == 0
+    hash_comparison_complete = (
+        len(prior_by_quarter) == p714.EXPECTED_ARCHIVES
+        and len(quarters) == p714.EXPECTED_ARCHIVES
+        and not missing_prior_hashes
+    )
     if not complete:
         status = "INCOMPLETE_83_QUARTER_SEMANTICS_CENSUS"
     elif not all_core_pass:
         status = "QUARANTINE_CORE_ARCHIVE_INTEGRITY"
     elif not refs_complete:
         status = "QUARANTINE_FOOTNOTE_REFERENCE_INTEGRITY"
+    elif not hash_comparison_complete:
+        status = "QUARANTINE_PHASE714_HASH_BASELINE_INCOMPLETE"
     elif source_drift:
         status = "PASS_83_QUARTER_SEMANTICS_CENSUS_WITH_SOURCE_HASH_DRIFT"
     else:
@@ -416,7 +491,17 @@ def aggregate_quarters(quarters: list[dict[str, Any]], failures: list[dict[str, 
             "current_original_form4_p_a_rows": totals["candidate_rows"],
             "candidate_row_delta": totals["candidate_rows"] - expected if expected is not None else None,
             "source_hash_drift_quarters": source_drift,
-            "all_archive_hashes_match_phase714": not source_drift and len(quarters) == p714.EXPECTED_ARCHIVES,
+            "uncompared_quarters": missing_prior_hashes,
+            "quarters_compared": len(quarters) - len(missing_prior_hashes),
+            "all_83_quarters_compared": hash_comparison_complete,
+            "all_archive_hashes_match_phase714": hash_comparison_complete and not source_drift,
+            "hash_catalog": {
+                "path": "research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json",
+                "sha256": catalog_sha256,
+                "source_artifact_id": prior_hash_catalog.get("source_artifact_id"),
+                "source_artifact_run_id": prior_hash_catalog.get("source_artifact_run_id"),
+                "source_artifact_sha256": prior_hash_catalog.get("source_artifact_sha256"),
+            },
         },
         "coverage": {
             "first_quarter": quarters[0]["quarter"] if quarters else None,
@@ -464,15 +549,18 @@ def aggregate_quarters(quarters: list[dict[str, Any]], failures: list[dict[str, 
     }
 
 
-def run_live(universe_path: str, prior_census_path: str) -> dict[str, Any]:
+def run_live(universe_path: str, prior_census_path: str, prior_hash_catalog_path: str) -> dict[str, Any]:
     from research.phase614_sec_13f_first_seen_capture import configure_sec_user_agent
 
     user_agent = configure_sec_user_agent()
     universe = p713.load_universe(universe_path)
     prior_census = json.loads(Path(prior_census_path).read_text(encoding="utf-8"))
-    prior_by_quarter = {q["quarter"]: q["zip_sha256"] for q in prior_census.get("quarters", [])}
+    prior_hash_catalog, prior_by_quarter, catalog_sha256 = load_phase714_hash_catalog(prior_hash_catalog_path)
     html, listing_meta = p714.fetch_listing(user_agent)
     links = p714.parse_archive_links(html, require_full=True)
+    # Phase 713's audit result includes the URL via its module-level map. The
+    # six-quarter default is not sufficient for the 83-quarter census.
+    configure_phase713_archive_urls(links)
     quarters: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
 
@@ -499,7 +587,10 @@ def run_live(universe_path: str, prior_census_path: str) -> dict[str, Any]:
         except Exception as exc:
             failures.append({"quarter": quarter, "url": url, "error": f"{type(exc).__name__}:{str(exc)[:240]}"})
 
-    return aggregate_quarters(quarters, failures, listing_meta, prior_census)
+    return aggregate_quarters(
+        quarters, failures, listing_meta, prior_census,
+        prior_hash_catalog, prior_by_quarter, catalog_sha256,
+    )
 
 
 def validate_result(result: dict[str, Any]) -> None:
@@ -511,6 +602,9 @@ def validate_result(result: dict[str, Any]) -> None:
         raise ValueError("quarter_download_failures")
     if result.get("coverage", {}).get("core_quarantine_quarters") != 0:
         raise ValueError("core_archive_integrity_quarantine")
+    hash_check = result.get("prior_phase714", {}).get("source_hash_comparison", {})
+    if not hash_check.get("all_83_quarters_compared"):
+        raise ValueError("phase714_hash_baseline_incomplete")
     summary = result.get("summary", {})
     if summary.get("original_form4_table1_p_a_rows", 0) <= 0:
         raise ValueError("empty_candidate_cohort")
@@ -547,11 +641,12 @@ def main() -> None:
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--universe", required=True)
     parser.add_argument("--prior-census", required=True)
+    parser.add_argument("--prior-hash-catalog", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     if not args.live:
         raise SystemExit("full SEC semantics census requires explicit --live")
-    result = run_live(args.universe, args.prior_census)
+    result = run_live(args.universe, args.prior_census, args.prior_hash_catalog)
     validate_result(result)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
