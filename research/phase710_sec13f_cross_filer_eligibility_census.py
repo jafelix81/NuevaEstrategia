@@ -42,6 +42,7 @@ from research.phase707_nport_pacer_independent_cusip_audit import (
 from research.phase708_nport_isin_nsin_crosswalk import isin_is_valid_luhn
 
 OFFICIAL_LISTS = {
+    "2025Q4": "https://www.sec.gov/files/investment/13flist2025q4.txt",
     "2026Q1": "https://www.sec.gov/files/investment/13flist2026q1.txt",
     "2026Q2": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
 }
@@ -103,6 +104,7 @@ def collect_cross_filer_targets(zip_path: Path) -> tuple[list[dict], dict]:
         groups = {}
         counts = Counter()
         by_filer = defaultdict(Counter)
+        unsupported_mismatch_by_quarter = Counter()
         with archive.open(member) as raw:
             reader = csv.reader(
                 io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace", newline=""),
@@ -125,8 +127,7 @@ def collect_cross_filer_targets(zip_path: Path) -> tuple[list[dict], dict]:
                 report_period = str(filing.get("report_period") or "")
                 quarter = report_quarter_label(report_period)
                 if quarter not in OFFICIAL_LISTS:
-                    counts["outside_supported_report_quarters"] += 1
-                    continue
+                    counts["rows_outside_supported_report_quarters"] += 1
                 raw_cusip = cell(row, ix["cusip"]).strip().upper()
                 status = classify_cusip(raw_cusip)["status"]
                 if status != "CHECK_DIGIT_MISMATCH":
@@ -138,6 +139,10 @@ def collect_cross_filer_targets(zip_path: Path) -> tuple[list[dict], dict]:
                     counts[f"excluded_{bucket.lower()}_mismatch_rows"] += 1
                     continue
                 counts["non_option_like_mismatch_rows"] += 1
+                if quarter not in OFFICIAL_LISTS:
+                    counts["mismatch_rows_outside_supported_report_quarters"] += 1
+                    unsupported_mismatch_by_quarter[quarter] += 1
+                    continue
                 filer_cik = str(filing.get("filer_cik") or "").strip()
                 if not filer_cik:
                     counts["missing_filer_cik_rows"] += 1
@@ -189,6 +194,7 @@ def collect_cross_filer_targets(zip_path: Path) -> tuple[list[dict], dict]:
     return targets, {
         "submission": submission_meta,
         "counts": dict(counts),
+        "unsupported_mismatch_by_quarter": dict(sorted(unsupported_mismatch_by_quarter.items())),
         "filer_rows": [
             {
                 "filer_cik": cik,
@@ -207,7 +213,7 @@ def audit_reportability(targets: list[dict], official_lists: dict[str, set[str]]
             raise ValueError(f"missing_official_list_for_report_quarter:{quarter}")
     by_quarter = {}
     annotated = []
-    for quarter in sorted(OFFICIAL_LISTS):
+    for quarter in sorted(official_lists):
         cohort = [x for x in targets if x["report_quarter"] == quarter]
         ids = sorted({x["cusip_as_filed"] for x in cohort})
         listed = set(ids).intersection(official_lists[quarter])
