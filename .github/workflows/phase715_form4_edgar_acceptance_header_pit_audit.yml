@@ -43,7 +43,7 @@ jobs:
           python -m unittest -v research.test_phase713_sec_form4_bulk_six_quarter_audit research.test_phase715_sec_form4_edgar_acceptance_header_pit_audit
 
   live-pit-sample:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/phase715-form4-edgar-acceptance-header-pit-audit'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/phase715-form4-edgar-acceptance-header-pit-audit' && github.event.head_commit.message == 'Add Phase 715 acceptance-header audit workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
