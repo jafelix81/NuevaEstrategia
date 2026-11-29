@@ -10,6 +10,7 @@ from research.phase696_sec_13f_sequence_group_graph import (
 
 
 OM_HEADER = ["ACCESSION_NUMBER","SEQUENCENUMBER","CIK","FORM13FFILENUMBER","CRDNUMBER","SEC_FILENUMBER","NAME"]
+SEC_OFFICIAL_OM2_HEADER = ["ACCESSION_NUMBER","SEQUENCENUMBER","CIK","FORM13FFILENUMBER","NAME"]
 INFO_HEADER = ["ACCESSION_NUMBER","INFOTABLE_SK","OTHERMANAGER"]
 SUMMARY_HEADER = ["ACCESSION_NUMBER","OTHERINCLUDEDMANAGERSCOUNT"]
 
@@ -72,7 +73,7 @@ class Phase696Tests(unittest.TestCase):
     def test_group_references_attach_to_group_not_individual_members(self):
         group_graph = build_sequence_groups(OM_HEADER, self.allspring_members())
         rows = [["A","1","1"],["A","2","2"],["A","3","1,2"]]
-        out = attach_infotable_rows(group_graph, INFO_HEADER, rows)
+        out = attach_infotable_rows(group_graph, INFO_HEADER, rows, retain_links=True)
         self.assertEqual(out["audit"]["numeric_reference_tokens"], 4)
         self.assertEqual(out["audit"]["matched_group_tokens"], 4)
         self.assertEqual(out["audit"]["group_only_reference_tokens"], 4)
@@ -84,7 +85,7 @@ class Phase696Tests(unittest.TestCase):
             ["D","1","","","","","A"],["D","2","","","","","B"],
             ["D","3","","","","","C"],["D","8","","","","","D"],
         ])
-        out = attach_infotable_rows(group_graph, INFO_HEADER, [["D","1","4"]])
+        out = attach_infotable_rows(group_graph, INFO_HEADER, [["D","1","4"]], retain_links=True)
         self.assertEqual(out["audit"]["unmatched_sequence_tokens"], 1)
         self.assertEqual(out["links"][0]["status"], "UNMATCHED_SEQUENCE")
 
@@ -116,7 +117,7 @@ class Phase696Tests(unittest.TestCase):
             ["B","1","0000000002","028-00002","","","Manager B"],
         ]
         graph = build_sequence_groups(OM_HEADER, members)
-        out = attach_infotable_rows(graph, INFO_HEADER, [["A","1","1"],["B","1","1"]])
+        out = attach_infotable_rows(graph, INFO_HEADER, [["A","1","1"],["B","1","1"]], retain_links=True)
         self.assertEqual(out["audit"]["matched_group_tokens"], 2)
         self.assertNotEqual(out["links"][0]["group_id"], out["links"][1]["group_id"])
 
@@ -149,6 +150,48 @@ class Phase696Tests(unittest.TestCase):
         self.assertEqual(result["group_audit"]["member_rows"], 2)
         self.assertEqual(result["group_audit"]["exact_duplicate_member_rows"], 1)
         self.assertEqual(result["status"], "REVIEW_GROUP_OR_REFERENCE_EXCEPTIONS")
+
+    def test_official_sec_othermanager2_schema_does_not_require_nonexistent_columns(self):
+        rows = [["A","1","0001327354","028-11406","Allspring Funds Management, LLC"]]
+        out = build_sequence_groups(SEC_OFFICIAL_OM2_HEADER, rows)
+        self.assertEqual(out["audit"]["member_rows"], 1)
+        self.assertEqual(out["audit"]["group_count"], 1)
+        member = out["groups"][("A",1)]["members"][0]
+        self.assertEqual(member["cik"], "0001327354")
+        self.assertEqual(member["file_number"], "028-11406")
+        self.assertEqual(member["crd_number"], "")
+        self.assertEqual(member["sec_file_number"], "")
+
+    def test_extended_xml_fixture_retains_optional_crd_and_sec_file_number(self):
+        row = ["A","1","0001327354","028-11406","000110841","801-58237","Manager"]
+        out = build_sequence_groups(OM_HEADER, [row])
+        member = out["groups"][("A",1)]["members"][0]
+        self.assertEqual(member["crd_number"], "000110841")
+        self.assertEqual(member["sec_file_number"], "801-58237")
+
+    def test_infotable_stream_can_be_audited_without_retaining_millions_of_links(self):
+        graph = build_sequence_groups(SEC_OFFICIAL_OM2_HEADER, [
+            ["A","1","0001327354","028-11406","Manager A"]
+        ])
+        rows = (["A", str(i), "1"] for i in range(1, 10001))
+        out = attach_infotable_rows(graph, INFO_HEADER, rows, retain_links=False)
+        self.assertEqual(out["audit"]["infotable_rows"], 10000)
+        self.assertEqual(out["audit"]["matched_group_tokens"], 10000)
+        self.assertEqual(out["links"], [])
+        self.assertFalse(out["links_retained"])
+
+    def test_group_graph_defaults_to_bounded_link_retention(self):
+        result = build_group_aware_graph(
+            SEC_OFFICIAL_OM2_HEADER,
+            [["A","1","0001327354","028-11406","Manager A"]],
+            INFO_HEADER,
+            (["A", str(i), "1"] for i in range(1, 4)),
+            SUMMARY_HEADER,
+            [["A","1"]],
+        )
+        self.assertEqual(result["status"], "PASS_GROUP_STRUCTURE")
+        self.assertFalse(result["infotable_links_retained"])
+        self.assertEqual(result["infotable_audit"]["infotable_rows"], 3)
 
 if __name__ == "__main__":
     unittest.main()
