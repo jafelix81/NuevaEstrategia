@@ -66,3 +66,13 @@ The four new metadata accessions in Phase 614 remain metadata-only. In particula
 6. Treat reported holdings as delayed snapshots, not transaction-level flow. Control for prior returns, size, sector, liquidity and report lag before testing incremental information against frozen LTM/F80.
 
 `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameters, universe, exposure, costs, capital, holding period or holdout state changed. Data spend: USD 0.
+
+
+## 7. Clean-mainline validation and merge
+
+- PR [#268](https://github.com/jafelix81/NuevaEstrategia/pull/268) was merged by squash on 2026-11-29 01:11:10 UTC. Merge commit: `ee150e9fad95a4d48082945d49ae76773791df8c`.
+- New Phase 695 workflow [46209950456](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46209950456) completed successfully: compilation passed and **22/22 tests passed**.
+- The changed Form 4 test path also triggered existing offline-only regression workflows: Phase 460 [46209950451](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46209950451), 16/16 tests passed; Phase 461 [46209950374](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46209950374), 21/21 tests passed. Both completed successfully; no live-capture job was run.
+- Post-merge verification confirmed main at `ee150e9fad95a4d48082945d49ae76773791df8c`, PR #268 closed/merged, and zero active or queued runs in the latest Actions page.
+
+The merge adds a reusable research utility and offline tests only. It does not integrate holdings XML, enable SEC 13F ingestion, or promote any 13F signal.
