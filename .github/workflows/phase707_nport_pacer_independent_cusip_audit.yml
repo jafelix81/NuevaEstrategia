@@ -1,4 +1,4 @@
-name: Phase 707 - SEC N-PORT Pacer CUSIP cross-source audit
+name: Phase 707/708 - SEC N-PORT Pacer identifier audit
 
 on:
   push:
@@ -6,12 +6,16 @@ on:
     paths:
       - "research/phase707_nport_pacer_independent_cusip_audit.py"
       - "research/test_phase707_nport_pacer_independent_cusip_audit.py"
+      - "research/phase708_nport_isin_nsin_crosswalk.py"
+      - "research/test_phase708_nport_isin_nsin_crosswalk.py"
       - ".github/workflows/phase707_nport_pacer_independent_cusip_audit.yml"
   pull_request:
     branches: [main]
     paths:
       - "research/phase707_nport_pacer_independent_cusip_audit.py"
       - "research/test_phase707_nport_pacer_independent_cusip_audit.py"
+      - "research/phase708_nport_isin_nsin_crosswalk.py"
+      - "research/test_phase708_nport_isin_nsin_crosswalk.py"
       - ".github/workflows/phase707_nport_pacer_independent_cusip_audit.yml"
 
 permissions:
@@ -26,10 +30,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile and run Phase 707 tests
+      - name: Compile and run Phase 707/708 tests
         run: |
-          python -m py_compile research/phase707_nport_pacer_independent_cusip_audit.py research/test_phase707_nport_pacer_independent_cusip_audit.py
-          python -m unittest -v research.test_phase707_nport_pacer_independent_cusip_audit
+          python -m py_compile research/phase707_nport_pacer_independent_cusip_audit.py research/test_phase707_nport_pacer_independent_cusip_audit.py research/phase708_nport_isin_nsin_crosswalk.py research/test_phase708_nport_isin_nsin_crosswalk.py
+          python -m unittest -v research.test_phase707_nport_pacer_independent_cusip_audit research.test_phase708_nport_isin_nsin_crosswalk
 
   bounded-live-nport-pilot:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
@@ -43,7 +47,7 @@ jobs:
           python-version: "3.12"
       - name: Audit N-PORT identifier coverage across three historical snapshots
         env:
-          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python research/phase707_nport_pacer_independent_cusip_audit.py --output phase707_output/summary.json
       - name: Upload Phase 707 N-PORT pilot
         if: always() && hashFiles('phase707_output/summary.json') != ''
