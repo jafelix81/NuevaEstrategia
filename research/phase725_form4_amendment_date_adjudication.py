@@ -75,7 +75,7 @@ def correction_text_context(xml: bytes) -> dict[str, Any]:
         if code != "P" or acquired != "A":
             continue
         for node in row.iter():
-            if p718.local_name(node.tag) == "footnoteId":
+            if p718.local_name(node.tag) == "footnoteid":
                 fid = str(node.attrib.get("id") or "").strip()
                 if fid:
                     referenced_ids.add(fid)
