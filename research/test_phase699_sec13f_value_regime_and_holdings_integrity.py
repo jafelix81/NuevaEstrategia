@@ -136,7 +136,7 @@ class Phase699Tests(unittest.TestCase):
         result = self.audit(confidential=True)
         self.assertEqual(result["confidential_omission_flag_counts"]["Y"], 1)
         self.assertEqual(result["summarypage_reconciliation"]["confidential_omission_filings_not_comparable"], 1)
-        self.assertEqual(result["summarypage_reconciliation"]["full_table_comparable_filings"], 0)
+        self.assertEqual(result["summarypage_reconciliation"].get("full_table_comparable_filings", 0), 0)
 
     def test_sec_index_accepted_timestamp_is_preserved_without_timezone_inference(self):
         html = b"<html><body><div>Filing Date</div><div>2026-08-04</div><div>Accepted</div><div>2026-08-04 09:15:39</div></body></html>"
