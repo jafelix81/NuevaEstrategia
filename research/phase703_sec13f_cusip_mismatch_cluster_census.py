@@ -117,7 +117,7 @@ def audit_records(records_factory: Callable[[], Iterable[dict]], filings: dict) 
     for row in records_factory():
         counts["rows_seen"] += 1
         accession = str(row.get("accession") or "").strip()
-        if accession and accession not in filings:
+        if not accession or accession not in filings:
             counts["unjoined_accession_rows"] += 1
             if len(unjoined_examples) < 10:
                 unjoined_examples.append(accession)
@@ -188,6 +188,8 @@ def audit_records(records_factory: Callable[[], Iterable[dict]], filings: dict) 
         if cusip not in candidate_cusips:
             continue
         if classify_cusip(cusip)["status"] != "CHECK_DIGIT_MATCH":
+            continue
+        if instrument_bucket(cusip, row.get("title"), row.get("put_call")) != "NON_OPTION_LIKE":
             continue
         issuer = normalize_text(row.get("issuer"))
         title = normalize_text(row.get("title"))
