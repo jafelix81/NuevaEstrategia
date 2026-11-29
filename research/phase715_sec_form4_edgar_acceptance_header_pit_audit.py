@@ -154,9 +154,14 @@ def extract_candidates(quarter: str, payload: bytes, universe: set[str]) -> dict
 
 
 def _field(text: str, label: str) -> str | None:
+    # SEC complete-submission text renders ACCEPTANCE-DATETIME as an SGML tag,
+    # while several neighboring header fields use colon-delimited labels.
+    tag_label = label.replace(" ", "-")
+    tag = re.search(rf"(?im)^\s*<{re.escape(tag_label)}>\s*([^<\r\n]+)", text)
+    if tag:
+        return norm(tag.group(1))
     match = re.search(rf"(?im)^\s*{re.escape(label)}\s*:\s*([^\r\n]+)", text)
     return norm(match.group(1)) if match else None
-
 
 def parse_acceptance_header(
     text: str,
