@@ -1,0 +1,177 @@
+{
+  "phase": 722,
+  "source_phase": 721,
+  "source_run_id": 46316078498,
+  "source_artifact_id": 15330979582,
+  "source_artifact_json_sha256": "4e71f5cade8052755f244e3ce57e5409dfe39988a25c92963949c1e23bf8498",
+  "expected_targets": 15,
+  "expected_total_pa_rows": 41,
+  "expected_total_after_filing_rows": 25,
+  "targets": [
+    {
+      "quarter": "2006Q1",
+      "accession": "0001209191-06-019251",
+      "issuer_cik": "0000946356",
+      "symbol": "OO",
+      "filing_date": "2006-03-21",
+      "owner_count": 1,
+      "expected_pa_rows": 3,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "fb2cc9c8d367ed18afbc3814033e6aea4d85847103ecb8b6dc728c2e236b6f44"
+    },
+    {
+      "quarter": "2010Q1",
+      "accession": "0001209191-10-009848",
+      "issuer_cik": "0001399855",
+      "symbol": "CAEL",
+      "filing_date": "2010-02-17",
+      "owner_count": 1,
+      "expected_pa_rows": 5,
+      "expected_after_filing_rows": 5,
+      "expected_xml_sha256": "27ae9d48ed54006cfcd1f33f365674ed3a4fdd177d4525983bee7dd38a2233e6"
+    },
+    {
+      "quarter": "2012Q1",
+      "accession": "0001179110-12-003356",
+      "issuer_cik": "0001495825",
+      "symbol": "GBAB",
+      "filing_date": "2012-02-23",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "907a9b812f756f90762dffcc85c2f7349c21cd0697854a78bb69980894560bfc"
+    },
+    {
+      "quarter": "2012Q1",
+      "accession": "0001181431-12-005814",
+      "issuer_cik": "0001088413",
+      "symbol": "GLGI",
+      "filing_date": "2012-02-03",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "c509a8430dabf236c0c99684a28566e260e193d775d94e1f64bde8f7ee45ad23"
+    },
+    {
+      "quarter": "2018Q1",
+      "accession": "0001140361-18-012288",
+      "issuer_cik": "0001512499",
+      "symbol": "LIND",
+      "filing_date": "2018-03-06",
+      "owner_count": 1,
+      "expected_pa_rows": 2,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "47aac0d87ca52cbd7d94fd3a4b3ff25897685d4345e0fab7c127699c61ea88af"
+    },
+    {
+      "quarter": "2020Q1",
+      "accession": "0001179110-20-004028",
+      "issuer_cik": "0001551152",
+      "symbol": "ABBV",
+      "filing_date": "2020-03-20",
+      "owner_count": 1,
+      "expected_pa_rows": 3,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "dff4f246e7bc67877ec1c28eda86e4d8f91ef7a3cb958b73104541233da06f26"
+    },
+    {
+      "quarter": "2022Q1",
+      "accession": "0001415889-22-000937",
+      "issuer_cik": "0001864208",
+      "symbol": "GUG",
+      "filing_date": "2022-02-02",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "c76b61fe9d46e282385927869f0bc53c08da4d85a0e46a7698a4377ad53be9d9"
+    },
+    {
+      "quarter": "2024Q1",
+      "accession": "0000950170-24-028607",
+      "issuer_cik": "0000723531",
+      "symbol": "PAYX",
+      "filing_date": "2024-03-08",
+      "owner_count": 1,
+      "expected_pa_rows": 11,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "778e042f0afafacade0cf44a20f55f700bb2158405a74a6df001ca4dbf9d83b8"
+    },
+    {
+      "quarter": "2006Q1",
+      "accession": "0001345733-06-000002",
+      "issuer_cik": "0001024342",
+      "symbol": "VSF",
+      "filing_date": "2006-03-22",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "c7f0a4772abd93a28953339765754fdffd2e69f43cbcd75f9f8830a4168fdd6c"
+    },
+    {
+      "quarter": "2008Q1",
+      "accession": "0000024240-08-000030",
+      "issuer_cik": "0001011657",
+      "symbol": "TIE",
+      "filing_date": "2008-03-04",
+      "owner_count": 2,
+      "expected_pa_rows": 7,
+      "expected_after_filing_rows": 7,
+      "expected_xml_sha256": "ba499b06d83a8c99b586c75f916b9eed9c249765b468a9614d84b65749032b23"
+    },
+    {
+      "quarter": "2008Q1",
+      "accession": "0001209191-08-005783",
+      "issuer_cik": "0000840256",
+      "symbol": "VNBC",
+      "filing_date": "2008-01-25",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "aaf3663592d7b5e4f268bd6f528d75ae871425f53131ccceaea273ad5d0d1e12"
+    },
+    {
+      "quarter": "2010Q1",
+      "accession": "0001140361-10-009923",
+      "issuer_cik": "0000867493",
+      "symbol": "INCB",
+      "filing_date": "2010-03-04",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "40daf179b2bb8b38a52edbc9b900f66837fa81895a0394271f59d4ead394419e"
+    },
+    {
+      "quarter": "2016Q1",
+      "accession": "0001127602-16-040777",
+      "issuer_cik": "0001527383",
+      "symbol": "BKGM",
+      "filing_date": "2016-02-11",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "af25e48fd2ece03e34ffe8d75c98a75bcc2f0bd64b770b9b8ff505ecc3b3019c"
+    },
+    {
+      "quarter": "2018Q1",
+      "accession": "0001537854-18-000023",
+      "issuer_cik": "0000073756",
+      "symbol": "OII",
+      "filing_date": "2018-02-21",
+      "owner_count": 1,
+      "expected_pa_rows": 2,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "22a9fea248a2ccfab8e013f8ab52bd1e451833e5624ec430b4edfd936533e557"
+    },
+    {
+      "quarter": "2024Q1",
+      "accession": "0001903596-24-000118",
+      "issuer_cik": "0001163389",
+      "symbol": "NWPP",
+      "filing_date": "2024-03-15",
+      "owner_count": 1,
+      "expected_pa_rows": 1,
+      "expected_after_filing_rows": 1,
+      "expected_xml_sha256": "f80d852fec716bdef1aa43bd99461bc56c3f787706a91d270556e985f3167897"
+    }
+  ]
+}
