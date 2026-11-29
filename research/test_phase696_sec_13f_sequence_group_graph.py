@@ -193,5 +193,26 @@ class Phase696Tests(unittest.TestCase):
         self.assertFalse(result["infotable_links_retained"])
         self.assertEqual(result["infotable_audit"]["infotable_rows"], 3)
 
+    def test_nonnumeric_label_diagnostics_have_fixed_cardinality_cap(self):
+        graph = build_sequence_groups(SEC_OFFICIAL_OM2_HEADER, [
+            ["A","1","0001327354","028-11406","Manager A"]
+        ])
+        rows = [
+            ["A","1","LABEL-A"],
+            ["A","2","LABEL-B"],
+            ["A","3","LABEL-C"],
+            ["A","4","LABEL-A"],
+            ["A","5","LABEL-D"],
+        ]
+        out = attach_infotable_rows(
+            graph, INFO_HEADER, rows, retain_links=False, max_nonnumeric_labels=2
+        )
+        self.assertEqual(out["audit"]["nonnumeric_as_filed_rows"], 5)
+        self.assertEqual(out["nonnumeric_as_filed_values"], {"LABEL-A": 2, "LABEL-B": 1})
+        self.assertEqual(out["nonnumeric_label_overflow_rows"], 2)
+        self.assertFalse(out["nonnumeric_label_counts_complete"])
+        self.assertEqual(out["nonnumeric_label_cardinality_cap"], 2)
+        self.assertEqual(out["links"], [])
+
 if __name__ == "__main__":
     unittest.main()
