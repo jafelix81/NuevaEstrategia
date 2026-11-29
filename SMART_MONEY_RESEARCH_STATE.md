@@ -3,7 +3,7 @@
 **Latest audit:** [Phase 712 — SEC 13F Official List membership as of filing date](research/PHASE712_SEC13F_ASOF_FILING_DATE_OFFICIAL_LIST_AUDIT_2026-11-29.md)  
 **Reproducible manifest:** [Phase 712 JSON](research/phase712_sec13f_asof_filing_date_official_list_audit_2026-11-29.json)  
 **Addendum:** [Phase 712 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE712.md)  
-**Implementation:** [Phase 712 branch / pending PR](https://github.com/jafelix81/NuevaEstrategia/tree/phase712-sec13f-asof-filing-date-audit)
+**Implementation:** [PR #281 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/281)
 
 ## Current findings
 
@@ -18,7 +18,7 @@
 ## Actions and integration state
 
 - Live run [46261206699](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699) passed both jobs: 8/8 offline tests and the full SEC live audit. Artifact [15310491018](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46261206699/artifacts/15310491018), ZIP SHA-256 `a3170edb43e73ad6407856f36d1280554f9b023999c0030416dabc19d976afb8`.
-- Phase 712 branch was created from main HEAD `866d72a8d2ba7e648a72f1e6303dde0b382588bb`; it does not depend on the unmerged Phase 707–711 branch.
+- PR #281 was squash-merged into main at `dee9696c84b448ecd39b7199173e360b78b61340`; main HEAD at merge is the same SHA. Phase 712 was developed on a clean branch from main and does not depend on the unmerged Phase 707–711 branch.
 - PR #280 remains a draft and was 43 commits ahead / 4 behind main at preflight; do not merge it until its branch is rebased and its stacked dependency chain is reviewed. Phase 712 is a separate, main-based integration.
 - The run did not alter production or strategy code. Data spend USD 0.
 
