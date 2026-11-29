@@ -1,0 +1,55 @@
+name: Phase 707 - SEC N-PORT Pacer CUSIP cross-source audit
+
+on:
+  push:
+    branches: [phase707-nport-pacer-independent-cusip-audit]
+    paths:
+      - "research/phase707_nport_pacer_independent_cusip_audit.py"
+      - "research/test_phase707_nport_pacer_independent_cusip_audit.py"
+      - ".github/workflows/phase707_nport_pacer_independent_cusip_audit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase707_nport_pacer_independent_cusip_audit.py"
+      - "research/test_phase707_nport_pacer_independent_cusip_audit.py"
+      - ".github/workflows/phase707_nport_pacer_independent_cusip_audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run Phase 707 tests
+        run: |
+          python -m py_compile research/phase707_nport_pacer_independent_cusip_audit.py research/test_phase707_nport_pacer_independent_cusip_audit.py
+          python -m unittest -v research.test_phase707_nport_pacer_independent_cusip_audit
+
+  bounded-live-nport-pilot:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit N-PORT identifier coverage across three historical snapshots
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase707_nport_pacer_independent_cusip_audit.py --output phase707_output/summary.json
+      - name: Upload Phase 707 N-PORT pilot
+        if: always() && hashFiles('phase707_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase707-nport-pacer-independent-cusip-audit
+          path: phase707_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
