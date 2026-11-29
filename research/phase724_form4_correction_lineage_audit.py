@@ -385,6 +385,7 @@ def inspect_candidate(candidate: dict[str, str], target: dict[str, Any],
     period_match = bool(target_period and period and target_period == period)
     classification = classify_candidate(candidate["form"], period_match, overlap, strict_matches, no_date_matches)
     return {
+        "target_accession": target["accession"],
         "accession": accession,
         "form": candidate["form"],
         "header_form": form_header,
@@ -500,6 +501,8 @@ def summarize_target(target: dict[str, Any], original_xml: bytes,
 def validate_result(result: dict[str, Any]) -> None:
     if result.get("phase") != PHASE or not isinstance(result.get("targets"), list):
         raise ValueError("phase724_result_shape_invalid")
+    if any(not row.get("target_accession") for row in result.get("candidate_filings", [])):
+        raise ValueError("phase724_candidate_target_linkage_missing")
     controls = result.get("controls", {})
     forbidden_true = (
         "owner_ciks_persisted", "owner_names_persisted", "row_dates_persisted",
