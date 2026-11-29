@@ -1,0 +1,136 @@
+{
+  "phase": 704,
+  "generated_utc": "2026-11-29T08:25:03.170096+00:00",
+  "status": "COMPLETED_FILER_CIK_ATTRIBUTION",
+  "data_spend_usd": 0,
+  "source_archives": {
+    "2018_q1": {
+      "url": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
+      "zip_bytes": 45338425,
+      "zip_sha256": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+      "infotable_rows": 1879731,
+      "submission_accessions": 6570,
+      "non_option_like_mismatch_rows": 1270,
+      "filer_count": 253,
+      "top1_filer_share": 0.19133858,
+      "top5_filer_share": 0.41732283,
+      "top10_filer_share": 0.55354331,
+      "hhi": 0.05578151,
+      "effective_number_of_filers": 17.9271,
+      "cross_filer_clusters": 7,
+      "cross_filer_rows": 16,
+      "accession_prefix_equals_filer_cik_rows": 799,
+      "accession_prefix_differs_filer_cik_rows": 471,
+      "unjoined_accession_rows": 0,
+      "missing_filer_cik_rows": 0
+    },
+    "2026_jun_jul_aug": {
+      "url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+      "zip_bytes": 100719015,
+      "zip_sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054",
+      "infotable_rows": 3830274,
+      "submission_accessions": 11852,
+      "non_option_like_mismatch_rows": 2700,
+      "filer_count": 167,
+      "top1_filer_share": 0.68074074,
+      "top5_filer_share": 0.79074074,
+      "top10_filer_share": 0.84074074,
+      "hhi": 0.46785514,
+      "effective_number_of_filers": 2.1374,
+      "cross_filer_clusters": 31,
+      "cross_filer_rows": 131,
+      "accession_prefix_equals_filer_cik_rows": 511,
+      "accession_prefix_differs_filer_cik_rows": 2189,
+      "unjoined_accession_rows": 0,
+      "missing_filer_cik_rows": 0,
+      "top_filer": {
+        "cik": "0001616667",
+        "name": "Pacer Advisors, Inc.",
+        "mismatch_rows": 1838,
+        "share": 0.68074074,
+        "distinct_accessions": 2,
+        "distinct_as_filed_cusips": 1032,
+        "issuer_class_clusters": 1038,
+        "filing_date_min": "2026-06-18",
+        "filing_date_max": "2026-08-13",
+        "report_periods": [
+          "2026-03-31",
+          "2026-06-30"
+        ]
+      },
+      "next_filers": [
+        {
+          "cik": "0001034549",
+          "mismatch_rows": 120
+        },
+        {
+          "cik": "0001555170",
+          "mismatch_rows": 80
+        },
+        {
+          "cik": "0001086619",
+          "mismatch_rows": 59
+        },
+        {
+          "cik": "0002056447",
+          "mismatch_rows": 38
+        }
+      ]
+    }
+  },
+  "accession_prefix_control": {
+    "accession_prefix_used_as_filer_identity": false,
+    "filer_identity_source": "SUBMISSION.CIK",
+    "2018_prefix_difference_share": 0.37086614,
+    "2026_prefix_difference_share": 0.81074074
+  },
+  "primary_source_followup": {
+    "pacer_q1_amendment": {
+      "accession": "0000894189-26-017939",
+      "filer_cik": "0001616667",
+      "filing_date": "2026-06-18",
+      "accepted_et": "09:45:13",
+      "report_period": "2026-03-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926017939/0000894189-26-017939-index.htm",
+      "raw_information_table_xml_verified": false
+    },
+    "pacer_q2_original": {
+      "accession": "0000894189-26-022265",
+      "filer_cik": "0001616667",
+      "filing_date": "2026-08-13",
+      "accepted_et": "13:46:55",
+      "report_period": "2026-06-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926022265/0000894189-26-022265-index.htm",
+      "raw_information_table_xml_verified": false
+    }
+  },
+  "controls": {
+    "source_cusips_modified": false,
+    "rows_dropped": false,
+    "positions_deduplicated": false,
+    "candidate_cusips_applied": false,
+    "security_master_created": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "trading_signal_eligible": false,
+    "holdout_used": false,
+    "f80_baseline_frozen": true
+  },
+  "workflow": {
+    "run_id": 46242479806,
+    "artifact_id": 15302442863,
+    "artifact_zip_sha256": "b18283f3ec2e17aa32287f92102c09fecb148ad4c2a2144d97a4eaa2cc6a0bd0",
+    "offline_tests": "6/6",
+    "conclusion": "success",
+    "branch_head": "e8cda13d345f011a636e61f1da909525e79bab5e"
+  },
+  "iteration_history": {
+    "intermediate_run_failures": [
+      46242418421,
+      46242430010
+    ],
+    "final_offline_run": 46242447260,
+    "final_live_run": 46242479806,
+    "notes": "Initial tests exposed summary-field and zero-count assertions; corrected before final successful live run."
+  }
+}
