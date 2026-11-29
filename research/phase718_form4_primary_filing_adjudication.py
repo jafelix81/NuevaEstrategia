@@ -663,10 +663,10 @@ def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, A
             "primary_submission_sha256": fetch_meta.get("sha256") if fetch_meta else None,
             "primary_submission_decoded_sha256": fetch_meta.get("decoded_sha256") if fetch_meta else None,
             "ownership_document_marker_present": bool(
-                submission and re.search(rb"<\\s*ownershipDocument\\b", submission, flags=re.I)
+                submission and re.search(rb"<\s*ownershipDocument\b", submission, flags=re.I)
             ),
             "sec_document_marker_present": bool(
-                submission and re.search(rb"<\\s*DOCUMENT\\s*>", submission, flags=re.I)
+                submission and re.search(rb"<\s*DOCUMENT\s*>", submission, flags=re.I)
             ),
             "retrieval_or_parse_status": "FAILED",
             "error": f"{type(exc).__name__}:{str(exc)[:180]}",
