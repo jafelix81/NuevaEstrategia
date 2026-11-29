@@ -58,7 +58,7 @@ TX_FIELDS = {
     "TRANS_DATE_FN", "DEEMED_EXECUTION_DATE_FN",
     "EQUITY_SWAP_TRANS_CD_FN", "TRANS_TIMELINESS_FN",
     "TRANS_SHARES_FN", "TRANS_PRICEPERSHARE_FN",
-    "TRANS_ACQUIRED_DISP_CD_FN", "XML_ONLY_FIELD:TRANSACTION_CODE", "XML_ONLY_FIELD:TRANSACTION_CODING",
+    "TRANS_ACQUIRED_DISP_CD_FN",
 }
 # Mappings are grounded in the SEC NONDERIV_TRANS table definition.
 # XML-only means the source XML has a footnote-bearing field with no corresponding
@@ -67,8 +67,11 @@ XML_TO_BULK_FIELD = {
     "securitytitle": "SECURITY_TITLE_FN",
     "transactiondate": "TRANS_DATE_FN",
     "deemedexecutiondate": "DEEMED_EXECUTION_DATE_FN",
-    "transactioncoding": "XML_ONLY_FIELD:TRANSACTION_CODING",
-    "transactioncoding.transactioncode": "XML_ONLY_FIELD:TRANSACTION_CODE",
+    # SEC Ownership XML Technical Specification maps the transactionCoding
+    # container and its children to Table I's Transaction Code column.
+    "transactioncoding": "EQUITY_SWAP_TRANS_CD_FN",
+    "transactioncoding.transactionformtype": "EQUITY_SWAP_TRANS_CD_FN",
+    "transactioncoding.transactioncode": "EQUITY_SWAP_TRANS_CD_FN",
     "transactioncoding.equityswapinvolved": "EQUITY_SWAP_TRANS_CD_FN",
     "transactiontimeliness": "TRANS_TIMELINESS_FN",
     "transactionamounts.transactionshares": "TRANS_SHARES_FN",
