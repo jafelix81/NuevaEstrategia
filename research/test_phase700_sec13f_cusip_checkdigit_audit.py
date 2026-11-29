@@ -37,7 +37,7 @@ def write_fixture(path, include_unjoined=False):
             ["POST", "1", "023135106", "COM", "", "SH"],
             ["POST", "2", "037833101", "COM", "", "SH"],
             ["POST", "3", "", "COM", "", "SH"],
-            ["POST", "4", "12345678?", "COM", "", "SH"],
+            ["POST", "4", "1234567?8", "COM", "", "SH"],
         ]
         if include_unjoined:
             info_rows.append(["UNKNOWN", "1", "037833100", "COM", "", "SH"])
@@ -73,7 +73,7 @@ class Phase700CusipTests(unittest.TestCase):
 
     def test_invalid_length_and_alphabet_are_separate(self):
         self.assertEqual(classify_cusip("12345678")["status"], "INVALID_LENGTH")
-        self.assertEqual(classify_cusip("12345678?")["status"], "INVALID_CUSIP_ALPHABET")
+        self.assertEqual(classify_cusip("1234567?8")["status"], "INVALID_CUSIP_ALPHABET")
 
     def test_missing_cusip_is_not_treated_as_zero_or_valid(self):
         self.assertEqual(classify_cusip("")["status"], "MISSING")
