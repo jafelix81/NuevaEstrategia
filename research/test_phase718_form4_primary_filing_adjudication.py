@@ -41,7 +41,7 @@ XML = b"""<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def make_zip() -> bytes:
+def make_zip(transaction_date: str = "02-JAN-2026") -> bytes:
     tables = {
         "SUBMISSION.tsv": (
             "ACCESSION_NUMBER\tDOCUMENT_TYPE\tFILING_DATE\tISSUERCIK\tISSUERNAME\tISSUERTRADINGSYMBOL\tAFF10B5ONE\n"
@@ -53,7 +53,7 @@ def make_zip() -> bytes:
         ),
         "NONDERIV_TRANS.tsv": (
             "ACCESSION_NUMBER\tNONDERIV_TRANS_SK\tTRANS_FORM_TYPE\tTRANS_CODE\tTRANS_ACQUIRED_DISP_CD\tTRANS_DATE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tSECURITY_TITLE\tDIRECT_INDIRECT_OWNERSHIP\tTRANS_SHARES_FN\tTRANS_PRICEPERSHARE_FN\n"
-            f"{ACCESSION}\t1\t4\tP\tA\t02-JAN-2026\t100\t10.00\tCommon Stock\tD\tF1\tF2\n"
+            f"{ACCESSION}\t1\t4\tP\tA\t{transaction_date}\t100\t10.00\tCommon Stock\tD\tF1\tF2\n"
         ),
         "FOOTNOTES.tsv": (
             "ACCESSION_NUMBER\tFOOTNOTE_ID\tFOOTNOTE_TXT\n"
@@ -131,7 +131,7 @@ class Phase718Tests(unittest.TestCase):
         self.assertFalse(parsed["remarks_flags"].get("open_market_mention", False))
         self.assertFalse(parsed["footnote_text_persisted"])
         self.assertFalse(parsed["remarks_text_persisted"])
-        self.assertNotIn("Shares purchased in the open market.", json.dumps(parsed))
+        self.assertNotIn("Shares purchased in the open market.", str(parsed))
 
     def test_bulk_archive_candidate_builder_and_date_anomaly(self):
         candidates = p.build_accession_candidates("2026Q1", make_zip())
@@ -144,7 +144,7 @@ class Phase718Tests(unittest.TestCase):
         self.assertEqual(item["bulk_unresolved_or_ambiguous_footnote_refs"], 0)
 
     def test_bulk_builder_flags_after_filing_date(self):
-        payload = make_zip().replace(b"02-JAN-2026\t100", b"03-JAN-2026\t100")
+        payload = make_zip("03-JAN-2026")
         candidates = p.build_accession_candidates("2026Q1", payload)
         self.assertEqual(candidates[ACCESSION]["bulk_after_filing_rows"], 1)
 
@@ -154,7 +154,7 @@ class Phase718Tests(unittest.TestCase):
             "aff10b5one": "FALSE", "bulk_bucket": "OPEN_MARKET_ONLY",
             "bulk_after_filing_rows": 0, "sample_reasons": [],
         }
-        candidates = {"2026Q1": {ACCESSION: base}}
+        candidates = {"2026Q3": {ACCESSION: {**base, "quarter": "2026Q3"}}}
         first = p.select_sample(candidates)
         second = p.select_sample(candidates)
         self.assertEqual(first, second)
@@ -167,7 +167,7 @@ class Phase718Tests(unittest.TestCase):
             "aff10b5one": "FALSE", "bulk_bucket": "OPEN_MARKET_ONLY",
             "bulk_after_filing_rows": 1, "sample_reasons": [],
         }
-        selected = p.select_sample({"2026Q1": {ACCESSION: base}})
+        selected = p.select_sample({"2026Q3": {ACCESSION: {**base, "quarter": "2026Q3"}}})
         self.assertEqual(len(selected), 1)
         self.assertIn("OPEN_MARKET_ONLY", selected[0]["sample_reasons"])
         self.assertIn("AFTER_FILING_DATE", selected[0]["sample_reasons"])
@@ -229,7 +229,8 @@ class Phase718Tests(unittest.TestCase):
             "bulk_bucket": "OPEN_MARKET_ONLY",
             "bulk_pa_rows": 1,
             "owner_count": 1,
-            "issuer_cik": "00000123456",
+            "aff10b5one": "FALSE",
+            "issuer_cik": "0000123456",
             "issuer_symbol": "XYZ",
         }
         primary = {
@@ -242,7 +243,7 @@ class Phase718Tests(unittest.TestCase):
             "transaction_field_flags": {"open_market_mention": True},
             "context_field_flags": {},
             "remarks_flags": {},
-            "issuer_cik": "00000123456",
+            "issuer_cik": "0000123456",
             "issuer_symbol": "XYZ",
             "owner_count": 1,
             "aff10b5one": "FALSE",
