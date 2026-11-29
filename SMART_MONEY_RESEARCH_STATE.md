@@ -4,7 +4,7 @@
 **Compact manifest:** [Phase 724 JSON](research/phase724_sec_form4_correction_lineage_audit_2026-11-29.json)  
 **State addendum:** [Phase 724 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE724.md)  
 **Live evidence:** [Actions run 46325369769](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46325369769) · [artifact 15335806953](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46325369769/artifacts/15335806953)  
-**Integration:** [PR #290 — draft](https://github.com/jafelix81/NuevaEstrategia/pull/290).
+**Integration:** [PR #290 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/290) · merge commit 1654f903e665bf99e23a2dd47863223fca641c17.
 
 ## Current findings
 
