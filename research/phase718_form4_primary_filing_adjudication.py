@@ -72,7 +72,7 @@ XML_TO_BULK_FIELD = {
     "transactiontimeliness": "TRANS_TIMELINESS_FN",
     "transactionamounts.transactionshares": "TRANS_SHARES_FN",
     "transactionamounts.transactionpricepershare": "TRANS_PRICEPERSHARE_FN",
-    "transactionamounts.transactionacquireddispcode": "TRANS_ACQUIRED_DISP_CD_FN",
+    "transactionamounts.transactionacquireddisposedcode": "TRANS_ACQUIRED_DISP_CD_FN",
     "posttransactionamounts.sharesownedfollowingtransaction": "SHRS_OWND_FOLWNG_TRANS_FN",
     "posttransactionamounts.valueownedfollowingtransaction": "VALU_OWND_FOLWNG_TRANS_FN",
     "ownershipnature.directorindirectownership": "DIRECT_INDIRECT_OWNERSHIP_FN",
@@ -610,7 +610,9 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
         {(field, footnote_id): count for (_fingerprint, field, footnote_id), count in xml_refs.items()}
     )
     xml_bucket = bucket_from_flags(
-        bool(xml_refs) or bool(primary.get("xml_only_field_reference_counter")),
+        bool(xml_refs)
+        or bool(primary.get("xml_only_field_reference_counter"))
+        or bool(primary.get("unmapped_xml_field_reference_counter")),
         primary["all_flags"],
     )
     bulk_after = candidate["bulk_after_filing_rows"]
