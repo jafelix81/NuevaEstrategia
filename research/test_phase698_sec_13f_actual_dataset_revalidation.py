@@ -44,11 +44,13 @@ TABLES = {
 }
 
 
-def write_fixture(path: Path, *, summary_count: str = "1", manager_ref: str = "1") -> None:
+def write_fixture(path: Path, *, summary_count: str = "1", manager_ref: str = "1", cover_accession: str = "A") -> None:
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, (header, rows) in TABLES.items():
             if name == "SUMMARYPAGE.tsv":
                 rows = [["A", summary_count], ["N", "0"]]
+            if name == "COVERPAGE.tsv":
+                rows = [[cover_accession, "028-00001", "13F HOLDINGS REPORT"], ["N","028-00002","13F NOTICE"]]
             if name == "INFOTABLE.tsv":
                 rows = [["A", "1", manager_ref]]
             content = []
@@ -61,10 +63,10 @@ def write_fixture(path: Path, *, summary_count: str = "1", manager_ref: str = "1
 
 
 class Phase698Tests(unittest.TestCase):
-    def audit_fixture(self, *, summary_count: str = "1", manager_ref: str = "1"):
+    def audit_fixture(self, *, summary_count: str = "1", manager_ref: str = "1", cover_accession: str = "A"):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.zip"
-            write_fixture(path, summary_count=summary_count, manager_ref=manager_ref)
+            write_fixture(path, summary_count=summary_count, manager_ref=manager_ref, cover_accession=cover_accession)
             return audit_dataset_zip(
                 path,
                 label="fixture",
@@ -90,7 +92,7 @@ class Phase698Tests(unittest.TestCase):
         result = self.audit_fixture()
         self.assertEqual(result["filer_join"]["notice_accessions"], 1)
         self.assertEqual(result["othermanager_roster"]["notice_accessions_without_roster"], 0)
-        self.assertEqual(result["infotable_join_controls"]["notice_rows"], 0)
+        self.assertEqual(result["infotable_join_controls"].get("notice_rows"), 0)
 
     def test_summarypage_mismatch_forces_review(self):
         result = self.audit_fixture(summary_count="2")
@@ -100,9 +102,17 @@ class Phase698Tests(unittest.TestCase):
     def test_unmatched_numeric_group_reference_is_preserved_as_exception(self):
         result = self.audit_fixture(manager_ref="9")
         self.assertEqual(result["status"], "PASS_STRUCTURE_WITH_DATA_EXCEPTIONS")
-        self.assertEqual(result["infotable_group_reference_audit"]["audit"]["unmatched_sequence_tokens"], 1)
+        self.assertEqual(result["infotable_group_reference_audit"]["unmatched_sequence_tokens"], 1)
         self.assertEqual(result["controls"]["trading_signal_eligible"], False)
 
+
+    def test_equal_cardinality_but_different_accession_sets_force_review(self):
+        result = self.audit_fixture(cover_accession="B")
+        self.assertEqual(result["filer_join"]["submission_unique_accessions"], 2)
+        self.assertEqual(result["filer_join"]["coverpage_unique_accessions"], 2)
+        self.assertEqual(result["filer_join"]["submission_missing_coverpage"], 1)
+        self.assertEqual(result["filer_join"]["coverpage_without_submission"], 1)
+        self.assertEqual(result["status"], "REVIEW_STRUCTURE")
 
 if __name__ == "__main__":
     unittest.main()
