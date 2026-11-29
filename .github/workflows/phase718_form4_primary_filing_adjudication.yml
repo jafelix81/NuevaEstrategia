@@ -1,0 +1,80 @@
+name: Phase 718 SEC Form 4 stratified primary-filing adjudication
+
+on:
+  push:
+    branches:
+      - phase718-form4-primary-filing-adjudication
+    paths:
+      - research/phase718_form4_primary_filing_adjudication.py
+      - research/test_phase718_form4_primary_filing_adjudication.py
+      - .github/workflows/phase718_form4_primary_filing_adjudication.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase718_form4_primary_filing_adjudication.py
+      - research/test_phase718_form4_primary_filing_adjudication.py
+      - .github/workflows/phase718_form4_primary_filing_adjudication.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase718-form4-primary-filing-adjudication
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile and run Phase 713-718 regressions
+        run: |
+          python -m py_compile \
+            research/phase718_form4_primary_filing_adjudication.py \
+            research/test_phase718_form4_primary_filing_adjudication.py
+          python -m unittest -v \
+            research.test_phase713_sec_form4_bulk_six_quarter_audit \
+            research.test_phase714_sec_form4_full_quarter_census \
+            research.test_phase715_sec_form4_edgar_acceptance_header_pit_audit \
+            research.test_phase717_form4_purchase_footnote_semantics_census \
+            research.test_phase718_form4_primary_filing_adjudication
+
+  live-primary-adjudication:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-phase718-live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Run stratified primary SEC Form 4 filing audit
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python -m research.phase718_form4_primary_filing_adjudication \
+            --live \
+            --hash-catalog research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json \
+            --output phase718_output/phase718_form4_primary_filing_adjudication.json
+      - name: Upload metadata-only primary filing audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase718-form4-primary-filing-adjudication
+          path: phase718_output/phase718_form4_primary_filing_adjudication.json
+          if-no-files-found: warn
+          retention-days: 90
