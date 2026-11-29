@@ -3,7 +3,7 @@
 **Latest audit:** [Phase 706 — Pacer 13F CUSIP cross-filer corroboration census](research/PHASE706_PACER_13F_CUSIP_CROSSFILER_CORROBORATION_2026-11-29.md)  
 **Reproducible summary:** [Phase 706 compact JSON manifest](research/phase706_pacer_cusip_crossfiler_corroboration_2026-11-29.json)  
 **Addendum:** [Phase 706 Smart Money Research state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE706.md)  
-**Implementation PR:** [#279 — pending final merge](https://github.com/jafelix81/NuevaEstrategia/pull/279)
+**Implementation PR:** [#279 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/279)
 
 ## Current findings
 
@@ -15,10 +15,11 @@
 
 ## Mainline and Actions state
 
+- PR #279 was squash-merged at 2026-11-29 10:00:43 UTC; merge commit and main HEAD at merge: 5c84c2521d80cf3723b0c5edd1b1d93af8f7c133.
 - Push run [46249799008](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249799008): offline 5/5 and bounded live scan passed. Artifact [15305980466](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249799008/artifacts/15305980466), SHA-256 39a979ba4f8124a95a59a920f28b05444ce21ea9b237c317a04ab24937be3f12.
-- PR validation run [46249816393](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249816393): offline 5/5; live job correctly skipped.
-- The 2018 Q1 archive hash is a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff; 2026 Jun–Aug archive hash is 4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054.
-- PR #279 is ready for merge after live and PR validations. F80 production remains untouched.
+- PR validation [46249816393](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46249816393) passed 5/5; after documentation was added, Phase 706 PR run [46250124119](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46250124119), Phase 460 [46250124123](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46250124123) and Phase 461 [46250124179](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46250124179) all completed successfully. Live jobs were not duplicated.
+- Repository inventory after merge: 8,532 Actions runs; latest 100 = 84 success / 16 failure / 0 cancelled / 0 active / 0 queued; 440 branches; 86 open PRs; 114 workflow files.
+- No workflow remains active or queued. The latest observed runs are all completed; no duplicate live workflow was launched.
 
 ## Research disposition
 
@@ -2557,3 +2558,8 @@ Next: extract the 1,032 Pacer mismatch CUSIPs and compare them with independent 
 - Next: independent SEC N-PORT / 13D/G / issuer evidence, then effective-dated security identity and historical F80 membership. No current-ticker lookback or fuzzy alias mapping.
 
 No CUSIP correction, security master, historical F80 membership, PIT availability, signal, return/OOS, bootstrap/LOO or holdout result. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+### Phase 706 mainline integration
+
+PR #279 was squash-merged at 5c84c2521d80cf3723b0c5edd1b1d93af8f7c133 after the live and PR regression workflows passed. The final inventory was 8,532 Actions runs, 440 branches, 86 open PRs and 114 workflow files; no active or queued runs remained.
