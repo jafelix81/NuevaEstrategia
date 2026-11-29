@@ -308,7 +308,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Phase 707 summary.json")
     parser.add_argument("--output", required=True, help="Phase 708 crosswalk JSON")
-    parser.add_argument("--expected-sha256", default=None)
+    parser.add_argument("--expected-sha256", default=EXPECTED_SUMMARY_SHA256)
     args = parser.parse_args()
 
     source = Path(args.input).read_bytes()
