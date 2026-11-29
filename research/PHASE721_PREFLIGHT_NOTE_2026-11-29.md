@@ -14,6 +14,7 @@ The prior exact footnote-reference comparison embedded the full row fingerprint,
 
 - 67 Phase 719 residual accessions, pinned to run 46315066924 / artifact 15331531668.
 - Seven Phase 718 after-filing exact-match controls, bringing the sample to 74.
+- Original Phase 718 stratum reasons are preserved exactly; residual/control membership is carried in separate manifest accession lists so deterministic sample reconstruction is not altered.
 - All 15 Phase 718 after-filing-date accessions are included.
 - The deterministic Phase 718 sample remains 170 accessions across the same 12 quarters.
 - All 12 archive hashes must continue to match the Phase 714 catalog.

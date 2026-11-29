@@ -56,8 +56,6 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
         raise ValueError("phase721_target_count_mismatch")
     accessions = []
     after_filing = 0
-    residuals = 0
-    controls = 0
     for item in targets:
         if not isinstance(item, list) or len(item) != 5:
             raise ValueError("phase721_target_shape_invalid")
@@ -71,14 +69,18 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
         accessions.append(accession)
         if "AFTER_FILING_DATE" in reasons:
             after_filing += 1
-        if "PHASE719_RESIDUAL" in reasons:
-            residuals += 1
-        if "PHASE718_EXACT_MATCH_CONTROL" in reasons:
-            controls += 1
+    residual_accessions = manifest.get("residual_accessions", [])
+    control_accessions = manifest.get("control_accessions", [])
+    if len(residual_accessions) != EXPECTED_RESIDUALS or len(set(residual_accessions)) != EXPECTED_RESIDUALS:
+        raise ValueError("phase721_residual_accession_manifest_mismatch")
+    if len(control_accessions) != EXPECTED_CONTROLS or len(set(control_accessions)) != EXPECTED_CONTROLS:
+        raise ValueError("phase721_control_accession_manifest_mismatch")
+    if set(residual_accessions) & set(control_accessions):
+        raise ValueError("phase721_target_strata_overlap")
+    if set(accessions) != set(residual_accessions) | set(control_accessions):
+        raise ValueError("phase721_target_strata_do_not_cover_sample")
     if len(set(accessions)) != EXPECTED_TARGETS:
         raise ValueError("phase721_duplicate_accession")
-    if residuals != EXPECTED_RESIDUALS or controls != EXPECTED_CONTROLS:
-        raise ValueError("phase721_stratum_counts_mismatch")
     if after_filing != EXPECTED_AFTER_FILING:
         raise ValueError("phase721_after_filing_sample_mismatch")
     if manifest.get("expected_phase718_sample_size") != EXPECTED_SAMPLE:
@@ -257,8 +259,8 @@ def summarize(manifest: dict[str, Any], listing_meta: dict[str, Any],
         },
         "summary": {
             "phase718_sample_reconstructed": selected_count,
-            "phase719_residual_targets_rechecked": sum("PHASE719_RESIDUAL" in x[4] for x in manifest["targets"]),
-            "phase718_exact_match_controls_rechecked": sum("PHASE718_EXACT_MATCH_CONTROL" in x[4] for x in manifest["targets"]),
+            "phase719_residual_targets_rechecked": len(manifest["residual_accessions"]),
+            "phase718_exact_match_controls_rechecked": len(manifest["control_accessions"]),
             "targets": len(manifest["targets"]),
             "retrieved_and_parsed": len(retrieved),
             "retrieval_or_parse_failures": len(results) - len(retrieved),

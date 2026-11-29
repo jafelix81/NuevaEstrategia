@@ -20,7 +20,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -30,7 +29,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -40,7 +38,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -50,7 +47,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -60,7 +56,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -70,7 +65,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -80,7 +74,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -90,7 +83,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -100,7 +92,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -110,7 +101,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -120,7 +110,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -130,7 +119,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -140,7 +128,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "BOTH_OPEN_MARKET_AND_PRIVATE"
       ]
     ],
@@ -150,7 +137,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -160,7 +146,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -170,7 +155,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -180,7 +164,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -190,7 +173,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -200,7 +182,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -210,7 +191,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -220,7 +200,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -230,7 +209,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -240,7 +218,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -250,7 +227,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -260,7 +236,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -270,7 +245,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -280,7 +254,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -290,7 +263,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -300,7 +272,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -310,7 +281,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -320,7 +290,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -330,7 +299,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -340,7 +308,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -350,7 +317,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -360,7 +326,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -370,7 +335,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -380,7 +344,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -390,7 +353,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -400,7 +362,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -410,7 +371,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "BOTH_OPEN_MARKET_AND_PRIVATE"
       ]
     ],
@@ -420,7 +380,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -430,7 +389,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -440,7 +398,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -450,7 +407,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -460,7 +416,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -470,7 +425,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -480,7 +434,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -490,7 +443,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -500,7 +452,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -510,7 +461,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -520,7 +470,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "MULTI_OWNER"
       ]
     ],
@@ -530,7 +479,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -540,7 +488,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFTER_FILING_DATE"
       ]
     ],
@@ -550,7 +497,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "AFF10B5ONE_TRUE"
       ]
     ],
@@ -560,7 +506,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -570,7 +515,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFF10B5ONE_TRUE"
       ]
     ],
@@ -580,7 +524,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFF10B5ONE_TRUE"
       ]
     ],
@@ -590,7 +533,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFF10B5ONE_TRUE"
       ]
     ],
@@ -600,7 +542,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "AFF10B5ONE_TRUE"
       ]
     ],
@@ -610,7 +551,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -620,7 +560,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -630,7 +569,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -640,7 +578,6 @@
       true,
       false,
       [
-        "PHASE719_RESIDUAL",
         "PRIVATE_ONLY"
       ]
     ],
@@ -650,7 +587,6 @@
       false,
       true,
       [
-        "PHASE719_RESIDUAL",
         "NO_FOOTNOTE_REFERENCE"
       ]
     ],
@@ -660,7 +596,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OTHER_CONTEXT_MENTION"
       ]
     ],
@@ -670,7 +605,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "REFERENCED_NO_TARGET_KEYWORD"
       ]
     ],
@@ -680,7 +614,6 @@
       false,
       false,
       [
-        "PHASE719_RESIDUAL",
         "OPEN_MARKET_ONLY"
       ]
     ],
@@ -753,6 +686,154 @@
         "AFTER_FILING_DATE",
         "PHASE718_EXACT_MATCH_CONTROL"
       ]
+    ],
+    [
+      "2006Q1",
+      "0001345733-06-000002",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2008Q1",
+      "0000024240-08-000030",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2008Q1",
+      "0001209191-08-005783",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2010Q1",
+      "0001140361-10-009923",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2016Q1",
+      "0001127602-16-040777",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2018Q1",
+      "0001537854-18-000023",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
+    ],
+    [
+      "2024Q1",
+      "0001903596-24-000118",
+      true,
+      true,
+      [
+        "AFTER_FILING_DATE"
+      ]
     ]
+  ],
+  "residual_accessions": [
+    "0000009389-06-000072",
+    "0000921895-06-000825",
+    "0001020265-06-000036",
+    "0001125282-06-000176",
+    "0001209191-06-014270",
+    "0001209191-06-019251",
+    "0000909012-08-000388",
+    "0001058438-08-000018",
+    "0001144204-08-001432",
+    "0001179110-08-004312",
+    "0001225208-08-001607",
+    "0001225208-08-005401",
+    "0001424199-08-000004",
+    "0001140361-10-014511",
+    "0001209191-10-009848",
+    "0000921895-12-000229",
+    "0001140361-12-002799",
+    "0001161728-12-000009",
+    "0001179110-12-003356",
+    "0001181431-12-005814",
+    "0001181431-12-014722",
+    "0001209191-12-003708",
+    "0000913760-14-000047",
+    "0001140361-14-001591",
+    "0001179110-14-000021",
+    "0001181431-14-003300",
+    "0001398344-14-000487",
+    "0001398344-14-001505",
+    "0000003545-16-000132",
+    "0000754673-16-000104",
+    "0000919574-16-011952",
+    "0001179110-16-022099",
+    "0001209191-16-110865",
+    "0001246360-16-005255",
+    "0001386006-16-000026",
+    "0001140361-18-012288",
+    "0001140361-18-015960",
+    "0001209191-18-005428",
+    "0001209191-18-007289",
+    "0001127602-20-008151",
+    "0001179110-20-004028",
+    "0001209191-20-017897",
+    "0001493152-20-002138",
+    "0001562180-20-002644",
+    "0001567619-20-006735",
+    "0000899243-22-006803",
+    "0001104659-22-032990",
+    "0001104659-22-038734",
+    "0001415889-22-000937",
+    "0001493152-22-001222",
+    "0001567619-22-004733",
+    "0000108985-24-000004",
+    "0000950170-24-028607",
+    "0001412100-24-000019",
+    "0001851941-24-000002",
+    "0001912571-24-000005",
+    "0001415889-25-018618",
+    "0001698767-25-000003",
+    "0001193125-26-340786",
+    "0001193125-26-344740",
+    "0001193125-26-371312",
+    "0001214659-26-011483",
+    "0001225208-26-007970",
+    "0001493152-26-039199",
+    "0001683168-26-005326",
+    "0001709430-26-000006",
+    "0002023732-26-000008",
+    "0001345733-06-000002",
+    "0000024240-08-000030",
+    "0001209191-08-005783",
+    "0001140361-10-009923",
+    "0001127602-16-040777",
+    "0001537854-18-000023",
+    "0001903596-24-000118"
+  ],
+  "control_accessions": [
+    "0001345733-06-000002",
+    "0000024240-08-000030",
+    "0001209191-08-005783",
+    "0001140361-10-009923",
+    "0001127602-16-040777",
+    "0001537854-18-000023",
+    "0001903596-24-000118"
   ]
 }

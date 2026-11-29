@@ -15,8 +15,9 @@ class Phase721Tests(unittest.TestCase):
         p.validate_manifest(data)
         self.assertEqual(len(data["targets"]), 74)
         self.assertEqual(sum("AFTER_FILING_DATE" in x[4] for x in data["targets"]), 15)
-        self.assertEqual(sum("PHASE719_RESIDUAL" in x[4] for x in data["targets"]), 67)
-        self.assertEqual(sum("PHASE718_EXACT_MATCH_CONTROL" in x[4] for x in data["targets"]), 7)
+        self.assertEqual(len(data["residual_accessions"]), 67)
+        self.assertEqual(len(data["control_accessions"]), 7)
+        self.assertEqual(set(data["residual_accessions"]) | set(data["control_accessions"]), {x[1] for x in data["targets"]})
 
     def test_manifest_rejects_duplicate_accession(self):
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -50,7 +51,7 @@ class Phase721Tests(unittest.TestCase):
         b = {"normalized_fields": {
             "transaction_date": "2020-01-02", "transaction_code": "P",
             "acquired_disposed": "A", "security_title": "COMMON",
-            "direct_indirect": "D", "shares": "10.004", "price": "12.344",
+            "direct_indirect": "D", "shares": "10.004", "price": "12.3441",
         }}
         self.assertEqual(p.precision_row_key(a), p.precision_row_key(b))
         b["normalized_fields"]["transaction_code"] = "S"
