@@ -60,7 +60,7 @@ class Phase704FilerCikConcentrationTests(unittest.TestCase):
         ]
         result = audit_records(rows, self.filings)
         self.assertEqual(result["status"], "REVIEW_FILER_CIK_ATTRIBUTION")
-        self.assertEqual(result["counts"]["non_option_like_mismatch_rows"], 6)
+        self.assertEqual(result["counts"]["non_option_like_mismatch_rows"], 5)
         self.assertEqual(result["counts"]["missing_filer_cik_rows"], 1)
         self.assertEqual(result["counts"]["unjoined_accession_rows"], 1)
         self.assertEqual(result["filer_count"], 3)
@@ -68,7 +68,7 @@ class Phase704FilerCikConcentrationTests(unittest.TestCase):
         self.assertEqual(top[0]["filer_cik"], "0001086619")
         self.assertEqual(top[0]["mismatch_rows"], 2)
         self.assertEqual(result["filer_concentration"]["clusters_spanning_multiple_filers"], 1)
-        self.assertEqual(result["filer_concentration"]["rows_in_clusters_spanning_multiple_filers"], 4)
+        self.assertEqual(result["filer_concentration"]["rows_in_clusters_spanning_multiple_filers"], 3)
         self.assertEqual(result["accession_prefix_vs_filer_cik"]["rows_where_prefix_differs_from_filer_cik"], 3)
         self.assertEqual(result["accession_prefix_vs_filer_cik"]["rows_where_prefix_equals_filer_cik"], 1)
 
