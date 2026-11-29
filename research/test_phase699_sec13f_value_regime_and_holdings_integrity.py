@@ -2,14 +2,14 @@ import csv
 import tempfile
 import unittest
 import zipfile
-from decimal import Decimal
 from io import StringIO
 from pathlib import Path
 
 from research.phase699_sec13f_value_regime_and_holdings_integrity import (
     audit_dataset_zip,
     classify_empirical_scale_candidate,
-    parse_ams_raw_xml,
+    parse_13f_case_xml,
+    parse_index_accepted,
     required_value_unit,
 )
 
@@ -27,19 +27,29 @@ def write_tsv(archive, name, header, rows):
     archive.writestr(name, buffer.getvalue())
 
 
-def write_fixture(path, *, duplicate=False, value_mismatch=False, entry_mismatch=False):
+def write_fixture(path, *, duplicate=False, value_mismatch=False, entry_mismatch=False,
+                  new_holdings=False, confidential=False, rounding_diff=0):
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         write_tsv(archive, "SUBMISSION.tsv",
             ["ACCESSION_NUMBER", "CIK", "SUBMISSIONTYPE", "FILING_DATE", "PERIODOFREPORT"],
             [
-                ["A", "0000000001", "13F-HR", "15-MAY-2018", "31-MAR-2018"],
+                ["A", "0000000001", "13F-HR/A" if new_holdings else "13F-HR", "15-MAY-2018", "31-MAR-2018"],
                 ["N", "0000000002", "13F-NT", "15-MAY-2018", "31-MAR-2018"],
             ])
-        write_tsv(archive, "SUMMARYPAGE.tsv",
-            ["ACCESSION_NUMBER", "OTHERINCLUDEDMANAGERSCOUNT", "TABLEENTRYTOTAL", "TABLEVALUETOTAL"],
+        write_tsv(archive, "COVERPAGE.tsv",
+            ["ACCESSION_NUMBER", "ISAMENDMENT", "AMENDMENTNO", "AMENDMENTTYPE", "CONFDENIEDEXPIRED", "REPORTTYPE", "FORM13FFILENUMBER"],
             [
-                ["A", "0", "3" if entry_mismatch else "2", "301" if value_mismatch else "300"],
-                ["N", "0", "", ""],
+                ["A", "Y" if new_holdings else "N", "1" if new_holdings else "", "NEW HOLDINGS" if new_holdings else "", "N", "13F HOLDINGS REPORT", "028-00001"],
+                ["N", "N", "", "", "N", "13F NOTICE", "028-00002"],
+            ])
+        expected_entries = "1" if new_holdings else ("3" if entry_mismatch else "2")
+        expected_value = "0" if new_holdings else ("400" if value_mismatch else str(300 + rounding_diff))
+        confidential_flag = "Y" if confidential else "N"
+        write_tsv(archive, "SUMMARYPAGE.tsv",
+            ["ACCESSION_NUMBER", "OTHERINCLUDEDMANAGERSCOUNT", "TABLEENTRYTOTAL", "TABLEVALUETOTAL", "ISCONFIDENTIALOMITTED"],
+            [
+                ["A", "0", expected_entries, expected_value, confidential_flag],
+                ["N", "0", "", "", "N"],
             ])
         rows = [
             ["A", "1", "Issuer A", "COM", "123456789", "100", "10", "SH", "", "SOLE", "", "10", "0", "0"],
@@ -74,18 +84,18 @@ class Phase699Tests(unittest.TestCase):
         self.assertEqual(result["status"], "UNRESOLVED_NO_VALID_EMPIRICAL_SCALE")
         self.assertFalse(result["normalization_applied"])
 
-    def audit(self, *, duplicate=False, value_mismatch=False, entry_mismatch=False):
+    def audit(self, **kwargs):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.zip"
-            write_fixture(path, duplicate=duplicate, value_mismatch=value_mismatch, entry_mismatch=entry_mismatch)
+            write_fixture(path, **kwargs)
             return audit_dataset_zip(path, label="fixture", source_url="offline://fixture")
 
-    def test_actual_holdings_rows_reconcile_to_summary_page_without_rescaling(self):
+    def test_holdings_rows_reconcile_to_summary_page_without_rescaling(self):
         result = self.audit()
-        self.assertEqual(result["status"], "PASS_INTERNAL_RECONCILIATION_WITH_FIELD_EXCEPTIONS")
+        self.assertEqual(result["status"], "PASS_RECONCILIATION_WITH_EXCEPTIONS")
         self.assertEqual(result["summarypage_reconciliation"]["entry_total_matches"], 1)
-        self.assertEqual(result["summarypage_reconciliation"]["value_total_matches"], 1)
-        self.assertEqual(result["expected_value_unit_by_filing_date"]["USD_THOUSANDS"]["filings"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["value_total_exact_matches"], 1)
+        self.assertEqual(result["expected_value_unit_by_filing_date"]["USD_THOUSANDS"]["comparable_filings"], 1)
         self.assertTrue(result["controls"]["values_preserved_as_filed"])
         self.assertFalse(result["controls"]["automatic_rescaling"])
 
@@ -96,26 +106,54 @@ class Phase699Tests(unittest.TestCase):
 
     def test_duplicate_information_table_key_forces_review(self):
         result = self.audit(duplicate=True)
-        self.assertEqual(result["status"], "REVIEW_DATA_INTEGRITY")
+        self.assertEqual(result["status"], "REVIEW_DATA_EXCEPTIONS")
         self.assertEqual(result["infotable"]["duplicate_line_keys"], 1)
 
     def test_summary_entry_mismatch_forces_review(self):
         result = self.audit(entry_mismatch=True)
         self.assertEqual(result["summarypage_reconciliation"]["entry_total_mismatches"], 1)
-        self.assertEqual(result["status"], "REVIEW_DATA_INTEGRITY")
+        self.assertEqual(result["status"], "REVIEW_DATA_EXCEPTIONS")
 
-    def test_summary_value_mismatch_forces_review(self):
+    def test_large_summary_value_mismatch_forces_review(self):
         result = self.audit(value_mismatch=True)
-        self.assertEqual(result["summarypage_reconciliation"]["value_total_mismatches"], 1)
-        self.assertEqual(result["status"], "REVIEW_DATA_INTEGRITY")
+        self.assertEqual(result["summarypage_reconciliation"]["value_total_large_mismatches"], 1)
+        self.assertEqual(result["status"], "REVIEW_DATA_EXCEPTIONS")
 
-    def test_ams_raw_xml_values_are_reconciled_but_never_rescaled(self):
+    def test_rounding_difference_inside_per_row_bound_is_not_large_mismatch(self):
+        result = self.audit(rounding_diff=1)
+        self.assertEqual(result["summarypage_reconciliation"]["value_total_within_rounding_bound"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["value_total_large_mismatches"], 0)
+        self.assertEqual(result["status"], "PASS_RECONCILIATION_WITH_EXCEPTIONS")
+
+    def test_new_holdings_amendment_is_additive_not_full_portfolio_comparison(self):
+        result = self.audit(new_holdings=True)
+        self.assertEqual(result["amendment_role_counts"]["NEW_HOLDINGS"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["new_holdings_amendments_not_comparable"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["full_table_comparable_filings"], 0)
+        self.assertEqual(result["status"], "PASS_RECONCILIATION_WITH_EXCEPTIONS")
+
+    def test_confidential_omission_is_quarantined_from_full_table_comparison(self):
+        result = self.audit(confidential=True)
+        self.assertEqual(result["confidential_omission_flag_counts"]["Y"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["confidential_omission_filings_not_comparable"], 1)
+        self.assertEqual(result["summarypage_reconciliation"]["full_table_comparable_filings"], 0)
+
+    def test_sec_index_accepted_timestamp_is_preserved_without_timezone_inference(self):
+        html = b"<html><body><div>Filing Date</div><div>2026-08-04</div><div>Accepted</div><div>2026-08-04 09:15:39</div></body></html>"
+        self.assertEqual(parse_index_accepted(html), "2026-08-04 09:15:39")
+
+    def test_primary_xml_case_records_amendment_and_unit_without_rescaling(self):
         info = b"""<informationTable><infoTable><cusip>023135106</cusip><value>38015</value><sshPrnamt>152578</sshPrnamt><titleOfClass>COM</titleOfClass></infoTable><infoTable><cusip>594918104</cusip><value>25021</value><sshPrnamt>48783</sshPrnamt><titleOfClass>COM</titleOfClass></infoTable></informationTable>"""
-        cover = b"""<edgarSubmission><formData><coverPage><periodOfReport>2026-09-30</periodOfReport><summaryPage><tableEntryTotal>2</tableEntryTotal><tableValueTotal>63036</tableValueTotal></summaryPage></coverPage></formData></edgarSubmission>"""
-        result = parse_ams_raw_xml(info, cover)
+        cover = b"""<edgarSubmission><formData><coverPage><periodOfReport>2026-09-30</periodOfReport><isAmendment>0</isAmendment><summaryPage><tableEntryTotal>2</tableEntryTotal><tableValueTotal>63036</tableValueTotal></summaryPage></coverPage></formData></edgarSubmission>"""
+        case = {
+            "label": "fixture", "accession": "0001717977-26-000005",
+            "filing_date": "2026-11-27", "report_period": "2026-09-30",
+            "prior_empirical_scale_factor": 1000, "prior_price_screen_rows": 15,
+        }
+        result = parse_13f_case_xml(info, cover, case)
         self.assertEqual(result["information_table_rows"], 2)
         self.assertEqual(result["information_table_raw_value_sum"], "63036")
-        self.assertTrue(result["raw_value_sum_matches_cover_total"])
+        self.assertTrue(result["raw_value_sum_matches_cover_total_exactly"])
         self.assertEqual(result["unit_adjudication"]["status"], "POST_2023_AS_FILED_1000X_ANOMALY_CANDIDATE")
         self.assertFalse(result["source_values_normalized"])
 

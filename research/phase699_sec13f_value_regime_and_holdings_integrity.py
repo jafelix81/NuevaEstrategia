@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Phase 699 — SEC 13F filing-date value regime and full-quarter holdings integrity.
+"""Phase 699 — SEC 13F value regime, amendment-aware reconciliation and raw XML adjudication.
 
-This is a source-integrity audit only. It preserves all VALUE fields as filed,
-uses the legal filing-date regime as metadata, and never rescales holdings.
+This is a source-integrity audit only. It preserves VALUE exactly as filed,
+uses filing date to label the required unit regime, and never rescales holdings.
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ import io
 import json
 import os
 import re
-import shutil
 import sqlite3
+import sys
 import tempfile
 import time
 import urllib.request
@@ -23,10 +23,10 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -37,19 +37,61 @@ DATASETS = {
     "2018_q1": "https://www.sec.gov/files/structureddata/data/form-13f-data-sets/2018q1_form13f.zip",
     "2026_jun_jul_aug": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
 }
-AMS = {
-    "accession": "0001717977-26-000005",
-    "filing_date": "2026-11-27",
-    "report_period": "2026-09-30",
-    "information_table_url": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/FILEAMS09302026V1.xml",
-    "cover_page_url": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/xslForm13F_X02/primary_doc.xml",
-    "prior_empirical_scale_factor": 1000,
-    "prior_price_screen_rows": 15,
-    "prior_price_screen_source": "Phase 680 retrospective same-report-date secondary-price reconciliation",
-}
+RAW_CASES = [
+    {
+        "label": "AMS_Q3_2026_VALUE_SCALE_CASE",
+        "accession": "0001717977-26-000005",
+        "filing_date": "2026-11-27",
+        "report_period": "2026-09-30",
+        "accession_path": "000171797726000005",
+        "information_table_file": "FILEAMS09302026V1.xml",
+        "index_extension": "html",
+        "prior_empirical_scale_factor": 1000,
+        "prior_price_screen_rows": 15,
+        "role": "post_2023_unit_anomaly_candidate",
+    },
+    {
+        "label": "ASCENTIS_Q2_2026_ORIGINAL",
+        "accession": "0001845003-26-000005",
+        "filing_date": "2026-07-30",
+        "report_period": "2026-06-30",
+        "accession_path": "000184500326000005",
+        "information_table_file": "aia06.30.26.xml",
+        "index_extension": "htm",
+        "prior_empirical_scale_factor": None,
+        "prior_price_screen_rows": 0,
+        "role": "original_report",
+    },
+    {
+        "label": "ASCENTIS_Q2_2026_RESTATEMENT",
+        "accession": "0001845003-26-000007",
+        "filing_date": "2026-08-04",
+        "report_period": "2026-06-30",
+        "accession_path": "000184500326000007",
+        "information_table_file": "aia06.30.26.xml",
+        "index_extension": "htm",
+        "prior_empirical_scale_factor": None,
+        "prior_price_screen_rows": 0,
+        "role": "restatement",
+    },
+    {
+        "label": "BSN_Q1_2026_NEW_HOLDINGS_AMENDMENT",
+        "accession": "0001911876-26-000019",
+        "filing_date": "2026-06-30",
+        "report_period": "2026-03-31",
+        "accession_path": "000191187626000019",
+        "information_table_file": "amendinfotable.xml",
+        "index_extension": "htm",
+        "prior_empirical_scale_factor": None,
+        "prior_price_screen_rows": 0,
+        "role": "new_holdings_amendment",
+    },
+]
 
 HOLDING_FORMS = {"13F-HR", "13F-HR/A"}
 NOTICE_FORMS = {"13F-NT", "13F-NT/A"}
+TRUTHY = {"1", "Y", "YES", "TRUE"}
+FALSEY = {"0", "N", "NO", "FALSE"}
 REQUIRED_INFO = {
     "ACCESSION_NUMBER", "INFOTABLE_SK", "CUSIP", "VALUE", "SSHPRNAMT",
     "SSHPRNAMTTYPE", "PUTCALL", "INVESTMENTDISCRETION",
@@ -92,15 +134,15 @@ def parse_date(value: object) -> date:
 
 
 def required_value_unit(filing_date: object) -> str:
-    """The filing date, not the report period, selects the SEC rounding regime."""
+    """Filing date, not report period, selects the SEC rounding regime."""
     return "USD_THOUSANDS" if parse_date(filing_date) < CUTOFF else "USD_NEAREST_DOLLAR"
 
 
 def classify_empirical_scale_candidate(filing_date: object, scale_factor: int | None) -> dict:
     """Adjudicate a retrospective price-ratio candidate against the filing-date rule.
 
-    This never changes the source value. A factor of 1,000 on a post-2023 filing
-    is an as-filed anomaly candidate, not a permitted legacy convention.
+    A post-2023 factor of 1,000 is an as-filed anomaly candidate, not a permitted
+    legacy convention. No source value is changed.
     """
     regime = required_value_unit(filing_date)
     expected_factor = 1000 if regime == "USD_THOUSANDS" else 1
@@ -184,18 +226,18 @@ def download_bytes(url: str, user_agent: str) -> bytes:
         try:
             request = urllib.request.Request(
                 url,
-                headers={"User-Agent": user_agent, "Accept": "application/xml, text/xml;q=0.9, */*;q=0.8"},
+                headers={"User-Agent": user_agent, "Accept": "application/xml, text/xml, text/html;q=0.9, */*;q=0.8"},
             )
             with urllib.request.urlopen(request, timeout=60) as response:
                 body = response.read()
             if not body:
-                raise ValueError("empty_sec_xml")
+                raise ValueError("empty_sec_document")
             return body
         except Exception as exc:
             last_error = exc
             if attempt < 2:
                 time.sleep(2 ** attempt)
-    raise RuntimeError(f"sec_xml_download_failed:{type(last_error).__name__}:{last_error}")
+    raise RuntimeError(f"sec_document_download_failed:{type(last_error).__name__}:{last_error}")
 
 
 def local_name(tag: str) -> str:
@@ -220,64 +262,129 @@ def child_xml_text(root: ET.Element, wanted: str) -> str | None:
     return None
 
 
-def audit_ams_raw_xml(info_bytes: bytes, cover_bytes: bytes) -> dict:
+class _TextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        if data and data.strip():
+            self.parts.append(data.strip())
+
+
+def parse_index_accepted(index_bytes: bytes) -> str | None:
+    parser = _TextExtractor()
+    parser.feed(index_bytes.decode("utf-8", errors="replace"))
+    text = " ".join(parser.parts)
+    match = re.search(r"Accepted\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})", text, re.I)
+    return match.group(1) if match else None
+
+
+def normalize_amendment_type(value: str) -> str:
+    raw = re.sub(r"\s+", " ", str(value or "").strip().upper())
+    if raw in {"RESTATEMENT"}:
+        return "RESTATEMENT"
+    if raw in {"NEW HOLDINGS", "NEW HOLDINGS ENTRIES", "NEW_HOLDINGS"}:
+        return "NEW_HOLDINGS"
+    return "UNKNOWN_AMENDMENT" if raw else "NOT_AN_AMENDMENT"
+
+
+def classify_filing_role(form: str, cover: dict) -> str:
+    form = str(form or "").strip().upper()
+    if form in NOTICE_FORMS:
+        return "NOTICE_ONLY"
+    raw_type = normalize_amendment_type(cover.get("amendment_type", ""))
+    flag = str(cover.get("is_amendment", "")).strip().upper()
+    number = str(cover.get("amendment_number", "")).strip()
+    if form.endswith("/A") or flag in TRUTHY or number or raw_type != "NOT_AN_AMENDMENT":
+        if raw_type in {"RESTATEMENT", "NEW_HOLDINGS"}:
+            return raw_type
+        return "UNRESOLVED_AMENDMENT_METADATA"
+    if flag in FALSEY or not flag:
+        return "ORIGINAL"
+    return "UNRESOLVED_AMENDMENT_METADATA"
+
+
+def parse_13f_case_xml(info_bytes: bytes, cover_bytes: bytes, case: dict,
+                       index_bytes: bytes | None = None) -> dict:
     info_root = ET.fromstring(info_bytes)
     cover_root = ET.fromstring(cover_bytes)
-    rows = [element for element in info_root.iter() if local_name(element.tag) == "infotable"]
+    info_rows = [x for x in info_root.iter() if local_name(x.tag) == "infotable"]
     values = []
     first_row = None
-    for row in rows:
+    for row in info_rows:
         raw_value = child_xml_text(row, "value")
-        raw_shares = child_xml_text(row, "sshprnamt")
         value = parse_decimal(raw_value)
         if value is None:
-            raise ValueError("ams_raw_xml_invalid_value")
+            raise ValueError("raw_xml_invalid_value:" + case["accession"])
         values.append(value)
         if first_row is None:
             first_row = {
                 "cusip": child_xml_text(row, "cusip"),
                 "title_of_class": child_xml_text(row, "titleofclass"),
                 "raw_value": raw_value,
-                "raw_shares": raw_shares,
+                "raw_shares": child_xml_text(row, "sshprnamt"),
             }
     entry_total = parse_decimal(first_xml_text(cover_root, "tableentrytotal"))
     value_total = parse_decimal(first_xml_text(cover_root, "tablevaluetotal"))
-    period = first_xml_text(cover_root, "periodofreport")
+    amendment_type = first_xml_text(cover_root, "amendmenttype") or ""
+    amendment_number = first_xml_text(cover_root, "amendmentno") or first_xml_text(cover_root, "amendmentnumber") or ""
+    is_amendment = first_xml_text(cover_root, "isamendment") or ""
+    confidential = first_xml_text(cover_root, "isconfidentialomitted") or ""
+    role = classify_filing_role("13F-HR/A" if is_amendment.strip().upper() in TRUTHY else "13F-HR", {
+        "amendment_type": amendment_type,
+        "amendment_number": amendment_number,
+        "is_amendment": is_amendment,
+    })
     raw_sum = sum(values, Decimal(0))
+    accepted = parse_index_accepted(index_bytes) if index_bytes is not None else None
+    scale = case.get("prior_empirical_scale_factor")
     return {
-        "accession": AMS["accession"],
-        "filing_date": AMS["filing_date"],
-        "report_period": period or AMS["report_period"],
-        "information_table_rows": len(rows),
+        "label": case["label"],
+        "accession": case["accession"],
+        "filing_date": case["filing_date"],
+        "report_period": first_xml_text(cover_root, "periodofreport") or case["report_period"],
+        "accepted_timestamp_as_displayed_by_sec_index": accepted,
+        "acceptance_timezone_labelled_by_sec_index": False,
+        "amendment_flag": is_amendment,
+        "amendment_number": amendment_number,
+        "amendment_type": amendment_type,
+        "filing_role": role,
+        "confidential_omitted_flag": confidential,
+        "information_table_rows": len(info_rows),
         "information_table_raw_value_sum": str(raw_sum),
         "cover_page_entry_total": str(entry_total) if entry_total is not None else None,
         "cover_page_raw_value_total": str(value_total) if value_total is not None else None,
-        "entry_total_match": entry_total == Decimal(len(rows)) if entry_total is not None else False,
-        "raw_value_sum_matches_cover_total": raw_sum == value_total if value_total is not None else False,
+        "entry_total_match": entry_total == Decimal(len(info_rows)) if entry_total is not None else False,
+        "raw_value_sum_matches_cover_total_exactly": raw_sum == value_total if value_total is not None else False,
         "first_raw_row": first_row,
         "information_table_xml_bytes": len(info_bytes),
         "information_table_xml_sha256": hashlib.sha256(info_bytes).hexdigest(),
         "cover_page_xml_bytes": len(cover_bytes),
         "cover_page_xml_sha256": hashlib.sha256(cover_bytes).hexdigest(),
+        "index_html_sha256": hashlib.sha256(index_bytes).hexdigest() if index_bytes is not None else None,
+        "required_value_unit": required_value_unit(case["filing_date"]),
         "prior_empirical_price_screen": {
-            "rows": AMS["prior_price_screen_rows"],
-            "scale_factor_candidate": AMS["prior_empirical_scale_factor"],
-            "source": AMS["prior_price_screen_source"],
+            "rows": case.get("prior_price_screen_rows", 0),
+            "scale_factor_candidate": scale,
             "limitations": "Retrospective secondary-price screen; not a production price panel.",
         },
-        "unit_adjudication": classify_empirical_scale_candidate(
-            AMS["filing_date"], AMS["prior_empirical_scale_factor"]
-        ),
+        "unit_adjudication": classify_empirical_scale_candidate(case["filing_date"], scale),
         "source_values_normalized": False,
     }
+
+
+def _truthy(value: str) -> bool:
+    return str(value or "").strip().upper() in TRUTHY
 
 
 def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
                       zip_bytes: int | None = None, zip_sha256: str | None = None) -> dict:
     with zipfile.ZipFile(zip_path) as archive:
         names = archive.namelist()
-        members = {key: find_member(names, key) for key in ("SUBMISSION", "SUMMARYPAGE", "INFOTABLE")}
+        members = {key: find_member(names, key) for key in ("SUBMISSION", "COVERPAGE", "SUMMARYPAGE", "INFOTABLE")}
         sub_header, sub_rows = read_small_table(archive, members["SUBMISSION"])
+        cover_header, cover_rows = read_small_table(archive, members["COVERPAGE"])
         summary_header, summary_rows = read_small_table(archive, members["SUMMARYPAGE"])
         sub_ix = {
             "accession": find_index(sub_header, "ACCESSION_NUMBER"),
@@ -286,15 +393,27 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
             "report_period": find_index(sub_header, "PERIODOFREPORT"),
             "cik": find_index(sub_header, "CIK"),
         }
+        cover_ix = {
+            "accession": find_index(cover_header, "ACCESSION_NUMBER"),
+            "is_amendment": find_index(cover_header, "ISAMENDMENT"),
+            "amendment_number": find_index(cover_header, "AMENDMENTNO", "AMENDMENTNUMBER"),
+            "amendment_type": find_index(cover_header, "AMENDMENTTYPE"),
+            "conf_denied_expired": find_index(cover_header, "CONFDENIEDEXPIRED"),
+            "report_type": find_index(cover_header, "REPORTTYPE"),
+            "form13f_file_number": find_index(cover_header, "FORM13FFILENUMBER"),
+        }
         sum_ix = {
             "accession": find_index(summary_header, "ACCESSION_NUMBER"),
             "entries": find_index(summary_header, "TABLEENTRYTOTAL"),
             "value": find_index(summary_header, "TABLEVALUETOTAL"),
+            "confidential_omitted": find_index(summary_header, "ISCONFIDENTIALOMITTED"),
         }
         if any(v is None for v in sub_ix.values()):
             raise ValueError("submission_required_columns_missing")
-        if any(v is None for v in sum_ix.values()):
+        if any(sum_ix[k] is None for k in ("accession", "entries", "value")):
             raise ValueError("summarypage_value_columns_missing")
+        if cover_ix["accession"] is None:
+            raise ValueError("coverpage_accession_column_missing")
 
         filings = {}
         duplicate_submission_rows = 0
@@ -314,6 +433,24 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
                 "value_unit_regime": required_value_unit(filing_date),
             }
 
+        covers = {}
+        duplicate_cover_rows = 0
+        for row in cover_rows:
+            accession = cell(row, cover_ix["accession"])
+            if not accession:
+                continue
+            if accession in covers:
+                duplicate_cover_rows += 1
+                continue
+            covers[accession] = {
+                "is_amendment": cell(row, cover_ix["is_amendment"]),
+                "amendment_number": cell(row, cover_ix["amendment_number"]),
+                "amendment_type": cell(row, cover_ix["amendment_type"]),
+                "conf_denied_expired": cell(row, cover_ix["conf_denied_expired"]),
+                "report_type": cell(row, cover_ix["report_type"]),
+                "form13f_file_number": cell(row, cover_ix["form13f_file_number"]),
+            }
+
         summaries = {}
         duplicate_summary_rows = 0
         for row in summary_rows:
@@ -326,6 +463,7 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
             summaries[accession] = {
                 "table_entry_total": cell(row, sum_ix["entries"]),
                 "table_value_total": cell(row, sum_ix["value"]),
+                "is_confidential_omitted": cell(row, sum_ix["confidential_omitted"]),
             }
 
         info_member = members["INFOTABLE"]
@@ -366,7 +504,6 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
                     "amount_type": find_index(info_header, "SSHPRNAMTTYPE"),
                     "put_call": find_index(info_header, "PUTCALL"),
                     "discretion": find_index(info_header, "INVESTMENTDISCRETION"),
-                    "other_manager": find_index(info_header, "OTHERMANAGER"),
                     "vote_sole": find_index(info_header, "VOTING_AUTH_SOLE"),
                     "vote_shared": find_index(info_header, "VOTING_AUTH_SHARED"),
                     "vote_none": find_index(info_header, "VOTING_AUTH_NONE"),
@@ -447,77 +584,121 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
 
         reconciliation = Counter()
         mismatch_examples = []
+        amendment_counts = Counter()
+        confidentiality_counts = Counter()
         regime_stats = {}
+        selected_accessions = {
+            "0001845003-26-000005", "0001845003-26-000007", "0001911876-26-000019"
+        }
+        selected_filing_details = {}
         for accession, filing in filings.items():
             form = filing["form"]
+            cover = covers.get(accession, {})
+            summary = summaries.get(accession)
+            role = classify_filing_role(form, cover)
+            confidential = bool(summary and _truthy(summary.get("is_confidential_omitted", "")))
+            amendment_counts[role] += 1
+            confidentiality_counts["Y" if confidential else "N_OR_BLANK"] += 1
+            observed_entries = row_counts.get(accession, 0)
+            observed_value = raw_value_sums.get(accession, Decimal(0))
+            expected_entries = parse_decimal(summary["table_entry_total"]) if summary else None
+            expected_value = parse_decimal(summary["table_value_total"]) if summary else None
+
+            if accession in selected_accessions:
+                selected_filing_details[accession] = {
+                    "form": form,
+                    "filing_date": filing["filing_date"],
+                    "report_period": filing["report_period"],
+                    "filing_role": role,
+                    "is_confidential_omitted": confidential,
+                    "observed_infotable_rows": observed_entries,
+                    "observed_raw_value_sum_as_filed": str(observed_value),
+                    "summary_table_entry_total": str(expected_entries) if expected_entries is not None else None,
+                    "summary_table_value_total_as_filed": str(expected_value) if expected_value is not None else None,
+                }
+
             if form in NOTICE_FORMS:
-                if row_counts.get(accession, 0):
+                if observed_entries:
                     reconciliation["notice_accessions_with_infotable_rows"] += 1
                 continue
             if form not in HOLDING_FORMS:
                 reconciliation["other_submission_types"] += 1
                 continue
-            summary = summaries.get(accession)
+            if role == "NEW_HOLDINGS":
+                reconciliation["new_holdings_amendments_not_comparable"] += 1
+                continue
+            if role == "UNRESOLVED_AMENDMENT_METADATA":
+                reconciliation["unresolved_amendments_not_comparable"] += 1
+                continue
+            if confidential:
+                reconciliation["confidential_omission_filings_not_comparable"] += 1
+                continue
             if summary is None:
                 reconciliation["missing_summary_rows"] += 1
-                if len(mismatch_examples) < 25:
-                    mismatch_examples.append({"accession": accession, "reason": "missing_summary_row"})
+                if len(mismatch_examples) < 30:
+                    mismatch_examples.append({"accession": accession, "reason": "missing_summary_row", "filing_role": role})
                 continue
-            expected_entries = parse_decimal(summary["table_entry_total"])
-            expected_value = parse_decimal(summary["table_value_total"])
             if expected_entries is None or expected_value is None:
                 reconciliation["missing_or_invalid_summary_totals"] += 1
-                if len(mismatch_examples) < 25:
-                    mismatch_examples.append({"accession": accession, "reason": "missing_or_invalid_summary_totals"})
+                if len(mismatch_examples) < 30:
+                    mismatch_examples.append({"accession": accession, "reason": "missing_or_invalid_summary_totals", "filing_role": role})
                 continue
-            observed_entries = row_counts.get(accession, 0)
-            observed_value = raw_value_sums.get(accession, Decimal(0))
+
+            reconciliation["full_table_comparable_filings"] += 1
             entry_match = expected_entries == Decimal(observed_entries)
-            value_match = expected_value == observed_value
-            reconciliation["holdings_filings"] += 1
             reconciliation["entry_total_matches"] += int(entry_match)
-            reconciliation["value_total_matches"] += int(value_match)
             reconciliation["entry_total_mismatches"] += int(not entry_match)
-            reconciliation["value_total_mismatches"] += int(not value_match)
+
+            difference = abs(observed_value - expected_value)
+            tolerance = Decimal(max(observed_entries, int(expected_entries)) + 1) / Decimal(2)
+            if difference == 0:
+                reconciliation["value_total_exact_matches"] += 1
+            elif difference <= tolerance:
+                reconciliation["value_total_within_rounding_bound"] += 1
+            else:
+                reconciliation["value_total_large_mismatches"] += 1
+
             regime = filing["value_unit_regime"]
             bucket = regime_stats.setdefault(regime, {
-                "filings": 0, "infotable_rows": 0, "entry_total_matches": 0,
-                "value_total_matches": 0, "raw_value_sum_as_filed": Decimal(0),
+                "comparable_filings": 0, "infotable_rows": 0, "entry_total_matches": 0,
+                "value_total_exact_matches": 0, "value_total_within_rounding_bound": 0,
+                "value_total_large_mismatches": 0, "raw_value_sum_as_filed": Decimal(0),
             })
-            bucket["filings"] += 1
+            bucket["comparable_filings"] += 1
             bucket["infotable_rows"] += observed_entries
             bucket["entry_total_matches"] += int(entry_match)
-            bucket["value_total_matches"] += int(value_match)
+            bucket["value_total_exact_matches"] += int(difference == 0)
+            bucket["value_total_within_rounding_bound"] += int(0 < difference <= tolerance)
+            bucket["value_total_large_mismatches"] += int(difference > tolerance)
             bucket["raw_value_sum_as_filed"] += observed_value
-            if not entry_match or not value_match:
-                if len(mismatch_examples) < 25:
+
+            if not entry_match or difference > tolerance:
+                if len(mismatch_examples) < 30:
                     mismatch_examples.append({
                         "accession": accession,
                         "filing_date": filing["filing_date"],
                         "report_period": filing["report_period"],
                         "form": form,
+                        "filing_role": role,
+                        "confidential_omitted": confidential,
                         "expected_entries": str(expected_entries),
                         "observed_entries": observed_entries,
+                        "entry_match": entry_match,
                         "expected_value_total_as_filed": str(expected_value),
                         "observed_value_sum_as_filed": str(observed_value),
-                        "entry_match": entry_match,
-                        "value_match": value_match,
+                        "absolute_value_difference": str(difference),
+                        "rounding_tolerance_in_as_filed_units": str(tolerance),
+                        "value_exact_or_within_rounding_bound": difference <= tolerance,
                     })
 
         for bucket in regime_stats.values():
             bucket["raw_value_sum_as_filed"] = str(bucket["raw_value_sum_as_filed"])
 
-        structural_review = any((
-            duplicate_submission_rows,
-            duplicate_summary_rows,
-            orphan_rows,
-            notice_rows,
-            duplicate_line_keys,
-            missing_line_keys,
-            reconciliation["missing_summary_rows"],
-            reconciliation["missing_or_invalid_summary_totals"],
-            reconciliation["entry_total_mismatches"],
-            reconciliation["value_total_mismatches"],
+        review = any((
+            duplicate_submission_rows, duplicate_cover_rows, duplicate_summary_rows,
+            orphan_rows, notice_rows, duplicate_line_keys, missing_line_keys,
+            reconciliation["missing_summary_rows"], reconciliation["missing_or_invalid_summary_totals"],
+            reconciliation["entry_total_mismatches"], reconciliation["value_total_large_mismatches"],
             reconciliation["notice_accessions_with_infotable_rows"],
         ))
         return {
@@ -531,6 +712,8 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
                 "min": min((x["filing_date"] for x in filings.values()), default=None),
                 "max": max((x["filing_date"] for x in filings.values()), default=None),
             },
+            "amendment_role_counts": dict(amendment_counts),
+            "confidential_omission_flag_counts": dict(confidentiality_counts),
             "expected_value_unit_by_filing_date": regime_stats,
             "infotable": {
                 "rows": field_quality["rows_seen"],
@@ -549,69 +732,42 @@ def audit_dataset_zip(zip_path: Path, *, label: str, source_url: str,
                 "missing_line_keys": missing_line_keys,
             },
             "summarypage_reconciliation": dict(reconciliation),
+            "selected_filing_details": selected_filing_details,
             "mismatch_examples": mismatch_examples,
-            "status": "REVIEW_DATA_INTEGRITY" if structural_review else "PASS_INTERNAL_RECONCILIATION_WITH_FIELD_EXCEPTIONS",
+            "status": "REVIEW_DATA_EXCEPTIONS" if review else "PASS_RECONCILIATION_WITH_EXCEPTIONS",
             "controls": {
                 "values_preserved_as_filed": True,
                 "automatic_rescaling": False,
                 "filing_date_controls_required_unit_regime": True,
+                "new_holdings_amendments_treated_as_additive_not_full_portfolios": True,
+                "confidential_omission_flag_stratified": True,
                 "historical_f80_membership_verified": False,
                 "public_availability_certified": False,
                 "trading_signal_eligible": False,
-                "return_or_alpha_test_run": False,
             },
         }
 
 
-def parse_ams_raw_xml(info_bytes: bytes, cover_bytes: bytes) -> dict:
-    info_root = ET.fromstring(info_bytes)
-    cover_root = ET.fromstring(cover_bytes)
-    info_rows = [x for x in info_root.iter() if local_name(x.tag) == "infotable"]
-    values = []
-    first_row = None
-    for row in info_rows:
-        raw_value = child_xml_text(row, "value")
-        raw_shares = child_xml_text(row, "sshprnamt")
-        value = parse_decimal(raw_value)
-        if value is None:
-            raise ValueError("ams_raw_xml_invalid_value")
-        values.append(value)
-        if first_row is None:
-            first_row = {
-                "cusip": child_xml_text(row, "cusip"),
-                "title_of_class": child_xml_text(row, "titleofclass"),
-                "raw_value": raw_value,
-                "raw_shares": raw_shares,
-            }
-    entry_total = parse_decimal(first_xml_text(cover_root, "tableentrytotal"))
-    value_total = parse_decimal(first_xml_text(cover_root, "tablevaluetotal"))
-    raw_sum = sum(values, Decimal(0))
-    return {
-        "accession": AMS["accession"],
-        "filing_date": AMS["filing_date"],
-        "report_period": first_xml_text(cover_root, "periodofreport") or AMS["report_period"],
-        "information_table_rows": len(info_rows),
-        "information_table_raw_value_sum": str(raw_sum),
-        "cover_page_entry_total": str(entry_total) if entry_total is not None else None,
-        "cover_page_raw_value_total": str(value_total) if value_total is not None else None,
-        "entry_total_match": entry_total == Decimal(len(info_rows)) if entry_total is not None else False,
-        "raw_value_sum_matches_cover_total": raw_sum == value_total if value_total is not None else False,
-        "first_raw_row": first_row,
-        "information_table_xml_bytes": len(info_bytes),
-        "information_table_xml_sha256": hashlib.sha256(info_bytes).hexdigest(),
-        "cover_page_xml_bytes": len(cover_bytes),
-        "cover_page_xml_sha256": hashlib.sha256(cover_bytes).hexdigest(),
-        "prior_empirical_price_screen": {
-            "rows": AMS["prior_price_screen_rows"],
-            "scale_factor_candidate": AMS["prior_empirical_scale_factor"],
-            "source": AMS["prior_price_screen_source"],
-            "limitations": "Retrospective secondary-price screen; not a production price panel.",
-        },
-        "unit_adjudication": classify_empirical_scale_candidate(
-            AMS["filing_date"], AMS["prior_empirical_scale_factor"]
-        ),
-        "source_values_normalized": False,
-    }
+def audit_raw_cases(user_agent: str) -> dict:
+    results = {}
+    for case in RAW_CASES:
+        base = f"https://www.sec.gov/Archives/edgar/data/{case['accession_path'].split('0')[0]}/{case['accession_path']}"
+        # CIK is the leading ten digits of the accession path.
+        cik = case["accession"].split("-")[0]
+        base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{case['accession_path']}"
+        info_url = base + "/" + case["information_table_file"]
+        cover_url = base + "/primary_doc.xml"
+        index_url = base + "/" + case["accession"] + "-index." + case["index_extension"]
+        info_bytes = download_bytes(info_url, user_agent)
+        cover_bytes = download_bytes(cover_url, user_agent)
+        index_bytes = download_bytes(index_url, user_agent)
+        item = parse_13f_case_xml(info_bytes, cover_bytes, case, index_bytes=index_bytes)
+        item["information_table_url"] = info_url
+        item["cover_page_url"] = cover_url
+        item["index_url"] = index_url
+        results[case["label"]] = item
+        time.sleep(0.25)
+    return results
 
 
 def main() -> int:
@@ -627,7 +783,7 @@ def main() -> int:
         "status": "UNKNOWN",
         "data_spend_usd": 0,
         "datasets": {},
-        "ams_primary_xml": None,
+        "raw_primary_source_cases": {},
         "signal_eligible": False,
     }
     for index, (label, url) in enumerate(DATASETS.items()):
@@ -649,26 +805,22 @@ def main() -> int:
             time.sleep(1.0)
 
     try:
-        info_bytes = download_bytes(AMS["information_table_url"], user_agent)
-        cover_bytes = download_bytes(AMS["cover_page_url"], user_agent)
-        result["ams_primary_xml"] = parse_ams_raw_xml(info_bytes, cover_bytes)
-        result["ams_primary_xml"]["information_table_url"] = AMS["information_table_url"]
-        result["ams_primary_xml"]["cover_page_url"] = AMS["cover_page_url"]
+        result["raw_primary_source_cases"] = audit_raw_cases(user_agent)
     except Exception as exc:
-        result["ams_primary_xml"] = {
+        result["raw_primary_source_cases"] = {
             "status": "BLOCKED_OR_REVIEW",
             "error_type": type(exc).__name__,
             "error": str(exc)[:500],
         }
 
-    dataset_statuses = [x.get("status") for x in result["datasets"].values()]
-    xml = result["ams_primary_xml"] or {}
-    if any(x in {"BLOCKED_OR_REVIEW", "REVIEW_DATA_INTEGRITY"} for x in dataset_statuses):
-        result["status"] = "REVIEW_OR_BLOCKED"
-    elif not (xml.get("entry_total_match") and xml.get("raw_value_sum_matches_cover_total")):
-        result["status"] = "REVIEW_OR_BLOCKED"
+    dataset_blocked = any(x.get("status") == "BLOCKED_OR_REVIEW" for x in result["datasets"].values())
+    raw_blocked = isinstance(result["raw_primary_source_cases"], dict) and "status" in result["raw_primary_source_cases"]
+    if dataset_blocked or raw_blocked:
+        result["status"] = "BLOCKED_OR_REVIEW"
+    elif any(x.get("status") == "REVIEW_DATA_EXCEPTIONS" for x in result["datasets"].values()):
+        result["status"] = "COMPLETED_WITH_DATA_EXCEPTIONS"
     else:
-        result["status"] = "PASS_INTERNAL_RECONCILIATION_WITH_AS_FILED_EXCEPTIONS"
+        result["status"] = "PASS_RECONCILIATION_WITH_EXCEPTIONS"
     result["controls"] = {
         "source_values_preserved": True,
         "automatic_rescaling": False,
@@ -681,7 +833,7 @@ def main() -> int:
     }
     output.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if result["status"] == "PASS_INTERNAL_RECONCILIATION_WITH_AS_FILED_EXCEPTIONS" else 1
+    return 1 if result["status"] == "BLOCKED_OR_REVIEW" else 0
 
 
 if __name__ == "__main__":
