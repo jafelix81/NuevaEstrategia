@@ -171,7 +171,7 @@ class Phase718Tests(unittest.TestCase):
         self.assertFalse(parsed["remarks_text_persisted"])
         self.assertNotIn("Shares purchased in the open market.", str(parsed))
 
-    def test_transactioncoding_container_footnote_is_xml_only_transaction_field(self):
+    def test_transactioncoding_container_footnote_maps_to_equity_swap_column(self):
         raw = XML.replace(
             b"<transactionCode>P</transactionCode>",
             b"<transactionCode>P</transactionCode><footnoteId id=\"F5\"/>",
@@ -183,8 +183,9 @@ class Phase718Tests(unittest.TestCase):
             b"<footnote id=\"F5\">Open market purchase.\n</footnote><footnote id=\"F1\">",
         )
         parsed = p.parse_ownership_xml(raw)
+        self.assertEqual(parsed["xml_only_field_reference_counter"], {})
         self.assertEqual(
-            parsed["xml_only_field_reference_counter"].get("XML_ONLY_FIELD:TRANSACTION_CODING"),
+            parsed["bulk_field_reference_field_id_counter"].get(("EQUITY_SWAP_TRANS_CD_FN", "F5")),
             1,
         )
         self.assertEqual(parsed["unmapped_xml_field_reference_counter"], {})
@@ -264,7 +265,7 @@ class Phase718Tests(unittest.TestCase):
         self.assertEqual(result["price_sorted_abs_diff_summary"]["count"], 2)
         self.assertNotIn("10.1234", json.dumps(result))
 
-    def test_xml_only_transaction_code_footnote_is_separated_from_bulk_columns(self):
+    def test_transaction_code_footnote_maps_to_equity_swap_column(self):
         raw = XML.replace(
             b"<transactionCode>P</transactionCode>",
             b"<transactionCode><value>P</value><footnoteId id=\"F4\"/></transactionCode>",
@@ -273,14 +274,11 @@ class Phase718Tests(unittest.TestCase):
             b"<footnote id=\"F4\">Open market purchase.\n</footnote><footnote id=\"F1\">",
         )
         parsed = p.parse_ownership_xml(raw)
-        self.assertEqual(
-            parsed["xml_only_field_reference_counter"].get("XML_ONLY_FIELD:TRANSACTION_CODE"),
-            1,
-        )
+        self.assertEqual(parsed["xml_only_field_reference_counter"], {})
         self.assertEqual(parsed["unmapped_xml_field_reference_counter"], {})
-        self.assertNotIn(
-            ("XML_ONLY_FIELD:TRANSACTION_CODE", "F4"),
-            parsed["bulk_field_reference_field_id_counter"],
+        self.assertEqual(
+            parsed["bulk_field_reference_field_id_counter"].get(("EQUITY_SWAP_TRANS_CD_FN", "F4")),
+            1,
         )
         self.assertTrue(parsed["transaction_field_flags"]["open_market_mention"])
 
