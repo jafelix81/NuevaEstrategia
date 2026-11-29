@@ -237,13 +237,7 @@ def summarize(manifest: dict[str, Any], records: list[dict[str, Any]]) -> dict[s
         "all_after_filing_counts_match": sum(x.get("after_filing_rows_match") is True for x in good) == EXPECTED_TARGETS,
         "all_xml_hashes_match_phase721": sum(x.get("primary_xml_sha256_matches_phase721") is True for x in good) == EXPECTED_TARGETS,
     }
-    gaps = [x["after_filing_day_gap_summary"] for x in good]
-    all_gaps = []
-    for item in gaps:
-        if item.get("count"):
-            all_gaps.extend([item["min_days"]] * 0)
-    # Per-accession summaries are retained; global distribution is derived from
-    # each target's min/median/p90/max only when row-level values are not persisted.
+    # Per-accession gap summaries are retained; row-level dates are not persisted.
     period_rel = Counter()
     aff = Counter()
     date_refs = 0
