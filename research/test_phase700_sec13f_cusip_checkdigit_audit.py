@@ -40,6 +40,7 @@ def write_fixture(path, include_unjoined=False):
             ["POST", "4", "1234567?8", "COM", "", "SH"],
             ["POST", "5", "74251V902", "CALL", "", "SH"],
             ["POST", "6", "48019R908", "COM", "Call", "SH"],
+            ["POST", "7", "48019R908", "COM", "", "SH"],
         ]
         if include_unjoined:
             info_rows.append(["UNKNOWN", "1", "037833100", "COM", "", "SH"])
@@ -92,12 +93,14 @@ class Phase700CusipTests(unittest.TestCase):
             write_fixture(path)
             result = audit_dataset_zip(path, label="fixture", source_url="offline://fixture")
         info = result["infotable"]
-        self.assertEqual(info["rows_seen"], 8)
+        self.assertEqual(info["rows_seen"], 9)
         self.assertEqual(info["check_digit_match_rows"], 3)
-        self.assertEqual(info["check_digit_mismatch_rows"], 3)
-        self.assertEqual(info["option_like_check_digit_mismatch_rows"], 2)
+        self.assertEqual(info["check_digit_mismatch_rows"], 4)
+        self.assertEqual(info["option_marked_explicit_check_digit_mismatch_rows"], 2)
+        self.assertEqual(info["private_or_special_issue_code_check_digit_mismatch_rows"], 1)
         self.assertEqual(info["non_option_like_check_digit_mismatch_rows"], 1)
-        self.assertEqual(result["by_instrument_bucket"]["OPTION_LIKE"]["CHECK_DIGIT_MISMATCH"], 2)
+        self.assertEqual(result["by_instrument_bucket"]["OPTION_MARKED_EXPLICIT"]["CHECK_DIGIT_MISMATCH"], 2)
+        self.assertEqual(result["by_instrument_bucket"]["PRIVATE_OR_SPECIAL_ISSUE_CODE"]["CHECK_DIGIT_MISMATCH"], 1)
         self.assertEqual(info["status_counts"]["MISSING"], 1)
         self.assertEqual(info["status_counts"]["INVALID_CUSIP_ALPHABET"], 1)
         self.assertEqual(info["filings_with_one_or_more_check_digit_mismatches"], 1)
