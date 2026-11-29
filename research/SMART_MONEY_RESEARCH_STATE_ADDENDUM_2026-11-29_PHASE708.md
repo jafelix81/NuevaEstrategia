@@ -13,3 +13,8 @@
 - This does not reopen the killed N-PORT share-balance-growth or amendment-delta hypotheses. No CUSIP changes, security master, ticker mapping, historical F80 membership, PIT certification, signal, alpha, return/OOS, bootstrap/LOO or holdout test. Data spend USD 0. 'F80_TOP20_PARTIAL50_BASELINE_C20' remains frozen.
 
 Next: validate the 62 candidate crosswalks against independent issuer/security-class evidence, extend the NSIN screen to other filers, and resolve the remaining cohort before any historical F80 join.
+
+
+## Superseding Phase 709 eligibility gate
+
+All 62 Phase 708 NSIN/ISIN candidates were absent from the SEC 2026Q1, 2026Q2 and 2026Q3 Official Lists. Under the SEC FAQ, do not treat them as reportable Section 13(f) securities; quarantine them from 13F signal features. The crosswalk is an identity/data-quality clue only. See Phase 709 report and manifest.

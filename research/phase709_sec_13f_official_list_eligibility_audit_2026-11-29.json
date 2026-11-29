@@ -1,0 +1,80 @@
+{
+  "cohort": {
+    "crosswalk_csv_rows": 64,
+    "issuer_class_clusters": 64,
+    "pacer_13f_rows_2026q3_nport_snapshot": 114,
+    "unique_as_filed_identifiers": 62,
+    "unique_isins": 62
+  },
+  "controls": {
+    "bootstrap_or_loo": false,
+    "cusip_repairs_applied": false,
+    "data_spend_usd": 0,
+    "f80_baseline_frozen": true,
+    "historical_f80_membership_verified": false,
+    "holdout_used": false,
+    "pit_availability_certified": false,
+    "returns_or_alpha_tested": false,
+    "signal_eligible": false,
+    "source_values_modified": false,
+    "ticker_mapping_used": false
+  },
+  "disposition": "NOT_ON_2026Q1_Q2_OFFICIAL_LIST_QUARANTINE",
+  "generated_from": {
+    "artifact_zip_sha256": "e69098cedca4ffdad0c2dd7f9fe1689bbc3b785e754abecfc012be1e657b96cc",
+    "github_actions_artifact_id": 15305869846,
+    "github_actions_run_id": 46253189067,
+    "phase708_crosswalk_csv": "research/phase708_pacer_isin_nsin_crosswalk_2026-11-29.csv",
+    "phase708_crosswalk_csv_sha256": "7987ca18f93763d8bbd8c03ccc3dc8b56b3e745ae4b8193bf7cbeb54682185ab",
+    "phase708_summary_manifest": "research/phase708_nport_isin_nsin_pacer_crosswalk_2026-11-29.json"
+  },
+  "interpretation": "Official-list membership is an eligibility gate, not an alpha signal. An as-filed identifier absent from the relevant quarterly list is not eligible as a Section 13(f) security under the SEC FAQ. Preserve the original 13F row for audit, but quarantine it from any Section 13(f) institutional-position feature unless a separate, documented rule establishes eligibility.",
+  "official_list_membership": {
+    "2026Q1": {
+      "absent_count": 62,
+      "bytes": 1995921,
+      "lines": 24641,
+      "official_list_unique_cusips": 22659,
+      "phase708_identifiers_tested": 62,
+      "present_count": 0,
+      "sha256": "8c6b35079ccadbadda946d59523aadc697e5e8dc64b60ae1aae3c4c3047455fb",
+      "unique_cusips": 22659,
+      "url": "https://www.sec.gov/files/investment/13flist2026q1.txt"
+    },
+    "2026Q2": {
+      "absent_count": 62,
+      "bytes": 2051973,
+      "lines": 25333,
+      "official_list_unique_cusips": 23277,
+      "phase708_identifiers_tested": 62,
+      "present_count": 0,
+      "sha256": "42e524a7d6901bdba97d517441452453b3630466f614a6fe9d9b282b200e0849",
+      "unique_cusips": 23277,
+      "url": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt"
+    },
+    "2026Q3": {
+      "absent_count": 62,
+      "bytes": 2088909,
+      "lines": 25789,
+      "official_list_unique_cusips": 23719,
+      "phase708_identifiers_tested": 62,
+      "present_count": 0,
+      "sha256": "bf6d2cd21d238ba21ebef7a18824e71f40b269fa5961767dc0721513de213179",
+      "unique_cusips": 23719,
+      "url": "https://www.sec.gov/files/investment/13flist2026q3.txt"
+    }
+  },
+  "phase": 709,
+  "sec_rules": {
+    "acceptance_caveat": "SEC acceptance does not certify substantive correctness of a filing.",
+    "foreign_share_rule": "SEC Form 13F FAQ: foreign issuer shares traded on foreign exchanges are not reportable; U.S.-traded/quoted securities may be reportable if on the list.",
+    "official_list_rule": "SEC Form 13F FAQ: securities not on the Official List should not be reported.",
+    "sources": [
+      "https://www.sec.gov/divisions/investment/13ffaq.htm",
+      "https://www.sec.gov/files/investment/13flist2026q1.txt",
+      "https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
+      "https://www.sec.gov/files/investment/13flist2026q3.txt"
+    ]
+  },
+  "status": "PASS_OFFICIAL_LIST_MEMBERSHIP_AUDIT"
+}

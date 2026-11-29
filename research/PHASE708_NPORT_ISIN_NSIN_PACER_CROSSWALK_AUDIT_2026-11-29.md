@@ -120,3 +120,8 @@ Next:
 5. Keep the previously killed N-PORT share-balance-growth and amendment-delta hypotheses killed; this is an identity-data improvement, not a reason to reopen them.
 
 No source value changed. No CUSIP correction applied. No data spend. 'F80_TOP20_PARTIAL50_BASELINE_C20' remains frozen.
+
+
+## Superseding eligibility result — Phase 709
+
+Phase 709 screened all 62 unique NSIN/ISIN crosswalk identifiers against the SEC 2026Q1, 2026Q2 and 2026Q3 Official Lists. All 62 were absent from each list (0/62 present). Under the SEC Form 13F FAQ, securities not on the Official List should not be reported. The Phase 708 matches therefore remain useful for identifying the likely foreign security represented by the raw value, but they are **not eligible Section 13(f) securities as filed**. Quarantine the 62 identifiers / 64 issuer-class clusters / 114 Pacer rows from Section 13(f) institutional-position features. See [Phase 709 report](PHASE709_SEC_13F_OFFICIAL_LIST_ELIGIBILITY_AUDIT_2026-11-29.md) and its reproducible manifest.
