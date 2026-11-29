@@ -67,6 +67,8 @@ class Phase704FilerCikConcentrationTests(unittest.TestCase):
         top = result["top_filers_by_mismatch_rows"]
         self.assertEqual(top[0]["filer_cik"], "0001086619")
         self.assertEqual(top[0]["mismatch_rows"], 2)
+        self.assertEqual(top[0]["accession_breakdown"][0]["accession"], "0001140361-26-032721")
+        self.assertEqual(top[0]["accession_breakdown"][0]["mismatch_rows"], 2)
         self.assertEqual(result["filer_concentration"]["clusters_spanning_multiple_filers"], 1)
         self.assertEqual(result["filer_concentration"]["rows_in_clusters_spanning_multiple_filers"], 3)
         self.assertEqual(result["accession_prefix_vs_filer_cik"]["rows_where_prefix_differs_from_filer_cik"], 3)
