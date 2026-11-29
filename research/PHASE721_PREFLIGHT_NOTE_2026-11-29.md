@@ -35,3 +35,9 @@ Two-decimal equivalence is a representation reconciliation only; it is not full-
 ## Guardrails
 
 No raw submissions, XML, transaction values, footnote IDs/prose, remarks or reporting-owner names are persisted. No P-code inference, owner attribution for multi-owner filings, current-ticker lookback, or transaction-date-as-availability. Acceptance time remains distinct from first public receipt. No returns, alpha, chronological OOS, bootstrap/LOO or holdout test. No data purchase. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Implementation corrections after first CI attempt
+
+- The first synthetic rounding fixture straddled a half-cent boundary (12.345 versus 12.3441), so ROUND_HALF_UP correctly produced different cents. The test now uses 12.3449 versus 12.3441 to test sub-cent equivalence without crossing a rounding boundary.
+- The first manifest draft mixed stratum labels into the deterministic Phase 718 sample-reason list and duplicated the seven controls. The corrected manifest preserves the original Phase 718 reasons exactly and stores the 67 residual / seven control accession sets separately. The live job failed before any SEC archive download on the invalid draft; no second live data pull was made for that failed manifest.

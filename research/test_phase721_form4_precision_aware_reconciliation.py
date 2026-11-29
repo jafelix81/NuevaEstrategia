@@ -46,7 +46,7 @@ class Phase721Tests(unittest.TestCase):
         a = {"normalized_fields": {
             "transaction_date": "2020-01-02", "transaction_code": "P",
             "acquired_disposed": "A", "security_title": "COMMON",
-            "direct_indirect": "D", "shares": "10.001", "price": "12.345",
+            "direct_indirect": "D", "shares": "10.001", "price": "12.3449",
         }}
         b = {"normalized_fields": {
             "transaction_date": "2020-01-02", "transaction_code": "P",
