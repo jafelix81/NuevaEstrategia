@@ -21,7 +21,7 @@ def write_tsv(archive, name, header, rows):
     archive.writestr(name, buffer.getvalue())
 
 
-def write_fixture(path):
+def write_fixture(path, include_unjoined=False):
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         write_tsv(
             archive,
@@ -29,18 +29,21 @@ def write_fixture(path):
             ["ACCESSION_NUMBER", "FILING_DATE", "PERIODOFREPORT"],
             [["ACC1", "15-MAY-2018", "31-MAR-2018"], ["ACC2", "20-MAY-2018", "31-MAR-2018"]],
         )
+        info_rows = [
+            ["ACC1", "28176E109", "EDWARDS LIFESCIENCES CORP", "Common", "", "100", "10", "SH", "SOLE"],
+            ["ACC1", "28176E108", "EDWARDS LIFESCIENCES CORP", "Common", "", "200", "20", "SH", "SOLE"],
+            ["ACC1", "87612E109", "TARGET CORP", "COM", "", "300", "30", "SH", "SOLE"],
+            ["ACC2", "74251V109", "PRINCIPAL FINANCIAL GROUP IN", "COM", "", "400", "40", "SH", "SOLE"],
+            ["ACC2", "74251V102", "PRINCIPAL FINANCIAL GROUP IN", "COM", "", "500", "50", "SH", "SOLE"],
+            ["ACC2", "28176E109", "OTHER ISSUER", "PUT", "Put", "600", "60", "SH", "SOLE"],
+        ]
+        if include_unjoined:
+            info_rows.append(["UNKNOWN", "28176E109", "EDWARDS LIFESCIENCES CORP", "Common", "", "700", "70", "SH", "SOLE"])
         write_tsv(
             archive,
             "INFOTABLE.tsv",
             ["ACCESSION_NUMBER", "CUSIP", "NAMEOFISSUER", "TITLEOFCLASS", "PUTCALL", "VALUE", "SSHPRNAMT", "SSHPRNAMTTYPE", "INVESTMENTDISCRETION"],
-            [
-                ["ACC1", "28176E109", "EDWARDS LIFESCIENCES CORP", "Common", "", "100", "10", "SH", "SOLE"],
-                ["ACC1", "28176E108", "EDWARDS LIFESCIENCES CORP", "Common", "", "200", "20", "SH", "SOLE"],
-                ["ACC1", "87612E109", "TARGET CORP", "COM", "", "300", "30", "SH", "SOLE"],
-                ["ACC2", "74251V109", "PRINCIPAL FINANCIAL GROUP IN", "COM", "", "400", "40", "SH", "SOLE"],
-                ["ACC2", "74251V102", "PRINCIPAL FINANCIAL GROUP IN", "COM", "", "500", "50", "SH", "SOLE"],
-                ["ACC2", "28176E109", "OTHER ISSUER", "PUT", "Put", "600", "60", "SH", "SOLE"],
-            ],
+            info_rows,
         )
 
 
@@ -66,7 +69,7 @@ class Phase702CusipAdjudicationTests(unittest.TestCase):
             write_fixture(path)
             result = audit_dataset_zip(path, label="fixture", source_url="offline://fixture", zip_bytes=1, zip_sha256="fixture")
         edwards = result["candidate_pairs"]["28176E109"]
-        self.assertEqual(edwards["as_filed_variant_rows"], 1)
+        self.assertEqual(edwards["as_filed_variant_rows"], 2)
         self.assertEqual(edwards["candidate_checkdigit_valid_rows"], 1)
         self.assertEqual(edwards["same_accession_both_variants"], 1)
         self.assertEqual(edwards["same_accession_issuer_class_putcall_both_variants"], 1)
@@ -96,12 +99,10 @@ class Phase702CusipAdjudicationTests(unittest.TestCase):
     def test_unjoined_rows_force_review(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "fixture.zip"
-            write_fixture(path)
-            with zipfile.ZipFile(path, "a", compression=zipfile.ZIP_DEFLATED) as archive:
-                write_tsv(archive, "EXTRA.tsv", ["ACCESSION_NUMBER", "CUSIP"], [["UNKNOWN", "28176E109"]])
+            write_fixture(path, include_unjoined=True)
             result = audit_dataset_zip(path, label="fixture", source_url="offline://fixture", zip_bytes=1, zip_sha256="fixture")
-        self.assertEqual(result["unjoined_accession_rows"], 0)
-        self.assertEqual(result["status"], "PASS_CANDIDATE_ADJUDICATION_SCAN")
+        self.assertEqual(result["unjoined_accession_rows"], 1)
+        self.assertEqual(result["status"], "REVIEW_CANDIDATE_MAPPINGS")
 
     def test_primary_evidence_is_attached_but_never_applied(self):
         for spec in CANDIDATE_PAIRS.values():
