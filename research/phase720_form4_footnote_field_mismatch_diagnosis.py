@@ -164,7 +164,9 @@ def run_live(hash_catalog_path: str, target_manifest_path: str) -> dict[str, Any
 
     quarter_results = []
     candidates_by_quarter: dict[str, dict[str, dict[str, Any]]] = {}
-    required_quarters = sorted({x[0] for x in manifest["targets"]}, key=p718.SAMPLE_QUARTERS.index)
+    # Reconstruct the full 170-accession Phase 718 sample, not just target quarters.
+    # A target-free quarter can still contribute selected rows to that deterministic sample.
+    required_quarters = list(p718.SAMPLE_QUARTERS)
     for index, quarter in enumerate(required_quarters):
         if index:
             time.sleep(1.1)
