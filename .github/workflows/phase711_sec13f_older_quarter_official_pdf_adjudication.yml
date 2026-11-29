@@ -1,0 +1,59 @@
+name: Phase 711 - older-quarter SEC Official List PDF adjudication
+
+on:
+  push:
+    branches: [phase707-nport-pacer-independent-cusip-audit]
+    paths:
+      - "research/phase711_sec13f_older_quarter_official_pdf_adjudication.py"
+      - "research/test_phase711_sec13f_older_quarter_official_pdf_adjudication.py"
+      - ".github/workflows/phase711_sec13f_older_quarter_official_pdf_adjudication.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/phase711_sec13f_older_quarter_official_pdf_adjudication.py"
+      - "research/test_phase711_sec13f_older_quarter_official_pdf_adjudication.py"
+      - ".github/workflows/phase711_sec13f_older_quarter_official_pdf_adjudication.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF parser and run Phase 711 tests
+        run: |
+          python -m pip install --disable-pip-version-check pypdf
+          python -m py_compile research/phase711_sec13f_older_quarter_official_pdf_adjudication.py research/test_phase711_sec13f_older_quarter_official_pdf_adjudication.py
+          python -m unittest -v research.test_phase711_sec13f_older_quarter_official_pdf_adjudication
+
+  live-pdf-adjudication:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF parser
+        run: python -m pip install --disable-pip-version-check pypdf
+      - name: Download SEC 13F archive and adjudicate older Official List PDFs
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python research/phase711_sec13f_older_quarter_official_pdf_adjudication.py --output phase711_output/summary.json
+      - name: Upload Phase 711 PDF adjudication
+        if: always() && hashFiles('phase711_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase711-older-quarter-official-pdf-adjudication
+          path: phase711_output/summary.json
+          retention-days: 30
+          if-no-files-found: warn
