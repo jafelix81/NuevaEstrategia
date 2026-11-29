@@ -11,11 +11,13 @@ return-signal test.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
 import re
 import time
+import zlib
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -318,10 +320,27 @@ def accession_submission_url(accession: str, issuer_cik: str | None = None) -> s
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{digits}/{canonical_accession}.txt"
 
 
+def decode_http_body(raw: bytes, content_encoding: str | None) -> bytes:
+    """Decode HTTP content encodings explicitly; urllib does not decompress bodies."""
+    encodings = [x.strip().lower() for x in (content_encoding or "").split(",") if x.strip()]
+    decoded = raw
+    for encoding in reversed(encodings):
+        if encoding in {"gzip", "x-gzip"}:
+            decoded = gzip.decompress(decoded)
+        elif encoding == "deflate":
+            try:
+                decoded = zlib.decompress(decoded)
+            except zlib.error:
+                decoded = zlib.decompress(decoded, -zlib.MAX_WBITS)
+        elif encoding != "identity":
+            raise ValueError(f"unsupported_http_content_encoding:{encoding}")
+    return decoded
+
+
 def fetch_complete_submission(accession: str, user_agent: str, issuer_cik: str) -> tuple[bytes, dict[str, Any]]:
     url = accession_submission_url(accession, issuer_cik)
     last_error = None
-    for attempt in range(3):
+    for attempt in range(4):
         request = Request(url, headers={
             "User-Agent": user_agent,
             "Accept": "text/plain,*/*;q=0.8",
@@ -331,14 +350,19 @@ def fetch_complete_submission(accession: str, user_agent: str, issuer_cik: str) 
         try:
             with urlopen(request, timeout=45) as response:
                 status = getattr(response, "status", 200)
-                raw = response.read()
+                wire = response.read()
                 headers = response.headers
             if status != 200:
                 raise RuntimeError(f"sec_submission_http_{status}")
-            return raw, {
+            encoding = headers.get("Content-Encoding")
+            decoded = decode_http_body(wire, encoding)
+            return decoded, {
                 "url": url, "http_status": status, "request_started_utc": started,
-                "response_received_utc": now_utc(), "bytes": len(raw),
-                "sha256": hashlib.sha256(raw).hexdigest(),
+                "response_received_utc": now_utc(), "bytes": len(decoded),
+                "wire_bytes": len(wire), "content_encoding": encoding,
+                "content_type": headers.get("Content-Type"),
+                "sha256": hashlib.sha256(wire).hexdigest(),
+                "decoded_sha256": hashlib.sha256(decoded).hexdigest(),
                 "date_header": headers.get("Date"),
                 "last_modified_header": headers.get("Last-Modified"),
                 "etag_header": headers.get("ETag"),
@@ -347,10 +371,10 @@ def fetch_complete_submission(accession: str, user_agent: str, issuer_cik: str) 
             last_error = f"HTTPError:{exc.code}"
             if exc.code not in RETRYABLE_HTTP:
                 break
-        except (URLError, TimeoutError, OSError) as exc:
+        except (URLError, TimeoutError, OSError, zlib.error, gzip.BadGzipFile) as exc:
             last_error = f"{type(exc).__name__}:{str(exc)[:120]}"
-        if attempt < 2:
-            time.sleep(1.0 * (attempt + 1))
+        if attempt < 3:
+            time.sleep(float(2 ** attempt))
     raise RuntimeError(last_error or "submission_fetch_failed")
 
 
@@ -572,13 +596,15 @@ def compare_primary_to_bulk(candidate: dict[str, Any], primary: dict[str, Any]) 
 def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, Any]:
     accession = candidate["accession"]
     retrieved_at = now_utc()
+    submission = None
+    fetch_meta = None
     try:
         submission, fetch_meta = fetch_complete_submission(accession, user_agent, candidate["issuer_cik"])
         text = submission.decode("latin-1", "replace")
         header = p715.parse_acceptance_header(text, accession, candidate["filing_date"])
         xml = p496_extract_ownership_xml(submission)
         if xml is None:
-            raise ValueError("ownership_xml_not_found_in_complete_submission")
+            raise ValueError("ownership_xml_not_found_in_decoded_complete_submission")
         primary = parse_ownership_xml(xml)
         comparison = compare_primary_to_bulk(candidate, primary)
         return {
@@ -596,8 +622,12 @@ def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, A
             "primary_submission_url": fetch_meta["url"],
             "retrieved_at_utc": retrieved_at,
             "primary_submission_sha256": fetch_meta["sha256"],
+            "primary_submission_decoded_sha256": fetch_meta["decoded_sha256"],
             "primary_xml_sha256": hashlib.sha256(xml).hexdigest(),
             "primary_submission_bytes": fetch_meta["bytes"],
+            "primary_submission_wire_bytes": fetch_meta["wire_bytes"],
+            "response_content_encoding": fetch_meta["content_encoding"],
+            "response_content_type": fetch_meta["content_type"],
             "http_status": fetch_meta["http_status"],
             "response_date_header": fetch_meta["date_header"],
             "header_status": header.get("header_status"),
@@ -617,10 +647,27 @@ def adjudicate_sample(candidate: dict[str, Any], user_agent: str) -> dict[str, A
             "sample_reasons": candidate["sample_reasons"],
             "bulk_bucket": candidate["bulk_bucket"],
             "bulk_pa_rows": candidate["bulk_pa_rows"],
+            "bulk_owner_count": candidate["owner_count"],
+            "bulk_after_filing_rows": candidate["bulk_after_filing_rows"],
             "filing_date": candidate["filing_date"],
             "issuer_cik": candidate["issuer_cik"],
             "issuer_symbol": candidate["issuer_symbol"],
             "retrieved_at_utc": retrieved_at,
+            "retrieval_status": "PASS" if fetch_meta else "FAILED",
+            "xml_parse_status": "FAILED" if fetch_meta else "NOT_REACHED",
+            "http_status": fetch_meta.get("http_status") if fetch_meta else None,
+            "response_content_encoding": fetch_meta.get("content_encoding") if fetch_meta else None,
+            "response_content_type": fetch_meta.get("content_type") if fetch_meta else None,
+            "primary_submission_bytes": fetch_meta.get("bytes") if fetch_meta else None,
+            "primary_submission_wire_bytes": fetch_meta.get("wire_bytes") if fetch_meta else None,
+            "primary_submission_sha256": fetch_meta.get("sha256") if fetch_meta else None,
+            "primary_submission_decoded_sha256": fetch_meta.get("decoded_sha256") if fetch_meta else None,
+            "ownership_document_marker_present": bool(
+                submission and re.search(rb"<\\s*ownershipDocument\\b", submission, flags=re.I)
+            ),
+            "sec_document_marker_present": bool(
+                submission and re.search(rb"<\\s*DOCUMENT\\s*>", submission, flags=re.I)
+            ),
             "retrieval_or_parse_status": "FAILED",
             "error": f"{type(exc).__name__}:{str(exc)[:180]}",
             "raw_submission_persisted": False,
