@@ -1,3 +1,21 @@
+# Current research snapshot — Phase 698 (2026-11-29)
+
+**Latest audit:** [Phase 698 — SEC 13F actual full-quarter dataset revalidation](research/PHASE698_SEC_13F_ACTUAL_DATASET_REVALIDATION_2026-11-29.md)  
+**Reproducible summary:** [Phase 698 JSON](research/phase698_sec_13f_actual_dataset_revalidation_2026-11-29.json)  
+**Addendum:** [Phase 698 state addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE698.md)
+
+- Preflight/final inventory: 8,450 Actions runs; latest 100 = 82 success / 14 failure / 4 cancelled / 0 active; 431 branches; 86 open PRs. Main remained at `ac16d9eaa7d0c6fdc7d9339e7ef7eafe8d475e07` while Phase 698 ran. Phase 698 branch is 11 commits ahead / 0 behind main.
+- **Actual-source revalidation:** [run 46226939701](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46226939701) passed 27/27 offline tests and both public SEC data sets. Artifact [15296228499](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46226939701/artifacts/15296228499). Both ZIPs were downloaded temporarily and hashed; no raw archive was committed.
+- **2018 Q1:** 6,570/6,570 SUBMISSION/COVERPAGE accession join; 2,764 OTHERMANAGER2 members / 2,744 groups / 6 multi-member; 1,879,731 INFOTABLE rows; 1,042,851 numeric group-reference tokens, 1,018,107 matched, 24,744 unmatched; 5,017 SummaryPage checks, zero mismatches.
+- **2026 Jun–Aug:** 11,852/11,852 SUBMISSION/COVERPAGE join; 3,890 members / 3,887 groups / 2 multi-member; 3,830,274 INFOTABLE rows; 1,463,186 numeric reference tokens, 1,448,672 matched, 14,514 unmatched; 10,036 SummaryPage checks, zero mismatches.
+- **Combined:** 5,710,005 INFOTABLE rows streamed; 39,258 unmatched numeric group-reference tokens remain unresolved; eight multi-member groups; zero duplicate/invalid member rows; zero notice INFOTABLE rows; zero orphan/unjoined INFOTABLE rows. The 4,096 distinct nonnumeric-label cap had zero overflow.
+- This validates Phase 696's corrected official five-column OTHERMANAGER2 schema and streaming group graph against real archives. It does not parse economic holdings into a panel, run Phase 695 on actual filing chains, certify acceptance/public clocks, map historical F80 securities or produce a signal. All outputs remain signal-ineligible.
+- Latest Form 144 [run 46219824418](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46219824418) succeeded: 1,006 structured accessions / 6,594 detail rows; 909 research-observation-eligible, 398 formal plan-date accessions, 353 plan-date/research-observation overlap, zero public-availability-certified and zero signal-eligible. Crosswalk still has 18 descriptive proposed-sale matches and zero signal-eligible matches.
+- FINRA rights hold remains. Phase 616's 44-header 13D/G sample still needs manual workflow_dispatch with `run_live_sample=true`; the connected GitHub actions do not expose dispatch.
+- **Disposition:** signals promoted 0; incremental alpha none; no new OOS/bootstrap/LOO; holdout untouched. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No strategy, universe, parameter, exposure, cost, capital or holding-period change. Data spend USD 0.
+
+---
+
 # Current research snapshot — Phase 694 (2026-11-29)
 
 **Latest audit:** [Phase 694 — SEC 13F stacked-branch integration gate and source-state reconciliation](research/PHASE694_SEC_13F_STACK_INTEGRATION_AND_SOURCE_STATE_AUDIT_2026-11-29.md)  

@@ -1,0 +1,58 @@
+name: Phase 698 - SEC 13F actual full-quarter dataset revalidation
+
+on:
+  push:
+    branches: [phase698-sec13f-actual-dataset-revalidation]
+    paths:
+      - 'research/phase696_sec_13f_sequence_group_graph.py'
+      - 'research/test_phase696_sec_13f_sequence_group_graph.py'
+      - 'research/phase698_sec_13f_actual_dataset_revalidation.py'
+      - 'research/test_phase698_sec_13f_actual_dataset_revalidation.py'
+      - '.github/workflows/phase698_sec13f_actual_dataset_revalidation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/phase696_sec_13f_sequence_group_graph.py'
+      - 'research/test_phase696_sec_13f_sequence_group_graph.py'
+      - 'research/phase698_sec_13f_actual_dataset_revalidation.py'
+      - 'research/test_phase698_sec_13f_actual_dataset_revalidation.py'
+      - '.github/workflows/phase698_sec13f_actual_dataset_revalidation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run Phase 696 and Phase 698 regressions
+        run: |
+          python -m py_compile research/phase696_sec_13f_sequence_group_graph.py research/test_phase696_sec_13f_sequence_group_graph.py research/phase698_sec_13f_actual_dataset_revalidation.py research/test_phase698_sec_13f_actual_dataset_revalidation.py
+          python -m unittest -v research.test_phase696_sec_13f_sequence_group_graph research.test_phase698_sec_13f_actual_dataset_revalidation
+
+  bounded-live-sec-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and revalidate two public SEC full-quarter data sets
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python research/phase698_sec_13f_actual_dataset_revalidation.py --output phase698_output/summary.json
+      - name: Upload structural revalidation summary
+        if: always() && hashFiles('phase698_output/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase698-sec13f-actual-dataset-revalidation
+          path: phase698_output/summary.json
+          retention-days: 30
