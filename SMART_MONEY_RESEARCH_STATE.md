@@ -2696,3 +2696,13 @@ PR #279 was squash-merged at 5c84c2521d80cf3723b0c5edd1b1d93af8f7c133 after the 
 No new signal promoted; no incremental alpha demonstrated; no new returns, chronological OOS, bootstrap/LOO or holdout result. No paid data; spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No parameter, universe, exposure, cost, capital or holding-period change.
 
 Next: reconcile Form 4 acceptance with prospective first-seen/retrieval clocks; resolve owner attribution and footnote semantics; build the effective-dated security master and historical F80 membership; only then test high-specificity insider features incrementally against frozen LTM/F80 with identical exposure/costs and chronological validation.
+
+
+## Phase 716 final integration — 2026-11-29
+
+- Phase 716 corrected live run [46271852921](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921) passed both jobs and produced artifact [15314362581](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271852921/artifacts/15314362581). Offline tests 12/12; all 60 Phase 715 sample mappings passed.
+- Artifact ZIP SHA-256: `49c80679da7653eb1b5e6251d856b3db4b9c14291c5c3884aac01dc503fe018f`; artifact JSON SHA-256: `b436feea01c9e7061ca21911ce5545c4d9cdfb00932cf2ddc3737035e4dffe03`.
+- PR #285 merged at 2026-11-29 14:17:38 UTC; merge commit / current main at integration: `2d81940e7a35453858cdad1d8f159a1b3233a242`. PR offline run [46271971687](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971687), Phase 460 run [46271971525](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971525), and Phase 461 run [46271971546](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271971546) all passed.
+- Initial Phase 716 live attempt [46271763539](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46271763539) failed only because the mapper referenced the wrong Phase 715 JSON key. The key was corrected and the final run passed; no SEC source or network failure occurred.
+- Post-merge repository inventory: 8,720 Actions runs; latest 100 = 87 success / 8 failure / 5 cancelled; 0 active / 0 queued; 446 branches; 87 open PRs.
+
