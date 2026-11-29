@@ -111,7 +111,7 @@ class Phase719Tests(unittest.TestCase):
                 "production_changed": False, "f80_baseline_frozen": True,
                 "data_spend_usd": 0,
             },
-            "sample": [{"owner_name": "not allowed"}],
+            "sample": [{"reporting_owner_name": "not allowed"}],
         }
         with self.assertRaises(ValueError):
             p.validate_result(result, manifest)
