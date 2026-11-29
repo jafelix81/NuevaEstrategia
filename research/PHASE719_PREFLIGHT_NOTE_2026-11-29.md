@@ -39,3 +39,8 @@ The first live diagnostic localized the 54 row-fingerprint mismatches to numeric
 ## Mapping correction after Phase 720 field diagnosis
 
 The prior diagnostic temporarily treated footnotes attached directly to `transactionCoding` as XML-only. Phase 720 showed that all 18 remaining accession-level reference mismatches were in bulk column `EQUITY_SWAP_TRANS_CD_FN` (32 bulk references, zero XML references under the old map). The SEC *EDGAR Ownership XML Technical Specification* explicitly maps the `transactionCoding` container and its `footnoteId` to Table I's Transaction Code column. The parser now maps the container and its children to `EQUITY_SWAP_TRANS_CD_FN`; the earlier XML-only classification is superseded and will be revalidated across all 67 accessions.
+
+
+## Post-correction full-sample rerun
+
+The parser now maps all `transactionCoding` footnote locations to `EQUITY_SWAP_TRANS_CD_FN`, consistent with the SEC XML technical specification. This live rerun rechecks all 67 Phase 718 residual accessions across the same 12 hash-pinned quarterly archives. Acceptance criterion: 67/67 primary parses, 12/12 archive hashes, zero unmapped XML footnote fields, and a fresh mapped field/ID reference match count.
