@@ -142,6 +142,7 @@ def asof_membership(cusip_as_filed: object, filing_date: object, lists: dict[str
 def collect_and_adjudicate(zip_path: Path, lists: dict[str, set[str]]) -> dict:
     counts = Counter()
     by_asof = defaultdict(Counter)
+    by_asof_ids = defaultdict(set)
     by_report_quarter = defaultdict(Counter)
     clusters = {}
     version_differences = Counter()
@@ -217,7 +218,7 @@ def collect_and_adjudicate(zip_path: Path, lists: dict[str, set[str]]) -> dict:
                 counts[membership.lower() + "_rows"] += 1
                 by_asof[version]["rows"] += 1
                 by_asof[version][membership.lower() + "_rows"] += 1
-                by_asof[version]["unique_cusips"].add(cusip) if isinstance(by_asof[version].get("unique_cusips"), set) else None
+                by_asof_ids[version].add(cusip)
                 by_report_quarter[report_quarter]["rows"] += 1
                 by_report_quarter[report_quarter][membership.lower() + "_rows"] += 1
 
@@ -262,11 +263,6 @@ def collect_and_adjudicate(zip_path: Path, lists: dict[str, set[str]]) -> dict:
     if counts["non_option_like_check_digit_mismatch_rows"] == 0:
         raise ValueError("no_target_mismatch_rows_found")
 
-    for item in by_asof.values():
-        item["unique_cusips"] = len(item.get("unique_cusips", set()))
-    for item in by_report_quarter.values():
-        pass
-
     all_clusters = list(clusters.values())
     all_clusters.sort(key=lambda x: (
         x["filing_date"], x["filer_cik"], x["accession"], x["cusip_as_filed"],
@@ -285,7 +281,7 @@ def collect_and_adjudicate(zip_path: Path, lists: dict[str, set[str]]) -> dict:
                 "rows": values["rows"],
                 "listed_as_filed_rows": values["listed_as_filed_rows"],
                 "not_listed_as_filed_rows": values["not_listed_as_filed_rows"],
-                "unique_cusips": values["unique_cusips"],
+                "unique_cusips": len(by_asof_ids[version]),
             }
             for version, values in sorted(by_asof.items())
         },
