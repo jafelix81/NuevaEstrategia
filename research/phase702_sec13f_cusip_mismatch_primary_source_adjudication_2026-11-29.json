@@ -1,0 +1,124 @@
+{
+  "phase": 702,
+  "generated_utc": "2026-11-29T06:12:50.942505+00:00",
+  "status": "COMPLETED_PRIMARY_SOURCE_CORROBORATION",
+  "data_spend_usd": 0,
+  "datasets": {
+    "2018_q1": {
+      "rows": 1879731,
+      "zip_sha256": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+      "pairs": {
+        "28176E109": {
+          "candidate": "28176E108",
+          "as_filed_rows": 1,
+          "as_filed_expected_issuer_rows": 1,
+          "as_filed_common_title_no_putcall_rows": 1,
+          "candidate_rows_expected_issuer": 1193,
+          "candidate_rows_common_title_no_putcall": 1074,
+          "same_accession_both_variants": 0
+        },
+        "87612E109": {
+          "candidate": "87612E106",
+          "as_filed_rows": 1,
+          "as_filed_expected_issuer_rows": 1,
+          "as_filed_common_title_no_putcall_rows": 1,
+          "candidate_rows_expected_issuer": 1823,
+          "candidate_rows_common_title_no_putcall": 1567,
+          "same_accession_both_variants": 0
+        },
+        "74251V109": {
+          "candidate": "74251V102",
+          "as_filed_rows": 0,
+          "as_filed_expected_issuer_rows": 0,
+          "as_filed_common_title_no_putcall_rows": 0,
+          "candidate_rows_expected_issuer": 300,
+          "candidate_rows_common_title_no_putcall": 258,
+          "same_accession_both_variants": 0
+        }
+      }
+    },
+    "2026_jun_jul_aug": {
+      "rows": 3830274,
+      "zip_sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054",
+      "pairs": {
+        "28176E109": {
+          "candidate": "28176E108",
+          "as_filed_rows": 0,
+          "as_filed_expected_issuer_rows": 0,
+          "as_filed_common_title_no_putcall_rows": 0,
+          "candidate_rows_expected_issuer": 2194,
+          "candidate_rows_common_title_no_putcall": 1916,
+          "same_accession_both_variants": 0
+        },
+        "87612E109": {
+          "candidate": "87612E106",
+          "as_filed_rows": 0,
+          "as_filed_expected_issuer_rows": 0,
+          "as_filed_common_title_no_putcall_rows": 0,
+          "candidate_rows_expected_issuer": 3331,
+          "candidate_rows_common_title_no_putcall": 2886,
+          "same_accession_both_variants": 0
+        },
+        "74251V109": {
+          "candidate": "74251V102",
+          "as_filed_rows": 1,
+          "as_filed_expected_issuer_rows": 1,
+          "as_filed_common_title_no_putcall_rows": 1,
+          "candidate_rows_expected_issuer": 1534,
+          "candidate_rows_common_title_no_putcall": 1369,
+          "same_accession_both_variants": 0
+        }
+      }
+    }
+  },
+  "primary_source_checks": {
+    "edwards_13g_valid_common_cusip": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "c8933ca05979cb9403b1ad6e76881441cf8129b89ed67088a977ec732f2c821e"
+    },
+    "edwards_13f_contains_both_variants": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "190865de4eb4ed7309e416a9727c69640c66ef53fe4c1e9e0bc219dba96351d9"
+    },
+    "target_nport_valid_common_cusip": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "ccaeda89ec1fe6f2eece9da865f7dd80782269a74bfb52ddc2d672601daa78cf"
+    },
+    "target_13f_as_filed_variant": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "ee5b72b38966a2a16d772b84e8afaff77896f413e68ba2f98a17ab8f8eb197e2"
+    },
+    "principal_13g_valid_common_cusip": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "5b1485e3a8bb0b2dceabe818d433af5bd295da22dd31d1b064c3f33e61032339"
+    },
+    "principal_13f_as_filed_variant": {
+      "http_status": 200,
+      "all_required_tokens_found": true,
+      "sha256": "5d130bb00d97b11e246e779c9c545cb0cd777873dd28cb1f91f581db67d904ee"
+    }
+  },
+  "controls": {
+    "candidate_mappings_only": true,
+    "candidate_cusip_applied": false,
+    "source_cusips_modified": false,
+    "rows_dropped": false,
+    "positions_deduplicated": false,
+    "effective_dated_security_master_created": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "trading_signal_eligible": false,
+    "f80_baseline_frozen": true
+  },
+  "workflow": {
+    "run_id": 46232454305,
+    "artifact_id": 15298173747,
+    "artifact_zip_sha256": "969000f7f7d0cdc4762fe649415c3ee3f0f76353360c097f270a5138d200c9ca",
+    "offline_tests": "8/8"
+  }
+}
