@@ -1,0 +1,93 @@
+{
+  "phase": 705,
+  "generated_utc": "2026-11-29T08:34:21.469954+00:00",
+  "status": "PASS_RAW_XML_EXACT_MATCH",
+  "data_spend_usd": 0,
+  "quarterly_archive": {
+    "source_url": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+    "zip_bytes": 100719015,
+    "zip_sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054"
+  },
+  "filings": {
+    "0000894189-26-017939": {
+      "filer": "Pacer Advisors, Inc.",
+      "filer_cik": "0001616667",
+      "form": "13F-HR/A",
+      "report_period": "2026-03-31",
+      "filing_date": "2026-06-18",
+      "accepted_et": "2026-06-18 09:45:13",
+      "amendment": {
+        "is_amendment": true,
+        "amendment_number": 1,
+        "amendment_type": "RESTATEMENT"
+      },
+      "raw_rows": 2354,
+      "unique_as_filed_cusips": 2354,
+      "all_check_digit_mismatch_rows": 956,
+      "non_option_like_mismatch_rows": 868,
+      "non_option_mismatch_share_of_rows": 0.36873407,
+      "option_marked_mismatch_rows": 24,
+      "issue_code_9x_mismatch_rows": 64,
+      "non_digit_check_character_rows": 1,
+      "raw_vs_bulk_row_count_equal": true,
+      "identity_multiset_exact_match": true,
+      "full_row_multiset_exact_match": true,
+      "raw_primary_doc_sha256": "307991010320cb7377ce753dfda396334363ef6cb0f131476cf252d4629d252c",
+      "raw_information_table_sha256": "ad9b398451461843b61e16b79b45a2310736ad60cb2c8cc717d6d8f23a8f690d",
+      "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926017939/primary_doc.xml",
+      "information_table_url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926017939/informationtable.xml"
+    },
+    "0000894189-26-022265": {
+      "filer": "Pacer Advisors, Inc.",
+      "filer_cik": "0001616667",
+      "form": "13F-HR",
+      "report_period": "2026-06-30",
+      "filing_date": "2026-08-13",
+      "accepted_et": "2026-08-13 13:46:55",
+      "amendment": {
+        "is_amendment": false,
+        "amendment_number": null,
+        "amendment_type": "NOT_PRESENT"
+      },
+      "raw_rows": 2626,
+      "unique_as_filed_cusips": 2614,
+      "all_check_digit_mismatch_rows": 1072,
+      "non_option_like_mismatch_rows": 970,
+      "non_option_mismatch_share_of_rows": 0.36938309,
+      "option_marked_mismatch_rows": 36,
+      "issue_code_9x_mismatch_rows": 66,
+      "non_digit_check_character_rows": 1,
+      "raw_vs_bulk_row_count_equal": true,
+      "identity_multiset_exact_match": true,
+      "full_row_multiset_exact_match": true,
+      "raw_primary_doc_sha256": "c3ac4a185fe2fd7c556be40989a3657d18afb9f600c8e533a6543c21bd0b9161",
+      "raw_information_table_sha256": "b317edf0330766ae62cd8e2cc306fd87744f40212bb07c0f6d642c325940917e",
+      "primary_doc_url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926022265/primary_doc.xml",
+      "information_table_url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926022265/information_table.xml"
+    }
+  },
+  "repeated_cusip_overlap": {
+    "union_distinct_mismatch_cusips": 1032,
+    "shared_as_filed_cusip_strings": 806,
+    "jaccard": 0.78100775
+  },
+  "controls": {
+    "source_cusips_modified": false,
+    "rows_dropped": false,
+    "rows_deduplicated": false,
+    "candidate_cusips_applied": false,
+    "historical_f80_membership_verified": false,
+    "pit_availability_certified": false,
+    "trading_signal_eligible": false,
+    "holdout_used": false,
+    "f80_baseline_frozen": true
+  },
+  "workflow": {
+    "run_id": 46243222598,
+    "artifact_id": 15303055962,
+    "artifact_zip_sha256": "d2a069560fcfe63641494e246b36ba234868010f7d385f53c69ecf1cdf4656c0",
+    "offline_tests": "4/4",
+    "conclusion": "success",
+    "branch_head": "a279044b4346ac4e1152c9f3e4a96e319a0f0a04"
+  }
+}
