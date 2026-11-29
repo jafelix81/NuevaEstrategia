@@ -191,6 +191,55 @@ class Phase718Tests(unittest.TestCase):
         self.assertTrue(parsed["transaction_field_flags"]["open_market_mention"])
         self.assertFalse(parsed["context_field_flags"]["open_market_mention"])
 
+    def test_footnote_field_mismatch_diagnostics_omit_footnote_ids(self):
+        fingerprint = ("2026-01-02", "P", "A", "100", "10", "COMMON STOCK", "D")
+        candidate = {
+            "bulk_rows": [{"fingerprint": fingerprint, "normalized_fields": {}}],
+            "bulk_ref_counter": Counter({
+                (fingerprint, "TRANS_SHARES_FN", "F1"): 1,
+                (fingerprint, "TRANS_PRICEPERSHARE_FN", "F2"): 1,
+            }),
+            "bulk_ref_field_id_counter": Counter({
+                ("TRANS_SHARES_FN", "F1"): 1,
+                ("TRANS_PRICEPERSHARE_FN", "F2"): 1,
+            }),
+            "bulk_after_filing_rows": 0, "filing_date": "2026-01-01",
+            "bulk_bucket": "OTHER_CONTEXT_MENTION", "bulk_pa_rows": 1,
+            "owner_count": 1, "aff10b5one": "FALSE",
+            "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+        }
+        primary = {
+            "p_a_rows": [{"fingerprint": fingerprint, "normalized_fields": {},
+                          "transaction_date": "2026-01-02"}],
+            "bulk_field_reference_counter": Counter({
+                (fingerprint, "TRANS_SHARES_FN", "F1"): 1,
+                (fingerprint, "TRANS_PRICEPERSHARE_FN", "F3"): 1,
+            }),
+            "bulk_field_reference_field_id_counter": Counter({
+                ("TRANS_SHARES_FN", "F1"): 1,
+                ("TRANS_PRICEPERSHARE_FN", "F3"): 1,
+            }),
+            "xml_only_field_reference_counter": Counter(),
+            "unmapped_xml_field_reference_counter": Counter(),
+            "all_flags": {}, "transaction_field_flags": {}, "context_field_flags": {},
+            "remarks_flags": {}, "issuer_cik": "0000123456", "issuer_symbol": "XYZ",
+            "owner_count": 1, "aff10b5one": "FALSE", "unique_footnote_text_hashes": [],
+        }
+        result = p.compare_primary_to_bulk(candidate, primary)
+        self.assertEqual(result["bulk_xml_footnote_reference_field_id_mismatch_fields"], ["TRANS_PRICEPERSHARE_FN"])
+        self.assertEqual(
+            result["bulk_xml_footnote_reference_field_id_mismatch_counts"]["TRANS_PRICEPERSHARE_FN"],
+            {
+                "bulk_reference_instances": 1,
+                "xml_reference_instances": 1,
+                "bulk_extra_reference_instances": 1,
+                "xml_extra_reference_instances": 1,
+            },
+        )
+        serialized = json.dumps(result)
+        self.assertNotIn("F2", serialized)
+        self.assertNotIn("F3", serialized)
+
     def test_numeric_precision_diagnostics_use_non_numeric_key_groups(self):
         key = {
             "transaction_date": "2026-01-02", "transaction_code": "P",
