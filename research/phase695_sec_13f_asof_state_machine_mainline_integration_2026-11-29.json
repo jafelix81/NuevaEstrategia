@@ -91,5 +91,22 @@
     "loo": false,
     "baseline_changed": false,
     "data_spend_usd": 0
-  }
+  },
+  "merge": {
+    "pr": 268,
+    "merged": true,
+    "merged_at_utc": "2026-11-29T01:11:10Z",
+    "merge_commit_sha": "ee150e9fad95a4d48082945d49ae76773791df8c"
+  },
+  "validation": {
+    "phase695_run_id": 46209950456,
+    "phase695_tests_passed": 22,
+    "phase460_run_id": 46209950451,
+    "phase460_tests_passed": 16,
+    "phase461_run_id": 46209950374,
+    "phase461_tests_passed": 21,
+    "all_completed_successfully": true,
+    "live_capture_executed": false
+  },
+  "post_merge_main_sha": "ee150e9fad95a4d48082945d49ae76773791df8c"
 }
