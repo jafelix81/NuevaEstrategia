@@ -7,3 +7,9 @@
 - SEC 13F feed polling run 46084129349 succeeded, but the current first-seen ledger still lacks accepted-at timestamps and certified public-availability intervals. All current observations remain signal-ineligible.
 - Latest 13D/G live-sample job remains skipped; Phase 616's 44-header sample still needs a one-time workflow dispatch by a repository maintainer.
 - No live SEC request, full-quarter download, paid data, signal, return/OOS, bootstrap, LOO or holdout test was run. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; data spend USD 0.
+
+## Post-merge verification
+
+- PR #270 merged on 2026-11-29 03:04:30 UTC as `9bc678c623b2fb0ae85886b1674e4fa7b63d8268`.
+- Phase 696 regression run 46218628869 passed 20/20; artifact 15292992867, ZIP SHA-256 `72f2c50a41c835d6bd9b2b9cdd8655668a71bb25eee91bec13508a31028341b2`.
+- Phase 460 and Phase 461 regressions passed 16/16 and 21/21 respectively. All checks were offline-only.
