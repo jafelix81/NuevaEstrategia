@@ -28,7 +28,7 @@ from research import phase724_form4_correction_lineage_audit as p724
 
 PHASE = 725
 CORRECTION_RE = re.compile(
-    r"\b(amend(?:ed|ment)?|correct(?:ed|ion)?|incorrect|error|erroneous|"
+    r"\b(amend(?:ed|ment)?|correct(?:ed|ion)?|incorrect(?:ly)?|error|erroneous|"
     r"clerical|typographical|typo|mistake|inaccurate|inadvertent)\b", re.I
 )
 DATE_RE = re.compile(
