@@ -430,6 +430,10 @@ def summarize_target(target: dict[str, Any], original_xml: bytes,
                 "raw_xml_persisted": False,
             }
         inspected.append(item)
+    target_history_rows = [x for x in history_rows if x.get("accession") == target["accession"]]
+    target_history_sources = sorted({
+        source for row in target_history_rows for source in row.get("history_source", "").split("|") if source
+    })
     owner_matched = [x for x in inspected if x.get("owner_overlap_count", 0) > 0]
     amendments = [x for x in owner_matched if x.get("form") == "4/A"]
     later_forms = [x for x in owner_matched if x.get("form") == "4"]
@@ -448,6 +452,7 @@ def summarize_target(target: dict[str, Any], original_xml: bytes,
         "target_xml_sha256": hashlib.sha256(original_xml).hexdigest(),
         "target_xml_sha256_matches_phase722": hashlib.sha256(original_xml).hexdigest() == target["expected_xml_sha256"],
         "submissions_history_target_accession_seen": any(x.get("accession") == target["accession"] for x in history_rows),
+        "submissions_history_sources_for_target": target_history_sources,
         "candidate_filings_found": total_candidates,
         "candidate_filings_inspected": len(inspected),
         "candidate_cap_applied": truncated,
@@ -590,7 +595,7 @@ def run_live(target_manifest_path: str, user_agent: str) -> dict[str, Any]:
         "phase": PHASE,
         "title": "SEC Form 4/A correction lineage and later same-owner filing search",
         "generated_utc": now_utc(),
-        "status": "PASS_HISTORY_SEARCH_COMPLETE" if not history_errors and not archive_errors and all(x["target_xml_sha256_matches_phase722"] for x in outputs) and not any(x["candidate_cap_applied"] or x["candidate_fetch_failures_from_issuer_history"] for x in outputs) else "REVIEW_REQUIRED_HISTORY_SEARCH",
+        "status": "PASS_HISTORY_SEARCH_COMPLETE" if not history_errors and not archive_errors and all(x["target_xml_sha256_matches_phase722"] for x in outputs) and sum(x["submissions_history_target_accession_seen"] for x in outputs) == len(outputs) and not any(x["candidate_cap_applied"] or x["candidate_fetch_failures_from_issuer_history"] for x in outputs) else "REVIEW_REQUIRED_HISTORY_SEARCH",
         "source": {
             "source_phase722_run_id": 46318921610,
             "target_filings": len(targets),
