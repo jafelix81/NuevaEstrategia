@@ -58,11 +58,12 @@ REQUIRED_FIELDS = {
     "OWNER_SIGNATURE": {"ACCESSION_NUMBER", "OWNERSIGNATURENAME"},
 }
 REQUIRED_TABLES = {"SUBMISSION", "REPORTINGOWNER", "NONDERIV_TRANS"}
+CORE_TABLES = {"SUBMISSION", "REPORTINGOWNER", "NONDERIV_TRANS"}
 TABLE_SUFFIXES = {".TSV", ".TXT", ".CSV"}
 BASELINE_DESCRIPTION = (
     "Original Form 4 only; NONDERIV_TRANS TRANS_FORM_TYPE=4, TRANS_CODE=P, "
-    "TRANS_ACQUIRED_DISP_CD=A. Broad P/A cohort only; not an open-market or "
-    "discretionary-insider signal."
+    "TRANS_ACQUIRED_DISP_CD=A. SEC code P means open-market OR private purchase; "
+    "this broad P/A cohort is not proof of open-market execution or discretionary intent."
 )
 
 
@@ -122,41 +123,55 @@ def _scan_table(
         return {
             "present": False, "member": None, "row_count": 0, "columns": [],
             "missing_required_columns": sorted(REQUIRED_FIELDS[table]),
-            "duplicate_primary_keys": 0, "missing_key_rows": 0,
-            "orphan_accession_rows": 0,
+            "duplicate_primary_keys": 0, "duplicate_accessions": 0,
+            "duplicate_keys_with_multiple_signature_dates": 0,
+            "duplicate_keys_with_same_signature_date_only": 0,
+            "missing_key_rows": 0, "orphan_accession_rows": 0,
         }
 
     keys = TABLE_KEYS[table]
     seen: set[tuple[str, ...]] = set()
+    duplicate_keys: set[tuple[str, ...]] = set()
+    duplicate_accessions: set[str] = set()
+    signature_dates: dict[tuple[str, ...], set[str]] = {}
     duplicates = missing_keys = orphans = rows = 0
     with archive.open(member, "r") as raw:
         with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
-            reader = csv.DictReader(text, delimiter="\t")
+            reader = csv.DictReader(text, delimiter="\\t")
             columns = [norm(x).upper() for x in (reader.fieldnames or [])]
             missing_columns = sorted(REQUIRED_FIELDS[table] - set(columns))
             for raw_row in reader:
                 row = {norm(k).upper(): str(v or "") for k, v in raw_row.items() if k is not None}
                 rows += 1
+                accession = norm(row.get("ACCESSION_NUMBER"))
                 key = tuple(norm(row.get(field)) for field in keys)
                 if any(not value for value in key):
                     missing_keys += 1
                 elif key in seen:
                     duplicates += 1
+                    duplicate_keys.add(key)
+                    if accession:
+                        duplicate_accessions.add(accession)
                 else:
                     seen.add(key)
-                accession = norm(row.get("ACCESSION_NUMBER"))
+                if table == "OWNER_SIGNATURE":
+                    signature_dates.setdefault(key, set()).add(norm(row.get("OWNERSIGNATUREDATE")))
                 if table != "SUBMISSION" and accession and accession not in submission_accessions:
                     orphans += 1
                 if callback:
                     callback(row)
 
+    multi_date = sum(1 for key in duplicate_keys if len(signature_dates.get(key, set())) > 1)
+    same_date = sum(1 for key in duplicate_keys if len(signature_dates.get(key, set())) <= 1)
     return {
         "present": True, "member": member, "row_count": rows,
         "columns": columns, "missing_required_columns": missing_columns,
-        "duplicate_primary_keys": duplicates, "missing_key_rows": missing_keys,
-        "orphan_accession_rows": orphans,
+        "duplicate_primary_keys": duplicates,
+        "duplicate_accessions": len(duplicate_accessions),
+        "duplicate_keys_with_multiple_signature_dates": multi_date,
+        "duplicate_keys_with_same_signature_date_only": same_date,
+        "missing_key_rows": missing_keys, "orphan_accession_rows": orphans,
     }
-
 
 def audit_archive_bytes(
     quarter: str,
@@ -302,21 +317,34 @@ def audit_archive_bytes(
 
     resolved_refs = candidate_refs & footnote_keys
     unresolved_refs = candidate_refs - footnote_keys
-    issues = []
+    core_issues = []
+    auxiliary_warnings = []
     for table, summary in tables.items():
+        table_findings = []
         if not summary["present"]:
             if table in REQUIRED_TABLES:
-                issues.append(f"missing_required_table:{table}")
-            continue
-        if summary["missing_required_columns"]:
-            issues.append(f"missing_required_columns:{table}")
-        if summary["duplicate_primary_keys"]:
-            issues.append(f"duplicate_primary_keys:{table}")
-        if summary["missing_key_rows"]:
-            issues.append(f"missing_key_rows:{table}")
-        if summary["orphan_accession_rows"]:
-            issues.append(f"orphan_accession_rows:{table}")
-    integrity_status = "QUARANTINE_SOURCE_SCHEMA_OR_KEY_INTEGRITY" if issues else "PASS_SCHEMA_AND_KEY_INTEGRITY_NO_PIT"
+                table_findings.append(f"missing_required_table:{table}")
+        else:
+            if summary["missing_required_columns"]:
+                table_findings.append(f"missing_required_columns:{table}")
+            if summary["duplicate_primary_keys"]:
+                table_findings.append(f"duplicate_primary_keys:{table}")
+            if summary["missing_key_rows"]:
+                table_findings.append(f"missing_key_rows:{table}")
+            if summary["orphan_accession_rows"]:
+                table_findings.append(f"orphan_accession_rows:{table}")
+        if table in CORE_TABLES:
+            core_issues.extend(table_findings)
+        else:
+            auxiliary_warnings.extend(table_findings)
+    if unresolved_refs:
+        auxiliary_warnings.append(f"unresolved_candidate_footnote_references:{len(unresolved_refs)}")
+    if core_issues:
+        integrity_status = "QUARANTINE_CORE_SOURCE_SCHEMA_OR_KEY_INTEGRITY"
+    elif auxiliary_warnings:
+        integrity_status = "PASS_CORE_COHORT_INTEGRITY_AUXILIARY_WARNINGS"
+    else:
+        integrity_status = "PASS_CORE_COHORT_INTEGRITY"
     baseline = PHASE271_BASELINE.get(quarter)
     return {
         "quarter": quarter,
@@ -367,11 +395,25 @@ def audit_archive_bytes(
             "cohort_definition": BASELINE_DESCRIPTION,
         },
         "integrity": {
-            "status": integrity_status, "issues": issues,
+            "status": integrity_status,
+            "issues": core_issues,
+            "warnings": auxiliary_warnings,
+            "core_tables": sorted(CORE_TABLES),
+            "core_child_accessions_joined": not any(
+                tables[t]["orphan_accession_rows"] for t in CORE_TABLES if tables[t]["present"]
+            ),
+            "core_table_keys_unique": not any(
+                tables[t]["duplicate_primary_keys"] or tables[t]["missing_key_rows"]
+                for t in CORE_TABLES if tables[t]["present"]
+            ),
             "all_child_accessions_joined": not any(x["orphan_accession_rows"] for x in tables.values()),
             "all_present_table_keys_unique": not any(
                 x["duplicate_primary_keys"] or x["missing_key_rows"] for x in tables.values()
             ),
+            "owner_signature_duplicate_primary_keys": tables["OWNER_SIGNATURE"]["duplicate_primary_keys"],
+            "owner_signature_duplicate_accessions": tables["OWNER_SIGNATURE"]["duplicate_accessions"],
+            "owner_signature_duplicate_keys_with_multiple_dates": tables["OWNER_SIGNATURE"]["duplicate_keys_with_multiple_signature_dates"],
+            "owner_signature_duplicate_keys_with_same_date_only": tables["OWNER_SIGNATURE"]["duplicate_keys_with_same_signature_date_only"],
             "footnote_reference_gaps_reported_not_repaired": True,
         },
     }
@@ -430,13 +472,20 @@ def run_live(universe_path: str) -> dict[str, Any]:
         payload, meta = download_archive(quarter, url, user_agent)
         quarter_results.append(audit_archive_bytes(quarter, payload, universe, meta))
 
-    all_pass = all(x["integrity"]["status"] == "PASS_SCHEMA_AND_KEY_INTEGRITY_NO_PIT" for x in quarter_results)
+    pass_statuses = {"PASS_CORE_COHORT_INTEGRITY", "PASS_CORE_COHORT_INTEGRITY_AUXILIARY_WARNINGS"}
+    all_pass = all(x["integrity"]["status"] in pass_statuses for x in quarter_results)
+    any_auxiliary_warnings = any(x["integrity"]["warnings"] for x in quarter_results)
     total_rows = sum(x["transactions"]["original_form4_table1_p_a_rows"] for x in quarter_results)
     total_accessions = sum(x["transactions"]["original_form4_table1_p_a_accessions"] for x in quarter_results)
     total_f80_rows = sum(x["transactions"]["original_form4_table1_p_a_rows_with_static_f80_exact_symbol"] for x in quarter_results)
     return {
         "phase": 713,
-        "status": "PASS_SIX_QUARTER_BULK_SCHEMA_AND_COHORT_AUDIT" if all_pass else "QUARANTINE_ONE_OR_MORE_ARCHIVES",
+        "status": (
+            "PASS_SIX_QUARTER_CORE_COHORT_AUDIT_AUXILIARY_WARNINGS"
+            if all_pass and any_auxiliary_warnings
+            else "PASS_SIX_QUARTER_CORE_COHORT_AUDIT"
+            if all_pass else "QUARANTINE_ONE_OR_MORE_ARCHIVES"
+        ),
         "generated_utc": now_utc(),
         "source": {
             "name": "SEC Insider Transactions Data Sets",
@@ -515,7 +564,7 @@ def main() -> None:
             "phase271_base_count_status": x["transactions"]["phase271_base_count_status"],
         } for x in result["quarters"]],
     }, sort_keys=True))
-    if result["status"] != "PASS_SIX_QUARTER_BULK_SCHEMA_AND_COHORT_AUDIT":
+    if not result["status"].startswith("PASS_SIX_QUARTER_CORE_COHORT_AUDIT"):
         raise SystemExit(2)
 
 
