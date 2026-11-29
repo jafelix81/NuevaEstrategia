@@ -56,7 +56,29 @@
         "report_periods": [
           "2026-03-31",
           "2026-06-30"
-        ]
+        ],
+        "accession_breakdown": [
+          {
+            "accession": "0000894189-26-017939",
+            "form": "13F-HR/A",
+            "filing_date": "2026-06-18",
+            "report_period": "2026-03-31",
+            "mismatch_rows": 868,
+            "distinct_as_filed_cusips": 868
+          },
+          {
+            "accession": "0000894189-26-022265",
+            "form": "13F-HR",
+            "filing_date": "2026-08-13",
+            "report_period": "2026-06-30",
+            "mismatch_rows": 970,
+            "distinct_as_filed_cusips": 970
+          }
+        ],
+        "shared_as_filed_cusips_across_two_accessions": 806,
+        "shared_cusip_jaccard_overlap": 0.78100775,
+        "q1_cusips_also_in_q2_share": 0.92857143,
+        "q2_cusips_also_in_q1_share": 0.83092784
       },
       "next_filers": [
         {
@@ -92,7 +114,8 @@
       "accepted_et": "09:45:13",
       "report_period": "2026-03-31",
       "url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926017939/0000894189-26-017939-index.htm",
-      "raw_information_table_xml_verified": false
+      "raw_information_table_xml_verified": false,
+      "amendment_type_verified": false
     },
     "pacer_q2_original": {
       "accession": "0000894189-26-022265",
@@ -117,12 +140,12 @@
     "f80_baseline_frozen": true
   },
   "workflow": {
-    "run_id": 46242479806,
-    "artifact_id": 15302442863,
-    "artifact_zip_sha256": "b18283f3ec2e17aa32287f92102c09fecb148ad4c2a2144d97a4eaa2cc6a0bd0",
+    "run_id": 46242881276,
+    "artifact_id": 15302269242,
+    "artifact_zip_sha256": "0c04a89e718c9fb3faf4428b0dcf6b15959457c72ca63f1ab1a25a9811eb8295",
     "offline_tests": "6/6",
     "conclusion": "success",
-    "branch_head": "e8cda13d345f011a636e61f1da909525e79bab5e"
+    "branch_head": "cba09bf9f6965cbcdc3384487369d200c571e2e1"
   },
   "iteration_history": {
     "intermediate_run_failures": [
