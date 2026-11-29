@@ -114,8 +114,11 @@
       "accepted_et": "09:45:13",
       "report_period": "2026-03-31",
       "url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926017939/0000894189-26-017939-index.htm",
-      "raw_information_table_xml_verified": false,
-      "amendment_type_verified": false
+      "raw_information_table_xml_verified": true,
+      "amendment_type_verified": true,
+      "amendment_type": "RESTATEMENT",
+      "phase705_run_id": 46243222598,
+      "phase705_artifact_id": 15303055962
     },
     "pacer_q2_original": {
       "accession": "0000894189-26-022265",
@@ -124,7 +127,9 @@
       "accepted_et": "13:46:55",
       "report_period": "2026-06-30",
       "url": "https://www.sec.gov/Archives/edgar/data/1616667/000089418926022265/0000894189-26-022265-index.htm",
-      "raw_information_table_xml_verified": false
+      "raw_information_table_xml_verified": true,
+      "phase705_run_id": 46243222598,
+      "phase705_artifact_id": 15303055962
     }
   },
   "controls": {
@@ -155,5 +160,14 @@
     "final_offline_run": 46242447260,
     "final_live_run": 46242479806,
     "notes": "Initial tests exposed summary-field and zero-count assertions; corrected before final successful live run."
+  },
+  "phase705_primary_xml_crosscheck": {
+    "status": "PASS_RAW_XML_EXACT_MATCH",
+    "run_id": 46243222598,
+    "artifact_id": 15303055962,
+    "raw_xml_full_row_multisets_exact": true,
+    "q1_amendment_type": "RESTATEMENT",
+    "q1_non_option_mismatch_rows": 868,
+    "q2_non_option_mismatch_rows": 970
   }
 }
