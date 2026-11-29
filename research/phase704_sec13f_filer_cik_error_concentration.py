@@ -104,6 +104,7 @@ def _new_filer(cik: str) -> dict:
         "submitter_prefix_mismatches": 0,
         "filing_dates": set(),
         "report_periods": set(),
+        "accession_stats": {},
     }
 
 
@@ -170,6 +171,16 @@ def audit_records(records, filings: dict, *, submission_stats: dict | None = Non
         filer["cusips"].add(raw_cusip.strip().upper())
         filer["filing_dates"].add(filing.get("filing_date"))
         filer["report_periods"].add(filing.get("report_period"))
+        acc_stat = filer["accession_stats"].setdefault(accession, {
+            "accession": accession,
+            "form": filing.get("form"),
+            "filing_date": filing.get("filing_date"),
+            "report_period": filing.get("report_period"),
+            "mismatch_rows": 0,
+            "cusips": set(),
+        })
+        acc_stat["mismatch_rows"] += 1
+        acc_stat["cusips"].add(raw_cusip.strip().upper())
 
         prefix = filing.get("submitter_prefix") or accession_submitter_prefix(accession)
         if prefix:
@@ -222,6 +233,17 @@ def audit_records(records, filings: dict, *, submission_stats: dict | None = Non
             "filing_date_min": min(x for x in item["filing_dates"] if x) if any(item["filing_dates"]) else None,
             "filing_date_max": max(x for x in item["filing_dates"] if x) if any(item["filing_dates"]) else None,
             "report_periods": sorted(x for x in item["report_periods"] if x),
+            "accession_breakdown": [
+                {
+                    "accession": acc["accession"],
+                    "form": acc["form"],
+                    "filing_date": acc["filing_date"],
+                    "report_period": acc["report_period"],
+                    "mismatch_rows": acc["mismatch_rows"],
+                    "distinct_as_filed_cusips": len(acc["cusips"]),
+                }
+                for acc in sorted(item["accession_stats"].values(), key=lambda x: (x["filing_date"] or "", x["accession"]))
+            ],
         })
     filer_rows.sort(key=lambda x: (-x["mismatch_rows"], x["filer_cik"]))
 
