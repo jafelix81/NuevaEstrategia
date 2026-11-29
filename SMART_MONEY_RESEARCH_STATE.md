@@ -1,3 +1,37 @@
+# Current research snapshot — Phase 715 (2026-11-29)
+
+**Latest completed major phase:** [Phase 715 — SEC Form 4 EDGAR acceptance-header PIT audit](research/PHASE715_SEC_FORM4_EDGAR_ACCEPTANCE_HEADER_PIT_AUDIT_2026-11-29.md)  
+**Reproducible manifest:** [Phase 715 JSON](research/phase715_sec_form4_edgar_acceptance_header_pit_audit_2026-11-29.json)  
+**Corrected live evidence:** [Actions run 46268227076](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076) · [artifact 15312882281](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076/artifacts/15312882281)  
+**Integration:** [PR #284 — squash-merged](https://github.com/jafelix81/NuevaEstrategia/pull/284)
+
+## Current findings
+
+- Phase 714 established full SEC Form 3/4/5 archive coverage: 83/83 quarterly archives from 2006Q1 through 2026Q3, 930,565,342 bytes, zero core-cohort quarantines, and 355,718/355,718 footnote references resolved. See [Phase 714 report](research/PHASE714_SEC_FORM4_FULL_QUARTER_ARCHIVE_CENSUS_2026-11-29.md).
+- Phase 715 recovered original EDGAR acceptance timestamps in **60/60** deterministic Form 4 P/A accessions from six stratified quarters, with 47 unique symbols. Header accession, form type, filed date and acceptance date matched in every sample; zero HTTP/network errors or header mismatches.
+- Sample clock distribution: 40 accepted after 16:00 ET, 18 between 09:30–16:00, and 2 before 09:30. These are time-of-day buckets, not exchange-session classifications.
+- Latest transaction date to filing date: median 1 calendar day, p90 4, maximum 188 days in one older CAT accession. Keep transaction date separate from filing/acceptance availability.
+- A first parser attempt missed all 60 acceptance timestamps because it expected a colon-delimited field; SEC text uses the SGML `<ACCEPTANCE-DATETIME>` tag. Parser and regression tests were corrected, and the corrected live sample passed 60/60. This was a parser-format false negative, not a source-coverage failure.
+- SEC PDS documentation describes immediate dissemination of accepted public submissions to subscribers and an acceptance/dissemination process usually no longer than two minutes. Acceptance time is still not treated as exact first-public web receipt. For conservative backtests, compute the next XNYS session open after acceptance; this calendar is not yet implemented.
+- P means open-market **or private** purchase. It is not proof of exchange execution or informed intent.
+- Full-archive multi-owner accessions, footnote-based trade-type classification, effective-dated security identity and historical F80 membership remain unresolved. Static symbol overlap is not historical F80 membership.
+- Phase 714/715 did not test returns, alpha, OOS, bootstrap/LOO or holdout. No signal was promoted; no production or strategy change; data spend USD 0.
+
+## Actions and integration state
+
+- Phase 715 live [46268227076](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46268227076): offline regression 21/21 and live sample both succeeded.
+- Phase 715 PR #284 was squash-merged at `f69dcabdb182a4f4bbf767f65dc4a379d8eb5c1b`.
+- Phase 714 PR #283 was squash-merged at `299a3fa76e1a16ae93f6236b1da6d04f53d2a1e3`.
+- `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Next research gate
+
+Build a reproducible XNYS next-session-open timestamp from EDGAR acceptance time, including holidays and early closes; compare recent acceptance times with live first-seen captures; adjudicate multi-owner Form 4 filings; classify P-code footnotes as market-open/private/other/unknown; map securities and historical F80 membership. Only after these gates should insider features be tested against frozen LTM/F80 with chronological validation, identical exposure/costs, bootstrap/LOO and untouched holdout.
+
+FINRA rights hold remains. SEC 13D/G's 44-header sample still requires manual workflow dispatch. CFTC history remains insufficient for an outcome test. No historical options vendor has been approved or purchased.
+
+---
+
 # Current research snapshot — Phase 714 (2026-11-29)
 
 **Latest completed major phase:** [Phase 714 — full SEC Form 3/4/5 quarterly archive coverage census](research/PHASE714_SEC_FORM4_FULL_QUARTER_ARCHIVE_CENSUS_2026-11-29.md)  
