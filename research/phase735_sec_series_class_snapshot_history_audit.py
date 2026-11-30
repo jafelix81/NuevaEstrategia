@@ -413,8 +413,26 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
     parsed_results: list[dict[str, Any]] = []
     unavailable_years: list[int] = []
     for index, spec in enumerate(SNAPSHOTS):
-        data, http = download_bytes(spec.url, user_agent)
         downloaded_at = datetime.now(timezone.utc).isoformat()
+        try:
+            data, http = download_bytes(spec.url, user_agent)
+        except RuntimeError as exc:
+            if "HTTP Error 404" not in str(exc):
+                raise RuntimeError(f"{spec.year} {spec.url}: {exc}") from exc
+            unavailable_years.append(spec.year)
+            snapshot_results.append({
+                "year": spec.year,
+                "published_date_from_sec_page": spec.published_date,
+                "url": spec.url,
+                "status": "UNAVAILABLE_HTTP_404",
+                "downloaded_at_utc": downloaded_at,
+                "failure_reason": "The SEC-listed annual snapshot URL returned HTTP 404 after bounded retries.",
+                "raw_response_persisted": False,
+            })
+            print(f"PHASE735_SOURCE year={spec.year} status=UNAVAILABLE_HTTP_404 url={spec.url}")
+            if index + 1 < len(SNAPSHOTS):
+                time.sleep(0.5)
+            continue
         try:
             parsed = parse_csv_snapshot(data, spec.year)
         except ValueError as exc:
@@ -439,6 +457,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
                 "failure_reason": "The SEC-listed CSV endpoint returned a non-tabular response; it was not treated as an empty dataset.",
                 "raw_response_persisted": False,
             })
+            print(f"PHASE735_SOURCE year={spec.year} status=UNAVAILABLE_NON_TABULAR bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()} content_type={http.get('content_type', '')}")
             if index + 1 < len(SNAPSHOTS):
                 time.sleep(0.5)
             continue
@@ -471,6 +490,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
         }
         snapshot_results.append(item)
         parsed_results.append(item)
+        print(f"PHASE735_SOURCE year={spec.year} status=PARSED bytes={len(data)} sha256={item['sha256']} rows={parsed['source_row_count']} classes={parsed['unique_class_id_count']}")
         if index + 1 < len(SNAPSHOTS):
             time.sleep(0.5)
 
