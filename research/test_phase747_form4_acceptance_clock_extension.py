@@ -1,0 +1,70 @@
+import unittest
+from datetime import date
+import exchange_calendars as xcals
+import pandas as pd
+from research.phase747_form4_acceptance_clock_extension import (
+    validate_url, parse_header, federal_holidays, is_sec_business_day, next_sec_business_day, PASS
+)
+from research.phase716_form4_xnys_availability_clock import map_acceptance_to_xnys
+
+CAL=xcals.get_calendar("XNYS",start="2001-01-01",end="2027-12-31")
+def rec(fd="2026-08-26"):
+    return {"accession":"0000320193-26-000058","issuer_cik":"0000320193","filing_date":fd,
+    "primary_submission_url":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000058/0000320193-26-000058.txt"}
+def hdr(filed="20260826",accepted="20260826150000",form="4",acc="0000320193-26-000058"):
+    return f"ACCESSION NUMBER: {acc}\nCONFORMED SUBMISSION TYPE: {form}\nFILED AS OF DATE: {filed}\n<ACCEPTANCE-DATETIME>{accepted}\n"
+
+class UrlTests(unittest.TestCase):
+    def test_valid(self): validate_url(rec())
+    def test_wrong_host(self):
+        x=rec(); x["primary_submission_url"]=x["primary_submission_url"].replace("www.sec.gov","example.com")
+        with self.assertRaises(ValueError): validate_url(x)
+    def test_wrong_cik(self):
+        x=rec(); x["primary_submission_url"]=x["primary_submission_url"].replace("/320193/","/320194/")
+        with self.assertRaises(ValueError): validate_url(x)
+    def test_wrong_accession(self):
+        x=rec(); x["primary_submission_url"]=x["primary_submission_url"].replace("000032019326000058","000032019326000059")
+        with self.assertRaises(ValueError): validate_url(x)
+
+class HeaderTests(unittest.TestCase):
+    def test_same_date(self):
+        x=parse_header(hdr(),rec(),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+        self.assertEqual(x["acceptance_datetime_utc"],"2026-08-26T19:00:00Z")
+        self.assertIn(x["header_status"],PASS)
+    def test_10pm_next_sec_day(self):
+        x=parse_header(hdr("20260827","20260826221500"),rec("2026-08-27"),CAL)
+        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+        self.assertIn("COMMENCEMENT_TIME_UNOBSERVED",x["acceptance_filed_date_rule"])
+    def test_friday_to_monday(self):
+        x=parse_header(hdr("20260831","20260828221500"),rec("2026-08-31"),CAL)
+        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+    def test_good_friday_is_sec_but_not_xnys(self):
+        x=parse_header(hdr("20260403","20260402221500"),rec("2026-04-03"),CAL)
+        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+        self.assertFalse(CAL.is_session(pd.Timestamp("2026-04-03")))
+    def test_federal_holiday_rolls(self):
+        self.assertEqual(next_sec_business_day(date(2026,7,2),federal_holidays()).isoformat(),"2026-07-06")
+    def test_before_10pm_mismatch_fails(self):
+        x=parse_header(hdr("20260827","20260826215959"),rec("2026-08-27"),CAL)
+        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
+    def test_weekend_acceptance_fails(self):
+        x=parse_header(hdr("20260831","20260829221500"),rec("2026-08-31"),CAL)
+        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
+    def test_wrong_form_or_accession_fails(self):
+        self.assertEqual(parse_header(hdr(form="4/A"),rec(),CAL)["header_status"],"HEADER_MISMATCH_OR_INVALID")
+        self.assertEqual(parse_header(hdr(acc="0000320193-26-000059"),rec(),CAL)["header_status"],"HEADER_MISMATCH_OR_INVALID")
+    def test_missing_acceptance_fails(self):
+        self.assertEqual(parse_header(hdr(accepted="bad"),rec(),CAL)["header_status"],"MISSING_OR_INVALID_ACCEPTANCE_DATETIME")
+
+class ClockTests(unittest.TestCase):
+    def test_after_hours_daily_bar_entry_is_later(self):
+        x=map_acceptance_to_xnys("2026-08-26T22:15:00-04:00",CAL)
+        self.assertEqual(x["event_only_next_xnys_open_session"],"2026-08-27")
+        self.assertEqual(x["daily_bar_signal_next_xnys_open_session"],"2026-08-28")
+    def test_premarket_daily_bar_waits_for_next_day(self):
+        x=map_acceptance_to_xnys("2026-08-26T08:00:00-04:00",CAL)
+        self.assertEqual(x["event_only_next_xnys_open_session"],"2026-08-26")
+        self.assertEqual(x["daily_bar_signal_next_xnys_open_session"],"2026-08-27")
+
+if __name__=="__main__": unittest.main()
