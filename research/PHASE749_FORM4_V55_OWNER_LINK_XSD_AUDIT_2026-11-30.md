@@ -1,7 +1,7 @@
 # Phase 749 — SEC Ownership v5.5 XSD transaction-owner link feasibility audit
 
 **Date:** 2026-11-30  
-**Status:** implementation and live official-schema audit pending.  
+**Status:** complete for current final v5.5 and draft v5.6; the official v5.4 archive link returned HTML and could not be audited.  
 **Base MAIN:** `f3f4bb6105a8560070850335c11362cdad1b6285`
 
 ## Research question
@@ -48,7 +48,21 @@ No owner-to-transaction attribution is performed in this phase. No raw SEC filin
 
 ## Live result
 
-Pending. The metadata-only artifact and exact XSD hashes will be recorded here after the official ZIP audit completes.
+<badge>PASS — v5.5 owner-link audit</badge>
+
+- Final push run [46519873128](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519873128) completed successfully; offline tests **12/12 passed** and the live SEC schema job succeeded.
+- Metadata-only artifact [15426791798](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519873128/artifacts/15426791798); artifact ZIP SHA-256 `43ab06f559aa31b093031b78640127b0e4892a69b40245aa8f2431fed1a05bab`; JSON SHA-256 `de013b2fcac3754f8810254720cc8b1258c34fb8f4b1578288d35221b4e39853`.
+- Final v5.5 ZIP: HTTP 200, 967,634 bytes, ZIP SHA-256 `4c1e9fb1f2c4a8a4e3d6c70cb93b6d77130dcf0a9e588841e5797507db33c3e7`; eight XSDs found through the nested schema ZIP, all parsed with zero parse errors.
+- v5.5 inventory: 58 owner-related declarations across the package; seven `reportingOwner` paths; eight `nonDerivativeTransaction` / `derivativeTransaction` paths. No owner identifier/reference was nested under a transaction; zero transaction IDREF/IDREFS; zero transaction-to-owner `xs:keyref` relationships.
+- The eight owner-related declarations found inside transaction complex types are all `ownershipNature` (`OWNERSHIP_NATURE`), which describes direct/indirect ownership nature, not the reporting owner's identity. `rptOwnerCik` and `rptOwnerName` reside in `REPORTING_ID`, under `REPORTING_OWNER`, outside the transaction complex types. The root `ownershipDocument` carries `reportingOwner` blocks separately from `NONDERIVATIVE_TABLE` and `DERIVATIVE_TABLE` transaction collections.
+- Draft v5.6: HTTP 200, 1,181,073 bytes, ZIP SHA-256 `8397d16a5404614a95316c85cb8befc9e8acf45badf970dd7b3cc5c8a76dcc02`; eight XSDs parsed, zero owner-link candidates. After normalizing archive paths, all eight XSD basenames match v5.5; seven hashes are identical and only `ownershipDocumentCommon.xsd.xml` differs. The draft is not effective yet.
+- v5.4: the official index's linked archive URL returned HTML rather than a ZIP after three attempts. It is not comparable; no conclusion is made about v5.4 or earlier historical schemas.
+
+### Research decision
+
+**NO-GO: schema-based transaction-to-reporting-owner attribution for current v5.5.** Do not assign transactions to owners by reporting-owner block order, signature order, name proximity, or inferred roles. Multi-owner Form 4 transaction rows remain quarantined for owner-specific signals. A single reporting owner can at most support a filing-grain proxy, not prove the execution account or beneficial recipient. The v5.6 draft does not add an owner link in its inspected XSDs.
+
+This is a data-model limitation, not evidence that insiders' transactions lack information. It means the current public XML schema does not supply the join key needed for owner-specific line-level attribution. Historical schemas before v5.5 remain a separate audit requirement.
 
 
 ## Pre-live validation history
