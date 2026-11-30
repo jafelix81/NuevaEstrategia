@@ -64,3 +64,28 @@ The Form 4 10 p.m. exception in 17 CFR 232.13(a)(4) depends on when the direct t
 - [Run 46494793225](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494793225): push offline regression passed, 25/25 tests; live correctly skipped because the commit message was not the explicit live trigger.
 - [Run 46494338742](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494338742): cross-run Phase 746 artifact download succeeded after the token fix, but the script stopped before any SEC request because direct script invocation could not import the repository package. The workflow now invokes the module from repository root (`python -m research.phase747_form4_acceptance_clock_extension`).
 - The next exact-gated push run reuses the same immutable Phase 746 sample artifact. No sample redraw, SEC purchase, or data-provider request is involved.
+
+
+## Live adjudication diagnostic and correction
+
+### First full-sample run
+
+- Push run [46495214175](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46495214175) retrieved all **620/620** original SEC complete-submission files.
+- All **620/620** response hashes matched the immutable Phase 746 primary-submission hashes; HTTP retrieval and payload integrity were not the source of the failure.
+- The parser marked 620/620 headers HEADER_MISMATCH_OR_INVALID, with accession and Form 4 type matching and the reported DATE AS OF CHANGE matching the SEC header date.
+- Root cause: Phase 746 stores its sample filing_date as DD-MMM-YYYY (for example, 31-MAR-2009), while Phase 747 initially compared it directly with the normalized SEC header date YYYY-MM-DD. This was a representation mismatch in our parser, not a 620-record SEC source discrepancy.
+- The failed run uploaded metadata-only artifact [15414972584](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46495214175/artifacts/15414972584), preserving the 620 response hashes, raw acceptance datetimes, normalized header dates, date-as-of-change fields, retrieval bounds and quarantine statuses.
+
+### Parser correction
+
+- Added strict normalization for the Phase 746 date formats DD-MMM-YYYY, YYYYMMDD and ISO YYYY-MM-DD; invalid dates fail closed.
+- The normalized sample filing date is retained as sample_filing_date_iso in each result.
+- XNYS filing-date-end mapping now uses the normalized date, without shifting the calendar day or inferring transmission commencement.
+- Added regression cases for the Phase 746 month-name format, compact numeric dates, ISO compatibility and invalid-date rejection.
+- Final offline regression after the correction: **28/28 tests passed** on push run [46500986234](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46500986234) and PR run [46501000235](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46501000235).
+
+### Re-adjudication gate
+
+The next exact-gated push run reuses the same frozen Phase 746 sample, seed, role counts, source hashes and inclusion weights. It does not redraw the sample. The live result must retain every nonresponse or mismatch and must not equate acceptance time with certified first-public receipt. The first failed run remains in the audit trail; it is not overwritten or relabeled as successful.
+
+No prices or returns were used. No transaction-owner attribution, effective-dated security identity or historical F80 membership is inferred. No event study, alpha, chronological OOS, bootstrap, LOO or holdout test was run. No signal or production change; paid-data spend remains USD 0 and F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
