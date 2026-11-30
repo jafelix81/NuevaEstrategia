@@ -3,6 +3,11 @@
 **Latest source-feasibility phase:** [Phase 741 — CFTC TFF historical archive and PIT feasibility](research/PHASE741_CFTC_TFF_ARCHIVE_PIT_FEASIBILITY_2026-11-30.md)  
 **State addendum:** [Phase 741 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE741.md)
 
+## Phase 741 integration
+
+- PR [#308](https://github.com/jafelix81/NuevaEstrategia/pull/308) merged on 2026-11-30 10:51:31 UTC; merge commit c249235cf53bd7c0e376c51c6df124ed386ae804.
+- Phase 460 [Run 46403870408](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870408) and Phase 461 [Run 46403870348](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870348) both succeeded. No active or queued Actions runs after integration.
+
 ## Phase 741 result
 
 - CFTC FAQ states TFF historical data back to 2006-06-13; the official archive index lists annual Futures-Only and Futures-and-Options-Combined files from 2009 onward and a 2006–2016 historical file.
