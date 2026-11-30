@@ -232,7 +232,7 @@ class SnapshotPanelTests(unittest.TestCase):
 
     def test_unknown_publication_dates_remain_unknown(self):
         unknown = {x.year for x in SNAPSHOTS if x.published_date is None}
-        self.assertEqual(unknown, {2010, 2011, 2012, 2022})
+        self.assertEqual(unknown, {2010, 2011, 2012})
 
     def test_cross_snapshot_presence_does_not_create_effective_dates(self):
         one = {
@@ -265,6 +265,16 @@ class SnapshotPanelTests(unittest.TestCase):
         result = build_cross_snapshot_summary([one, two])
         self.assertEqual(result["fund_class_target_presence"][0]["observed_snapshot_years"], [2025])
         self.assertIn("not a row-level effective interval", result["interpretation"])
+
+
+class SnapshotMetadataTests(unittest.TestCase):
+    def test_2022_published_date_matches_official_sec_page(self):
+        snapshot = next(item for item in SNAPSHOTS if item.year == 2022)
+        self.assertEqual(snapshot.published_date, "2022-06-27")
+
+    def test_only_2010_2011_2012_published_dates_remain_unknown(self):
+        unknown_years = [item.year for item in SNAPSHOTS if item.published_date is None]
+        self.assertEqual(unknown_years, [2010, 2011, 2012])
 
 if __name__ == "__main__":
     unittest.main()

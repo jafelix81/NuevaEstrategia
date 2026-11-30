@@ -1,0 +1,25 @@
+{
+  "phase": 736,
+  "correction": "SEC_2022_SERIES_CLASS_SNAPSHOT_PAGE_DATE",
+  "verified_date": "2026-11-30",
+  "snapshot_year": 2022,
+  "original_phase735_manifest_value": null,
+  "corrected_published_date_from_sec_page": "2022-06-27",
+  "evidence_url": "https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information",
+  "evidence_lines": [
+    62,
+    63
+  ],
+  "original_artifact_zip_sha256": "579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f",
+  "original_manifest_sha256": "b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2",
+  "correction_scope": "page-displayed snapshot metadata only",
+  "source_csv_redownloaded": false,
+  "source_bytes_or_hashes_changed": false,
+  "phase735_live_row_counts_changed": false,
+  "tests_added": 2,
+  "remaining_unknown_snapshot_publication_dates": [
+    2010,
+    2011,
+    2012
+  ]
+}
