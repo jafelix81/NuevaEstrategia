@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-30  
 **Phase:** 729 — SEC FTD trailer and missing-price semantics correction  
-**Status:** parser fix implemented; offline PR validation pending; live rerun deferred until merge.
+**Status:** completed; offline and live two-file parser gates passed.
 
 ## Finding
 
@@ -22,3 +22,11 @@ The parser now treats dot/blank price as missing (never zero), parses both trail
 ## Controls
 
 The same two files will be rerun only after offline CI passes. No historical backfill, return test, signal, OOS, bootstrap, LOO or holdout. No vendor contact or data purchase; USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Final validation
+
+- PR #295 merged at `24cdf25cc9813a4778b295882d9ce75fa04b1bf4`.
+- 38 offline tests passed in Run 46338769806.
+- The same two SEC files passed the live parser/trailer gate in Run 46338820516.
+- Artifact 15340808939 contains raw ZIPs and summary; no duplicate rows or settlement-date/CUSIP keys; trailer counts and quantity sums match exactly.
+- No active-universe, effective-dated CUSIP, exact-publication-time or alpha conclusion follows from this parser pass.
