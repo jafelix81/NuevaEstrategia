@@ -69,3 +69,6 @@ The bounded public Submissions API audit was explicitly dispatched from MAIN on 
 
 
 The first live dispatch (run 46381439320) failed at preflight because the workflow referenced the Phase 736 correction JSON under an incorrect filename. The job stopped before making any SEC API request. The workflow path was corrected and offline validation passed in run 46381551691; this commit deliberately re-dispatches the live audit.
+
+
+The first successful live execution (run 46381618386) reached the SEC API and uploaded an artifact, but three CIK histories were incomplete because every listed historical JSON file failed strict validation. No SCUPDAT was found in the current recent-history windows; this is inconclusive for those CIKs. A diagnostic rerun will record bounded validation details to identify whether the issue is the SEC file schema or filingCount metadata. The fourth CIK (0001579982) had no additional history files and no SCUPDAT in its complete API-listed history.
