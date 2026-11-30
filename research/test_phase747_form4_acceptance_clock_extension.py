@@ -34,6 +34,7 @@ class HeaderTests(unittest.TestCase):
     def test_phase746_day_month_name_filing_date_normalizes_and_passes(self):
         x=parse_header(hdr("20090331","20090331101759"),rec("31-MAR-2009"),CAL)
         self.assertEqual(normalize_sample_filing_date("31-MAR-2009"),"2009-03-31")
+        self.assertEqual(normalize_sample_filing_date("20090331"),"2009-03-31")
         self.assertEqual(x["sample_filing_date_iso"],"2009-03-31")
         self.assertTrue(x["filed_date_match"])
         self.assertEqual(x["header_status"],"PASS_SAME_DATE")
