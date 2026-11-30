@@ -63,7 +63,7 @@ def analyze_xsd_documents(xsd_documents: list[tuple[str, bytes]]) -> dict:
         next_chain = chain + [label]
         low_name = (name or ref or "").lower()
         in_transaction = any(
-            any(tx in part.lower() for tx in TX_NAMES)
+            any(tx in re.sub(r"[^a-z0-9]", "", part.lower()) for tx in TX_NAMES)
             for part in next_chain
         )
         declaration_counts[tag] += 1
@@ -266,8 +266,10 @@ def compare_xsd_versions(results: dict) -> dict:
                 or not a.get("xsd_files") or not b.get("xsd_files")):
             comparisons[f"{left}_vs_{right}"] = {"status": "NOT_COMPARABLE"}
             continue
-        ah = {x["path"]: x["sha256"] for x in a["xsd_files"]}
-        bh = {x["path"]: x["sha256"] for x in b["xsd_files"]}
+        def normalized_name(item):
+            return Path(item["path"].split("!/")[-1]).name.lower()
+        ah = {normalized_name(x): x["sha256"] for x in a["xsd_files"]}
+        bh = {normalized_name(x): x["sha256"] for x in b["xsd_files"]}
         comparisons[f"{left}_vs_{right}"] = {
             "status": "COMPARED",
             "left_xsd_count": len(ah), "right_xsd_count": len(bh),

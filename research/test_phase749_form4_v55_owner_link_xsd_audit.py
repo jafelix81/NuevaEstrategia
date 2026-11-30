@@ -41,6 +41,17 @@ class SchemaAuditTests(unittest.TestCase):
         self.assertTrue(a["schema_owner_link_found"])
         self.assertEqual(len(a["transaction_owner_link_candidates"]),1)
 
+    def test_owner_reference_in_underscore_transaction_type_is_detected(self):
+        doc=xsd("""
+          <xs:complexType name="NONDERIVATIVE_TRANSACTION"><xs:sequence>
+            <xs:element name="rptOwnerCik" type="xs:string"/>
+          </xs:sequence></xs:complexType>
+          <xs:element name="nonDerivativeTransaction" type="tns:NONDERIVATIVE_TRANSACTION"/>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertTrue(a["schema_owner_link_found"])
+        self.assertEqual(len(a["transaction_owner_link_candidates"]),1)
+
     def test_idref_under_transaction_is_detected(self):
         doc=xsd("""
           <xs:complexType name="NonDerivativeTransactionType"><xs:attribute name="ownerReference" type="xs:IDREF"/></xs:complexType>
@@ -104,11 +115,15 @@ class SchemaAuditTests(unittest.TestCase):
         self.assertFalse(a["schema_owner_link_found"])
 
     def test_xsd_version_comparison_detects_changed_file(self):
-        def result(h):
-            return {"status":"DOWNLOADED_AND_CRC_VALID","xsd_files":[{"path":"a.xsd","sha256":h}]}
-        out=compare_xsd_versions({"v5.4":result("a"),"v5.5":result("b"),"v5.6-draft":result("b")})
+        def result(path,h):
+            return {"status":"DOWNLOADED_AND_CRC_VALID","xsd_files":[{"path":path,"sha256":h}]}
+        out=compare_xsd_versions({
+            "v5.4":result("a.xsd","a"),
+            "v5.5":result("EDGAR Reduced Content XML Schema Files.zip!/ownershipDocumentCommon.xsd.xml","a"),
+            "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/ownershipDocumentCommon.xsd.xml","b")
+        })
         self.assertEqual(out["v5.4_vs_v5.5"]["changed_xsd_files"],["a.xsd"])
-        self.assertTrue(out["v5.5_vs_v5.6-draft"]["identical_xsd_file_hashes"])
+        self.assertEqual(out["v5.5_vs_v5.6-draft"]["changed_xsd_files"],["ownershipdocumentcommon.xsd.xml"])
 
 if __name__=="__main__":
     unittest.main()
