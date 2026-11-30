@@ -5,6 +5,7 @@
 **Status:** LIVE AUDIT PENDING; no historical PIT or signal admission.
 
 - Initial live attempt [46376601433](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46376601433) passed offline tests and frozen-input verification but stopped before any SEC request because the repository secret was empty. The script now reuses the validated shared SEC User-Agent resolver from Phase 616 / Phase 401; no new contact value or secret was introduced.
+- The first authenticated source read exposed a legacy 2010 header vocabulary (`CIK Number`, `Entity Org Type`). The parser now explicitly supports those documented schema aliases and has an offline regression fixture; this is a schema compatibility correction, not a data repair.
 
 ## 1. Research question
 
