@@ -7,6 +7,7 @@ Phase 733 sampled 12 immutable quarterly SEC Insider Transactions Data Set archi
 - Live run: [46362566153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153).
 - Artifact: [15351322192](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153/artifacts/15351322192); ZIP SHA-256 d6c479573958c519024ded421f6829adc7834fa8584a9f69ecaa5416d68bcc7e.
 - Offline regression: 62/62 passed (Phase 713, 714, 717 and 733 suites).
+- **Integration:** [PR #298 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/298) at 2026-11-30 05:58:50 UTC; squash merge commit 2c5b30ad0d52778e62ca4f415ad2694a138d9dbb. PR regression runs [46363122390](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122390), [46363122368](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122368) and [46363122350](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122350) all passed.
 - All 12 archive hashes match the Phase 714 immutable catalog; all 12 passed core integrity. The 12 selected archives total 136,802,670 compressed bytes.
 - Coverage within the 12 selected quarters: 58,075 original Form 4 P/A accessions and 114,704 P/A transaction rows.
 - Stratified sample: 75 filings, 70 distinct issuer CIKs; 75/75 original submissions retrieved and parsed; 75/75 exact bulk/primary reconciliations; zero source/reference/text-hash/row-bucket discrepancies; zero retrieval failures.
