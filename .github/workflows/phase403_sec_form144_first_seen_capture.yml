@@ -38,6 +38,10 @@ on:
       - "research/test_phase665_form144_accession_pit_plan_date_join.py"
       - "research/phase525_form144_form4_crosswalk.py"
       - "research/test_phase525_form144_form4_crosswalk.py"
+      - "research/phase727_form144_acceptance_reconciliation.py"
+      - "research/test_phase727_form144_acceptance_reconciliation.py"
+      - "research/PHASE727_FORM144_ACCEPTANCE_RECONCILIATION_GAP_AUDIT_2026-11-30.md"
+      - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE727.md"
       - "research/PHASE665_FORM144_ACCESSION_LEVEL_PIT_PLAN_DATE_JOIN_2026-11-27.md"
       - "research/PHASE665_FORM144_ACCESSION_LEVEL_PIT_PLAN_DATE_JOIN_2026-11-27.json"
       - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-27_PHASE665.md"
@@ -62,8 +66,8 @@ jobs:
           python-version: "3.11"
       - name: Compile and run offline regressions
         run: |
-          python -m py_compile research/phase401_form144a_full_parent_identity_census.py research/phase403_sec_form144_first_seen_capture.py research/phase454_form144_event_ledger_schema_migration.py research/test_phase454_form144_event_ledger_schema_migration.py research/phase464_form144_first_production_capture_audit.py research/test_phase464_form144_first_production_capture_audit.py research/test_phase465_sec_atom_pagination.py research/phase509_form144_structured_detail_parser.py research/test_phase509_form144_structured_detail_parser.py research/phase516_form144_ledger_quality_audit.py research/test_phase516_form144_ledger_quality_audit.py research/phase549_form144_10b5_plan_polarity_audit.py research/test_phase549_form144_10b5_plan_polarity_audit.py research/test_phase565_form144_post_capture_10b5_audit.py research/phase665_form144_accession_pit_plan_date_join.py research/test_phase665_form144_accession_pit_plan_date_join.py research/phase525_form144_form4_crosswalk.py research/test_phase525_form144_form4_crosswalk.py
-          python -m unittest -v research.test_phase403_sec_form144_first_seen_capture research.test_phase454_form144_event_ledger_schema_migration research.test_phase464_form144_first_production_capture_audit research.test_phase465_sec_atom_pagination research.test_phase509_form144_structured_detail_parser research.test_phase516_form144_ledger_quality_audit research.test_phase549_form144_10b5_plan_polarity_audit research.test_phase565_form144_post_capture_10b5_audit research.test_phase665_form144_accession_pit_plan_date_join research.test_phase525_form144_form4_crosswalk
+          python -m py_compile research/phase401_form144a_full_parent_identity_census.py research/phase403_sec_form144_first_seen_capture.py research/phase454_form144_event_ledger_schema_migration.py research/test_phase454_form144_event_ledger_schema_migration.py research/phase464_form144_first_production_capture_audit.py research/test_phase464_form144_first_production_capture_audit.py research/test_phase465_sec_atom_pagination.py research/phase509_form144_structured_detail_parser.py research/test_phase509_form144_structured_detail_parser.py research/phase516_form144_ledger_quality_audit.py research/test_phase516_form144_ledger_quality_audit.py research/phase549_form144_10b5_plan_polarity_audit.py research/test_phase549_form144_10b5_plan_polarity_audit.py research/test_phase565_form144_post_capture_10b5_audit.py research/phase665_form144_accession_pit_plan_date_join.py research/test_phase665_form144_accession_pit_plan_date_join.py research/phase525_form144_form4_crosswalk.py research/test_phase525_form144_form4_crosswalk.py research/phase727_form144_acceptance_reconciliation.py research/test_phase727_form144_acceptance_reconciliation.py
+          python -m unittest -v research.test_phase403_sec_form144_first_seen_capture research.test_phase454_form144_event_ledger_schema_migration research.test_phase464_form144_first_production_capture_audit research.test_phase465_sec_atom_pagination research.test_phase509_form144_structured_detail_parser research.test_phase516_form144_ledger_quality_audit research.test_phase549_form144_10b5_plan_polarity_audit research.test_phase565_form144_post_capture_10b5_audit research.test_phase665_form144_accession_pit_plan_date_join research.test_phase525_form144_form4_crosswalk research.test_phase727_form144_acceptance_reconciliation
           python -m research.phase516_form144_ledger_quality_audit --input research/data/sec_form144_first_seen/sale_details.csv --output phase516_output/summary.json
           python -m research.phase516_form144_ledger_quality_audit --input research/data/sec_form144_first_seen/sale_details.csv --output phase403_output/phase516_post_capture_summary.json
           python -c "import json; from pathlib import Path; p=Path('phase403_output/phase516_post_capture_summary.json'); d=json.loads(p.read_text()); assert d['filing_count'] > 0 and d['row_count'] >= d['filing_count']; assert 'pit' in d and 'signal_eligible_filing_headers' in d['pit']; print('Phase 550 output-path/schema smoke test passed')"
@@ -93,6 +97,23 @@ jobs:
           assert summary["controls"]["signal_admitted"] is False
           print("Phase 665 dynamic actual-ledger reconciliation passed")
           PY
+          python -m research.phase727_form144_acceptance_reconciliation --output phase727_output/summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("phase727_output/summary.json").read_text(encoding="utf-8"))
+          counts = summary["counts"]
+          assert summary["phase"] == 727
+          assert summary["integrity"]["event_acceptance_conflicts"] == 0
+          assert summary["integrity"]["feed_updated_timestamp_mismatches"] == 0
+          assert summary["integrity"]["first_seen_upper_bound_mismatches"] == 0
+          assert counts["event_acceptance_missing_before_join"] == counts["event_acceptance_recovered_from_reconciliation"] + counts["event_acceptance_unresolved_after_join"]
+          assert counts["public_availability_certified_accessions"] == 0
+          assert counts["signal_eligible_accessions"] == 0
+          assert summary["controls"]["f80_top20_partial50_baseline_c20_frozen"] is True
+          print("Phase 727 acceptance sidecar reconciliation passed; no public-availability or signal promotion.")
+          print(json.dumps(counts, sort_keys=True))
+          PY
 
       - name: Run offline Form 144 / Form 4 crosswalk on committed ledgers
         run: |
@@ -109,6 +130,11 @@ jobs:
           assert summary["historical_f80_membership_verified"] is False
           assert summary["execution_intraday_time_known"] is False
           assert summary["alpha_test_authorized"] is False
+          assert summary["acceptance_clock_audit"]["missing_form144_acceptance_rows"] == 0
+          assert summary["acceptance_clock_audit"]["unresolved_acceptance_clock_rows"] == 0
+          assert summary["acceptance_reconciliation"]["form144_sale_events_with_reconciliation"] >= summary["matched_proposed_sales"]
+          assert summary["acceptance_reconciliation"]["public_availability_certified_sale_events"] == 0
+          assert summary["acceptance_reconciliation"]["signal_eligible_reconciliation_accessions"] == 0
           assert summary["form4_sale_disposition_rows"] > 0
           life360 = next(row for row in rows if row["form144_accession"] == "0001959173-26-008283")
           assert life360["form4_accession"] == "0001581760-26-000191"
@@ -126,6 +152,8 @@ jobs:
               "life360_transaction_rows": life360["form4_transaction_row_count"],
               "life360_context": life360["economic_context_class"],
               "signal_eligible_matches": summary["signal_eligible_matches"],
+              "form144_acceptance_recovered_from_sidecar": summary["acceptance_reconciliation"]["form144_sale_events_acceptance_recovered"],
+              "unresolved_acceptance_clock_rows": summary["acceptance_clock_audit"]["unresolved_acceptance_clock_rows"],
           }, sort_keys=True))
           PY
 
@@ -137,6 +165,14 @@ jobs:
           path: phase665_output/summary.json
           retention-days: 90
           if-no-files-found: warn
+      - name: Upload Phase 727 acceptance reconciliation audit
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase727-form144-acceptance-reconciliation
+          path: phase727_output/summary.json
+          retention-days: 90
+          if-no-files-found: error
       - name: Upload Phase 560 descriptive 10b5-1 refresh
         if: always()
         uses: actions/upload-artifact@v4
@@ -167,7 +203,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile capture and migration clients
-        run: python -m py_compile research/phase403_sec_form144_first_seen_capture.py research/phase454_form144_event_ledger_schema_migration.py research/phase509_form144_structured_detail_parser.py research/phase516_form144_ledger_quality_audit.py research/phase549_form144_10b5_plan_polarity_audit.py research/phase665_form144_accession_pit_plan_date_join.py research/test_phase665_form144_accession_pit_plan_date_join.py
+        run: python -m py_compile research/phase403_sec_form144_first_seen_capture.py research/phase454_form144_event_ledger_schema_migration.py research/phase509_form144_structured_detail_parser.py research/phase516_form144_ledger_quality_audit.py research/phase549_form144_10b5_plan_polarity_audit.py research/phase665_form144_accession_pit_plan_date_join.py research/test_phase665_form144_accession_pit_plan_date_join.py research/phase727_form144_acceptance_reconciliation.py research/test_phase727_form144_acceptance_reconciliation.py
       - name: Migrate append-only event ledger schema
         run: python -m research.phase454_form144_event_ledger_schema_migration --path research/data/sec_form144_first_seen/events.csv --output phase403_output/schema_migration.json
       - name: Run SEC Latest Filings capture
@@ -226,6 +262,25 @@ jobs:
           print("Post-capture Phase 665 accession-level PIT join passed.")
           print(json.dumps(pit["counts"], sort_keys=True))
           PY
+      - name: Run post-capture Phase 727 acceptance reconciliation
+        id: post_capture_acceptance_reconciliation
+        if: steps.post_capture_quality.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m research.phase727_form144_acceptance_reconciliation --output phase403_output/phase727_post_capture_summary.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("phase403_output/phase727_post_capture_summary.json").read_text(encoding="utf-8"))
+          assert summary["integrity"]["event_acceptance_conflicts"] == 0
+          assert summary["integrity"]["feed_updated_timestamp_mismatches"] == 0
+          assert summary["integrity"]["first_seen_upper_bound_mismatches"] == 0
+          assert summary["counts"]["public_availability_certified_accessions"] == 0
+          assert summary["counts"]["signal_eligible_accessions"] == 0
+          assert summary["controls"]["f80_top20_partial50_baseline_c20_frozen"] is True
+          print("Post-capture Phase 727 acceptance reconciliation passed; unresolved new accessions remain quarantined.")
+          print(json.dumps(summary["counts"], sort_keys=True))
+          PY
       - name: Refresh post-capture Form 144 / Form 4 descriptive crosswalk
         id: post_capture_crosswalk
         if: steps.post_capture_quality.outcome == 'success'
@@ -241,9 +296,20 @@ jobs:
           assert summary["historical_f80_membership_verified"] is False
           assert summary["execution_intraday_time_known"] is False
           assert summary["alpha_test_authorized"] is False
+          assert summary["acceptance_clock_audit"]["unresolved_acceptance_clock_rows"] == 0
+          assert summary["acceptance_reconciliation"]["public_availability_certified_sale_events"] == 0
+          assert summary["acceptance_reconciliation"]["signal_eligible_reconciliation_accessions"] == 0
           print("Post-capture Form 144 / Form 4 crosswalk refreshed; no signal admitted.")
           print(json.dumps(summary["acceptance_clock_audit"], sort_keys=True))
           PY
+      - name: Upload post-capture Phase 727 acceptance reconciliation
+        if: always() && steps.post_capture_acceptance_reconciliation.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase727-form144-acceptance-reconciliation-post-capture
+          path: phase403_output/phase727_post_capture_summary.json
+          retention-days: 90
+          if-no-files-found: error
       - name: Commit append-only first-seen ledger and poll state
         # Persist a successful capture even if a downstream descriptive audit fails.
         if: always() && (github.event_name == 'push' || github.event_name == 'schedule') && steps.sec_capture.outcome == 'success'
@@ -266,7 +332,7 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
       - name: Fail after persistence if post-capture quality or 10b5 audit failed
-        if: always() && (steps.post_capture_quality.outcome == 'failure' || steps.post_capture_10b5.outcome == 'failure' || steps.post_capture_pit_join.outcome == 'failure' || steps.post_capture_crosswalk.outcome == 'failure')
+        if: always() && (steps.post_capture_quality.outcome == 'failure' || steps.post_capture_10b5.outcome == 'failure' || steps.post_capture_pit_join.outcome == 'failure' || steps.post_capture_acceptance_reconciliation.outcome == 'failure' || steps.post_capture_crosswalk.outcome == 'failure')
         run: |
-          echo "Post-capture Phase 516 or Phase 549 audit failed; capture ledger persistence and artifact upload were attempted first." >&2
+          echo "Post-capture Phase 516, 549, 665, 727, or 525 audit failed; capture ledger persistence and artifact upload were attempted first." >&2
           exit 1
