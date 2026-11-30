@@ -65,6 +65,17 @@ class Phase738PrimaryDocumentAuditTests(unittest.TestCase):
         result=adjudicate_iefa_crosswalk([{"ticker_target":"IEFA","series_id":"S000038930","accession":"a"}])
         self.assertFalse(result["phase735_iefa_expected_series_id_was_misassigned_to_ixus"])
 
+    def test_iefa_correction_requires_independent_2025_iefa_confirmation(self):
+        rows=[
+            {"ticker_target":"IEFA","series_id":"S000038930","accession":"2024"},
+            {"ticker_target":"IXUS","series_id":"S000038931","accession":"2024"},
+            {"ticker_target":"IEFA","series_id":"S000038930","accession":"2025"},
+        ]
+        result=adjudicate_iefa_crosswalk(rows)
+        self.assertEqual(result["iefa_accessions_supporting_pair"],2)
+        self.assertEqual(result["ixus_accessions_supporting_pair"],1)
+        self.assertTrue(result["phase735_iefa_expected_series_id_was_misassigned_to_ixus"])
+
     def test_xlre_pre_effective_flags(self):
         flags=classify_xlre_pre_effective("subject to completion; 75 days after filing pursuant to rule 485(a)(2).","XLRE_pre_effective_2015")
         self.assertTrue(flags["subject_to_completion_language"])
