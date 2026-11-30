@@ -120,7 +120,7 @@ class SchemaAuditTests(unittest.TestCase):
         out=compare_xsd_versions({
             "v5.4":result("old/a.xsd","a"),
             "v5.5":result("EDGAR Reduced Content XML Schema Files.zip!/a.xsd","b"),
-            "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/a.xsd","b")
+            "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/a.xsd","c")
         })
         self.assertEqual(out["v5.4_vs_v5.5"]["changed_xsd_files"],["a.xsd"])
         self.assertEqual(out["v5.5_vs_v5.6-draft"]["changed_xsd_files"],["a.xsd"])

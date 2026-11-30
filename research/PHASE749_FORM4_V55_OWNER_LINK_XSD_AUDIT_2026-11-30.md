@@ -87,3 +87,6 @@ The first path-normalization regression run [46518828386](https://github.com/jaf
 
 
 The path-normalization test run [46518915666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46518915666) passed the new transaction-context regression but retained one stale expected filename from the prior fixture. The comparison correctly normalized all three test paths to the common basename a.xsd; the expected changed filename is now corrected to a.xsd. No live SEC request occurred because offline regression failed.
+
+
+The next comparison-test run [46519025621](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519025621) showed the fixture used identical v5.5/v5.6 hashes while asserting a changed file. The implementation correctly reported no changed XSD. The fixture now gives the normalized same-basename file distinct hashes so the expected changed-file assertion tests the intended path-normalization behavior. No live SEC request occurred because offline regression failed.
