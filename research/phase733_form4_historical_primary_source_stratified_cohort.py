@@ -125,7 +125,7 @@ def verify_frozen_inputs() -> dict[str, Any]:
         "research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json"
     ).decode("utf-8"))
     census = json.loads(frozen_git_bytes(
-        "research/phase714_sec_form4_full_quarter_census_2026-11-29.json"
+        "research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json"
     ).decode("utf-8"))
     if catalog.get("expected_quarters") != 83 or len(catalog.get("quarters", [])) != 83:
         raise ValueError("phase714_hash_catalog_not_83_quarters")
