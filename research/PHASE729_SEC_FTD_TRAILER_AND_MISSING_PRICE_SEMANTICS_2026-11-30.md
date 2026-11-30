@@ -74,3 +74,31 @@ A parser pass still would not establish effective-dated CUSIP identity, historic
 - No signal promoted; no production strategy changes.
 - No vendor contact or data purchase; USD 0.
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## 7. Final validation and live recheck
+
+- [PR #295](https://github.com/jafelix81/NuevaEstrategia/pull/295) merged at `24cdf25cc9813a4778b295882d9ce75fa04b1bf4`.
+- [PR validation Run 46338769806](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338769806): success; 38 offline tests passed.
+- [Live actual-file Run 46338820516](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516): success; one bounded live job, no duplicate run.
+- [Artifact 15340808939](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516/artifacts/15340808939) retains both raw ZIP files and the final JSON summary; artifact digest `sha256:8f9c0b2b83e180a2b358102b78857d5fddd00f6ba90ca080531eac95a7cada63`.
+
+### Final parsed results
+
+| Metric | 2018A | 2026-10B |
+|---|---:|---:|
+| Data rows | 43,567 | 63,157 |
+| Missing PRICE marker `.` | 650 | 412 |
+| Invalid non-placeholder prices | 0 | 0 |
+| Malformed rows | 0 | 0 |
+| Unique CUSIPs | 9,820 | 13,097 |
+| Unique symbols | 9,824 | 13,089 |
+| Missing CUSIP | 0 | 0 |
+| Missing ticker | 0 | 1 |
+| Exact duplicate rows | 0 | 0 |
+| Duplicate settlement-date/CUSIP keys | 0 | 0 |
+| Trailer record count | Exact match | Exact match |
+| Trailer quantity total | Exact match | Exact match |
+
+The settlement-date ranges are 2018-01-02 to 2018-01-12 and 2026-10-15 to 2026-10-30, respectively; both files are ordered ascending. All nonblank CUSIPs are nine characters. Missing price remains null; no zeros were imputed.
+
+This passes the **actual-file parser gate only**. Effective-dated CUSIP identity, historical active-universe coverage, exact historical public availability and alpha remain unproven.
