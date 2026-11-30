@@ -2,12 +2,14 @@ import unittest
 
 from research.phase737_sec_scupdat_public_history_audit import (
     PROSPECTUS_FORMS,
+    RELEVANT_FORMS,
     TARGETS,
     deduplicate_rows,
     normalize_form,
     parse_submissions_payload,
     rows_from_columnar,
     summarize_cik,
+    validate_history_file,
 )
 
 
@@ -65,6 +67,15 @@ class DeduplicationTests(unittest.TestCase):
         result = deduplicate_rows(rows)
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["acceptanceDateTime"], "20110103120000")
+
+    def test_historical_file_cik_and_filing_count_are_verified(self):
+        validate_history_file(
+            {"cik": "1100663"}, "0001100663", [{"form": "SCUPDAT"}, {"form": "497"}], 2
+        )
+        with self.assertRaisesRegex(ValueError, "CIK mismatch"):
+            validate_history_file({"cik": "1579982"}, "0001100663", [], 0)
+        with self.assertRaisesRegex(ValueError, "filingCount mismatch"):
+            validate_history_file({"cik": "1100663"}, "0001100663", [], 1)
 
     def test_form_normalization(self):
         self.assertEqual(normalize_form(" scupdat "), "SCUPDAT")
@@ -138,7 +149,7 @@ class ScopeTests(unittest.TestCase):
     def test_four_ciks_and_target_class_ids_are_fixed(self):
         self.assertEqual(set(TARGETS), {"0001100663", "0001579982", "0001064641", "0001174610"})
         self.assertEqual(len(TARGETS["0001579982"]["class_ids"]), 4)
-        self.assertIn("SCUPDAT", PROSPECTUS_FORMS)
+        self.assertIn("SCUPDAT", RELEVANT_FORMS)
 
 
 if __name__ == "__main__":

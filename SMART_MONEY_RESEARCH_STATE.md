@@ -3083,3 +3083,13 @@ Next: expand a high-specificity, issuer-clustered insider cohort. Require explic
 - New source lead: SEC says Series/Class name, ticker and status updates are transmitted as SCUPDAT and filer notifications summarize changes. Public visibility is unproven. The public Submissions API is no-key, CIK-based and exposes recent plus older history files. Phase 737 will test SCUPDAT visibility for CIKs 0001100663, 0001579982, 0001064641 and 0001174610.
 - No SCUPDAT queries, filing downloads, prices, returns, event studies, OOS, bootstrap/LOO or holdout tests were run in Phase736. No signal promoted; no identifiers repaired; no paid data. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 - Phase 736 report: research/PHASE736_SEC_SERIES_CLASS_METADATA_AND_SCUPDAT_FEASIBILITY_2026-11-30.md; correction record: research/phase736_sec_series_class_snapshot_metadata_correction_2026-11-30.json.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 737 (2026-11-30)
+
+- Added a bounded audit for public visibility of SEC SCUPDAT transmissions. The SEC Series/Class guide says ticker/name/status updates are sent as SCUPDAT and filer notifications summarize changes, but public dissemination is unproven.
+- The SEC public Submissions API is no-key, CIK-based and exposes recent history plus additional historical JSON files. Phase 737 targets four CIKs (0001100663, 0001579982, 0001064641, 0001174610) linked to seven Phase735 Class-ID ticker-version observations.
+- Script, offline tests and workflow are prepared. Live job is explicitly gated and has not been dispatched. No SCUPDAT presence/absence result exists yet.
+- No filing bodies, names/addresses, prices or returns downloaded; no event study, OOS, bootstrap/LOO or holdout; no signal promotion, identifier repair or production change. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
