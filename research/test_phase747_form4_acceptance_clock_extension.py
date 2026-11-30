@@ -43,6 +43,10 @@ class HeaderTests(unittest.TestCase):
         x=parse_header(hdr("20260403","20260402221500"),rec("2026-04-03"),CAL)
         self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
         self.assertFalse(CAL.is_session(pd.Timestamp("2026-04-03")))
+    def test_special_federal_closures_are_not_sec_business_days(self):
+        h=federal_holidays()
+        for d in (date(2007,1,2),date(2018,12,5),date(2025,1,9)):
+            self.assertFalse(is_sec_business_day(d,h))
     def test_federal_holiday_rolls(self):
         self.assertEqual(next_sec_business_day(date(2026,7,2),federal_holidays()).isoformat(),"2026-07-06")
     def test_exactly_10pm_is_inclusive_same_day_cutoff(self):

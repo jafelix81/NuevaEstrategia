@@ -49,7 +49,9 @@ def validate_input(m, digest):
         validate_url({"primary_submission_url":r["primary_submission_url"],"issuer_cik":r["issuer_cik"],"accession":r["accession"]})
 
 def federal_holidays():
-    return set(USFederalHolidayCalendar().holidays(start="2006-01-01",end="2027-12-31").date)
+    holidays=set(USFederalHolidayCalendar().holidays(start="2006-01-01",end="2027-12-31").date)
+    holidays.update({date(2007,1,2),date(2018,12,5),date(2025,1,9)})
+    return holidays
 
 def is_sec_business_day(d, holidays):
     return d.weekday()<5 and d not in holidays
