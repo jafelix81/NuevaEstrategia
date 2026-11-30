@@ -34,6 +34,10 @@ class Phase752StructuredEvidenceTests(unittest.TestCase):
         raw = "Reporting person CIK 0000654321 has voting power."
         self.assertEqual(owner_labels_in_text(raw, self.owners), ["OWNER_2"])
 
+    def test_shared_surname_or_unrelated_token_is_not_a_full_name_match(self):
+        raw = "The Example Family Trust purchased securities for Alexandra's account."
+        self.assertEqual(owner_labels_in_text(raw, self.owners), [])
+
     def test_actor_phrase_and_owner_candidate_are_sentence_scoped(self):
         raw = (
             "The securities were purchased by Alexandra Example. "
