@@ -98,3 +98,6 @@ The corrected transaction-context and normalized-version comparison suite passed
 ## Final false-negative guard — nested reporting-owner object
 
 A final code review identified one additional conservative edge case: an explicit nested element named reportingOwner/rptOwner, or a transaction child typed as REPORTING_OWNER, must count as a candidate even if it is not named ownerCik/ownerRef. The detector now treats those exact owner-object names/types as candidates only when nested in a transaction complex type; root-level reportingOwner blocks remain non-candidates. An offline regression exercises a nested REPORTING_OWNER object. The next live scan rechecks the final v5.5 schema with this stricter detector.
+
+
+The final nested-reporting-owner false-negative guard passed **11/11 offline tests** on [run 46519477115](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519477115). The next exact-gated push rechecks the official v5.5 XSDs using the strictest detector.
