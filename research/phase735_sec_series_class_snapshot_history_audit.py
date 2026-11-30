@@ -102,7 +102,7 @@ def parse_csv_snapshot(data: bytes, year: int) -> dict[str, Any]:
                 break
     missing = [field for field in REQUIRED_FIELDS if field not in resolved]
     if missing:
-        raise ValueError(f"{year}: missing required SEC fields: {','.join(missing)}")
+        raise ValueError(f"{year}: missing required SEC fields: {','.join(missing)}; normalized headers: {sorted(normalized_headers)}")
 
     rows: list[dict[str, str | None]] = []
     invalid_identity_rows = 0
