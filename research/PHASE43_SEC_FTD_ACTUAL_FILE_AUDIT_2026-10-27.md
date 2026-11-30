@@ -64,3 +64,7 @@ The canonical Phase 43 workflow is being hardened before the bounded two-file sa
 - Raw ZIP files and the anonymized audit summary will be retained in a 90-day Actions artifact.
 
 This remains a parser/source-integrity gate. It does not certify historical active-universe coverage, effective-dated CUSIP identity, exact historical publication time, or a directional/Smart Money signal. No returns or alpha test is authorized.
+
+## Phase 728 integration
+
+PR [#294](https://github.com/jafelix81/NuevaEstrategia/pull/294) merged into `main` at `787ba41cfe15de77ec8d5758e6d1d52f1f1c8498` on 2026-11-30 after 33 offline tests passed. The canonical Phase 43 live workflow is now enabled for the bounded 2018A / 2026-10B sample using the shared SEC User-Agent resolver. No full-history backfill is authorized.
