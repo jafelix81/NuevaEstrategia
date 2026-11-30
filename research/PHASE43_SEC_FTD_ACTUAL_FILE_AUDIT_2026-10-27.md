@@ -80,3 +80,7 @@ The first live two-file run [46338375246](https://github.com/jafelix81/NuevaEstr
 - Both trailer row counts and total quantities match exactly. Both files have zero exact duplicate rows and zero duplicate settlement-date/CUSIP keys. All nonblank CUSIPs are nine characters; 2026-10B has one missing ticker and no missing CUSIP.
 
 The parser is being corrected and regression-tested before the same two-file sample is retried. This does not expand the sample or authorize a historical backfill.
+
+## Phase 729 integration
+
+PR [#295](https://github.com/jafelix81/NuevaEstrategia/pull/295) merged into `main` at `24cdf25cc9813a4778b295882d9ce75fa04b1bf4` after 38 offline tests passed. The parser now recognizes the SEC dot-price missing marker and reconciles both official trailer records. The same two-file sample is ready for one bounded live recheck; no historical backfill is authorized.
