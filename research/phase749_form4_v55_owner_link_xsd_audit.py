@@ -28,7 +28,7 @@ VERSIONS = {
 }
 XSD_NS = "{http://www.w3.org/2001/XMLSchema}"
 OWNER_LINK_PATTERNS = (
-    "ownerref", "ownerreference", "ownerid", "ownercik", "ownerkey",
+    "owner", "rptowner", "reportingowner", "ownerref", "ownerreference", "ownerid", "ownercik", "ownerkey",
     "reportingownerref", "reportingownerid", "reportingownercik",
     "rptownerref", "rptownerid", "rptownercik",
     "beneficialownerref", "beneficialownerid", "beneficialownercik",
