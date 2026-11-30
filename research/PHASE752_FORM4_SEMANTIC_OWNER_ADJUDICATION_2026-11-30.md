@@ -1,6 +1,6 @@
 # Phase 752 — SEC Form 4 multi-owner semantic adjudication packet
 
-**Status:** review-packet build pending live source retrieval; no owner assignments made.
+**Status:** HOLD — the first live packet failed the de-identification review; do not use it for manual adjudication. A fail-closed structured-evidence redesign is under validation. No owner assignments made.
 
 ## Objective
 
@@ -18,7 +18,11 @@ This is a targeted census of that nested sample, not a new probability sample an
 
 ## Review-packet construction
 
-The live job extracts only field-specific footnote groups attached to transaction XML fields. It emits short context excerpts with:
+The live job extracts only field-specific footnote groups attached to transaction XML fields. The initial implementation emitted short free-text context excerpts. A post-run review found that its regex redaction was incomplete: accession identifiers and some issuer/organization names remained in the excerpts. The artifact therefore failed the de-identification acceptance gate despite the automated checks. It must not be used for manual adjudication. A one-time cleanup workflow was started to remove that artifact; its one-day retention also provides automatic expiry. The connector does not expose direct artifact deletion.
+
+The replacement emits only sentence-scoped, allowlisted structured cues: candidate owner placeholders, a finite set of role phrases, context flags and a sentence index. It emits no source text, accession, filing date, source hash, owner/issuer/entity name or CIK. The structured packet is a triage aid only; candidate matches remain unassigned and multi-owner lines remain quarantined.
+
+The initial implementation's intended excerpt controls were:
 
 - reporting-owner names replaced by within-filing placeholders such as OWNER_1 and OWNER_2;
 - reporting-owner CIKs, issuer CIKs, other apparent personal/entity names, contact details and addresses redacted;
@@ -63,3 +67,13 @@ No event study, return test, OOS validation, bootstrap, LOO or signal promotion 
 ## Live packet execution
 
 The corrected redaction tests passed. The targeted live packet run is triggered from this branch only after the offline gate succeeds; it uses the exact frozen Phase 746/750 artifacts and one-day artifact retention.
+
+
+## Phase 752A — fail-closed artifact de-identification correction
+
+- The first live run [46531299247](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46531299247) produced artifact 15431597950. All 18 source submissions passed their frozen hash checks and parsed, but a manual output inspection found residual issuer/organization names and accession identifiers in free-text excerpts. The artifact's automated leak check only checked reporting-owner names/CIKs and a subset of numeric fields; it did not substantiate the broader de-identification claim.
+- The first artifact is **not approved for manual review**. No semantic labels or owner assignments were made from it. Its configured one-day retention remains in force; a one-time cleanup workflow was started for artifact 15431597950.
+- Replaced free-text excerpts with sentence-scoped allowlisted evidence only: candidate owner labels, role phrases from a fixed vocabulary, Phase 751 context flags and sentence index. Removed accession, filing date and source hash from the packet. No source sentence or unrecognized token is serialized.
+- Added tests for issuer/entity-name exclusion, amount/quantity exclusion, reversed owner-name candidates, sentence-scoped context, and rejection of any unexpected free-text field.
+- The structured output is not an owner assignment. A candidate label in the same sentence as a role phrase remains a screening cue only; multi-owner lines remain quarantined pending independent primary-source review.
+- Next gate: run offline tests on the final branch head, then create a fresh structured-only packet. Inspect the artifact schema and scan it for any unexpected fields before considering manual adjudication.
