@@ -56,7 +56,7 @@ jobs:
         with:
           name: phase746-form4-probability-sample-primary-adjudication
           run-id: 46478165613
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: phase747_input
       - name: Verify manifest and run 620 SEC acceptance/XNYS mappings
         run: |
