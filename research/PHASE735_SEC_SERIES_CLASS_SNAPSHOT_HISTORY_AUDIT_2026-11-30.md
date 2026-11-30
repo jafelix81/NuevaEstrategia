@@ -25,7 +25,7 @@ Official SEC source page: https://www.sec.gov/data-research/sec-markets-data/inv
 
 The SEC page displayed annual CSV/XML coverage from January 2010 through June 2026 and was last updated 2026-06-01. The 17 CSV snapshots were retrieved for years 2010–2026.
 
-The SEC page did not provide a publication date for the 2010, 2011, 2012 and 2022 CSV entries. Those four publication dates remain unknown; no date was inferred from a filename. The other 13 dates are retained as page-displayed snapshot update dates, not row-level effective dates.
+The SEC page did not provide a publication date for the 2010, 2011 and 2012 CSV entries; those three dates remain unknown. The SEC page explicitly lists the 2022 CSV as Updated 6/27/22 (official page lines 62–63). The initial Phase 735 manifest omitted this page-displayed date. Phase 736 corrects the source metadata and adds regression tests; the original Phase 735 artifact remains immutable, and no source CSV was re-downloaded because the correction does not affect source bytes, row counts or hashes. The other 14 dates are retained as page-displayed snapshot update dates, not row-level effective dates.
 
 ## 3. Annual coverage summary
 
@@ -63,7 +63,7 @@ Seven expected Class IDs had multiple observed identity versions across annual s
 | C000133121 | Blank ticker in 2014; ARKK from 2015 onward | Snapshot interval only. |
 | C000133122 | Blank ticker in 2014; ARKW from 2015 onward | Snapshot interval only. |
 | C000161049 | Blank ticker in 2015; XLRE from 2016 onward | Snapshot interval only. |
-| C000231184 | [NULL] ticker in 2022; BITO from 2023 onward | Snapshot interval only; 2022 publication date is unknown. |
+| C000231184 | [NULL] ticker in 2022; BITO from 2023 onward | Snapshot interval only; the SEC page lists the 2022 snapshot update date as 2022-06-27, but this does not establish a row-level effective date. |
 
 A separate persistent discrepancy affects IEFA: Class ID C000119715 and CIK 0001100663 appear in every snapshot from 2013 through 2026 with Series ID S000038930, while the Phase 685/686 expected identity has Series ID S000038931. The ticker and Class ID are present, but the full tuple does not match. No repair was applied.
 
