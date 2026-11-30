@@ -106,3 +106,6 @@ The final nested-reporting-owner false-negative guard passed **11/11 offline tes
 ## Fourth live parser diagnostic — distinguish ownership nature from owner identity
 
 The stricter detector in run [46519554332](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519554332) correctly detected nested reporting-owner objects, but its broad substring token 'owner' also classified the legitimate transaction field ownershipNature as an owner identity link. The schema has eight ownershipNature declarations inside transaction complex types; these describe direct/indirect ownership nature, not the reporting person's identity. The resulting candidate status is a false positive and is not accepted as a line-owner link. The detector now uses exact normalized owner-object names (owner, rptOwner, reportingOwner, beneficialOwner) plus explicit identifier/reference patterns; ownershipNature is separately covered by a negative regression. The next live run rechecks the same official XSDs.
+
+
+The corrected exact-name owner-object detector and ownershipNature negative control passed **12/12 offline tests** on [run 46519774631](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519774631). The next exact-gated push reruns the official v5.5/draft-v5.6 XSD audit.
