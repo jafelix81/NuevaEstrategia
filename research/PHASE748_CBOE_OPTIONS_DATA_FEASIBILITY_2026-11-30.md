@@ -66,7 +66,9 @@ Important historical conventions that must be normalized before any test:
 - C2 open interest / previous open interest values are shifted one day ahead through 2018-05-11.
 - C2 Total Industry Volume is doubled through 2018-05-11.
 - C1 Total Exchange Volume used (buy + sell) / 2 through 2019-10-04; the current convention is buy + sell.
+- Total Industry Volume and Open Interest are third-party value-add fields on a best-effort basis, not direct Cboe exchange-sourced fields.
 - EOD files are delivered overnight after midnight Eastern; intraday snapshots arrive minutes after each interval closes.
+- Intraday 1-minute/10-minute files changed again on 2026-11-08: field names were normalized, trade corrections/breaks/busts are reflected, cancelled/busted trades are removed in subsequent snapshots, indicative/unsettled trades are removed, and the final interval schedule changed. A pre/post-2026-11-08 schema/version boundary is required.
 
 These are material point-in-time and comparability hazards. A naive join to same-date stock returns or open interest could leak future information or create false structural breaks.
 
