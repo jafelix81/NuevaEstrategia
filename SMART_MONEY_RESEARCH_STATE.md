@@ -1,3 +1,25 @@
+# Current research snapshot — Phase 742 (2026-11-30)
+
+**Latest source-feasibility phase:** [Phase 742 — CFTC TFF full archive integrity and PIT constraints](research/PHASE742_CFTC_TFF_ARCHIVE_INTEGRITY_AND_PIT_CONSTRAINTS_2026-11-30.md)  
+**State addendum:** [Phase 742 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE742.md)
+
+## Phase 742 result
+
+- Audited all 36 public TFF archives: 18 Futures-Only and 18 Futures-and-Options-Combined. The non-overlapping historical source span is 2006-06-13 through 2026-11-17.
+- 119,342 row-level report-date/as-of-date checks matched; zero invalid dates, missing market codes or duplicate report-date/market-code keys. All 36 ZIP hashes matched the downloaded artifact.
+- Fourteen 2010–2016 aggregate-versus-annual comparisons: raw positions and change fields matched exactly. Forty-four differences were limited to derived percentage/concentration fields in 2015–2016.
+- Critical PIT discovery: TFF began publishing in July 2010, while historical data back to June 2006 was published on 2010-12-03. Pre-launch observations must be treated as backfill first known on 2010-12-03, not available on their report dates.
+- Regular Friday 15:30 ET release timing is subject to documented holidays, corrections and operational delays. Phase 743 will reconstruct actual publication dates and revision vintages before a PIT panel or model test.
+- No backtest/OOS/holdout, bootstrap or LOO. No signal promoted. No paid data. Production unchanged; F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+## Phase 742 integration
+
+- PR [#309](https://github.com/jafelix81/NuevaEstrategia/pull/309) contains the full archive catalog, parser/schema tests, report, compact manifest and this state update.
+- [Run 46407303986](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46407303986): successful; 13 offline tests and 36 live archive audits.
+- [Artifact 15373900703](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46407303986/artifacts/15373900703): 36 ZIP files plus summary; 36/36 hashes independently verified.
+
+---
+
 # Current research snapshot — Phase 741 (2026-11-30)
 
 **Latest source-feasibility phase:** [Phase 741 — CFTC TFF historical archive and PIT feasibility](research/PHASE741_CFTC_TFF_ARCHIVE_PIT_FEASIBILITY_2026-11-30.md)  
