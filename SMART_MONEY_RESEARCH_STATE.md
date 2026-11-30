@@ -1,3 +1,30 @@
+# Current research snapshot — Phase 725 (2026-11-29)
+
+**Latest completed major phase:** [Phase 725 — SEC Form 4/A XML-level date correction adjudication](research/PHASE725_SEC_FORM4_AMENDMENT_DATE_ADJUDICATION_2026-11-29.md)  
+**Compact manifest:** [Phase 725 JSON](research/phase725_form4_amendment_date_adjudication_2026-11-29.json)  
+**State addendum:** [Phase 725 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE725.md)  
+**Live evidence:** [Actions run 46326086038](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46326086038) · [artifact 15335572298](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46326086038/artifacts/15335572298)  
+**Integration:** [PR #291 — draft](https://github.com/jafelix81/NuevaEstrategia/pull/291).
+
+## Current findings
+
+- Phase 725 re-fetched and validated 14 original/candidate XML documents across seven same-owner/same-period Form 4/Form 4/A pairs. All original hashes matched Phase 722; all original Form 4 and candidate Form 4/A acceptance headers passed.
+- The seven pairs contain 17 future-dated P/A rows. Sixteen have unique one-to-one matches on all compared non-date fields in a later Form 4/A; every candidate replacement date is on or before the original filing date. Zero of the 16 matched candidate dates remain after the original filing date.
+- Five pairs have complete non-date P/A row-set equality with transactionDate as the only changed field; one 2006 pair is a partial match; one 2020 pair has no economic-row match.
+- Four of seven candidate filings have explicit transaction-date correction language in remarks/referenced footnotes; all seven have some correction/error/amendment language flags. These are deterministic text flags, not legal conclusions.
+- Candidate Form 4/A acceptance occurred 1–206 calendar days after the original Form 4 filing. The correction's point-in-time availability must use the amendment acceptance clock; do not backdate it to the transaction date or original filing.
+- The seven pairs cover 17 of the 25 Phase 722 anomalies. Sixteen are high-confidence correction candidates; nine remain unresolved (one unmatched in the seven pairs plus eight rows outside them). No explicit prior-accession pointer was established, so lineage remains inferred rather than authoritative.
+
+## Research disposition and next gate
+
+Phase 726: investigate the remaining nine rows, preserve the original and amendment knowledge clocks, and then complete effective-dated issuer/security/class/listing identity and historical F80 membership. Do not create an insider feature until the remaining anomalies and historical universe mapping are adequately resolved.
+
+The 16 candidate corrections are a separate, versioned adjudication layer; raw SEC observations remain preserved. SEC Form 4 is a viable historical event source but not a validated predictive signal. FINRA rights hold remains; SEC 13D/G's 44-header sample still requires manual dispatch; CFTC history remains insufficient for an outcome test; no historical options vendor has been approved or purchased.
+
+Offline regression: 148 tests passed. No returns/alpha/OOS/bootstrap/LOO result; holdout untouched. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+---
+
 # Current research snapshot — Phase 724 (2026-11-29)
 
 **Latest completed major phase:** [Phase 724 — SEC Form 4/A correction lineage and later same-owner filing search](research/PHASE724_SEC_FORM4_CORRECTION_LINEAGE_AND_LATER_OWNER_FILING_SEARCH_2026-11-29.md)  
