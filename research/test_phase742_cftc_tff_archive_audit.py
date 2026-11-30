@@ -89,7 +89,7 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         left = audit_rows("left", spec, headers, duplicate_rows)
         right = audit_rows("right", spec, headers, rows)
         result = compare_overlap(left, right, "2016-01-01", "2016-12-31")
-        self.assertEqual(result["left_duplicate_2016_keys"], 1)
+        self.assertEqual(result["left_duplicate_report_date_market_keys"], 1)
         self.assertFalse(result["exact_overlap_match"])
 
     def test_raw_position_value_mismatch_is_detected(self):

@@ -147,9 +147,9 @@ def locate_key_columns(headers: list[str]) -> dict[str, str]:
 def audit_rows(name: str, spec: dict[str, str], headers: list[str], rows: list[dict[str, str]]) -> dict[str, Any]:
     keys = locate_key_columns(headers)
     dates, codes, names = [], set(), set()
-    key_counts: dict[tuple[str, str, str], int] = {}
+    key_counts: dict[tuple[str, str], int] = {}
     bad_date = missing_code = 0
-    row_by_key: dict[tuple[str, str, str], dict[str, str]] = {}
+    row_by_key: dict[tuple[str, str], dict[str, str]] = {}
     for row in rows:
         d = parse_date(row.get(keys["report_date"], ""))
         code = row.get(keys["market_code"], "").strip()
