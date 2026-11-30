@@ -1,3 +1,23 @@
+# Current research snapshot — Phase 743 (2026-11-30)
+
+**Latest source-feasibility phase:** [Phase 743 — CFTC TFF DataHub metadata/PIT audit](research/PHASE743_CFTC_TFF_DATAHUB_METADATA_PIT_FEASIBILITY_2026-11-30.md)  
+**State addendum:** [Phase 743 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE743.md)
+
+## Phase 743 result
+
+- CFTC TFF Futures-Only and Combined DataHub views were created 2022-09-12 and last updated 2026-11-20; TFF_All was created 2020-12-16 and last updated 2026-11-20.
+- TFF_All combines both report types and has no archived dataset changelog. The listed schema contains report date/week and positions, but no per-row first-publication timestamp or as-published revision history.
+- DataHub is a current retrieval/reconciliation interface, not PIT timestamp evidence. Dataset creation/update metadata must not be treated as historical availability.
+- GO for filtered current retrieval; NO-GO for historical PIT timestamps or revision-vintage proof from DataHub metadata.
+- Phase 744 will reconstruct actual publication dates and revision events from official schedules and special announcements. No model tests or signals; F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+## Phase 743 integration
+
+- Docs-only metadata audit and manifest; no production or data changes.
+- Source evidence: CFTC DataHub TFF Futures-Only, Combined, TFF_All and Public Reporting User Guide.
+
+---
+
 # Current research snapshot — Phase 742 (2026-11-30)
 
 **Latest source-feasibility phase:** [Phase 742 — CFTC TFF full archive integrity and PIT constraints](research/PHASE742_CFTC_TFF_ARCHIVE_INTEGRITY_AND_PIT_CONSTRAINTS_2026-11-30.md)  
