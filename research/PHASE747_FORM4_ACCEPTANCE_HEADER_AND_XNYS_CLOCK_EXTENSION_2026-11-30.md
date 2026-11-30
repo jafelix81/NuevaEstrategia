@@ -23,3 +23,10 @@ Using pinned \`exchange_calendars==4.13.1\`, each valid acceptance is mapped to 
 No exact first-public receipt, same-day intraday use, security-class identity, historical F80 membership, owner attribution, discretion, or exchange execution is inferred. No prices/returns, event study, alpha, OOS, bootstrap, LOO or holdout. No signal or production change, no paid data. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 The live job is gated behind passing offline tests and an explicit commit message. A metadata-only artifact is uploaded even on partial failure; nonresponses are not silently dropped.
+
+## Live-run activation note
+
+- The final PR-head offline regression completed successfully on run [46492330242](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46492330242): 20 tests passed.
+- The preceding push run [46492004464](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46492004464) also passed offline, but its live job was correctly skipped because its commit message did not satisfy the explicit live-run gate.
+- This follow-up commit uses the exact gated message to start one live execution after its own offline regression succeeds. It reuses the immutable Phase 746 artifact and does not redraw or alter the sample.
+- The live output is metadata-only. Partial retrievals or any header/hash/calendar mismatch remain quarantined and must be reported; no acceptance or clock is promoted merely because the workflow ran.
