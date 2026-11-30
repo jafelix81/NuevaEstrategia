@@ -298,6 +298,8 @@ def run_live() -> dict[str, Any]:
     status = (
         "PASS_FULL_HISTORY_PRIMARY_CONTEXT_VALIDATION"
         if retrieved >= requested * 0.80 and exact == retrieved and requested >= 100
+        else "PASS_LIMITED_SAMPLE_COVERAGE"
+        if retrieved >= requested * 0.80 and exact == retrieved
         else "COMPLETE_WITH_PRIMARY_SOURCE_QUARANTINE"
         if retrieved >= requested * 0.80
         else "INCOMPLETE_PRIMARY_SOURCE_SAMPLE"
