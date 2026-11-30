@@ -11,9 +11,31 @@ from research.phase728_sec_ftd_actual_file_audit import (
 )
 
 
-def make_text(rows: list[list[str]], header: list[str] | None = None) -> bytes:
+def make_text(
+    rows: list[list[str]],
+    header: list[str] | None = None,
+    *,
+    trailer_count: int | None = None,
+    trailer_total_quantity: int | None = None,
+    include_trailers: bool = True,
+) -> bytes:
     columns = header or EXPECTED_HEADER
+    data_rows = [row for row in rows if len(row) == 6]
+    if trailer_count is None:
+        trailer_count = len(data_rows)
+    if trailer_total_quantity is None:
+        trailer_total_quantity = 0
+        for row in data_rows:
+            try:
+                trailer_total_quantity += int(row[3].replace(",", "").strip())
+            except (ValueError, IndexError):
+                pass
     lines = ["|".join(columns)] + ["|".join(row) for row in rows]
+    if include_trailers:
+        lines += [
+            f"Trailer record count {trailer_count}",
+            f"Trailer total quantity of shares {trailer_total_quantity}",
+        ]
     return ("\n".join(lines) + "\n").encode("latin-1")
 
 
@@ -33,9 +55,15 @@ class Phase728SECFTDActualFileTests(unittest.TestCase):
             ["20180103", "000000002", "XYZ", "200", "XYZ CORP", "56.78"],
         ])
         result = parse_zip_bytes(make_zip("ftd.txt", payload))
-        self.assertEqual(result["status"], "PASS_SCHEMA_AND_TYPES_ONLY")
+        self.assertEqual(result["status"], "PASS_SCHEMA_TYPES_AND_TRAILERS")
         self.assertEqual(result["record_rows"], 2)
         self.assertEqual(result["valid_rows"], 2)
+        self.assertEqual(result["trailer_rows"], 2)
+        self.assertEqual(result["trailer_record_count"], 2)
+        self.assertEqual(result["trailer_total_quantity"], 300)
+        self.assertTrue(result["trailer_record_count_matches_data_rows"])
+        self.assertTrue(result["trailer_total_quantity_matches_data_rows"])
+        self.assertEqual(result["malformed_record_length_rows"], 0)
         self.assertEqual(result["unique_symbols"], 2)
         self.assertEqual(result["unique_cusips"], 2)
         self.assertEqual(result["settlement_date_min"], "2018-01-02")
@@ -54,7 +82,7 @@ class Phase728SECFTDActualFileTests(unittest.TestCase):
             ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"],
             ["20180102", "000000001", "ABC", "150", "ABC CORP", "12.34"],
         ]))
-        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_DUPLICATE_OR_ROW_REVIEW")
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
         self.assertEqual(result["record_rows"], 2)
         self.assertEqual(result["valid_rows"], 2)
         self.assertEqual(result["duplicate_settlement_date_cusip_key_groups"], 1)
@@ -96,6 +124,49 @@ class Phase728SECFTDActualFileTests(unittest.TestCase):
         self.assertEqual(result["invalid_price_rows"], 1)
         self.assertEqual(result["malformed_record_length_rows"], 1)
         self.assertEqual(result["status"], "QUARANTINE_REQUIRES_DUPLICATE_OR_ROW_REVIEW")
+
+    def test_dot_price_is_missing_not_invalid(self) -> None:
+        result = parse_pipe_text(make_text([
+            ["20180102", "000000001", "ABC", "100", "ABC CORP", "."],
+        ]))
+        self.assertEqual(result["status"], "PASS_SCHEMA_TYPES_AND_TRAILERS")
+        self.assertEqual(result["rows_missing_price"], 1)
+        self.assertEqual(result["invalid_price_rows"], 0)
+        self.assertEqual(result["valid_rows"], 1)
+
+    def test_trailer_record_count_mismatch_is_quarantined(self) -> None:
+        payload = make_text([
+            ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"],
+        ], trailer_count=2)
+        result = parse_pipe_text(payload)
+        self.assertFalse(result["trailer_record_count_matches_data_rows"])
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
+
+    def test_trailer_total_quantity_mismatch_is_quarantined(self) -> None:
+        payload = make_text([
+            ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"],
+        ], trailer_total_quantity=101)
+        result = parse_pipe_text(payload)
+        self.assertFalse(result["trailer_total_quantity_matches_data_rows"])
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
+
+    def test_missing_trailer_records_are_quarantined(self) -> None:
+        payload = make_text([
+            ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"],
+        ], include_trailers=False)
+        result = parse_pipe_text(payload)
+        self.assertFalse(result["trailer_record_count_matches_data_rows"])
+        self.assertFalse(result["trailer_total_quantity_matches_data_rows"])
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
+
+    def test_duplicate_trailer_record_is_quarantined(self) -> None:
+        payload = make_text([
+            ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"],
+        ])
+        payload += b"Trailer record count 1\n"
+        result = parse_pipe_text(payload)
+        self.assertEqual(result["duplicate_trailer_rows"], 1)
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
 
     def test_unexpected_header_fails_closed(self) -> None:
         with self.assertRaisesRegex(ValueError, "unexpected_ftd_header"):
