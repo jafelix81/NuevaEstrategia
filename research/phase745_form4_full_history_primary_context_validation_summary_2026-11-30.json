@@ -1,0 +1,115 @@
+{
+  "phase": 745,
+  "title": "SEC Form 4 full-history primary-source sentence/context validation",
+  "audit_date": "2026-11-30",
+  "status": "PASS_FULL_HISTORY_PRIMARY_CONTEXT_VALIDATION",
+  "source": {
+    "first_quarter": "2006Q1",
+    "last_quarter": "2026Q3",
+    "quarter_count": 83,
+    "all_83_archive_hashes_match_phase714": true,
+    "total_archive_bytes": 930565342,
+    "original_form4_p_a_accessions": 393127,
+    "original_form4_p_a_rows": 809273,
+    "transaction_field_footnote_references": 155212,
+    "core_integrity_issues": 0,
+    "auxiliary_owner_signature_warnings": 83,
+    "phase714_catalog_sha256": "5cc655d020812e144594fcbaf2af860a81a34291af9f86e5a5e6fce6c288faad",
+    "frozen_input_source_commit": "954fc41acab845d08ce7b899efa9485c971509db",
+    "listing_snapshot": {
+      "request_started_utc": "2026-11-30T12:37:15Z",
+      "response_received_utc": "2026-11-30T12:37:16Z",
+      "sha256": "e42643c5733e1a58541ec892669326cbd29ac779669568741660170f47cd886a",
+      "etag": "\"1796040542-gzip\"",
+      "last_modified": "Mon, 30 Nov 2026 12:09:02 GMT"
+    }
+  },
+  "full_history_accession_buckets": {
+    "BUY_OPEN_MARKET_EXPLICIT": 4458,
+    "BUY_WITHOUT_VENUE": 68404,
+    "MARKET_MENTION_AMBIGUOUS": 22,
+    "MIXED_OR_AMBIGUOUS": 6073,
+    "PRIVATE_PURCHASE_CONTEXT": 1199,
+    "SELL_OR_DISPOSAL_CONTEXT": 34,
+    "OTHER_TRANSACTION_FOOTNOTE": 26947,
+    "NO_TRANSACTION_FOOTNOTE_REFERENCE": 285990
+  },
+  "sample": {
+    "method": "deterministic_sha256_rank_within_each_quarter_and_bucket",
+    "probability_sample": false,
+    "population_precision_estimate_authorized": false,
+    "quarter_count": 83,
+    "selected_total": 249,
+    "selected_by_role": {
+      "POSITIVE_OPEN_MARKET_LEXICAL": 83,
+      "CONTROL_BUY_WITHOUT_VENUE": 83,
+      "CONTROL_PRIVATE_OR_MIXED": 83
+    },
+    "distinct_issuer_ciks": 216,
+    "issuer_repeats_across_quarters": 33,
+    "issuer_unique_within_each_quarter": true
+  },
+  "primary_source_reconciliation": {
+    "requested": 249,
+    "retrieved_and_parsed": 248,
+    "exact_bulk_primary_matches": 248,
+    "mismatches_or_quarantines": 0,
+    "unresolved_footnote_references": 0,
+    "fetch_or_parse_failures": 1,
+    "failed_control": {
+      "quarter": "2024Q1",
+      "accession": "0001209191-24-001957",
+      "role": "CONTROL_BUY_WITHOUT_VENUE",
+      "cause": "not established in compact artifact"
+    },
+    "positive_lexical_sample": {
+      "retrieved": 83,
+      "same_sentence_explicit_purchase_market": 79,
+      "conditional_or_future": 2,
+      "other_transaction_footnote": 2
+    },
+    "controls": {
+      "retrieved": 165,
+      "same_sentence_positive": 0,
+      "buy_without_venue_retrieved": 82,
+      "private_or_mixed_retrieved": 83
+    },
+    "plan_context_documents": 20,
+    "compensation_context_documents": 2
+  },
+  "actions": {
+    "run_id": 46420344836,
+    "offline_job_id": 141853588901,
+    "live_job_id": 141853667589,
+    "both_jobs": "success",
+    "offline_tests": 88,
+    "artifact_id": 15378444362,
+    "artifact_zip_sha256": "cb65d544841f05f241b3ab7b7018ce6a74fc5f583aeba374b8e41a78d4f86cf7",
+    "inner_manifest_sha256": "08bfc616b8326602dcf30e3bd6f116a40ce3284c622239a4903e1179de6cb69a"
+  },
+  "controls": {
+    "lexical_bucket_is_not_venue_truth": true,
+    "same_sentence_is_not_exchange_execution_proof": true,
+    "discretion_or_informed_status_inferred": false,
+    "transaction_owner_attribution_invented": false,
+    "historical_public_availability_certified": false,
+    "security_class_identity_verified": false,
+    "historical_f80_membership_verified": false,
+    "prices_or_forward_returns_accessed": false,
+    "event_study_or_alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "paid_data_spend_usd": 0
+  },
+  "next_gate": [
+    "Use a true probability sample or broader/census adjudication before estimating population classifier precision",
+    "Resolve transaction-to-owner attribution without inventing links",
+    "Build effective-dated issuer/security/class identity and historical F80 membership",
+    "Establish conservative public-availability clocks from prospective first-seen evidence",
+    "Only then test incremental information versus frozen LTM/F80 with identical exposure/costs and chronological OOS, bootstrap and LOO"
+  ]
+}
