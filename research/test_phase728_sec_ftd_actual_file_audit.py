@@ -93,7 +93,7 @@ class Phase728SECFTDActualFileTests(unittest.TestCase):
         row = ["20180102", "000000001", "ABC", "100", "ABC CORP", "12.34"]
         result = parse_pipe_text(make_text([row, row]))
         self.assertEqual(result["exact_duplicate_rows"], 1)
-        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_DUPLICATE_OR_ROW_REVIEW")
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
 
     def test_missing_ticker_is_counted_without_dropping_usable_cusip_row(self) -> None:
         result = parse_pipe_text(make_text([
@@ -123,7 +123,7 @@ class Phase728SECFTDActualFileTests(unittest.TestCase):
         self.assertEqual(result["invalid_quantity_rows"], 1)
         self.assertEqual(result["invalid_price_rows"], 1)
         self.assertEqual(result["malformed_record_length_rows"], 1)
-        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_DUPLICATE_OR_ROW_REVIEW")
+        self.assertEqual(result["status"], "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW")
 
     def test_dot_price_is_missing_not_invalid(self) -> None:
         result = parse_pipe_text(make_text([
