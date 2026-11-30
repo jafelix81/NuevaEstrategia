@@ -41,3 +41,7 @@ Phase 727 is a data-integrity repair only. No insider signal is promoted.
 - Seven Form 4 sale accessions still lack a verified single-owner sidecar; three transaction-reuse groups remain quarantined.
 
 The source ledgers remain unchanged. No live SEC capture ran during PR validation.
+
+## Mainline integration
+
+PR [#293](https://github.com/jafelix81/NuevaEstrategia/pull/293) merged into `main` at `4c8f4b5cae3d7beb0b453af90f7e9fc10c93761e` after the 125-test offline regression and crosswalk assertions passed.
