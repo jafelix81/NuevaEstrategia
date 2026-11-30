@@ -64,3 +64,8 @@ If either known diagnostic fails, the phase is incomplete and the partial artifa
 No prices/returns, event study, alpha test, chronological OOS, bootstrap, LOO or holdout. No production or portfolio change, no paid data, no provider quote request. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 **Decision gate:** if the field-specific diagnostic is reliable, a later manually adjudicated owner-role schema may be considered. If not, keep multi-owner filings quarantined and proceed only with the single-owner filing-grain cohort, effective-dated security identity and conservative PIT clocks.
+
+
+## Offline gate
+
+The first push validation completed 15/15 offline tests successfully in run [46523808875](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46523808875). The frozen 18-accession live diagnostic is authorized by the following commit; no second-stage sample or accession selection will be changed.
