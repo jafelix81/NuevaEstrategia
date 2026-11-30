@@ -1,0 +1,83 @@
+name: Phase 735 SEC Series-Class annual snapshot history audit
+
+on:
+  push:
+    branches:
+      - phase735-sec-series-class-snapshot-history-audit
+    paths:
+      - research/phase735_sec_series_class_snapshot_history_audit.py
+      - research/test_phase735_sec_series_class_snapshot_history_audit.py
+      - research/PHASE735_SEC_SERIES_CLASS_SNAPSHOT_HISTORY_AUDIT_2026-11-30.md
+      - .github/workflows/phase735_sec_series_class_snapshot_history_audit.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase735_sec_series_class_snapshot_history_audit.py
+      - research/test_phase735_sec_series_class_snapshot_history_audit.py
+      - research/PHASE735_SEC_SERIES_CLASS_SNAPSHOT_HISTORY_AUDIT_2026-11-30.md
+      - .github/workflows/phase735_sec_series_class_snapshot_history_audit.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase735-sec-series-class-snapshot-history-audit
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile and run SEC snapshot parser regressions
+        run: |
+          python -m py_compile \
+            research/phase735_sec_series_class_snapshot_history_audit.py \
+            research/test_phase735_sec_series_class_snapshot_history_audit.py
+          python -m unittest -v research.test_phase735_sec_series_class_snapshot_history_audit
+
+  live-annual-snapshot-audit:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Verify frozen 335-symbol source and identity manifests
+        run: |
+          test "$(git hash-object research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv)" = "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+          test -s research/phase685_sec_series_class_identity_mapping_pilot_2026-11-28.json
+          test -s research/phase686_sec_f80_unmapped_symbol_identity_role_reconciliation_2026-11-28.json
+      - name: Download, hash and audit all 17 SEC annual snapshots
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          mkdir -p phase735_output
+          python -m research.phase735_sec_series_class_snapshot_history_audit \
+            --live \
+            --output phase735_output/phase735_manifest.json
+      - name: Upload aggregate-only audit manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase735-sec-series-class-snapshot-history-audit
+          path: phase735_output/phase735_manifest.json
+          if-no-files-found: warn
+          retention-days: 90
