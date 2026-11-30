@@ -58,6 +58,13 @@ def norm_cik(value: Any) -> str:
     return str(value or "").strip().lstrip("0") or "0"
 
 
+def archive_url_map(links):
+    mapping = dict(links)
+    if len(mapping) != len(links):
+        raise ValueError("duplicate_quarter_archive_link")
+    return mapping
+
+
 def rank(item: dict[str, Any]) -> str:
     return hashlib.sha256(
         f"phase734|{item['quarter']}|{item['bucket']}|{item['accession']}".encode()
@@ -387,12 +394,13 @@ def run_live():
     if len(links) != 83:
         raise ValueError(f"live_SEC_listing_quarter_count_changed:{len(links)}")
     p717.configure_phase713_archive_urls(links)
+    urls = archive_url_map(links)
 
     filings, archives = [], []
     for index, quarter in enumerate(p733.SAMPLE_QUARTERS):
         if index:
             time.sleep(1.1)
-        payload, download_meta = p713.download_archive(quarter, links[quarter], user_agent)
+        payload, download_meta = p713.download_archive(quarter, urls[quarter], user_agent)
         archive_sha = hashlib.sha256(payload).hexdigest()
         if archive_sha != expected[quarter]:
             raise ValueError(f"phase714_archive_hash_mismatch:{quarter}")
