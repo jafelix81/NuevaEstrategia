@@ -1,6 +1,8 @@
 import json
+import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from research import phase726_form4_residual_correction_audit as p
 
@@ -175,6 +177,22 @@ class Phase726Tests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "phase726_baseline_or_spend_guardrail"):
             p.validate_result(result)
+
+
+    def test_user_agent_uses_established_project_contact_when_secret_is_empty(self):
+        with patch.dict(os.environ, {"SEC_USER_AGENT": ""}, clear=True):
+            self.assertEqual(p.configure_user_agent(), p.p616.p401.SEC_UA)
+
+    def test_user_agent_prefers_valid_secret_over_shared_fallback(self):
+        secret = "NuevaEstrategia automated research qa-contact@research.test"
+        with patch.dict(os.environ, {"SEC_USER_AGENT": secret}, clear=True):
+            self.assertEqual(p.configure_user_agent(), secret)
+
+    def test_user_agent_fails_closed_if_secret_and_shared_contact_are_invalid(self):
+        with patch.dict(os.environ, {"SEC_USER_AGENT": "placeholder"}, clear=True):
+            with patch.object(p.p616.p401, "SEC_UA", ""):
+                with self.assertRaisesRegex(RuntimeError, "no SEC request was made"):
+                    p.configure_user_agent()
 
 
 if __name__ == "__main__":
