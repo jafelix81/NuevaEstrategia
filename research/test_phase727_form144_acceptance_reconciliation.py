@@ -137,10 +137,11 @@ class Phase727AcceptanceReconciliationTests(unittest.TestCase):
         self.assertEqual(summary["disposition"], "PASS_WITH_UNRESOLVED_NEW_EVENTS_OR_NON_SIGNAL_FLAGS")
 
     def test_summary_contains_hashes_but_no_accession_level_identifiers(self) -> None:
-        summary = self.build([event()], [reconciliation()])
+        accession = "000000000000001"
+        summary = self.build([event(accession)], [reconciliation(accession)])
         self.assertEqual(len(summary["source_files"]["events"]["sha256"]), 64)
         self.assertEqual(len(summary["source_files"]["acceptance_reconciliation"]["sha256"]), 64)
-        self.assertNotIn("A", str(summary))
+        self.assertNotIn(accession, str(summary))
 
 
 if __name__ == "__main__":
