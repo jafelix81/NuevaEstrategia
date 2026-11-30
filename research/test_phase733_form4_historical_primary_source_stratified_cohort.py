@@ -70,7 +70,13 @@ class ClassificationTests(unittest.TestCase):
     def test_ownership_nature_reference_is_not_transaction_field(self):
         self.assertTrue(phase.is_transaction_field("TRANS_SHARES_FN"))
         self.assertTrue(phase.is_transaction_field("TRANS_PRICEPERSHARE_FN"))
+        self.assertTrue(phase.is_transaction_field("DEEMED_EXECUTION_DATE_FN"))
         self.assertFalse(phase.is_transaction_field("NATURE_OF_OWNERSHIP_FN"))
+
+    def test_sec_bulk_date_is_normalized_to_xml_iso_date(self):
+        self.assertEqual(phase.normalize_sec_date("20-NOV-2026"), "2026-11-20")
+        self.assertEqual(phase.normalize_sec_date("2026-11-20"), "2026-11-20")
+        self.assertEqual(phase.normalize_sec_date("not-a-date"), "")
 
 
 class SampleSelectionTests(unittest.TestCase):
