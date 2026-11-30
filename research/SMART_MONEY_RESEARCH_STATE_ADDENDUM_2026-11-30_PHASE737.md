@@ -28,3 +28,10 @@ Next: inspect public 485APOS/485BPOS/485BXT/497-family documents around the seve
 - Workflow: .github/workflows/phase737_sec_scupdat_public_history_audit.yml
 
 No prices/returns, event study, OOS, bootstrap/LOO or holdout. No signal promoted, no identifiers repaired, no production change, no paid data. Spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Additional source lead: filing-specific SEC-HEADER
+
+A public SEC accession `-index-headers.html` can contain the filing's `ACCEPTANCE-DATETIME` and `SERIES-AND-CLASSES-CONTRACTS-DATA` block. A 2015-10-07 XLRE filing includes C000161049 with ticker XLRE; a 2025-12-02 ARK 497J includes C000133119–C000133122 with ARKG/ARKQ/ARKK/ARKW. A 2022-06-22 BITO 497K header includes C000231184 but omits the ticker tag, while its prospectus body explicitly identifies BITO. Therefore the header is a promising as-submitted identity observation but is not complete: Phase 738 must parse both header and body, preserve missing ticker as UNKNOWN, and keep acceptance distinct from first-seen.
+
+Primary examples: [BITO 2022 header](https://www.sec.gov/Archives/edgar/data/1174610/000168386322005107/0001683863-22-005107-index-headers.html), [BITO prospectus](https://www.sec.gov/Archives/edgar/data/1174610/000168386322005107/f12515d1.htm), [XLRE 2015 header](https://www.sec.gov/Archives/edgar/data/1064641/000119312515339047/0001193125-15-339047-index-headers.html), [ARK 2025 header](https://www.sec.gov/Archives/edgar/data/1579982/000121390025117113/0001213900-25-117113-index-headers.html).
