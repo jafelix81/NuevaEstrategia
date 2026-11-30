@@ -1,0 +1,71 @@
+name: Phase 750 SEC Form 4 owner-attribution probability audit
+
+on:
+  push:
+    branches: [phase750-form4-owner-attribution-probability-audit]
+    paths:
+      - research/phase750_form4_owner_attribution_sample_audit.py
+      - research/test_phase750_form4_owner_attribution_sample_audit.py
+      - research/PHASE750_FORM4_OWNER_ATTRIBUTION_PROBABILITY_AUDIT_2026-11-30.md
+      - .github/workflows/phase750_form4_owner_attribution_probability_audit.yml
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase750_form4_owner_attribution_sample_audit.py
+      - research/test_phase750_form4_owner_attribution_sample_audit.py
+      - research/PHASE750_FORM4_OWNER_ATTRIBUTION_PROBABILITY_AUDIT_2026-11-30.md
+      - .github/workflows/phase750_form4_owner_attribution_probability_audit.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: phase750-form4-owner-attribution-probability-audit
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: "3.11"}
+      - name: Compile and run offline tests
+        run: |
+          python -m py_compile research/phase750_form4_owner_attribution_sample_audit.py research/test_phase750_form4_owner_attribution_sample_audit.py
+          python -m unittest -v research.test_phase750_form4_owner_attribution_sample_audit
+
+  live-owner-attribution-audit:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/phase750-form4-owner-attribution-probability-audit' && github.event.head_commit.message == 'Run Phase 750 Form4 owner attribution probability audit'
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: "3.11"}
+      - name: Download immutable Phase 746 probability-sample artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: phase746-form4-probability-sample-primary-adjudication
+          run-id: 46478165613
+          github-token: \${{ github.token }}
+          path: phase750_input
+      - name: Verify frozen Phase 746 manifest and run 100-document second-stage audit
+        run: |
+          mkdir -p phase750_output
+          test -f phase750_input/phase746_probability_sample_manifest.json
+          test "$(sha256sum phase750_input/phase746_probability_sample_manifest.json | cut -d' ' -f1)" = "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
+          python -m research.phase750_form4_owner_attribution_sample_audit --live --input phase750_input/phase746_probability_sample_manifest.json --output phase750_output/phase750_form4_owner_attribution_probability_audit.json
+      - name: Upload metadata-only owner-attribution and schema audit
+        if: always() && hashFiles('phase750_output/phase750_form4_owner_attribution_probability_audit.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase750-form4-owner-attribution-probability-audit
+          path: phase750_output/phase750_form4_owner_attribution_probability_audit.json
+          retention-days: 90
