@@ -1,0 +1,426 @@
+{
+  "phase": 726,
+  "title": "SEC Form 4/A residual anomaly cross-code and footnote-context adjudication",
+  "source": {
+    "phase722_target_manifest": "phase722_form4_after_filing_date_target_manifest_2026-11-29.json",
+    "phase724_run_id": 46325369769,
+    "phase724_artifact_id": 15335806953,
+    "phase724_artifact_sha256": "sha256:fb6ed2ec84f2e7743064e88822d3c5b9054dcc7817d93a865fcfebcfde1a5715",
+    "phase725_run_id": 46326086038,
+    "phase725_artifact_id": 15335572298
+  },
+  "targets": [
+    {
+      "accession": "0000950170-24-028607",
+      "issuer_cik": "0000723531",
+      "filing_date": "2024-03-08",
+      "period_of_report": "2022-11-23",
+      "expected_xml_sha256": "778e042f0afafacade0cf44a20f55f700bb2158405a74a6df001ca4dbf9d83b8",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 5,
+      "phase724_target_candidate_count": 13
+    },
+    {
+      "accession": "0001127602-16-040777",
+      "issuer_cik": "0001527383",
+      "filing_date": "2016-02-11",
+      "period_of_report": "2016-02-12",
+      "expected_xml_sha256": "af25e48fd2ece03e34ffe8d75c98a75bcc2f0bd64b770b9b8ff505ecc3b3019c",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 6,
+      "phase724_target_candidate_count": 10
+    },
+    {
+      "accession": "0001179110-20-004028",
+      "issuer_cik": "0001551152",
+      "filing_date": "2020-03-20",
+      "period_of_report": "2020-03-18",
+      "expected_xml_sha256": "dff4f246e7bc67877ec1c28eda86e4d8f91ef7a3cb958b73104541233da06f26",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 8,
+      "phase724_target_candidate_count": 14
+    },
+    {
+      "accession": "0001181431-12-005814",
+      "issuer_cik": "0001088413",
+      "filing_date": "2012-02-03",
+      "period_of_report": "2012-02-03",
+      "expected_xml_sha256": "c509a8430dabf236c0c99684a28566e260e193d775d94e1f64bde8f7ee45ad23",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 6,
+      "phase724_target_candidate_count": 6
+    },
+    {
+      "accession": "0001209191-08-005783",
+      "issuer_cik": "0000840256",
+      "filing_date": "2008-01-25",
+      "period_of_report": "2007-12-14",
+      "expected_xml_sha256": "aaf3663592d7b5e4f268bd6f528d75ae871425f53131ccceaea273ad5d0d1e12",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 0,
+      "phase724_target_candidate_count": 0
+    },
+    {
+      "accession": "0001345733-06-000002",
+      "issuer_cik": "0001024342",
+      "filing_date": "2006-03-22",
+      "period_of_report": "2006-03-20",
+      "expected_xml_sha256": "c7f0a4772abd93a28953339765754fdffd2e69f43cbcd75f9f8830a4168fdd6c",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 8,
+      "phase724_target_candidate_count": 8
+    },
+    {
+      "accession": "0001415889-22-000937",
+      "issuer_cik": "0001864208",
+      "filing_date": "2022-02-02",
+      "period_of_report": "2022-02-02",
+      "expected_xml_sha256": "c76b61fe9d46e282385927869f0bc53c08da4d85a0e46a7698a4377ad53be9d9",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 2,
+      "phase724_target_candidate_count": 3
+    },
+    {
+      "accession": "0001537854-18-000023",
+      "issuer_cik": "0000073756",
+      "filing_date": "2018-02-21",
+      "period_of_report": "2017-06-13",
+      "expected_xml_sha256": "22a9fea248a2ccfab8e013f8ab52bd1e451833e5624ec430b4edfd936533e557",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 1,
+      "phase724_target_candidate_count": 2
+    },
+    {
+      "accession": "0001903596-24-000118",
+      "issuer_cik": "0001163389",
+      "filing_date": "2024-03-15",
+      "period_of_report": "2024-03-13",
+      "expected_xml_sha256": "f80d852fec716bdef1aa43bd99461bc56c3f787706a91d270556e985f3167897",
+      "expected_future_pa_rows": 1,
+      "expected_owner_nodes": 1,
+      "expected_candidate_4a_count": 2,
+      "phase724_target_candidate_count": 2
+    }
+  ],
+  "candidates": [
+    {
+      "target_accession": "0000950170-24-028607",
+      "candidate_accession": "0000950170-24-091717",
+      "form": "4/A",
+      "filing_date": "2024-08-06",
+      "expected_issuer_cik": "0000723531",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0000950170-24-028607",
+      "candidate_accession": "0000950170-24-091718",
+      "form": "4/A",
+      "filing_date": "2024-08-06",
+      "expected_issuer_cik": "0000723531",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0000950170-24-028607",
+      "candidate_accession": "0000950170-24-091720",
+      "form": "4/A",
+      "filing_date": "2024-08-06",
+      "expected_issuer_cik": "0000723531",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0000950170-24-028607",
+      "candidate_accession": "0000950170-24-091721",
+      "form": "4/A",
+      "filing_date": "2024-08-06",
+      "expected_issuer_cik": "0000723531",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0000950170-24-028607",
+      "candidate_accession": "0000950170-24-091722",
+      "form": "4/A",
+      "filing_date": "2024-08-06",
+      "expected_issuer_cik": "0000723531",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-19-013913",
+      "form": "4/A",
+      "filing_date": "2019-04-01",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-19-013915",
+      "form": "4/A",
+      "filing_date": "2019-04-01",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-19-035951",
+      "form": "4/A",
+      "filing_date": "2019-12-30",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-19-035954",
+      "form": "4/A",
+      "filing_date": "2019-12-30",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-20-000272",
+      "form": "4/A",
+      "filing_date": "2020-01-02",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001127602-16-040777",
+      "candidate_accession": "0001127602-20-012092",
+      "form": "4/A",
+      "filing_date": "2020-03-27",
+      "expected_issuer_cik": "0001527383",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001179110-20-005097",
+      "form": "4/A",
+      "filing_date": "2020-04-24",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001179110-20-006518",
+      "form": "4/A",
+      "filing_date": "2020-05-22",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001179110-20-011058",
+      "form": "4/A",
+      "filing_date": "2020-11-12",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001179110-22-003107",
+      "form": "4/A",
+      "filing_date": "2022-05-20",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001179110-22-003108",
+      "form": "4/A",
+      "filing_date": "2022-05-20",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001415889-23-007667",
+      "form": "4/A",
+      "filing_date": "2023-05-09",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0001415889-25-003337",
+      "form": "4/A",
+      "filing_date": "2025-02-07",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001179110-20-004028",
+      "candidate_accession": "0002057696-26-000010",
+      "form": "4/A",
+      "filing_date": "2026-03-11",
+      "expected_issuer_cik": "0001551152",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001181431-12-049779",
+      "form": "4/A",
+      "filing_date": "2012-09-11",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001181431-12-049780",
+      "form": "4/A",
+      "filing_date": "2012-09-11",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001181431-15-002077",
+      "form": "4/A",
+      "filing_date": "2015-02-06",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001493152-17-000933",
+      "form": "4/A",
+      "filing_date": "2017-01-30",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001493152-19-002163",
+      "form": "4/A",
+      "filing_date": "2019-02-15",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001181431-12-005814",
+      "candidate_accession": "0001493152-20-001546",
+      "form": "4/A",
+      "filing_date": "2020-02-04",
+      "expected_issuer_cik": "0001088413",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001179110-06-022249",
+      "form": "4/A",
+      "filing_date": "2006-11-22",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001179110-06-023531",
+      "form": "4/A",
+      "filing_date": "2006-12-14",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001401525-07-000004",
+      "form": "4/A",
+      "filing_date": "2007-06-19",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001033763-07-000004",
+      "form": "4/A",
+      "filing_date": "2007-06-21",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001401592-07-000004",
+      "form": "4/A",
+      "filing_date": "2007-06-21",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001030497-07-000003",
+      "form": "4/A",
+      "filing_date": "2007-07-03",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001401592-07-000006",
+      "form": "4/A",
+      "filing_date": "2007-07-03",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001345733-06-000002",
+      "candidate_accession": "0001401592-07-000010",
+      "form": "4/A",
+      "filing_date": "2007-08-27",
+      "expected_issuer_cik": "0001024342",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001415889-22-000937",
+      "candidate_accession": "0001415889-22-012028",
+      "form": "4/A",
+      "filing_date": "2022-12-05",
+      "expected_issuer_cik": "0001864208",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001415889-22-000937",
+      "candidate_accession": "0001415889-23-004868",
+      "form": "4/A",
+      "filing_date": "2023-03-14",
+      "expected_issuer_cik": "0001864208",
+      "phase724_record_status": "FETCH_OR_PARSE_FAILED"
+    },
+    {
+      "target_accession": "0001537854-18-000023",
+      "candidate_accession": "0001537854-21-000056",
+      "form": "4/A",
+      "filing_date": "2021-03-08",
+      "expected_issuer_cik": "0000073756",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001903596-24-000118",
+      "candidate_accession": "0001903596-24-000344",
+      "form": "4/A",
+      "filing_date": "2024-05-22",
+      "expected_issuer_cik": "0001163389",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    },
+    {
+      "target_accession": "0001903596-24-000118",
+      "candidate_accession": "0001903596-25-000578",
+      "form": "4/A",
+      "filing_date": "2025-12-11",
+      "expected_issuer_cik": "0001163389",
+      "phase724_record_status": "PASS_PHASE724_RETRIEVED"
+    }
+  ],
+  "controls": {
+    "reporting_owner_ids_persisted": false,
+    "transaction_dates_or_values_persisted": false,
+    "raw_xml_or_text_persisted": false,
+    "f80_baseline_frozen": true,
+    "data_spend_usd": 0
+  }
+}
