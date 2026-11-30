@@ -45,6 +45,9 @@ class HeaderTests(unittest.TestCase):
         self.assertFalse(CAL.is_session(pd.Timestamp("2026-04-03")))
     def test_federal_holiday_rolls(self):
         self.assertEqual(next_sec_business_day(date(2026,7,2),federal_holidays()).isoformat(),"2026-07-06")
+    def test_exactly_10pm_is_inclusive_same_day_cutoff(self):
+        x=parse_header(hdr("20260827","20260826220000"),rec("2026-08-27"),CAL)
+        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
     def test_before_10pm_mismatch_fails(self):
         x=parse_header(hdr("20260827","20260826215959"),rec("2026-08-27"),CAL)
         self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")

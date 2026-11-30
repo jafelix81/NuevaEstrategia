@@ -77,7 +77,7 @@ def parse_header(text,r,cal):
             fd=date.fromisoformat(r["filing_date"])
             if dt.date()==fd:
                 status="PASS_SAME_DATE"; rule="SAME_CALENDAR_DATE"
-            elif dt.date()<fd and t>=dtime(22):
+            elif dt.date()<fd and t>dtime(22):
                 h=federal_holidays()
                 if is_sec_business_day(dt.date(),h) and next_sec_business_day(dt.date(),h)==fd:
                     status="PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE"
