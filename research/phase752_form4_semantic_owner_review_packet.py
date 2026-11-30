@@ -110,7 +110,7 @@ def transaction_actor_owner_labels(text: str, owners: list[dict]) -> list[str]:
     qualify. Negated transaction sentences are quarantined.
     """
     verbs = r"(?:purchased|acquired|sold|disposed|executed|transferred)"
-    if re.search(r"\\b(?:not|never|no)\\b.{0,60}\\b" + verbs + r"\\b", text, re.I):
+    if re.search(r"\b(?:not|never|no)\b.{0,60}\b" + verbs + r"\b", text, re.I):
         return []
     labels = []
     for idx, owner in enumerate(owners, start=1):
@@ -122,12 +122,12 @@ def transaction_actor_owner_labels(text: str, owners: list[dict]) -> list[str]:
             variants.append(" ".join(reversed(tokens)))
         matched = False
         for variant in variants:
-            name_pattern = r"[\\s,]+".join(re.escape(part) for part in p751.name_tokens(variant))
+            name_pattern = r"[\s,]+".join(re.escape(part) for part in p751.name_tokens(variant))
             if not name_pattern:
                 continue
             patterns = (
-                r"\\b" + verbs + r"\\b.{0,80}\\bby\\s+" + name_pattern + r"\\b",
-                r"\\bby\\s+" + name_pattern + r"\\b.{0,80}\\b" + verbs + r"\\b",
+                r"\b" + verbs + r"\b.{0,80}\bby\s+" + name_pattern + r"\b",
+                r"\bby\s+" + name_pattern + r"\b.{0,80}\b" + verbs + r"\b",
             )
             if any(re.search(pattern, text, re.I | re.S) for pattern in patterns):
                 matched = True
@@ -135,7 +135,7 @@ def transaction_actor_owner_labels(text: str, owners: list[dict]) -> list[str]:
         if not matched and p751.cik_match(text, owner["cik"]):
             # A CIK is an exact identity token; retain it as a candidate only
             # when it appears in the actor clause rather than elsewhere.
-            if re.search(r"\\b" + verbs + r"\\b.{0,80}\\bby\\b.{0,40}" + re.escape(p750.normalize_cik(owner["cik"])) + r"\\b", text, re.I | re.S):
+            if re.search(r"\b" + verbs + r"\b.{0,80}\bby\b.{0,40}" + re.escape(p750.normalize_cik(owner["cik"])) + r"\b", text, re.I | re.S):
                 matched = True
         if matched:
             labels.append("OWNER_" + str(idx))
