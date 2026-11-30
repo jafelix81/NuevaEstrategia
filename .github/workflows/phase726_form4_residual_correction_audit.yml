@@ -75,6 +75,7 @@ jobs:
           python-version: "3.11"
       - name: Recheck residual original filings and all issuer-level Form 4/A candidates
         # The Python resolver uses a validated shared project contact if the secret is empty.
+        # Candidate-specific issuer CIK metadata may override the target issuer CIK for archive lookup.
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
