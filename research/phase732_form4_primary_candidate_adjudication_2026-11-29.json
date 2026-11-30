@@ -1,0 +1,139 @@
+{
+  "phase": 732,
+  "audit_date": "2026-11-29",
+  "status": "PASS_BOUNDED_FORM4_PRIMARY_CANDIDATE_ADJUDICATION",
+  "source_commit": "7a1bd51ce4690f75c22c26917e9124a6d36804b9",
+  "input_git_blobs": {
+    "transaction_details.csv": "e453ac3aee49471c853874616b0184eb8cf59e84",
+    "reporting_owners.csv": "6b81e24f7fb57356d4bde83b1cc73fabbaa12a6e",
+    "footnote_references.csv": "760a925353a1f12f6cc1be48aa35618c2749a3e7",
+    "frozen_universe_335_tickers.csv": "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+  },
+  "cohort": {
+    "tickers": ["ACON", "HOS", "PRE"],
+    "transaction_rows": 12,
+    "unique_accessions": 7,
+    "issuer_clusters": 3,
+    "issuer_date_clusters": 5,
+    "all_rows_code_p_acquired_direct": true,
+    "all_accessions_single_owner_sidecar": true,
+    "all_rows_filing_level_10b5_false": true,
+    "all_rows_public_availability_certified": false,
+    "all_rows_signal_eligible": false,
+    "static_335_tickers": 335,
+    "tickers_outside_static_335": ["ACON", "HOS", "PRE"]
+  },
+  "candidates": [
+    {
+      "ticker": "ACON",
+      "issuer_cik": "0001635077",
+      "transaction_rows": 2,
+      "accessions": ["0001683168-26-009022", "0001683168-26-009023"],
+      "reporting_owner_rows": 2,
+      "owner_role_profiles": ["DIRECTOR", "OFFICER"],
+      "transaction_dates": ["2026-11-20"],
+      "issuer_date_clusters": 1,
+      "reported_shares": "10596",
+      "shares_times_reported_price_usd": "13284.84",
+      "public_market_text_references": 2,
+      "weighted_average_price_references": 0,
+      "venue_classification": "ISSUER_REPORTED_PUBLIC_MARKET_PURCHASE_TEXT",
+      "primary_documents_reviewed": true,
+      "outside_static_335": true,
+      "availability": {
+        "acceptance_utc": ["2026-11-23T12:00:16Z", "2026-11-23T12:02:03Z"],
+        "first_seen_lower_bound_utc": "2026-11-23T07:48:52Z",
+        "first_seen_upper_bound_utc": "2026-11-24T05:22:13Z",
+        "poll_run_id": "45332760566"
+      },
+      "xml_sha256": {
+        "0001683168-26-009022": "c4f6cebd366a757f59f3538b7f232efcad76620462616d05d67c3826ac0db45c",
+        "0001683168-26-009023": "61213148c2063dc316468fc3daea392236fe6fc2c52763cc2137b9d2320e01d7"
+      }
+    },
+    {
+      "ticker": "HOS",
+      "issuer_cik": "0000866829",
+      "transaction_rows": 2,
+      "accessions": ["0001284591-26-000004", "0001312482-26-000001"],
+      "reporting_owner_rows": 2,
+      "owner_role_profiles": ["DIRECTOR", "DIRECTOR+OFFICER"],
+      "transaction_dates": ["2026-11-20"],
+      "issuer_date_clusters": 1,
+      "reported_shares": "249300",
+      "shares_times_reported_price_usd": "1246655.20",
+      "public_market_text_references": 0,
+      "weighted_average_price_references": 2,
+      "venue_classification": "WEIGHTED_AVERAGE_PRICE_ONLY_VENUE_UNRESOLVED",
+      "primary_documents_reviewed": true,
+      "outside_static_335": true,
+      "availability": {
+        "acceptance_utc": ["2026-11-23T12:00:05Z", "2026-11-23T12:05:05Z"],
+        "first_seen_lower_bound_utc": "2026-11-23T07:48:52Z",
+        "first_seen_upper_bound_utc": "2026-11-24T05:22:13Z",
+        "poll_run_id": "45332760566"
+      },
+      "xml_sha256": {
+        "0001284591-26-000004": "76d2ff22f8066d5c5e1983bb8e58264fe1153fff07287b49af55246c20b39189",
+        "0001312482-26-000001": "3a5910b6afc54437f26ca3b321ca4eb34f81e67309b2e81aecc0a787bd67f767"
+      }
+    },
+    {
+      "ticker": "PRE",
+      "issuer_cik": "0001876431",
+      "transaction_rows": 8,
+      "accessions": ["0001628280-26-075614", "0001628280-26-075886", "0001628280-26-075888"],
+      "reporting_owner_rows": 3,
+      "owner_role_profiles": ["DIRECTOR+OFFICER", "OFFICER", "OFFICER"],
+      "transaction_dates": ["2026-11-20", "2026-11-23", "2026-11-24"],
+      "issuer_date_clusters": 3,
+      "reported_shares": "127435",
+      "shares_times_reported_price_usd": "1264440.00",
+      "public_market_text_references": 0,
+      "weighted_average_price_references": 0,
+      "venue_classification": "NO_FOOTNOTE_REFERENCE_VENUE_UNRESOLVED",
+      "primary_documents_reviewed": false,
+      "outside_static_335": true,
+      "availability": {
+        "0001628280-26-075614": {
+          "acceptance_utc": "2026-11-24T13:06:14Z",
+          "first_seen_lower_bound_utc": "2026-11-24T05:22:13Z",
+          "first_seen_upper_bound_utc": "2026-11-24T17:53:15Z",
+          "poll_run_id": "45453400450"
+        },
+        "0001628280-26-075886": {
+          "acceptance_utc": "2026-11-25T14:10:02Z",
+          "first_seen_lower_bound_utc": "2026-11-25T13:05:26Z",
+          "first_seen_upper_bound_utc": "2026-11-25T22:37:40Z",
+          "poll_run_id": "45714679017"
+        },
+        "0001628280-26-075888": {
+          "acceptance_utc": "2026-11-25T14:16:50Z",
+          "first_seen_lower_bound_utc": "2026-11-25T13:05:26Z",
+          "first_seen_upper_bound_utc": "2026-11-25T22:37:40Z",
+          "poll_run_id": "45714679017"
+        }
+      },
+      "xml_sha256": {
+        "0001628280-26-075614": "af7b3c8898886dd2ef0a5c07210f882f0dbd0533d420800a7118f646760a752c",
+        "0001628280-26-075886": "40e20de01e798cf4e2e922a022b90b7cd2fe82f9b94eacb8184380441c122c71",
+        "0001628280-26-075888": "6745fe00375255029ae2ce15c6ecc796288d857c52b4a824ce133c97d08d7229"
+      }
+    }
+  ],
+  "controls": {
+    "return_data_read": false,
+    "alpha_test_authorized": false,
+    "oos_tested": false,
+    "bootstrap_loo": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "historical_f80_membership_verified": false,
+    "security_master_pit_verified": false,
+    "public_availability_certified": false,
+    "data_spend_usd": 0,
+    "f80_baseline_frozen": true
+  },
+  "decision": "RETAIN_ACON_AS_ONE_BROAD_UNIVERSE_ISSUER_DATE_CANDIDATE_ONLY; HOS_AND_PRE_VENUE_UNRESOLVED; NO_SIGNAL"
+}

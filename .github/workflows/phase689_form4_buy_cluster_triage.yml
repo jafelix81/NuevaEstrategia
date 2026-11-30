@@ -1,4 +1,5 @@
-name: Phase 689 - Form 4 purchase overlap correction and cluster triage
+name: Phase 689/732 - Form 4 purchase cluster audit and primary-source adjudication
+# Phase 732 extends the existing offline audit; no live SEC requests.
 
 on:
   pull_request:
@@ -10,6 +11,10 @@ on:
       - "research/PHASE689_FORM4_BUY_UNIVERSE_OVERLAP_CORRECTION_AND_CLUSTER_TRIAGE_2026-11-28.md"
       - "research/phase689_form4_buy_universe_overlap_correction_and_cluster_triage_2026-11-28.json"
       - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-28_PHASE689.md"
+      - "research/phase732_form4_candidate_primary_adjudication.py"
+      - "research/test_phase732_form4_candidate_primary_adjudication.py"
+      - "research/PHASE732_FORM4_PRIMARY_CANDIDATE_ADJUDICATION_2026-11-29.md"
+      - "research/phase732_form4_primary_candidate_adjudication_2026-11-29.json"
 
 permissions:
   contents: read
@@ -23,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -30,6 +37,9 @@ jobs:
         run: |
           python -m py_compile research/phase689_form4_buy_cluster_triage.py research/test_phase689_form4_buy_cluster_triage.py
           python -m unittest -v research.test_phase689_form4_buy_cluster_triage
+          python -m py_compile research/phase732_form4_candidate_primary_adjudication.py research/test_phase732_form4_candidate_primary_adjudication.py
+          python -m unittest -v research.test_phase732_form4_candidate_primary_adjudication
+          python -m research.phase732_form4_candidate_primary_adjudication --output phase732_form4_buy_cluster_triage/phase732_manifest.json
       - name: Recompute audit from committed SEC ledgers
         run: |
           python -m research.phase689_form4_buy_cluster_triage --output-dir phase689_form4_buy_cluster_triage
@@ -48,6 +58,13 @@ jobs:
           assert summary["candidate_tier_counts"]["MULTI_REPORTING_PERSON_DIRECT_UNFLAGGED_CANDIDATE"] == 3, summary
           print(json.dumps(summary, indent=2))
           PY
+      - name: Upload Phase 732 reproducible manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase732-form4-primary-candidate-adjudication
+          path: phase732_form4_buy_cluster_triage/phase732_manifest.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload reproducible audit outputs
         uses: actions/upload-artifact@v4
         with:
