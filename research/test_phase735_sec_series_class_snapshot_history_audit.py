@@ -5,6 +5,7 @@ from research.phase735_sec_series_class_snapshot_history_audit import (
     SNAPSHOTS,
     build_cross_snapshot_summary,
     configure_user_agent,
+    is_request_form_response,
     normalize_cik,
     normalize_header,
     parse_csv_snapshot,
@@ -179,6 +180,10 @@ class TargetCoverageTests(unittest.TestCase):
         )
 
 class SnapshotPanelTests(unittest.TestCase):
+    def test_2012_request_form_is_classified_as_non_csv_not_empty_data(self):
+        self.assertTrue(is_request_form_response(ValueError("2012: REQUESTFORSERIESCLASSREPORTWITHADDRESSDATA")))
+        self.assertFalse(is_request_form_response(ValueError("2020: missing required CIK")))
+
     def test_snapshot_panel_has_all_years_2010_through_2026(self):
         self.assertEqual([x.year for x in SNAPSHOTS], list(range(2010, 2027)))
         self.assertEqual(len({x.url for x in SNAPSHOTS}), 17)
