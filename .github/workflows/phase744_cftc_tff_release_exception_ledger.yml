@@ -1,0 +1,50 @@
+name: Phase 744 — CFTC TFF release exception and revision ledger
+
+on:
+  push:
+    branches:
+      - phase744-cftc-tff-release-revision-ledger
+    paths:
+      - research/phase744_cftc_tff_release_exception_ledger.py
+      - research/test_phase744_cftc_tff_release_exception_ledger.py
+      - research/phase744_cftc_tff_release_exception_ledger_2026-11-30.json
+      - .github/workflows/phase744_cftc_tff_release_exception_ledger.yml
+  pull_request:
+    paths:
+      - research/phase744_cftc_tff_release_exception_ledger.py
+      - research/test_phase744_cftc_tff_release_exception_ledger.py
+      - research/phase744_cftc_tff_release_exception_ledger_2026-11-30.json
+      - .github/workflows/phase744_cftc_tff_release_exception_ledger.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cftc-release-ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Phase 744
+        run: |
+          python -m py_compile research/phase744_cftc_tff_release_exception_ledger.py
+          python -m py_compile research/test_phase744_cftc_tff_release_exception_ledger.py
+      - name: Run offline evidence-ledger tests
+        run: python -m unittest research.test_phase744_cftc_tff_release_exception_ledger -v
+      - name: Validate and summarize official event ledger
+        run: |
+          python -m research.phase744_cftc_tff_release_exception_ledger \
+            --manifest research/phase744_cftc_tff_release_exception_ledger_2026-11-30.json \
+            --output phase744_cftc_tff_release_ledger/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase744-cftc-tff-release-exception-ledger
+          path: |
+            research/phase744_cftc_tff_release_exception_ledger_2026-11-30.json
+            phase744_cftc_tff_release_ledger/summary.json
+          if-no-files-found: error
+          retention-days: 90

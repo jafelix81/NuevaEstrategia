@@ -1,3 +1,34 @@
+# Current research snapshot — Phase 744 (2026-11-30)
+
+**Latest source-feasibility phase:** [Phase 744 — CFTC TFF release-exception and revision ledger](research/PHASE744_CFTC_TFF_RELEASE_EXCEPTION_AND_REVISION_LEDGER_2026-11-30.md)  
+**State addendum:** [Phase 744 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE744.md)  
+**Machine-readable ledger:** [29-event manifest](research/phase744_cftc_tff_release_exception_ledger_2026-11-30.json)  
+**Validation run:** [46412597834](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412597834) — success; 15 offline tests; artifact [15374217942](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412597834/artifacts/15374217942).
+
+## Phase 744 result
+
+- Built a 29-event CFTC exception/revision register from official CFTC release schedules, historical special announcements and dated press releases.
+- Scope counts: 3 TFF-explicit, 15 generic COT/TFF-unconfirmed, 7 market-specific TFF candidates with report-family applicability unverified, 1 explicitly non-TFF correction, 1 explicitly TFF-unaffected correction, and 2 metadata-only events.
+- Confirmed TFF-specific facts: 2006–2010 historical backfill was published on 2010-12-03; the 2014-04-22 TFF Combined report was announced available 2014-04-28; Bitcoin futures were added to TFF in December 2017.
+- Preserved seven 2023 ION catch-up vintages and all 13 rows of the 2025 revised shutdown schedule. The 2025 replacement dates are labeled announced schedule, not independently observed first-seen timestamps.
+- Explicitly excluded the March 2014 soybean options correction from TFF and preserved CFTC's statement that the September 2018 Legacy concentration-ratio error did not affect TFF.
+- Normal Friday 15:30 ET is a tentative schedule, not a historical actual-publication clock. General COT notices are not automatically treated as TFF evidence.
+- The October 27, 2026 semiweekly COT plan remains watch-only; TFF-specific implementation/effective date is unverified.
+- The November 30, 2026 scheduled delayed release was not yet due at the 11:41:05 UTC audit cutoff. No manual dispatch or duplicate prospective poll was made.
+
+## Phase 744 disposition
+
+- Historical TFF PIT: **NO-GO**. The public exception log is not a complete weekly actual-release calendar or row-level as-published revision archive.
+- Prospective TFF first-seen capture: **CONTINUE**. Use the collector's UTC first-seen upper bound and next eligible XNYS session.
+- No historical PIT panel, backtest, OOS, bootstrap, LOO or holdout test.
+- Signals promoted: 0. Paid data spend: USD 0.
+- No production, universe, capital, exposure, costs, parameters or holding-period changes.
+- `F80_TOP20_PARTIAL50_BASELINE_C20` remains **FROZEN**.
+
+**Integration pending PR review.** Preflight before Phase 744: latest 100 Actions runs inspected (9,023 total at 11:41:05 UTC), no active/queued jobs; latest main run 46403329324 succeeded; Phase 742 run 46407303986 and Phase 743 regressions 46408110521 / 46408110409 succeeded; only open PR #280 remains draft and untouched.
+
+---
+
 # Current research snapshot — Phase 743 (2026-11-30)
 
 **Latest source-feasibility phase:** [Phase 743 — CFTC TFF DataHub metadata/PIT audit](research/PHASE743_CFTC_TFF_DATAHUB_METADATA_PIT_FEASIBILITY_2026-11-30.md)  
