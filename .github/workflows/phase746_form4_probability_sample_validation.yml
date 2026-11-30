@@ -7,6 +7,9 @@ on:
     paths:
       - research/phase746_form4_probability_sample_validation.py
       - research/test_phase746_form4_probability_sample_validation.py
+      - research/phase746b_zero_event_exact_finite_population_bound.py
+      - research/test_phase746b_zero_event_exact_finite_population_bound.py
+      - research/PHASE746B_ZERO_EVENT_EXACT_FINITE_POPULATION_BOUND_2026-11-30.md
       - research/PHASE746_FORM4_PROBABILITY_SAMPLE_PREREGISTRATION_2026-11-30.md
       - .github/workflows/phase746_form4_probability_sample_validation.yml
   pull_request:
@@ -48,6 +51,8 @@ jobs:
             research/phase733_form4_historical_primary_source_stratified_cohort.py \
             research/phase734_form4_sentence_context_validation.py \
             research/phase746_form4_probability_sample_validation.py \
+            research/phase746b_zero_event_exact_finite_population_bound.py \
+            research/test_phase746b_zero_event_exact_finite_population_bound.py \
             research/test_phase746_form4_probability_sample_validation.py
       - name: Run source and probability-sample regression suites
         run: |
@@ -57,7 +62,8 @@ jobs:
             research.test_phase717_form4_purchase_footnote_semantics_census \
             research.test_phase733_form4_historical_primary_source_stratified_cohort \
             research.test_phase734_form4_sentence_context_validation \
-            research.test_phase746_form4_probability_sample_validation
+            research.test_phase746_form4_probability_sample_validation \
+            research.test_phase746b_zero_event_exact_finite_population_bound
 
   live-primary-source-validation:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')

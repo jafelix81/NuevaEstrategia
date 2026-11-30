@@ -1,0 +1,66 @@
+{
+  "interpretation": "Post-preregistration exact one-sided finite-population sensitivity bounds for the two zero-observed-positive control samples. These do not replace the preregistered estimator or establish that the population prevalence is zero.",
+  "phase": "746B",
+  "preregistered_degenerate_normal_intervals_flagged": true,
+  "source_artifact_id": 15407438094,
+  "source_artifact_zip_sha256": "4f0cc01e5e5e67f1c44f422815a793d84c46d6f03bac7b18dbdb7658e1a7a0ea",
+  "source_manifest_generated_utc": "2026-11-30T18:18:00Z",
+  "source_manifest_sha256": "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52",
+  "source_manifest_status": "PASS_PROBABILITY_SAMPLE_PRIMARY_ADJUDICATION",
+  "source_phase": 746,
+  "strategy_or_signal_implication": "NONE",
+  "zero_event_bounds": {
+    "CONTROL_BUY_WITHOUT_VENUE": {
+      "confidence_level": 0.95,
+      "first_rejected_population_positive_count": 1807,
+      "max_zero_observation_probability_at_first_rejected_count": 0.049944066480488415,
+      "max_zero_observation_probability_at_upper_count": 0.05002886494911175,
+      "maximizing_allocation_at_first_rejected_count": [
+        0,
+        0,
+        1218,
+        589
+      ],
+      "maximizing_allocation_at_upper_count": [
+        0,
+        0,
+        1217,
+        589
+      ],
+      "method": "exact_stratified_hypergeometric_worst_case_allocation",
+      "observed_sample_positives": 0,
+      "one_sided": true,
+      "population_total": 68404,
+      "role": "CONTROL_BUY_WITHOUT_VENUE",
+      "sample_total": 120,
+      "upper_population_positive_count": 1806,
+      "upper_population_positive_rate": 0.02640196479738027
+    },
+    "CONTROL_PRIVATE_PURCHASE": {
+      "confidence_level": 0.95,
+      "first_rejected_population_positive_count": 39,
+      "max_zero_observation_probability_at_first_rejected_count": 0.04994637517319752,
+      "max_zero_observation_probability_at_upper_count": 0.05410857310429731,
+      "maximizing_allocation_at_first_rejected_count": [
+        0,
+        0,
+        0,
+        39
+      ],
+      "maximizing_allocation_at_upper_count": [
+        0,
+        0,
+        0,
+        38
+      ],
+      "method": "exact_stratified_hypergeometric_worst_case_allocation",
+      "observed_sample_positives": 0,
+      "one_sided": true,
+      "population_total": 1199,
+      "role": "CONTROL_PRIVATE_PURCHASE",
+      "sample_total": 100,
+      "upper_population_positive_count": 38,
+      "upper_population_positive_rate": 0.0316930775646372
+    }
+  }
+}
