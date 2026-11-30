@@ -11,7 +11,7 @@ class Phase744ReleaseLedgerTests(unittest.TestCase):
     def test_manifest_passes_and_has_28_events(self):
         result=validate_manifest(self.payload)
         self.assertEqual(result["status"],"PASS")
-        self.assertEqual(result["event_count"],28)
+        self.assertEqual(result["event_count"],29)
 
     def test_prelaunch_backfill_is_not_backdated(self):
         b=self.payload["prelaunch_backfill"]
