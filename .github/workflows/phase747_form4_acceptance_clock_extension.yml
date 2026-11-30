@@ -6,6 +6,8 @@ on:
     paths:
       - research/phase747_form4_acceptance_clock_extension.py
       - research/test_phase747_form4_acceptance_clock_extension.py
+      - research/phase747a_single_accession_recovery.py
+      - research/test_phase747a_single_accession_recovery.py
       - research/PHASE747_FORM4_ACCEPTANCE_HEADER_AND_XNYS_CLOCK_EXTENSION_2026-11-30.md
       - .github/workflows/phase747_form4_acceptance_clock_extension.yml
   pull_request:
@@ -14,6 +16,8 @@ on:
     paths:
       - research/phase747_form4_acceptance_clock_extension.py
       - research/test_phase747_form4_acceptance_clock_extension.py
+      - research/phase747a_single_accession_recovery.py
+      - research/test_phase747a_single_accession_recovery.py
       - research/PHASE747_FORM4_ACCEPTANCE_HEADER_AND_XNYS_CLOCK_EXTENSION_2026-11-30.md
       - .github/workflows/phase747_form4_acceptance_clock_extension.yml
 
@@ -37,8 +41,8 @@ jobs:
       - run: python -m pip install exchange_calendars==4.13.1
       - name: Compile and run offline regressions
         run: |
-          python -m py_compile research/phase747_form4_acceptance_clock_extension.py research/test_phase747_form4_acceptance_clock_extension.py
-          python -m unittest -v research.test_phase747_form4_acceptance_clock_extension
+          python -m py_compile research/phase747_form4_acceptance_clock_extension.py research/test_phase747_form4_acceptance_clock_extension.py research/phase747a_single_accession_recovery.py research/test_phase747a_single_accession_recovery.py
+          python -m unittest -v research.test_phase747_form4_acceptance_clock_extension research.test_phase747a_single_accession_recovery
 
   live-acceptance-and-clock-extension:
     if: github.event_name == 'push' && github.ref == 'refs/heads/phase747-form4-acceptance-clock-extension' && github.event.head_commit.message == 'Run Phase 747 Form4 acceptance and XNYS mapping'
@@ -70,4 +74,43 @@ jobs:
         with:
           name: phase747-form4-acceptance-header-and-xnys-clock
           path: phase747_output/phase747_form4_acceptance_clock_extension.json
+          retention-days: 90
+
+  live-single-accession-recovery:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/phase747-form4-acceptance-clock-extension' && github.event.head_commit.message == 'Run Phase 747A single accession recovery'
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: "3.11"}
+      - run: python -m pip install exchange_calendars==4.13.1
+      - name: Download immutable Phase 746 sample manifest
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: phase746-form4-probability-sample-primary-adjudication
+          run-id: 46478165613
+          github-token: ${{ github.token }}
+          path: phase747_input
+      - name: Download prior partial Phase 747 result
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: phase747-form4-acceptance-header-and-xnys-clock
+          run-id: 46501266931
+          github-token: ${{ github.token }}
+          path: phase747_prior
+      - name: Verify immutable inputs and retry only the one 502 accession
+        run: |
+          mkdir -p phase747a_output
+          test "$(sha256sum phase746_input/phase746_probability_sample_manifest.json | cut -d' ' -f1)" = "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
+          test "$(sha256sum phase747_prior/phase747_form4_acceptance_clock_extension.json | cut -d' ' -f1)" = "117a6149be601bf5d40db52f6cd9e048578349a3c293b0e671c7c07a92eac49a"
+          python -m research.phase747a_single_accession_recovery --live --input phase747_input/phase746_probability_sample_manifest.json --prior phase747_prior/phase747_form4_acceptance_clock_extension.json --output phase747a_output/phase747a_form4_single_accession_recovery.json
+      - name: Upload metadata-only recovery artifact
+        if: always() && hashFiles('phase747a_output/phase747a_form4_single_accession_recovery.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase747a-form4-single-accession-recovery
+          path: phase747a_output/phase747a_form4_single_accession_recovery.json
           retention-days: 90
