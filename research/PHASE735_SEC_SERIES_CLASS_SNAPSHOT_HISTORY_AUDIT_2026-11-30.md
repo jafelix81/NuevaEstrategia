@@ -12,6 +12,7 @@
 - The 2015 URL returned a non-tabular response with no CSV header. The parser now hashes and quarantines clearly non-tabular endpoint responses while continuing the panel; unexplained schema changes still fail closed.
 - The 2016 CSV uses `ClassTickerSymbol` and `RepFileNum`; both aliases are now covered by an offline regression fixture.
 - The 2017 CSV begins with a title line and blank row before its schema header. The parser now scans a bounded ten-row preamble for the required schema and has a dedicated regression fixture.
+- The live runner now logs only per-year source status, byte count, SHA-256 and row/class counts. A listed URL returning HTTP 404 is recorded as unavailable with its exact year/URL instead of aborting the remaining source panel.
 
 ## 1. Research question
 
