@@ -182,5 +182,52 @@ class GuardrailTests(unittest.TestCase):
             phase.validate_result(result)
 
 
+class BulkPrimaryReconciliationTests(unittest.TestCase):
+    def _pair(self):
+        filing = {
+            "p_a_row_count": 2,
+            "transaction_dates": ["2022-01-03", "2022-01-04"],
+            "transaction_field_reference_pairs": [{"field": "transactionDate", "footnote_id": "F1"}],
+            "bulk_footnote_text_sha256_by_id": {"F1": "abc"},
+            "row_bucket_counts": {"BUY_OPEN_MARKET_EXPLICIT": 2},
+            "bucket": "BUY_OPEN_MARKET_EXPLICIT",
+            "issuer_cik": "00012345",
+        }
+        primary = {
+            "p_a_row_count": 2,
+            "transaction_dates": ["2022-01-03", "2022-01-04"],
+            "transaction_field_reference_pairs": [{"field": "transactionDate", "footnote_id": "F1"}],
+            "footnote_text_sha256_by_id": {"F1": "abc"},
+            "row_bucket_counts": {"BUY_OPEN_MARKET_EXPLICIT": 2},
+            "bucket": "BUY_OPEN_MARKET_EXPLICIT",
+            "issuer_cik": "12345",
+        }
+        return filing, primary
+
+    def test_all_reconciliation_components_match(self):
+        filing, primary = self._pair()
+        matches = phase.bulk_primary_component_matches(filing, primary)
+        self.assertEqual(len(matches), 7)
+        self.assertTrue(all(matches.values()))
+
+    def test_each_reconciliation_component_is_identified(self):
+        mutations = {
+            "p_a_row_count": lambda p: p.update(p_a_row_count=3),
+            "transaction_dates": lambda p: p.update(transaction_dates=["2022-01-03"]),
+            "transaction_field_reference_pairs": lambda p: p.update(transaction_field_reference_pairs=[]),
+            "footnote_text_hashes": lambda p: p.update(footnote_text_sha256_by_id={"F1": "different"}),
+            "row_bucket_counts": lambda p: p.update(row_bucket_counts={"BUY_WITHOUT_VENUE": 2}),
+            "filing_bucket": lambda p: p.update(bucket="BUY_WITHOUT_VENUE"),
+            "issuer_cik": lambda p: p.update(issuer_cik="99999"),
+        }
+        for expected_false, mutate in mutations.items():
+            with self.subTest(component=expected_false):
+                filing, primary = self._pair()
+                mutate(primary)
+                matches = phase.bulk_primary_component_matches(filing, primary)
+                self.assertFalse(matches[expected_false])
+                self.assertEqual(sum(not value for value in matches.values()), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
