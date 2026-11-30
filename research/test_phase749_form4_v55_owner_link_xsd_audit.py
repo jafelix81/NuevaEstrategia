@@ -123,7 +123,7 @@ class SchemaAuditTests(unittest.TestCase):
             "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/a.xsd","b")
         })
         self.assertEqual(out["v5.4_vs_v5.5"]["changed_xsd_files"],["a.xsd"])
-        self.assertEqual(out["v5.5_vs_v5.6-draft"]["changed_xsd_files"],["ownershipdocumentcommon.xsd.xml"])
+        self.assertEqual(out["v5.5_vs_v5.6-draft"]["changed_xsd_files"],["a.xsd"])
 
 if __name__=="__main__":
     unittest.main()
