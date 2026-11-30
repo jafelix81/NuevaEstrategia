@@ -45,6 +45,18 @@ class ColumnarHistoryTests(unittest.TestCase):
         self.assertEqual(rows[0]["form"], "N-1A")
         self.assertEqual(files, [])
 
+    def test_parses_historical_file_with_top_level_parallel_arrays(self):
+        historical = {
+            "cik": "0001100663",
+            "form": ["N-1A", "SCUPDAT"],
+            "filingDate": ["2010-06-01", "2011-01-03"],
+            "accessionNumber": ["0001100663-10-000001", "0001100663-11-000001"],
+        }
+        rows, files = parse_submissions_payload(historical)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1]["form"], "SCUPDAT")
+        self.assertEqual(files, [])
+
     def test_rejects_inconsistent_column_lengths(self):
         with self.assertRaisesRegex(ValueError, "inconsistent lengths"):
             rows_from_columnar({
