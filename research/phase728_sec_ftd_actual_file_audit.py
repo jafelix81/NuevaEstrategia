@@ -69,10 +69,10 @@ def parse_quantity(value: str) -> int:
         raise ValueError(f"invalid_quantity:{value!r}") from exc
 
 
-def parse_price(value: str) -> str:
-    raw = re.sub(r"[$,\s]", "", str(value or "").strip())
-    if not raw:
-        raise ValueError("blank_price")
+def parse_price(value: str) -> str | None:
+    raw = re.sub(r"[$,\\s]", "", str(value or "").strip())
+    if raw in ("", "."):
+        return None
     try:
         return format(Decimal(raw).normalize(), "f")
     except (InvalidOperation, ValueError) as exc:
@@ -89,15 +89,21 @@ def parse_pipe_text(raw: bytes) -> dict[str, Any]:
     if header != EXPECTED_HEADER:
         raise ValueError(f"unexpected_ftd_header:{header!r}")
 
-    records = rows[1:]
+    data_rows = 0
+    trailer_rows = 0
+    trailer_record_count: int | None = None
+    trailer_total_quantity: int | None = None
+    duplicate_trailer_rows = 0
     malformed_length = 0
     bad_dates = 0
     bad_quantities = 0
     bad_prices = 0
+    missing_prices = 0
     negative_quantities = 0
     nonpositive_prices = 0
     missing_cusip = 0
     missing_ticker = 0
+    total_quantity = 0
     exact_seen: set[tuple[str, ...]] = set()
     exact_duplicate_rows = 0
     key_counts: dict[tuple[str, str], int] = {}
@@ -107,30 +113,64 @@ def parse_pipe_text(raw: bytes) -> dict[str, Any]:
     cusip_lengths: dict[str, int] = {}
     valid_rows = 0
 
-    for row in records:
+    for row in rows[1:]:
+        if len(row) == 1:
+            trailer = str(row[0]).strip()
+            if trailer.startswith("Trailer record count "):
+                trailer_rows += 1
+                if trailer_record_count is not None:
+                    duplicate_trailer_rows += 1
+                else:
+                    try:
+                        trailer_record_count = int(trailer.rsplit(" ", 1)[1].replace(",", ""))
+                    except ValueError:
+                        malformed_length += 1
+                continue
+            if trailer.startswith("Trailer total quantity of shares "):
+                trailer_rows += 1
+                if trailer_total_quantity is not None:
+                    duplicate_trailer_rows += 1
+                else:
+                    try:
+                        trailer_total_quantity = int(trailer.rsplit(" ", 1)[1].replace(",", ""))
+                    except ValueError:
+                        malformed_length += 1
+                continue
         if len(row) != 6:
             malformed_length += 1
             continue
+
+        data_rows += 1
         normalized = tuple(str(value).strip() for value in row)
         if normalized in exact_seen:
             exact_duplicate_rows += 1
         exact_seen.add(normalized)
 
         try:
-            settlement_date = parse_settlement_date(row[0])
-        except ValueError:
-            bad_dates += 1
-            continue
-        try:
             quantity = parse_quantity(row[3])
         except ValueError:
             bad_quantities += 1
-            continue
+            quantity = None
+        if quantity is not None:
+            total_quantity += quantity
+            if quantity < 0:
+                negative_quantities += 1
+
         try:
-            price = Decimal(parse_price(row[5]))
-        except (ValueError, InvalidOperation):
+            settlement_date = parse_settlement_date(row[0])
+        except ValueError:
+            bad_dates += 1
+            settlement_date = None
+
+        try:
+            price_value = parse_price(row[5])
+        except ValueError:
             bad_prices += 1
-            continue
+            price_value = None
+        if price_value is None and str(row[5] or "").strip() in ("", "."):
+            missing_prices += 1
+        elif price_value is not None and Decimal(price_value) <= 0:
+            nonpositive_prices += 1
 
         cusip = str(row[1] or "").strip().upper()
         symbol = str(row[2] or "").strip().upper()
@@ -144,34 +184,46 @@ def parse_pipe_text(raw: bytes) -> dict[str, Any]:
         else:
             symbols.add(symbol)
 
-        if quantity < 0:
-            negative_quantities += 1
-        if price <= 0:
-            nonpositive_prices += 1
-        if cusip:
-            key_counts[(settlement_date, cusip)] = key_counts.get((settlement_date, cusip), 0) + 1
-        dates.append(settlement_date)
-        valid_rows += 1
+        if settlement_date:
+            dates.append(settlement_date)
+            if cusip:
+                key_counts[(settlement_date, cusip)] = key_counts.get((settlement_date, cusip), 0) + 1
+        if settlement_date and quantity is not None and not (
+            price_value is None and str(row[5] or "").strip() not in ("", ".")
+        ):
+            valid_rows += 1
 
+    trailer_count_matches = trailer_record_count == data_rows
+    trailer_quantity_matches = trailer_total_quantity == total_quantity
     duplicate_key_groups = sum(1 for count in key_counts.values() if count > 1)
     duplicate_key_rows = sum(count for count in key_counts.values() if count > 1)
     ordered = dates == sorted(dates)
     reverse_ordered = dates == sorted(dates, reverse=True)
     status = (
-        "PASS_SCHEMA_AND_TYPES_ONLY"
-        if not any((malformed_length, bad_dates, bad_quantities, bad_prices, negative_quantities,
-                    exact_duplicate_rows, duplicate_key_groups))
-        else "QUARANTINE_REQUIRES_DUPLICATE_OR_ROW_REVIEW"
+        "PASS_SCHEMA_TYPES_AND_TRAILERS"
+        if not any((
+            malformed_length, bad_dates, bad_quantities, bad_prices, negative_quantities,
+            exact_duplicate_rows, duplicate_key_groups, duplicate_trailer_rows,
+        )) and trailer_count_matches and trailer_quantity_matches
+        else "QUARANTINE_REQUIRES_TRAILER_OR_ROW_REVIEW"
     )
     return {
         "status": status,
         "header": header,
-        "record_rows": len(records),
+        "record_rows": data_rows,
         "valid_rows": valid_rows,
+        "trailer_rows": trailer_rows,
+        "trailer_record_count": trailer_record_count,
+        "trailer_total_quantity": trailer_total_quantity,
+        "parsed_total_quantity": total_quantity,
+        "trailer_record_count_matches_data_rows": trailer_count_matches,
+        "trailer_total_quantity_matches_data_rows": trailer_quantity_matches,
+        "duplicate_trailer_rows": duplicate_trailer_rows,
         "malformed_record_length_rows": malformed_length,
         "invalid_settlement_date_rows": bad_dates,
         "invalid_quantity_rows": bad_quantities,
         "invalid_price_rows": bad_prices,
+        "rows_missing_price": missing_prices,
         "negative_quantity_rows": negative_quantities,
         "nonpositive_price_rows": nonpositive_prices,
         "rows_missing_cusip": missing_cusip,
@@ -188,7 +240,6 @@ def parse_pipe_text(raw: bytes) -> dict[str, Any]:
         "settlement_dates_monotonic_descending": reverse_ordered,
         "raw_rows_deduplicated": False,
     }
-
 
 def parse_zip_bytes(payload: bytes) -> dict[str, Any]:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
@@ -276,7 +327,7 @@ def run_live_audit(output_dir: Path) -> dict[str, Any]:
 
     statuses = [row.get("status") for row in results.values()]
     passed = len(results) == len(SAMPLE_FILES) and all(
-        status == "PASS_SCHEMA_AND_TYPES_ONLY" for status in statuses
+        status == "PASS_SCHEMA_TYPES_AND_TRAILERS" for status in statuses
     )
     summary = {
         "phase": 728,
@@ -285,9 +336,9 @@ def run_live_audit(output_dir: Path) -> dict[str, Any]:
         "source": "SEC Fails-to-Deliver Data",
         "sample_files": results,
         "disposition": (
-            "PASS_ACTUAL_FILE_SCHEMA_AND_TYPE_AUDIT_ONLY"
+            "PASS_ACTUAL_FILE_SCHEMA_TYPE_AND_TRAILER_AUDIT_ONLY"
             if passed
-            else "QUARANTINE_ACTUAL_FILE_OR_DUPLICATE_GRAIN_REVIEW_REQUIRED"
+            else "QUARANTINE_ACTUAL_FILE_TRAILER_OR_DUPLICATE_GRAIN_REVIEW_REQUIRED"
         ),
         "controls": {
             "raw_zip_files_retained_in_artifact": True,
