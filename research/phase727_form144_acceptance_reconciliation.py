@@ -95,7 +95,7 @@ def build_summary(events_path: Path, reconciliation_path: Path) -> dict[str, Any
     events = unique_index(event_rows, "event")
     reconciliations = unique_index(reconciliation_rows, "acceptance_reconciliation")
 
-    missing_before = 0
+    missing_before = sum(1 for event in events.values() if not str(event.get("submission_acceptance_utc") or "").strip())
     recovered = 0
     prepopulated_matching = 0
     unresolved_after = 0
@@ -147,7 +147,6 @@ def build_summary(events_path: Path, reconciliation_path: Path) -> dict[str, Any
             else:
                 prepopulated_matching += 1
         else:
-            missing_before += 1
             recovered += 1
 
         event_feed_updated = str(event.get("feed_updated_utc") or "").strip()
@@ -268,7 +267,7 @@ def build_summary(events_path: Path, reconciliation_path: Path) -> dict[str, Any
         },
         "disposition": (
             "PASS_DERIVED_ACCEPTANCE_CLOCK_RECONCILIATION_ONLY_NO_PUBLIC_AVAILABILITY_OR_SIGNAL"
-            if public_certified == 0 and signal_eligible == 0 and unresolved_after == 0
+            if public_certified == 0 and signal_eligible == 0 and unresolved_after == 0 and event_without_reconciliation == 0
             else "PASS_WITH_UNRESOLVED_NEW_EVENTS_OR_NON_SIGNAL_FLAGS"
         ),
     }
