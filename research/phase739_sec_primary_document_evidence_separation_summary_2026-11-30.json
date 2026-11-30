@@ -1,0 +1,216 @@
+{
+  "phase": 739,
+  "status": "COMPLETE",
+  "audit_date": "2026-11-30",
+  "run_id": 46391422808,
+  "run_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46391422808",
+  "artifact_id": 15365070202,
+  "artifact_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46391422808/artifacts/15365070202",
+  "artifact_sha256": "e381477d69aeb6eeb12bafec3fd32d6f3ab46e19c03be17a1ac9f53b1",
+  "manifest_sha256": "ff3cd3de232204224c82940f2b2c2b0634ab9dfdfc682d1c066d5373d11525c6",
+  "accession_count": 12,
+  "accession_headers_matched": 12,
+  "header_sources": {
+    "hdr_sgml_fallback": 2,
+    "index_headers_html": 10
+  },
+  "exact_submitted_document_entries": 13,
+  "submitted_documents_fetched": 12,
+  "submitted_documents_skipped_size_limit": 1,
+  "skipped_document": {
+    "accession": "0001193125-24-085612",
+    "document": "d731883dncsrs.htm",
+    "listed_size_bytes": 32416319,
+    "reason": "8 MB per-document cap; SEC header Series/Class mapping retained"
+  },
+  "primary_source_findings": {
+    "IGW_SOXX": {
+      "cik": "0001100663",
+      "class_id": "C000012084",
+      "series_id": "S000004354",
+      "observations": [
+        {
+          "accession": "0001193125-07-253283",
+          "form": "485BPOS",
+          "acceptance_raw": "20071126172341",
+          "header_ticker": "IGW",
+          "document": "d485bpos.txt",
+          "document_match": true
+        },
+        {
+          "accession": "0001193125-10-229629",
+          "form": "497",
+          "acceptance_raw": "20101014180807",
+          "header_ticker": "SOXX",
+          "document": "d497.htm",
+          "document_match": true
+        }
+      ],
+      "interpretation": "Same SEC class/series is linked to IGW in 2007 and SOXX in 2010. The 2010 prospectus states the fund name changed on 2010-10-15; no exact ticker-effective timestamp is inferred."
+    },
+    "ARK_2014": {
+      "accession": "0001144204-14-059945",
+      "form": "485BPOS",
+      "acceptance_raw": "20141007165911",
+      "header_ticker_fields_blank": true,
+      "class_series_pairs": [
+        {
+          "ticker": "ARKG",
+          "class_id": "C000133119",
+          "series_id": "S000042975"
+        },
+        {
+          "ticker": "ARKQ",
+          "class_id": "C000133120",
+          "series_id": "S000042976"
+        },
+        {
+          "ticker": "ARKK",
+          "class_id": "C000133121",
+          "series_id": "S000042977"
+        },
+        {
+          "ticker": "ARKW",
+          "class_id": "C000133122",
+          "series_id": "S000042978"
+        }
+      ],
+      "supplemental_document": "R1.htm",
+      "document_matches_all_four": true,
+      "document_effective_date_field": "2014-09-17",
+      "interpretation": "Filed XBRL identifies all four ticker/name pairs while SEC header ticker fields are blank; document effective date is not treated as ticker effective date."
+    },
+    "XLRE_2015": {
+      "class_id": "C000161049",
+      "series_id": "S000051152",
+      "ticker": "XLRE",
+      "observations": [
+        {
+          "accession": "0001193125-15-262674",
+          "form": "485APOS",
+          "acceptance_raw": "20150724152400",
+          "header_class_mapping": false,
+          "document": "d99362d485apos.htm",
+          "document_match": true,
+          "subject_to_completion": true,
+          "rule_485a_75_days_language": true
+        },
+        {
+          "accession": "0001193125-15-338582",
+          "form": "485BPOS",
+          "acceptance_raw": "20151006171957",
+          "header_class_mapping": true,
+          "document": "d79291d485bpos.htm",
+          "document_match": true
+        },
+        {
+          "accession": "0001193125-15-339505",
+          "form": "497",
+          "acceptance_raw": "20151007174141",
+          "header_class_mapping": true,
+          "document": "d79599d497.htm",
+          "document_match": true
+        }
+      ],
+      "interpretation": "July 2015 filing disclosed XLRE before definitive filing; later October filings provide explicit class/series/ticker mapping. Annual snapshot blank before later definitive/effectiveness records is not automatically an error."
+    },
+    "BITO": {
+      "class_id": "C000231184",
+      "series_id": "S000073908",
+      "observations": [
+        {
+          "accession": "0001683863-21-006052",
+          "form": "485BPOS",
+          "acceptance_raw": "20211015161450",
+          "header_ticker": null,
+          "document": "f10028d1.htm",
+          "document_match": true
+        },
+        {
+          "accession": "0001683863-21-006059",
+          "form": "497K",
+          "acceptance_raw": "20211018061312",
+          "header_ticker": null,
+          "document": "f10045d1.htm",
+          "document_match": true
+        },
+        {
+          "accession": "0001683863-22-005107",
+          "form": "497K",
+          "acceptance_raw": "20220622172136",
+          "header_ticker": null,
+          "document": "f12515d1.htm",
+          "document_match": true
+        },
+        {
+          "accession": "0001683863-23-008681",
+          "form": "497K",
+          "acceptance_raw": "20231222114827",
+          "header_ticker": "BITO",
+          "document": "f37231d1.htm",
+          "document_match": true
+        }
+      ],
+      "interpretation": "Submitted prospectuses identify BITO before the SEC class-header ticker field is populated in 2023."
+    },
+    "IEFA_IXUS": {
+      "status": "PRIMARY_SOURCE_CROSSWALK_CORRECTION_SUPPORTED",
+      "corrected_mapping": [
+        {
+          "ticker": "IEFA",
+          "class_id": "C000119715",
+          "series_id": "S000038930"
+        },
+        {
+          "ticker": "IXUS",
+          "class_id": "C000119716",
+          "series_id": "S000038931"
+        }
+      ],
+      "supporting_accessions": [
+        {
+          "accession": "0001193125-24-085612",
+          "form": "N-CSRS",
+          "acceptance_raw": "20240403101429",
+          "header_sha256": "ad9214571495233cc7d3eca5fd358379b99a543f48ff0dd841b6122952b7f2c6",
+          "pairs": "IEFA and IXUS"
+        },
+        {
+          "accession": "0001410368-25-043505",
+          "form": "NPORT-P",
+          "acceptance_raw": "20251229160522",
+          "header_sha256": "399e1d12be2633ad1822cbbb3b0557327255abfff4bd174811d548643d06530e",
+          "pairs": "IEFA"
+        }
+      ],
+      "independent_external_confirmation": {
+        "accession": "0001193125-25-237066",
+        "form": "497",
+        "filing_date": "2025-10-10",
+        "url": "https://www.sec.gov/Archives/edgar/data/1100663/000119312525237066/0001193125-25-237066-index-headers.html",
+        "pairs": "IEFA and IXUS"
+      },
+      "previous_phase735_expected_series_for_iefa": "S000038931",
+      "interpretation": "S000038931 belongs to IXUS, not IEFA. Keep Phase735 artifact immutable and apply this versioned overlay."
+    }
+  },
+  "timing_guardrails": {
+    "acceptance_datetime_is_offset_free_submission_clock": true,
+    "acceptance_is_not_first_seen": true,
+    "first_seen_public_availability_certified": false,
+    "exact_ticker_effective_dates_inferred": 0,
+    "historical_f80_membership_inferred": false
+  },
+  "quantitative_disposition": {
+    "new_signals_promoted": 0,
+    "incremental_alpha_demonstrated": false,
+    "new_oos_backtests": 0,
+    "bootstrap": 0,
+    "loo": 0,
+    "holdout_used": false,
+    "production_changes": 0,
+    "paid_data_spend_usd": 0
+  },
+  "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+  "baseline_status": "FROZEN"
+}
