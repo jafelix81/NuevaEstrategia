@@ -58,10 +58,20 @@ jobs:
         run: |
           mkdir -p phase738_output
           python -m research.phase738_sec_series_class_primary_document_audit --live --run-id "$GITHUB_RUN_ID" --output phase738_output/manifest.json
+      - name: Assert all bounded accessions were retrieved
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("phase738_output/manifest.json").read_text())
+          assert manifest["status"] == "COMPLETE", manifest["status"]
+          assert manifest["accessions_fetched"] == manifest["accession_count"] == 11
+          PY
       - name: Upload aggregate-only Phase 738 manifest
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phase738-sec-series-class-primary-document-audit
           path: phase738_output/manifest.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
