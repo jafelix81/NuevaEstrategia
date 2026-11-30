@@ -86,3 +86,6 @@ No prices or forward returns are accessed. No event study, alpha, chronological 
 
 
 **Pre-live validation:** [GitHub Actions run 46361852628](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46361852628) passed the complete offline regression suite after correcting the pinned Phase 714 census filename. The live job is now being launched against the same frozen inputs; no duplicate live job is active.
+
+
+**Row-level classifier correction:** offline regression passed in [run 46362524049](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362524049). The primary XML parser now classifies each P/A transaction row separately, aggregates row buckets using the same conservative rule as the bulk side, and compares row-bucket counts. The second live sample is being launched against the same 12 frozen archives and deterministic sample design; no earlier live job remains active.
