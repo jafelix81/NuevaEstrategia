@@ -14,8 +14,8 @@ def rec(fd="2026-08-26"):
 def hdr(filed="20260826",accepted="20260826150000",form="4",acc="0000320193-26-000058",change=None):
     if change is None:
         change=filed
-    change_line=f"DATE AS OF CHANGE: {change}\\n" if change else ""
-    return f"ACCESSION NUMBER: {acc}\\nCONFORMED SUBMISSION TYPE: {form}\\nFILED AS OF DATE: {filed}\\n{change_line}<ACCEPTANCE-DATETIME>{accepted}\\n"
+    change_line=f"DATE AS OF CHANGE: {change}\n" if change else ""
+    return f"ACCESSION NUMBER: {acc}\nCONFORMED SUBMISSION TYPE: {form}\nFILED AS OF DATE: {filed}\n{change_line}<ACCEPTANCE-DATETIME>{accepted}\n"
 
 
 class UrlTests(unittest.TestCase):
