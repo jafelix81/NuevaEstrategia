@@ -102,6 +102,46 @@ def owner_labels_in_text(text: str, owners: list[dict]) -> list[str]:
             labels.append("OWNER_" + str(idx))
     return labels
 
+def transaction_actor_owner_labels(text: str, owners: list[dict]) -> list[str]:
+    """Return only full owner names immediately occupying a 'by <owner>' actor slot.
+
+    This is a conservative candidate rule, not a legal/beneficial-ownership
+    assignment. Generic owner mentions elsewhere in the same sentence do not
+    qualify. Negated transaction sentences are quarantined.
+    """
+    verbs = r"(?:purchased|acquired|sold|disposed|executed|transferred)"
+    if re.search(r"\\b(?:not|never|no)\\b.{0,60}\\b" + verbs + r"\\b", text, re.I):
+        return []
+    labels = []
+    for idx, owner in enumerate(owners, start=1):
+        tokens = p751.name_tokens(owner["name_norm"])
+        variants = []
+        if owner.get("name_norm"):
+            variants.append(owner["name_norm"])
+        if len(tokens) > 1:
+            variants.append(" ".join(reversed(tokens)))
+        matched = False
+        for variant in variants:
+            name_pattern = r"[\\s,]+".join(re.escape(part) for part in p751.name_tokens(variant))
+            if not name_pattern:
+                continue
+            patterns = (
+                r"\\b" + verbs + r"\\b.{0,80}\\bby\\s+" + name_pattern + r"\\b",
+                r"\\bby\\s+" + name_pattern + r"\\b.{0,80}\\b" + verbs + r"\\b",
+            )
+            if any(re.search(pattern, text, re.I | re.S) for pattern in patterns):
+                matched = True
+                break
+        if not matched and p751.cik_match(text, owner["cik"]):
+            # A CIK is an exact identity token; retain it as a candidate only
+            # when it appears in the actor clause rather than elsewhere.
+            if re.search(r"\\b" + verbs + r"\\b.{0,80}\\bby\\b.{0,40}" + re.escape(p750.normalize_cik(owner["cik"])) + r"\\b", text, re.I | re.S):
+                matched = True
+        if matched:
+            labels.append("OWNER_" + str(idx))
+    return labels
+
+
 def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
     """Emit an allowlisted semantic feature record; never emit source text.
 
@@ -115,6 +155,7 @@ def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
         if not sentence.strip():
             continue
         labels = owner_labels_in_text(sentence, owners)
+        actor_labels = transaction_actor_owner_labels(sentence, owners)
         role_hits = []
         for phrase in ROLE_PHRASES:
             pattern = r"\b" + r"\s+".join(re.escape(part) for part in phrase.split()) + r"\b"
@@ -125,6 +166,7 @@ def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
             evidence.append({
                 "sentence_index": sentence_index,
                 "candidate_owner_labels": labels,
+                "transaction_actor_owner_candidates": actor_labels,
                 "role_phrases": sorted(role_hits),
                 "context_flags": context_flags,
             })
@@ -132,7 +174,7 @@ def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
 
 
 def semantic_evidence_is_allowlisted(evidence: list[dict]) -> bool:
-    allowed_keys = {"sentence_index", "candidate_owner_labels", "role_phrases", "context_flags"}
+    allowed_keys = {"sentence_index", "candidate_owner_labels", "transaction_actor_owner_candidates", "role_phrases", "context_flags"}
     allowed_roles = set(ROLE_PHRASES)
     allowed_flags = {
         "TRANSACTION_ACTOR", "DIRECT_HOLDER", "BENEFICIAL_OR_INDIRECT",
