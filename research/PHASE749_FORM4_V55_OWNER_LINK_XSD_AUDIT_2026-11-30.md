@@ -63,3 +63,6 @@ Pending. The metadata-only artifact and exact XSD hashes will be recorded here a
 Run [46517931096](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517931096) downloaded the current v5.5 and draft v5.6 ZIPs successfully (HTTP 200, valid ZIP CRC), but the first scanner recognized only filenames ending exactly in .xsd. The SEC package uses schema filenames with a compound .xsd.xml suffix, so the first artifact contained zero recognized XSD files. **That artifact is invalid for any owner-link conclusion and is not evidence that the schema lacks a link.**
 
 The v5.4 archive URL returned HTML rather than a ZIP and is retained as unavailable; no inferred alternate URL is substituted. The scanner is corrected to recognize .xsd, .xsd.xml and .xsd.txt, retain a complete filename/hash inventory, and fail closed if the final v5.5 archive contains no parseable XSDs. A new exact-gated run will repeat the three small official schema downloads; no filing XML is requested.
+
+
+The corrected suffix detector and fail-closed empty-XSD rule passed **8/8 offline tests** on push run [46518209295](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46518209295). The live job was skipped because this was a diagnostic commit; the next exact-gated push runs the corrected SEC ZIP audit.
