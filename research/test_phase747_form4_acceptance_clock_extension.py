@@ -78,8 +78,19 @@ class HeaderTests(unittest.TestCase):
         x=parse_header(hdr("20260826","20260826150000",change="20260827"),rec("2026-08-26"),CAL)
         self.assertEqual(x["header_status"],"DATE_AS_OF_CHANGE_MISMATCH")
 
-    def test_missing_date_as_of_change_is_quarantined(self):
+    def test_missing_optional_date_as_of_change_means_no_pac_indicated(self):
         x=parse_header(hdr("20260826","20260826150000",change=""),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+        self.assertEqual(x["date_as_of_change_status"],"NOT_REPORTED_OPTIONAL_FIELD")
+
+    def test_sgml_date_of_filing_date_change_tag_is_parsed(self):
+        text="ACCESSION NUMBER: 0000320193-26-000058\\nCONFORMED SUBMISSION TYPE: 4\\nFILED AS OF DATE: 20260826\\n<DATE-OF-FILING-DATE-CHANGE>20260826\\n<ACCEPTANCE-DATETIME>20260826150000\\n"
+        x=parse_header(text,rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+        self.assertEqual(x["date_as_of_change_status"],"MATCH")
+
+    def test_invalid_date_as_of_change_is_quarantined(self):
+        x=parse_header(hdr("20260826","20260826150000",change="not-a-date"),rec("2026-08-26"),CAL)
         self.assertEqual(x["header_status"],"MISSING_OR_INVALID_DATE_AS_OF_CHANGE")
     def test_before_10pm_mismatch_fails(self):
         x=parse_header(hdr("20260827","20260826215959"),rec("2026-08-27"),CAL)
