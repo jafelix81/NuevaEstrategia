@@ -127,7 +127,7 @@ def parse_header(raw: bytes, expected_accession: str, expected_cik: str) -> dict
                 cik_value = _tag_value(text,"CIK")
                 records.append({"cik":cik_value.zfill(10) if cik_value else "","series_id":series_id,"series_name":series_name,"class_id":_tag_value(cls,"CLASS-CONTRACT-ID"),"class_name":_tag_value(cls,"CLASS-CONTRACT-NAME"),"ticker":_tag_value(cls,"TICKER-SYMBOL").upper()})
     return {
-        "accession_matches_expected":not accession or accession==expected_accession,
+        "accession_matches_expected":accession==expected_accession,
         "form":form,"filed_as_of_date":filed_raw,"acceptance_datetime_raw":acceptance,
         "acceptance_clock_status":"OFFSET_FREE_SEC_ACCEPTANCE_CLOCK" if re.fullmatch(r"\d{14}",acceptance) else "ACCEPTANCE_UNKNOWN",
         "expected_archive_cik":expected_cik,"header_target_cik_present":any(x["cik"]==expected_cik for x in records),
@@ -175,8 +175,11 @@ def adjudicate_iefa_crosswalk(header_observations: list[dict[str,Any]]) -> dict[
     for row in header_observations:
         if row.get("ticker_target") in {"IEFA","IXUS"}:
             by_accession.setdefault(str(row.get("accession") or ""),{})[str(row["ticker_target"])]=str(row.get("series_id") or "")
-    confirmed = [m for m in by_accession.values() if m.get("IEFA")=="S000038930" and m.get("IXUS")=="S000038931"]
-    return {"expected_mapping":{"IEFA":"S000038930","IXUS":"S000038931"},"independent_accessions_with_both_pairs":len(confirmed),"phase735_iefa_expected_series_id_was_misassigned_to_ixus":bool(confirmed),"status":"PRIMARY_SOURCE_CROSSWALK_CORRECTION_SUPPORTED" if confirmed else "UNRESOLVED"}
+    iefa_accessions = {acc for acc,m in by_accession.items() if m.get("IEFA")=="S000038930"}
+    ixus_accessions = {acc for acc,m in by_accession.items() if m.get("IXUS")=="S000038931"}
+    paired_accessions = {acc for acc,m in by_accession.items() if m.get("IEFA")=="S000038930" and m.get("IXUS")=="S000038931"}
+    confirmed = len(iefa_accessions)>=2 and len(ixus_accessions)>=1 and len(paired_accessions)>=1
+    return {"expected_mapping":{"IEFA":"S000038930","IXUS":"S000038931"},"iefa_accessions_supporting_pair":len(iefa_accessions),"ixus_accessions_supporting_pair":len(ixus_accessions),"independent_accessions_with_both_pairs":len(paired_accessions),"phase735_iefa_expected_series_id_was_misassigned_to_ixus":confirmed,"status":"PRIMARY_SOURCE_CROSSWALK_CORRECTION_SUPPORTED" if confirmed else "UNRESOLVED"}
 
 
 def audit_accession(item: dict[str,str],live: bool) -> dict[str,Any]:
@@ -189,7 +192,6 @@ def audit_accession(item: dict[str,str],live: bool) -> dict[str,Any]:
     header = parse_header(header_raw,accession,item["archive_cik"])
     documents = parse_index_json(index_raw,item["form"])
     doc_results = []
-    combined_text = ""
     for doc in documents:
         result = {"name":doc["name"],"type":doc["type"],"listed_size_bytes":doc["size"],"fetched":False,"skip_reason":"","sha256":None,"body_matches":{},"xlre_pre_effective_flags":{}}
         if doc["size"] and doc["size"]>MAX_DOCUMENT_BYTES:
@@ -199,7 +201,6 @@ def audit_accession(item: dict[str,str],live: bool) -> dict[str,Any]:
         try:
             raw,meta = fetch_sec(f"{urls['base']}/{doc['name']}",MAX_DOCUMENT_BYTES)
             text = plain_text(raw)
-            combined_text += " "+text
             result.update({"fetched":True,"retrieved_at_utc":meta["retrieved_at_utc"],"actual_bytes":meta["bytes"],"sha256":meta["sha256"]})
             for ticker,target in TARGETS.items():
                 if target["cik"]==item["archive_cik"]:
@@ -208,7 +209,18 @@ def audit_accession(item: dict[str,str],live: bool) -> dict[str,Any]:
         except Exception as exc:
             result["skip_reason"]=f"FETCH_OR_PARSE_ERROR:{type(exc).__name__}"
         doc_results.append(result)
-    body_matches = {ticker:body_identity_match(combined_text,ticker,target["name_terms"]) for ticker,target in TARGETS.items() if target["cik"]==item["archive_cik"]}
+    body_matches = {}
+    for ticker,target in TARGETS.items():
+        if target["cik"] != item["archive_cik"]:
+            continue
+        matches = [doc.get("body_matches",{}).get(ticker,{}) for doc in doc_results]
+        matched_docs = [doc.get("name") for doc in doc_results if doc.get("body_matches",{}).get(ticker,{}).get("same_context_match")]
+        body_matches[ticker] = {
+            "ticker_present": any(x.get("ticker_present",False) for x in matches),
+            "fund_name_term_present": any(x.get("fund_name_term_present",False) for x in matches),
+            "same_context_match": bool(matched_docs),
+            "matched_documents": matched_docs,
+        }
     return {
         **item,"status":"FETCHED","urls":urls,"index_json":index_meta,"index_headers":header_meta,
         "header":{"accession_matches_expected":header["accession_matches_expected"],"form":header["form"],"filed_as_of_date":header["filed_as_of_date"],"acceptance_datetime_raw":header["acceptance_datetime_raw"],"acceptance_clock_status":header["acceptance_clock_status"],"header_target_cik_present":header["header_target_cik_present"],"target_class_observations":target_header_observations(header),"series_class_record_count":len(header["series_class_records"])},
