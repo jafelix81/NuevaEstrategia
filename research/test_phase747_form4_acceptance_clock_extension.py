@@ -3,7 +3,7 @@ from datetime import date
 import exchange_calendars as xcals
 import pandas as pd
 from research.phase747_form4_acceptance_clock_extension import (
-    validate_url, parse_header, federal_holidays, is_sec_business_day, next_sec_business_day, PASS
+    validate_url, parse_header, federal_holidays, is_sec_business_day, next_sec_business_day, normalize_sample_filing_date, PASS
 )
 from research.phase716_form4_xnys_availability_clock import map_acceptance_to_xnys
 
@@ -31,6 +31,23 @@ class UrlTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_url(x)
 
 class HeaderTests(unittest.TestCase):
+    def test_phase746_day_month_name_filing_date_normalizes_and_passes(self):
+        x=parse_header(hdr("20090331","20090331101759"),rec("31-MAR-2009"),CAL)
+        self.assertEqual(normalize_sample_filing_date("31-MAR-2009"),"2009-03-31")
+        self.assertEqual(x["sample_filing_date_iso"],"2009-03-31")
+        self.assertTrue(x["filed_date_match"])
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+
+    def test_iso_sample_filing_date_remains_supported(self):
+        self.assertEqual(normalize_sample_filing_date("2026-08-26"),"2026-08-26")
+        x=parse_header(hdr(),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+
+    def test_invalid_sample_filing_date_fails_closed(self):
+        self.assertIsNone(normalize_sample_filing_date("31/03/2009"))
+        x=parse_header(hdr("20090331","20090331101759"),rec("31/03/2009"),CAL)
+        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
+
     def test_same_date(self):
         x=parse_header(hdr(),rec(),CAL)
         self.assertEqual(x["header_status"],"PASS_SAME_DATE")
