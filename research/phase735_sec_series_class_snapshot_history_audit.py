@@ -338,6 +338,7 @@ def download_bytes(url: str, user_agent: str, retries: int = 5) -> tuple[bytes, 
                 "User-Agent": user_agent,
                 "Accept": "text/csv,application/octet-stream,*/*",
                 "Accept-Encoding": "identity",
+                "Referer": SOURCE_PAGE,
             },
         )
         try:
@@ -360,21 +361,53 @@ def download_bytes(url: str, user_agent: str, retries: int = 5) -> tuple[bytes, 
                 time.sleep(min(2 ** attempt, 16))
     raise RuntimeError(f"SEC download failed after {retries} attempts: {last_error}")
 
+def is_request_form_response(error: Exception) -> bool:
+    return "REQUESTFORSERIESCLASSREPORTWITHADDRESSDATA" in str(error)
+
+
 def run_live(root: Path, output: Path) -> dict[str, Any]:
     user_agent = configure_user_agent()
     target_tickers, expected_classes, corporate_issuers = load_target_inputs(root)
     snapshot_results: list[dict[str, Any]] = []
+    parsed_results: list[dict[str, Any]] = []
+    unavailable_years: list[int] = []
     for index, spec in enumerate(SNAPSHOTS):
         data, http = download_bytes(spec.url, user_agent)
-        parsed = parse_csv_snapshot(data, spec.year)
+        downloaded_at = datetime.now(timezone.utc).isoformat()
+        try:
+            parsed = parse_csv_snapshot(data, spec.year)
+        except ValueError as exc:
+            # The SEC's listed 2012 CSV endpoint currently returns a request-form
+            # response rather than a tabular snapshot. Preserve its hash/HTTP
+            # metadata as a source gap; do not treat the form as an empty dataset.
+            if spec.year != 2012 or not is_request_form_response(exc):
+                raise
+            unavailable_years.append(spec.year)
+            snapshot_results.append({
+                "year": spec.year,
+                "published_date_from_sec_page": spec.published_date,
+                "url": spec.url,
+                "status": "UNAVAILABLE_NON_CSV_REQUEST_FORM_RESPONSE",
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "bytes": len(data),
+                "downloaded_at_utc": downloaded_at,
+                "http": http,
+                "failure_reason": "The SEC-listed CSV endpoint returned a request-form response instead of tabular data.",
+                "raw_response_persisted": False,
+            })
+            if index + 1 < len(SNAPSHOTS):
+                time.sleep(0.5)
+            continue
+
         coverage = summarize_target_coverage(parsed, target_tickers, expected_classes, corporate_issuers)
-        snapshot_results.append({
+        item = {
             "year": spec.year,
             "published_date_from_sec_page": spec.published_date,
             "url": spec.url,
+            "status": "PARSED",
             "sha256": hashlib.sha256(data).hexdigest(),
             "bytes": len(data),
-            "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
+            "downloaded_at_utc": downloaded_at,
             "http": http,
             "encoding": parsed["encoding"],
             "source_row_count": parsed["source_row_count"],
@@ -391,28 +424,41 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             "class_id_with_conflicting_identity_count": parsed["class_id_with_conflicting_identity_count"],
             "ticker_with_multiple_class_ids_count": parsed["ticker_with_multiple_class_ids_count"],
             "target_coverage": coverage,
-        })
+        }
+        snapshot_results.append(item)
+        parsed_results.append(item)
         if index + 1 < len(SNAPSHOTS):
             time.sleep(0.5)
 
-    if len(snapshot_results) != 17 or [x["year"] for x in snapshot_results] != list(range(2010, 2027)):
+    expected_years = list(range(2010, 2027))
+    if len(snapshot_results) != 17 or [x["year"] for x in snapshot_results] != expected_years:
         raise RuntimeError("The annual SEC snapshot panel is incomplete")
-    if any(x["source_row_count"] <= 0 or x["valid_identity_row_count"] <= 0 for x in snapshot_results):
-        raise RuntimeError("At least one SEC annual snapshot has no valid rows")
+    parsed_years = [x["year"] for x in parsed_results]
+    if parsed_years != [year for year in expected_years if year != 2012]:
+        raise RuntimeError(f"Unexpected parsed snapshot years: {parsed_years}")
+    if unavailable_years != [2012]:
+        raise RuntimeError(f"Unexpected unavailable SEC snapshot years: {unavailable_years}")
+    if any(x["source_row_count"] <= 0 or x["valid_identity_row_count"] <= 0 for x in parsed_results):
+        raise RuntimeError("At least one parsed SEC annual snapshot has no valid rows")
+
     manifest = {
         "phase": 735,
         "title": "SEC Investment Company Series/Class annual snapshot history audit",
-        "status": "PASS_ANNUAL_SNAPSHOT_CENSUS_ONLY",
+        "status": "PARTIAL_16_OF_17_2012_NON_CSV_REQUEST_FORM_RESPONSE",
         "audit_date_utc": datetime.now(timezone.utc).isoformat(),
         "source_page": SOURCE_PAGE,
         "source_page_coverage": "January 2010 through June 2026",
         "source_page_last_updated": "2026-06-01",
+        "listed_snapshot_count": 17,
+        "parsed_snapshot_count": len(parsed_results),
+        "unavailable_snapshot_years": unavailable_years,
         "source_limitations": [
             "SEC says registrant-maintained data are not guaranteed accurate.",
             "The report is not comprehensive for N-2 closed-end registrants or S-6 UITs.",
             "It may include classes not yet publicly selling and ceased classes not yet marked inactive.",
             "Class ticker is optional.",
             "Annual files are snapshots; published update dates are not row-level effective dates.",
+            "The SEC-listed 2012 CSV endpoint returned a request-form response and could not be parsed as a snapshot.",
         ],
         "frozen_universe": {
             "path": str(UNIVERSE_PATH),
@@ -428,7 +474,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             "identity_role_is_current_only": True,
         },
         "snapshots": snapshot_results,
-        "cross_snapshot": build_cross_snapshot_summary(snapshot_results),
+        "cross_snapshot": build_cross_snapshot_summary(parsed_results),
         "guardrails": {
             "raw_source_bytes_persisted": False,
             "raw_rows_or_fund_names_persisted": False,
@@ -447,7 +493,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             "f80_baseline_frozen": True,
             "data_spend_usd": 0,
         },
-        "next_gate": "Use the annual snapshots only as dated identity observations; obtain independent effective-date and record-known evidence before any historical F80 membership or Form 4/13F event test.",
+        "next_gate": "Use the 16 parsed annual snapshots only as dated identity observations; resolve the 2012 request-form endpoint and obtain independent effective-date and record-known evidence before any historical F80 membership or Form 4/13F event test.",
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -469,6 +515,8 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({
         "status": manifest["status"],
         "snapshot_count": len(manifest["snapshots"]),
+        "parsed_snapshot_count": manifest["parsed_snapshot_count"],
+        "unavailable_snapshot_years": manifest["unavailable_snapshot_years"],
         "years": [x["year"] for x in manifest["snapshots"]],
         "universe_tickers": manifest["frozen_universe"]["ticker_count"],
         "fund_class_targets": manifest["header_confirmed_identity_inputs"]["fund_class_targets"],
