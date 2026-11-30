@@ -1,0 +1,132 @@
+{
+  "phase": 730,
+  "audit_date": "2026-11-30",
+  "title": "Cboe public historical options-volume archive and rights feasibility audit",
+  "source": "Cboe US Options Historical Data public website",
+  "source_url": "https://www.cboe.com/us/options/market_statistics/historical_data/",
+  "terms_url": "https://www.cboe.com/terms/",
+  "decision": "NO_GO_AUTOMATED_INGESTION_OR_MODEL_USE_WITHOUT_PRIOR_WRITTEN_CONSENT",
+  "public_website": {
+    "volume_put_call_series": [
+      {
+        "name": "total_exchange",
+        "start": "2006-11-01",
+        "end": "2019-10-04"
+      },
+      {
+        "name": "index",
+        "start": "2006-11-01",
+        "end": "2019-10-04"
+      },
+      {
+        "name": "equity",
+        "start": "2006-11-01",
+        "end": "2019-10-04"
+      },
+      {
+        "name": "etp",
+        "start": "2006-11-01",
+        "end": "2019-10-04"
+      },
+      {
+        "name": "vix",
+        "start": "2006-02-24",
+        "end": "2019-10-04"
+      }
+    ],
+    "equity_option_volume_archive": {
+      "format": "monthly XLS files",
+      "post_2019_access": "interactive historical download form",
+      "exact_schema_verified": false,
+      "exact_first_public_timestamp_verified": false,
+      "correction_vintages_verified": false,
+      "data_accuracy_guaranteed": false
+    }
+  },
+  "rights": {
+    "terms_last_updated": "2022-11-16",
+    "automated_storage_permission_verified": false,
+    "model_derivative_permission_verified": false,
+    "prior_written_consent_required_for_restricted_uses": true
+  },
+  "datashop_candidates": [
+    {
+      "product": "Open-Close Volume Summary",
+      "url": "https://datashop.cboe.com/cboe-options-open-close-volume-summary",
+      "status": "CONDITIONAL_NO_PURCHASE",
+      "eod_history": {
+        "C1": "2005-01-03",
+        "BZX_C2_EDGX": "2018-01-02"
+      },
+      "fields": [
+        "participant_capacity",
+        "buy_sell",
+        "open_close",
+        "size_buckets"
+      ],
+      "venue_scope": "Cboe exchanges only",
+      "known_convention_breaks": [
+        "C1_OI_shift_through_2019-10-04",
+        "C2_OI_shift_through_2018-05-11",
+        "C2_total_industry_volume_doubled_through_2018-05-11",
+        "C1_total_exchange_volume_formula_change_2019-10-04"
+      ],
+      "first_receipt_vintage_verified": false,
+      "price_verified": false,
+      "strategy_model_use_authorized": false
+    },
+    {
+      "product": "Option Quotes",
+      "url": "https://datashop.cboe.com/option-quote-intervals",
+      "status": "CONDITIONAL_NO_PURCHASE",
+      "history_start": "2012-01",
+      "venue_scope": "OPRA-listed US stock, ETF, and index options",
+      "fields": [
+        "NBBO",
+        "quote_size",
+        "OHLC",
+        "volume",
+        "optional_IV_Greeks",
+        "optional_open_interest"
+      ],
+      "intraday_delay_minutes": 15,
+      "first_receipt_vintage_verified": false,
+      "price_verified": false,
+      "strategy_model_use_authorized": false
+    },
+    {
+      "product": "US Options Multicast PITCH",
+      "url": "https://datashop.cboe.com/cboe-us-options-multicast-pitch",
+      "status": "DEFERRED_PROPRIETARY",
+      "history_start": "2019-10",
+      "strategy_model_use_authorized": false
+    }
+  ],
+  "activity": {
+    "files_downloaded": 0,
+    "vendor_contacted": false,
+    "quote_requested": false,
+    "account_created": false,
+    "license_accepted": false,
+    "data_purchased": false,
+    "spend_usd": 0
+  },
+  "research": {
+    "features_created": 0,
+    "signals_promoted": 0,
+    "backtests": 0,
+    "oos_tests": 0,
+    "bootstrap_loo": 0,
+    "holdout_used": false,
+    "production_changed": false,
+    "frozen_baseline": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  },
+  "references": [
+    "https://www.cboe.com/us/options/market_statistics/historical_data/",
+    "https://www.cboe.com/terms/",
+    "https://datashop.cboe.com/cboe-options-open-close-volume-summary",
+    "https://datashop.cboe.com/option-quote-intervals",
+    "https://datashop.cboe.com/cboe-us-options-multicast-pitch",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
+  ]
+}
