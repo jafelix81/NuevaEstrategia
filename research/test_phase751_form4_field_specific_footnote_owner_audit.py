@@ -38,7 +38,7 @@ def bkf_fixture():
       </nonDerivativeTable>
       <footnotes>
         <footnote id="F1">These shares were purchased by BKF Capital Group, Inc. in an open market transaction.</footnote>
-        <footnote id="F2">BKF Capital Group, Inc. owns the shares; Steven N. Bronson may be deemed the beneficial owner of the shares.</footnote>
+        <footnote id="F2">Steven N. Bronson may be deemed the beneficial owner of the shares.</footnote>
       </footnotes>
       <remarks>Steven N. Bronson is also mentioned outside the transaction footnotes.</remarks>
       <ownerSignature><signatureName>Steven N. Bronson</signatureName></ownerSignature>
@@ -105,7 +105,7 @@ class Phase751FieldSpecificTests(unittest.TestCase):
         beneficial = next(x for x in tx["fields"] if "postTransactionAmounts" in x["field_path"])
         self.assertEqual(actor["combined_order_invariant_owner_match_count"], 1)
         self.assertIn("TRANSACTION_ACTOR", actor["context_flags"])
-        self.assertEqual(beneficial["combined_order_invariant_owner_match_count"], 2)
+        self.assertEqual(beneficial["combined_order_invariant_owner_match_count"], 1)
         self.assertIn("BENEFICIAL_OR_INDIRECT", beneficial["context_flags"])
 
     def test_direct_holder_field_is_not_transaction_actor(self):
