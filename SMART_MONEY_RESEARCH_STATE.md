@@ -1,3 +1,34 @@
+# Current research snapshot — Phase 740 (2026-11-30)
+
+**Latest completed major phase:** [Phase 740 — SEC Series/Class IEFA/IXUS correction overlay application](research/PHASE740_SEC_SERIES_CLASS_OVERLAY_APPLICATION_2026-11-30.md)  
+**State addendum:** [Phase 740 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE740.md)  
+**Aggregate input:** [Phase 735 evidence input, hash-pinned](research/phase740_phase735_aggregate_evidence_input_2026-11-30.json)  
+**Correction source:** [Phase 739 IEFA/IXUS overlay](research/phase739_sec_series_class_crosswalk_correction_overlay_2026-11-30.json)
+
+## Phase 740 result
+
+- Applied the Phase 739 primary-source correction: IEFA CIK 0001100663 / Class C000119715 uses Series S000038930; S000038931 belongs to companion IXUS Class C000119716. IXUS is not in the frozen 335-symbol universe and was not added to the target crosswalk.
+- The Phase 685/686 role crosswalk remains 28 fund classes + 7 corporate issuers = 35 targets. The frozen 335-symbol Git blob is verified by the Phase 735 loader.
+- IEFA appears in 14 annual SEC Series/Class snapshots (2013–2026); corrected tuple matches 14/14. In 2026, all 28 expected Class IDs are present and all 28 exact tuples match, versus 27/28 before.
+- Across the 17 annual snapshots, exact tuple matches rise from 385 to 399 (+14), solely from the same IEFA correction. 2010–2012 absence remains unknown, not inactive.
+- Phase 735 source artifact remains immutable. Phase 740 uses a compact aggregate-only input pinned to manifest SHA-256 b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2 and artifact ZIP SHA-256 579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f. Phase 736's 2022 page-date correction (2022-06-27) is retained.
+- The Phase 740 offline script applies the overlay only when the prior tuple matches exactly and fails closed on altered hashes, tuple mismatches or missing snapshot years. Thirteen offline tests are included; the workflow performs no network requests.
+
+## Concurrent source status
+
+- Form 4 first-seen [Run 46382919343](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382919343): two feeds successful; zero candidates and zero new events.
+- SEC 13F first-seen [Run 46386478706](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46386478706): four feeds successful; 33 accession observations, 31 already-known candidates, zero new accessions, zero holdings downloads and zero signal-eligible rows.
+- Official SEC 13F bulk page still lists June–August 2026 as its latest period; Q3 2026 bulk is not yet listed. CFTC TFF latest available report remains as of 2026-11-17.
+- PR #280 remains draft; no rebase or merge attempted.
+
+## Disposition
+
+Identity-only correction. No effective-dated intervals, ticker-effective dates, first-public availability, CUSIP/ISIN continuity or historical F80 membership certified. No prices/returns, event study, OOS, bootstrap, LOO or holdout test. No signal promoted; no production or portfolio changes; paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+Next gate: independently establish effective-dated issuer/security/class identity, listing and first-public-availability clocks, CUSIP/ISIN continuity and actual historical F80 membership before any Form 4/13F/FTD return test.
+
+---
+
 # Current research snapshot — Phase 734 (2026-11-30)
 
 **Latest completed major phase:** [Phase 734 — SEC Form 4 sentence-level purchase/open-market footnote context validation](research/PHASE734_FORM4_SENTENCE_CONTEXT_VALIDATION_2026-11-30.md)  
