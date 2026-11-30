@@ -227,7 +227,7 @@ def estimate_role_bounds(
         }
 
     lower_point = upper_point = 0.0
-    lower_variance = upper_variance = 0.0
+    lower_variance = upper_variance = worst_case_variance = 0.0
     total_observed = total_missing = total_positive = 0
     stratum_results = {}
     for label, frame in role_plan["strata"].items():
@@ -249,8 +249,23 @@ def estimate_role_bounds(
         fpc = 1.0 - sample_n / population_n
         lower_point += weight * p_lower
         upper_point += weight * p_upper
-        lower_variance += weight * weight * fpc * binary_sample_variance(lower_successes, sample_n) / sample_n
-        upper_variance += weight * weight * fpc * binary_sample_variance(upper_successes, sample_n) / sample_n
+        lower_sample_variance = binary_sample_variance(lower_successes, sample_n)
+        upper_sample_variance = binary_sample_variance(upper_successes, sample_n)
+        lower_variance += weight * weight * fpc * lower_sample_variance / sample_n
+        upper_variance += weight * weight * fpc * upper_sample_variance / sample_n
+        # Missing outcomes can make the within-stratum variance peak away from
+        # either all-negative or all-positive nonresponse endpoint. Maximize over
+        # every feasible integer positive count in [lower_successes, upper_successes].
+        feasible_midpoints = {
+            min(max(sample_n // 2, lower_successes), upper_successes),
+            min(max((sample_n + 1) // 2, lower_successes), upper_successes),
+        }
+        worst_case_successes = max(
+            feasible_midpoints,
+            key=lambda k: binary_sample_variance(k, sample_n),
+        )
+        worst_case_sample_variance = binary_sample_variance(worst_case_successes, sample_n)
+        worst_case_variance += weight * weight * fpc * worst_case_sample_variance / sample_n
         total_observed += len(exact)
         total_missing += missing
         total_positive += positives
@@ -262,12 +277,15 @@ def estimate_role_bounds(
             "same_sentence_positive": positives,
             "nonresponse_lower_rate": p_lower,
             "nonresponse_upper_rate": p_upper,
+            "worst_case_variance_successes": worst_case_successes,
+            "worst_case_sample_variance": worst_case_sample_variance,
             "inclusion_probability": frame["inclusion_probability"],
             "sampling_weight": frame["sampling_weight"],
         }
 
     lower_se = lower_variance ** 0.5
     upper_se = upper_variance ** 0.5
+    worst_case_se = worst_case_variance ** 0.5
     no_nonresponse = total_missing == 0
     return {
         "population_total": total_population,
@@ -281,13 +299,15 @@ def estimate_role_bounds(
         "nonresponse_lower_bound": lower_point,
         "nonresponse_upper_bound": upper_point,
         "design_based_95pct_worst_case_interval": {
-            "lower": max(0.0, lower_point - 1.96 * lower_se),
-            "upper": min(1.0, upper_point + 1.96 * upper_se),
+            "lower": max(0.0, lower_point - 1.96 * worst_case_se),
+            "upper": min(1.0, upper_point + 1.96 * worst_case_se),
             "normal_approximation": True,
             "finite_population_correction": True,
+            "variance_maximized_over_all_feasible_missing_outcomes": True,
         },
         "sampling_standard_error_lower_scenario": lower_se,
         "sampling_standard_error_upper_scenario": upper_se,
+        "sampling_standard_error_worst_case": worst_case_se,
         "missing_treated_as": {
             "lower_scenario": "all missing or quarantined sampled filings are non-positive",
             "upper_scenario": "all missing or quarantined sampled filings are positive",
@@ -411,8 +431,21 @@ def run_live() -> dict[str, Any]:
             f"same_sentence_rows={item.get('same_sentence_positive_row_count', 0)}",
             flush=True,
         )
+        if item.get("primary_status") == "QUARANTINE_BULK_PRIMARY_MISMATCH":
+            component_matches = item.get("bulk_primary_component_matches", {})
+            failed_components = sorted(k for k, matched in component_matches.items() if not matched)
+            print(
+                f"PHASE746_MISMATCH_COMPONENTS {filing['accession']} "
+                f"failed={','.join(failed_components) or 'UNREPORTED'}",
+                flush=True,
+            )
 
     primary_summary = summarize_results(sample_design, primary_results)
+    print(
+        "PHASE746_PRIMARY_SUMMARY "
+        + json.dumps(primary_summary["primary_status_counts"], sort_keys=True),
+        flush=True,
+    )
     requested = len(primary_results)
     retrieved = primary_summary["exact_bulk_primary_matches"]
     quarantines = primary_summary["primary_bulk_primary_quarantines"]
@@ -572,6 +605,13 @@ def validate_result(result: dict[str, Any]) -> None:
         raise ValueError("probability_sample_primary_adjudication_not_passed")
 
 
+def persist_manifest_then_validate(result: dict[str, Any], output_path: Path) -> None:
+    """Persist complete or incomplete metadata before acceptance checks can fail."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    validate_result(result)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
@@ -580,9 +620,7 @@ def main() -> int:
     if not args.live:
         raise SystemExit("SEC requests require explicit --live")
     result = run_live()
-    validate_result(result)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    persist_manifest_then_validate(result, args.output)
     print(json.dumps({
         "phase": result["phase"],
         "status": result["status"],
