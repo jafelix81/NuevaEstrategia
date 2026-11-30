@@ -1,0 +1,43 @@
+name: Phase 742 — CFTC TFF historical archive integrity audit
+
+on:
+  push:
+    branches:
+      - phase742-cftc-tff-archive-integrity-audit
+    paths:
+      - research/phase742_cftc_tff_archive_audit.py
+      - research/test_phase742_cftc_tff_archive_audit.py
+      - .github/workflows/phase742_cftc_tff_archive_integrity_audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cftc-archive-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Phase 742
+        run: |
+          python -m py_compile research/phase742_cftc_tff_archive_audit.py
+          python -m py_compile research/test_phase742_cftc_tff_archive_audit.py
+      - name: Run offline parser and overlap tests
+        run: python -m unittest research.test_phase742_cftc_tff_archive_audit -v
+      - name: Download and audit official CFTC archives
+        run: |
+          python -m research.phase742_cftc_tff_archive_audit \
+            --download-dir cftc_tff_raw \
+            --output cftc_tff_audit/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase742-cftc-tff-archive-audit
+          path: |
+            cftc_tff_raw/*.zip
+            cftc_tff_audit/summary.json
+          if-no-files-found: error
+          retention-days: 90

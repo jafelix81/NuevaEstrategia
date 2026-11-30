@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Phase 742: public CFTC TFF archive integrity and 2016 overlap audit.
+
+Downloads only official CFTC public ZIP archives. No model feature or backtest.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import time
+import urllib.request
+import zipfile
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+ARCHIVES = {
+    "tff_futures_only_2006_2016": {
+        "url": "https://www.cftc.gov/files/dea/history/fin_fut_txt_2006_2016.zip",
+        "format": "futures_only",
+        "period": "2006-2016",
+    },
+    "tff_futures_only_2016": {
+        "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2016.zip",
+        "format": "futures_only",
+        "period": "2016",
+    },
+    "tff_futures_only_2026": {
+        "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip",
+        "format": "futures_only",
+        "period": "2026",
+    },
+    "tff_combined_2006_2016": {
+        "url": "https://www.cftc.gov/files/dea/history/fin_com_txt_2006_2016.zip",
+        "format": "futures_and_options_combined",
+        "period": "2006-2016",
+    },
+    "tff_combined_2016": {
+        "url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2016.zip",
+        "format": "futures_and_options_combined",
+        "period": "2016",
+    },
+    "tff_combined_2026": {
+        "url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2026.zip",
+        "format": "futures_and_options_combined",
+        "period": "2026",
+    },
+}
+
+USER_AGENT = "Mozilla/5.0 (compatible; NuevaEstrategia-CFTC-TFF-Audit/1.0)"
+KEY_ALIASES = {
+    "report_date": ("report_date_as_yyyy_mm_dd",),
+    "market_code": ("cftc_contract_market_code",),
+    "market_name": ("market_and_exchange_names", "contract_market_name"),
+}
+
+
+def normalize_header(value: str) -> str:
+    value = value.lstrip("\ufeff").strip().lower()
+    return re.sub(r"[^a-z0-9]+", "_", value).strip("_")
+
+
+def normalize_value(value: str) -> str:
+    # Preserve identifiers exactly; numeric canonicalization is applied only
+    # to non-key columns during overlap comparison.
+    return (value or "").strip()
+
+
+def canonical_cell(value: str, column: str) -> str:
+    value = (value or "").strip()
+    if column in {"report_date_as_yyyy_mm_dd", "cftc_contract_market_code", "market_and_exchange_names", "contract_market_name", "id"}:
+        return value
+    if value in {"", ".", "N/A", "NA"}:
+        return ""
+    compact = value.replace(",", "")
+    try:
+        number = float(compact)
+        if number.is_integer():
+            return str(int(number))
+        return format(number, ".12g")
+    except ValueError:
+        return value
+
+
+def parse_date(value: str) -> str:
+    value = (value or "").strip()
+    if not value:
+        return ""
+    candidate = value[:10]
+    try:
+        return date.fromisoformat(candidate).isoformat()
+    except ValueError:
+        for fmt in ("%m/%d/%Y", "%Y%m%d"):
+            try:
+                from datetime import datetime
+                return datetime.strptime(value, fmt).date().isoformat()
+            except ValueError:
+                pass
+    return ""
+
+
+def parse_csv_text(text: str) -> tuple[list[str], list[dict[str, str]]]:
+    sample = text[:8192]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=",|\t;")
+        delimiter = dialect.delimiter
+    except csv.Error:
+        delimiter = ","
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
+    if not reader.fieldnames:
+        raise ValueError("Archive text has no CSV header")
+    headers = [normalize_header(x or "") for x in reader.fieldnames]
+    if len(headers) != len(set(headers)) or any(not x for x in headers):
+        raise ValueError("Archive header has blank or duplicate normalized columns")
+    rows = []
+    for raw in reader:
+        if not raw or not any((v or "").strip() for v in raw.values()):
+            continue
+        rows.append({normalize_header(k or ""): normalize_value(v or "") for k, v in raw.items() if k})
+    return headers, rows
+
+
+def locate_key_columns(headers: list[str]) -> dict[str, str]:
+    def pick(candidates: tuple[str, ...]) -> str | None:
+        return next((x for x in candidates if x in headers), None)
+    result = {
+        "report_date": pick(KEY_ALIASES["report_date"]),
+        "market_code": pick(KEY_ALIASES["market_code"]),
+        "market_name": pick(KEY_ALIASES["market_name"]),
+    }
+    if not result["report_date"] or not result["market_code"] or not result["market_name"]:
+        raise ValueError(f"Missing required TFF key columns: {result}")
+    return result
+
+
+def audit_rows(name: str, spec: dict[str, str], headers: list[str], rows: list[dict[str, str]]) -> dict[str, Any]:
+    keys = locate_key_columns(headers)
+    dates, codes, names = [], set(), set()
+    key_counts: dict[tuple[str, str, str], int] = {}
+    bad_date = missing_code = 0
+    row_by_key: dict[tuple[str, str, str], dict[str, str]] = {}
+    for row in rows:
+        d = parse_date(row.get(keys["report_date"], ""))
+        code = row.get(keys["market_code"], "").strip()
+        market = row.get(keys["market_name"], "").strip()
+        if not d:
+            bad_date += 1
+            continue
+        if not code:
+            missing_code += 1
+            continue
+        dates.append(d)
+        codes.add(code)
+        names.add(market)
+        key = (d, code, market)
+        key_counts[key] = key_counts.get(key, 0) + 1
+        row_by_key[key] = row
+    duplicate_keys = sum(1 for n in key_counts.values() if n > 1)
+    schema_hash = hashlib.sha256("\n".join(headers).encode("utf-8")).hexdigest()
+    return {
+        "name": name,
+        "url": spec["url"],
+        "format": spec["format"],
+        "period": spec["period"],
+        "row_count": len(rows),
+        "valid_key_row_count": len(dates),
+        "bad_date_rows": bad_date,
+        "missing_market_code_rows": missing_code,
+        "unique_report_dates": len(set(dates)),
+        "min_report_date": min(dates) if dates else None,
+        "max_report_date": max(dates) if dates else None,
+        "unique_market_codes": len(codes),
+        "unique_market_names": len(names),
+        "duplicate_report_date_market_keys": duplicate_keys,
+        "column_count": len(headers),
+        "columns": headers,
+        "schema_sha256": schema_hash,
+        "_rows_by_key": row_by_key,
+        "_duplicate_keys": {key for key, count in key_counts.items() if count > 1},
+    }
+
+
+def download(url: str, destination: Path, attempts: int = 3) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = response.read()
+            if len(data) < 100:
+                raise ValueError(f"Suspiciously small archive: {len(data)} bytes")
+            destination.write_bytes(data)
+            return
+        except Exception as exc:
+            last_error = exc
+            if attempt + 1 < attempts:
+                time.sleep(2 ** attempt)
+    raise RuntimeError(f"Could not download {url}: {last_error}")
+
+
+def read_zip(path: Path) -> tuple[list[str], list[dict[str, str]], list[dict[str, Any]]]:
+    with zipfile.ZipFile(path) as archive:
+        bad_member = archive.testzip()
+        if bad_member:
+            raise ValueError(f"ZIP CRC failure in {bad_member}")
+        members = []
+        text_members = [
+            x for x in archive.infolist()
+            if not x.is_dir() and x.filename.lower().endswith((".txt", ".csv"))
+        ]
+        if not text_members:
+            raise ValueError(f"No .txt/.csv members in {path.name}")
+        combined_rows: list[dict[str, str]] = []
+        base_headers: list[str] | None = None
+        for member in text_members:
+            raw = archive.read(member)
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                text = raw.decode("latin-1")
+            headers, rows = parse_csv_text(text)
+            if base_headers is None:
+                base_headers = headers
+            elif headers != base_headers:
+                raise ValueError(f"Schema differs between members inside {path.name}")
+            combined_rows.extend(rows)
+            members.append({
+                "name": member.filename,
+                "size_bytes": member.file_size,
+                "row_count": len(rows),
+            })
+        return base_headers or [], combined_rows, members
+
+
+def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    left_rows = left["_rows_by_key"]
+    right_rows = right["_rows_by_key"]
+    left_keys = {k for k in left_rows if k[0].startswith("2016-")}
+    right_keys = {k for k in right_rows if k[0].startswith("2016-")}
+    left_duplicates = {k for k in left["_duplicate_keys"] if k[0].startswith("2016-")}
+    right_duplicates = {k for k in right["_duplicate_keys"] if k[0].startswith("2016-")}
+    common = sorted(left_keys & right_keys)
+    left_cols = set(left["columns"])
+    right_cols = set(right["columns"])
+    common_cols = sorted(left_cols & right_cols)
+    compare_cols = [x for x in common_cols if x != "id"]
+    mismatch_rows = 0
+    mismatch_cells = 0
+    for key in common:
+        row_mismatch = False
+        for col in compare_cols:
+            if canonical_cell(left_rows[key].get(col, ""), col) != canonical_cell(right_rows[key].get(col, ""), col):
+                mismatch_cells += 1
+                row_mismatch = True
+        if row_mismatch:
+            mismatch_rows += 1
+    return {
+        "left": left["name"],
+        "right": right["name"],
+        "left_key_count": len(left_keys),
+        "right_key_count": len(right_keys),
+        "common_key_count": len(common),
+        "left_only_keys": len(left_keys - right_keys),
+        "right_only_keys": len(right_keys - left_keys),
+        "common_columns_compared": len(compare_cols),
+        "schema_identical": left["columns"] == right["columns"],
+        "left_duplicate_2016_keys": len(left_duplicates),
+        "right_duplicate_2016_keys": len(right_duplicates),
+        "value_mismatch_rows": mismatch_rows,
+        "value_mismatch_cells": mismatch_cells,
+        "exact_overlap_match": (
+            left_keys == right_keys and mismatch_rows == 0
+            and not left_duplicates and not right_duplicates
+            and len(compare_cols) >= 10
+        ),
+    }
+
+
+def run_audit(download_dir: Path) -> dict[str, Any]:
+    summaries: dict[str, dict[str, Any]] = {}
+    for name, spec in ARCHIVES.items():
+        path = download_dir / f"{name}.zip"
+        download(spec["url"], path)
+        headers, rows, members = read_zip(path)
+        summary = audit_rows(name, spec, headers, rows)
+        summary["zip_size_bytes"] = path.stat().st_size
+        summary["zip_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        summary["members"] = members
+        summaries[name] = summary
+
+    overlaps = {
+        "futures_only_2016_aggregate_vs_annual": compare_overlap(
+            summaries["tff_futures_only_2006_2016"],
+            summaries["tff_futures_only_2016"],
+        ),
+        "combined_2016_aggregate_vs_annual": compare_overlap(
+            summaries["tff_combined_2006_2016"],
+            summaries["tff_combined_2016"],
+        ),
+    }
+    public_summaries = {
+        name: {k: v for k, v in summary.items() if not k.startswith("_")}
+        for name, summary in summaries.items()
+    }
+    return {
+        "phase": 742,
+        "status": "COMPLETE_ARCHIVE_INTEGRITY_AUDIT",
+        "audit_date": "2026-11-30",
+        "source": "Official CFTC Historical Compressed TFF archives",
+        "archives": public_summaries,
+        "overlap_checks": overlaps,
+        "guardrails": {
+            "futures_only_and_combined_kept_separate": True,
+            "source_files_modified": False,
+            "raw_rows_committed_to_repository": False,
+            "revision_vintage_stability_proven": False,
+            "historical_publication_timestamps_certified": False,
+            "effective_pit_panel_created": False,
+            "signal_eligible": False,
+            "backtest_performed": False,
+            "oos_performed": False,
+            "bootstrap": 0,
+            "loo": 0,
+            "holdout_used": False,
+            "signals_promoted": 0,
+            "paid_data_spend_usd": 0,
+            "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+            "baseline_status": "FROZEN",
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--download-dir", type=Path, default=Path("cftc_tff_raw"))
+    parser.add_argument("--output", type=Path, default=Path("cftc_tff_audit/summary.json"))
+    args = parser.parse_args()
+    summary = run_audit(args.download_dir)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
