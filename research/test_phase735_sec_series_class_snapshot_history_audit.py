@@ -103,6 +103,17 @@ class CsvParsingTests(unittest.TestCase):
         self.assertEqual(parsed["rows"][0]["ticker"], "ABC")
         self.assertEqual(parsed["rows"][0]["organization_type"], "30")
 
+
+    def test_skips_2017_title_and_blank_line_before_header(self):
+        data = (
+            "OpenGovSeriesAndClassListVFinal\n\n"
+            + HEADER
+            + "811-00001,1234,Example Fund,30,S000000001,Series,C000000001,Class,ABC,1\n"
+        ).encode("utf-8")
+        parsed = parse_csv_snapshot(data, 2017)
+        self.assertEqual(parsed["header_preamble_rows"], 2)
+        self.assertEqual(parsed["valid_identity_row_count"], 1)
+
     def test_rejects_missing_required_header(self):
         with self.assertRaisesRegex(ValueError, "missing required SEC fields"):
             parse_csv_snapshot(
