@@ -5,7 +5,7 @@
 **Machine-readable summary:** [Phase 734 summary JSON](research/phase734_form4_sentence_context_validation_summary_2026-11-30.json)  
 **Final live run:** [46366228651](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651) · [artifact 15353110153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651/artifacts/15353110153)  
 **Offline regression:** 79/79 passed.  
-**Integration:** PR #299 pending final repository checks.
+**Integration:** [PR #299](https://github.com/jafelix81/NuevaEstrategia/pull/299) merged 2026-11-30 06:30:48 UTC; squash merge commit `5ff4a84c0ae08942c1cb22f9891ca35ca79c0e36`.
 
 ## Phase 734 result
 
@@ -22,6 +22,8 @@
 No signal promoted. No event study, chronological OOS, bootstrap/LOO or holdout test performed. Historical security-class identity, historical F80 membership and conservative first-public-availability clocks remain unresolved. SEC Form 4 is a source-semantic candidate only, not an approved model feature.
 
 Data spend USD 0. No production, universe, exposure, costs, capital, parameters or holding-period changes. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+---
 
 # Current research snapshot — Phase 733 (2026-11-30)
 
