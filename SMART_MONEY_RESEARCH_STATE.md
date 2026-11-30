@@ -1,3 +1,24 @@
+# Current research snapshot — Phase 745 (2026-11-30)
+
+**Latest completed full-history Form 4 phase:** [Phase 745 — SEC Form 4 full-history primary-source context validation](research/PHASE745_FORM4_FULL_HISTORY_PRIMARY_CONTEXT_VALIDATION_2026-11-30.md)  
+**State addendum:** [Phase 745 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE745.md)  
+**Compact result:** [Phase 745 summary JSON](research/phase745_form4_full_history_primary_context_validation_summary_2026-11-30.json)  
+**Live validation:** [Run 46420344836](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46420344836) — both jobs succeeded; 88 offline tests; artifact [15378444362](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46420344836/artifacts/15378444362).
+
+## Phase 745 result
+
+- All 83 quarterly SEC Form 4 archives (2006Q1–2026Q3) matched Phase 714 hashes; 930,565,342 bytes; 809,273 original P/A transaction rows across 393,127 accession groups.
+- Full-history lexical buckets: 4,458 explicit open-market purchase mentions; 68,404 buys without venue; 6,073 mixed/ambiguous; 1,199 private-purchase context; remaining buckets are detailed in the report/JSON.
+- Deterministic sample: 249 original filings (83 positive lexical, 83 buy-without-venue, 83 private/mixed), 216 distinct issuer CIKs and 33 cross-quarter repeats; not a probability sample.
+- 248/249 primary documents reconciled exactly; zero mismatches/quarantines. One buy-without-venue control retrieval/parse failure (2024Q1 accession 0001209191-24-001957) remains unresolved.
+- 79/83 retrieved positive lexical filings contained a transaction-field-linked same-sentence purchase/open-market statement; 2 were conditional/future and 2 other transaction-footnote context. No same-sentence positives among 165 successfully retrieved controls. This is a sample result, not population precision or proof of actual exchange execution/discretion.
+- No public-availability clock, owner-to-transaction mapping, effective-dated security identity or historical F80 membership certified.
+- No prices/returns, event study, alpha, OOS, bootstrap/LOO or holdout; no signal promoted; spend USD 0; no production change.
+
+**Disposition:** continue source-semantic work only. Next gate is a true probability sample or broader/census adjudication, then transaction-owner attribution, effective-dated security identity/historical F80 membership, and conservative public-availability clocks. No return test until all gates pass.
+
+---
+
 # Current research snapshot — Phase 744 (2026-11-30)
 
 **Latest source-feasibility phase:** [Phase 744 — CFTC TFF release-exception and revision ledger](research/PHASE744_CFTC_TFF_RELEASE_EXCEPTION_AND_REVISION_LEDGER_2026-11-30.md)  
