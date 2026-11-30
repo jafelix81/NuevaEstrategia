@@ -51,8 +51,15 @@ class HeaderTests(unittest.TestCase):
         self.assertFalse(CAL.is_session(pd.Timestamp("2026-04-03")))
     def test_special_federal_closures_are_not_sec_business_days(self):
         h=federal_holidays()
-        for d in (date(2007,1,2),date(2018,12,5),date(2025,1,9)):
+        for d in (date(2007,1,2),date(2018,12,5),date(2018,12,24),date(2019,12,24),date(2020,12,24),date(2021,6,18),date(2021,12,24),date(2021,12,31),date(2024,12,24),date(2025,1,9),date(2025,12,24),date(2025,12,26)):
             self.assertFalse(is_sec_business_day(d,h))
+    def test_special_edgar_closure_rollovers(self):
+        h=federal_holidays()
+        self.assertEqual(next_sec_business_day(date(2018,12,21),h).isoformat(),"2018-12-26")
+        self.assertEqual(next_sec_business_day(date(2019,12,23),h).isoformat(),"2019-12-26")
+        self.assertEqual(next_sec_business_day(date(2020,12,23),h).isoformat(),"2020-12-28")
+        self.assertEqual(next_sec_business_day(date(2021,6,17),h).isoformat(),"2021-06-21")
+        self.assertEqual(next_sec_business_day(date(2025,12,23),h).isoformat(),"2025-12-29")
     def test_federal_holiday_rolls(self):
         self.assertEqual(next_sec_business_day(date(2026,7,2),federal_holidays()).isoformat(),"2026-07-06")
     def test_exactly_10pm_is_inclusive_same_day_cutoff(self):

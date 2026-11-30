@@ -50,7 +50,10 @@ def validate_input(m, digest):
 
 def federal_holidays():
     holidays=set(USFederalHolidayCalendar().holidays(start="2006-01-01",end="2027-12-31").date)
-    holidays.update({date(2007,1,2),date(2018,12,5),date(2025,1,9)})
+    # Explicit EDGAR filing-closure days not represented by the recurring federal calendar.
+    holidays.update({date(2007,1,2),date(2018,12,5),date(2018,12,24),date(2019,12,24),
+        date(2020,12,24),date(2021,6,18),date(2021,12,24),date(2021,12,31),
+        date(2024,12,24),date(2025,1,9),date(2025,12,24),date(2025,12,26)})
     return holidays
 
 def is_sec_business_day(d, holidays):
