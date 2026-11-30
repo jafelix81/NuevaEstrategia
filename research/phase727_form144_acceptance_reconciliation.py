@@ -251,8 +251,8 @@ def build_summary(events_path: Path, reconciliation_path: Path) -> dict[str, Any
             "form144_notice_is_not_execution_confirmation": True,
         },
         "controls": {
-            "public_availability_certified": public_certified == 0,
-            "signal_eligible": signal_eligible == 0,
+            "no_public_availability_certified_accessions": public_certified == 0,
+            "no_signal_eligible_accessions": signal_eligible == 0,
             "return_data_inspected": False,
             "event_study_run": False,
             "alpha_test_run": False,
