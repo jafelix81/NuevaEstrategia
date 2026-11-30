@@ -90,3 +90,6 @@ The path-normalization test run [46518915666](https://github.com/jafelix81/Nueva
 
 
 The next comparison-test run [46519025621](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519025621) showed the fixture used identical v5.5/v5.6 hashes while asserting a changed file. The implementation correctly reported no changed XSD. The fixture now gives the normalized same-basename file distinct hashes so the expected changed-file assertion tests the intended path-normalization behavior. No live SEC request occurred because offline regression failed.
+
+
+The corrected transaction-context and normalized-version comparison suite passed **10/10 offline tests** on [run 46519120033](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46519120033). The next exact-gated push runs the final v5.5 XSD scan.
