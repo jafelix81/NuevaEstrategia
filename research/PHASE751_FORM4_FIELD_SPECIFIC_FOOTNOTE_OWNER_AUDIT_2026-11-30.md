@@ -74,3 +74,8 @@ The first push validation completed 15/15 offline tests successfully in run [465
 ## First live attempt diagnostic
 
 Run [46523916621](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46523916621) downloaded both frozen artifacts successfully and verified their ZIP digests in the Actions downloader, but the Python step initially expected ZIP files while actions/download-artifact had already extracted the JSON members. The script stopped at input validation before any SEC filing request. The reader now accepts either a ZIP or an extracted JSON member and always verifies the immutable manifest SHA-256. The offline suite includes a regression for the extracted-member path.
+
+
+## Corrected offline gate
+
+The extracted-artifact reader regression passed 16/16 tests in run [46524086014](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524086014). Both immutable input ZIP digests were verified by the Actions downloader and both extracted JSON manifest digests are checked by the script. The frozen 18-filing diagnostic is authorized by the following commit.
