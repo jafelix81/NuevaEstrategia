@@ -1,6 +1,6 @@
 # Phase 726 — SEC Form 4/A residual anomaly cross-code and footnote-context audit
 
-**Status:** IN PROGRESS — offline validation passed; the live transport now uses the repository's established, validated SEC User-Agent resolver.
+**Status:** IN PROGRESS — offline validation passed; first live retrieval completed; one owner-history candidate was adjudicated as a different issuer and is being excluded from the same-issuer correction search.
 
 ## Scope
 
@@ -40,7 +40,10 @@ Numeric values are normalized to two decimals using half-up rounding, consistent
 - Root cause was a Phase 726 transport inconsistency: it read the secret directly, whereas the established Phase 616/635/662 resolver prefers a valid secret and otherwise reuses the already-declared Phase 401 project contact.
 - Phase 726 now calls that shared resolver. It validates a descriptive contact-bearing value, never prints or persists it, and fails closed before network access if both the secret and shared project contact are invalid. No contact string was copied into Phase 726 source.
 - Run 46327842744 passed the code-only regression (163 tests). Run 46327854180 passed **166 tests**, including three new cases for empty-secret fallback, valid-secret precedence and fail-closed behavior when both sources are invalid. The live job was skipped on these non-`[run-live]` commits.
-- No Phase 726 live artifact exists yet and no candidate XML has been downloaded in Phase 726. After the passing regression, the next branch push will explicitly request the single live run.
+- Live run [46327949437](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46327949437) completed: all nine original XML hashes matched; 37/38 candidate filings were retrieved; the 37 retrieved candidates had zero strict non-date matches and zero relaxed economic matches. One candidate failed at its previously known retrieval point.
+- The failed accession `0001415889-23-004868` is not an amendment of the target issuer. Its official SEC filing index identifies issuer CIK `0001380936`, while its target filing issuer is CIK `0001864208`; it entered the candidate set because it appeared in the reporting owner's submission history. See the [SEC filing index](https://www.sec.gov/Archives/edgar/data/1380936/000141588923004868/0001415889-23-004868-index.htm).
+- The candidate manifest now records the primary-source issuer CIK and URL. The fetcher uses that issuer CIK to retrieve the filing, validates the mismatch, and records it as `CROSS_ISSUER_CANDIDATE_EXCLUDED` rather than a failed same-issuer amendment. A confirming live run will verify the exclusion path.
+- The shared SEC User-Agent fallback worked: the Actions secret remained empty, but the established Phase 401 project contact was accepted by the shared resolver. No human configuration is required unless that fallback later fails validation.
 
 ## Research disposition
 

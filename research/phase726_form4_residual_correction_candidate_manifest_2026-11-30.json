@@ -7,7 +7,14 @@
     "phase724_artifact_id": 15335806953,
     "phase724_artifact_sha256": "sha256:fb6ed2ec84f2e7743064e88822d3c5b9054dcc7817d93a865fcfebcfde1a5715",
     "phase725_run_id": 46326086038,
-    "phase725_artifact_id": 15335572298
+    "phase725_artifact_id": 15335572298,
+    "cross_issuer_candidate_primary_source_adjudication": {
+      "accession": "0001415889-23-004868",
+      "target_issuer_cik": "0001864208",
+      "candidate_issuer_cik": "0001380936",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1380936/000141588923004868/0001415889-23-004868-index.htm",
+      "disposition": "EXCLUDE_FROM_SAME_ISSUER_CORRECTION_SEARCH"
+    }
   },
   "targets": [
     {
@@ -389,7 +396,9 @@
       "form": "4/A",
       "filing_date": "2023-03-14",
       "expected_issuer_cik": "0001864208",
-      "phase724_record_status": "FETCH_OR_PARSE_FAILED"
+      "phase724_record_status": "FETCH_OR_PARSE_FAILED",
+      "candidate_issuer_cik": "0001380936",
+      "candidate_issuer_cik_source_url": "https://www.sec.gov/Archives/edgar/data/1380936/000141588923004868/0001415889-23-004868-index.htm"
     },
     {
       "target_accession": "0001537854-18-000023",

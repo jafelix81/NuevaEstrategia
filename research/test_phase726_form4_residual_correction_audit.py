@@ -195,5 +195,22 @@ class Phase726Tests(unittest.TestCase):
                     p.configure_user_agent()
 
 
+    def test_candidate_archive_cik_uses_documented_candidate_issuer(self):
+        target = {"issuer_cik": "0001864208"}
+        candidate = {"candidate_issuer_cik": "0001380936"}
+        self.assertEqual(p.candidate_archive_cik(candidate, target), "0001380936")
+
+    def test_candidate_archive_cik_defaults_to_target_issuer(self):
+        target = {"issuer_cik": "0001864208"}
+        self.assertEqual(p.candidate_archive_cik({}, target), "0001864208")
+
+    def test_documented_cross_issuer_is_excluded_but_unverified_mismatch_is_not(self):
+        target = {"issuer_cik": "0001864208"}
+        candidate = {"candidate_issuer_cik": "0001380936"}
+        self.assertTrue(p.documented_cross_issuer(candidate, target, "0001380936"))
+        self.assertFalse(p.documented_cross_issuer({}, target, "0001380936"))
+        self.assertFalse(p.documented_cross_issuer(candidate, target, "0001864208"))
+
+
 if __name__ == "__main__":
     unittest.main()

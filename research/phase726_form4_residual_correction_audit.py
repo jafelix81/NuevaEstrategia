@@ -283,6 +283,20 @@ def classify_candidate(metrics: dict[str, Any], owner_overlap: int, owner_exact:
     return "NO_ROW_LEVEL_CORRECTION_EVIDENCE"
 
 
+def candidate_archive_cik(candidate: dict[str, Any], target: dict[str, Any]) -> str:
+    value = str(candidate.get("candidate_issuer_cik") or target["issuer_cik"]).strip()
+    if not value.isdigit() or len(value) > 10:
+        raise ValueError("phase726_candidate_archive_cik_invalid")
+    return value.zfill(10)
+
+
+def documented_cross_issuer(candidate: dict[str, Any], target: dict[str, Any], actual_issuer_cik: str) -> bool:
+    documented = p718.normalize_cik(candidate.get("candidate_issuer_cik"))
+    actual = p718.normalize_cik(actual_issuer_cik)
+    expected = p718.normalize_cik(target.get("issuer_cik"))
+    return bool(documented and actual and documented == actual and actual != expected)
+
+
 def validate_manifest(manifest: dict[str, Any]) -> None:
     if manifest.get("phase") != PHASE or len(manifest.get("targets", [])) != 9:
         raise ValueError("phase726_manifest_target_count_invalid")
@@ -303,6 +317,15 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
             raise ValueError("phase726_manifest_target_candidate_count_mismatch")
         if any(x.get("expected_issuer_cik") != target.get("issuer_cik") for x in rows):
             raise ValueError("phase726_manifest_candidate_issuer_mismatch")
+        for candidate in rows:
+            candidate_issuer = candidate.get("candidate_issuer_cik")
+            if candidate_issuer is not None:
+                token = str(candidate_issuer).strip()
+                source_url = str(candidate.get("candidate_issuer_cik_source_url") or "")
+                if not token.isdigit() or len(token) > 10 or not source_url.startswith(
+                    f"https://www.sec.gov/Archives/edgar/data/{int(token)}/"
+                ):
+                    raise ValueError("phase726_manifest_documented_candidate_issuer_invalid")
         if any(p724.parse_date(x.get("filing_date")) <= p724.parse_date(target.get("filing_date")) for x in rows):
             raise ValueError("phase726_manifest_candidate_not_later_than_target")
     if sum(x.get("expected_future_pa_rows", 0) for x in manifest["targets"]) != 9:
@@ -389,8 +412,9 @@ def run_live(manifest_path: str, user_agent: str, sleep_seconds: float = 0.25) -
         cached = target_cache[target_accession]
         target = cached["target"]
         try:
+            archive_cik = candidate_archive_cik(candidate, target)
             submission, _ = p718.fetch_complete_submission(
-                candidate["candidate_accession"], user_agent, target["issuer_cik"]
+                candidate["candidate_accession"], user_agent, archive_cik
             )
             header = p724.parse_candidate_header(
                 submission.decode("latin-1", "replace"),
@@ -406,6 +430,28 @@ def run_live(manifest_path: str, user_agent: str, sleep_seconds: float = 0.25) -
             issuer = p718.direct_child(root, "issuer")
             issuer_cik = p718.normalize_cik(p718.child_text(issuer, "issuerCik"))
             if issuer_cik != target["issuer_cik"]:
+                if documented_cross_issuer(candidate, target, issuer_cik):
+                    candidate_results.append({
+                        "target_accession": target_accession,
+                        "candidate_accession": candidate["candidate_accession"],
+                        "candidate_filing_date": candidate["filing_date"],
+                        "candidate_acceptance_datetime_et": header.get("acceptance_datetime_et"),
+                        "candidate_xml_sha256": xml_hash,
+                        "candidate_header_valid": True,
+                        "issuer_match": False,
+                        "candidate_issuer_cik": issuer_cik,
+                        "candidate_issuer_cik_source_url": candidate.get("candidate_issuer_cik_source_url"),
+                        "record_status": "CROSS_ISSUER_CANDIDATE_EXCLUDED",
+                        "classification": "NOT_SAME_ISSUER_CANDIDATE",
+                        "candidate_lineage_authoritative": False,
+                        "transaction_dates_or_values_persisted": False,
+                    })
+                    print(
+                        f"PHASE726_CANDIDATE_EXCLUDED_CROSS_ISSUER {target_accession} -> "
+                        f"{candidate['candidate_accession']} issuer={issuer_cik}",
+                        flush=True,
+                    )
+                    continue
                 raise ValueError("candidate_issuer_mismatch")
             candidate_owners = p724.owner_ciks_from_xml(xml)
             owner_overlap = len(set(cached["owners"]) & set(candidate_owners))
@@ -514,6 +560,9 @@ def run_live(manifest_path: str, user_agent: str, sleep_seconds: float = 0.25) -
             "candidates_with_strict_nondate_match": sum(x.get("strict_nondate_matches", 0) > 0 for x in candidate_results),
             "candidates_with_relaxed_economic_match": sum(x.get("relaxed_economic_matches", 0) > 0 for x in candidate_results),
             "candidates_with_unique_relaxed_match": sum(x.get("relaxed_unique_matches", 0) > 0 for x in candidate_results),
+            "cross_issuer_candidates_excluded": sum(
+                x.get("record_status") == "CROSS_ISSUER_CANDIDATE_EXCLUDED" for x in candidate_results
+            ),
             "candidates_with_cross_code_or_ownership_change": sum(
                 x.get("relaxed_matches_with_transaction_code_change", 0)
                 + x.get("relaxed_matches_with_acquired_disposed_change", 0)
