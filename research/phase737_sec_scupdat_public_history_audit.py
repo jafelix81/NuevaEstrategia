@@ -79,18 +79,18 @@ def rows_from_columnar(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 def parse_submissions_payload(payload: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     filings = payload.get("filings")
-    if not isinstance(filings, dict):
-        raise ValueError("SEC submissions JSON has no filings object")
-    if isinstance(filings.get("recent"), dict):
-        rows = rows_from_columnar(filings["recent"])
-    else:
-        # Historical submission JSON files expose the columnar arrays directly
-        # under the filings object rather than nesting them under "recent".
-        rows = rows_from_columnar(filings)
-    files = filings.get("files", [])
-    if not isinstance(files, list):
-        raise ValueError("SEC filings.files is not a list")
-    return rows, [item for item in files if isinstance(item, dict)]
+    if isinstance(filings, dict):
+        if isinstance(filings.get("recent"), dict):
+            rows = rows_from_columnar(filings["recent"])
+        else:
+            rows = rows_from_columnar(filings)
+        files = filings.get("files", [])
+        if not isinstance(files, list):
+            raise ValueError("SEC filings.files is not a list")
+        return rows, [item for item in files if isinstance(item, dict)]
+    # SEC historical submissions JSON files use top-level parallel arrays;
+    # unlike the current CIK file, they do not wrap them in "filings".
+    return rows_from_columnar(payload), []
 
 
 
