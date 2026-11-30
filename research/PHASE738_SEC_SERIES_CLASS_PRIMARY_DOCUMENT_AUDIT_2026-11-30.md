@@ -19,7 +19,7 @@ The audit is limited to 11 known accessions:
 - BITO: a 2021 initial 497K, a 2022 497K and a 2023 497K.
 - IEFA/IXUS: a 2024 N-CSRS and a 2025 NPORT-P.
 
-The cohort is bounded and is not an exhaustive search of every filing by these registrants.
+The cohort is bounded and is not an exhaustive search of every filing by these registrants. The first live attempt exposed two implementation issues before any research conclusion was drawn: one accession header endpoint returned HTTP 404, and current SEC headers use OWNER-CIK / CLASS-CONTRACT-TICKER-SYMBOL rather than the legacy tag names assumed by the first parser. Phase 738B adds the documented SGML-header fallback and tests the current SEC tag schema.
 
 ## 3. Primary-source leads identified before live retrieval
 
@@ -41,7 +41,7 @@ For each accession the script retrieves:
 
 1. SEC accession-directory index.json, to enumerate submitted documents.
 2. SEC -index-headers.html, to extract accession, form, filed-as-of date, acceptance datetime, CIK, Series ID, Class ID and optional ticker.
-3. Up to six bounded HTML/XML/text documents, with an 8 MB per-document limit, to test whether ticker and fund-name terms appear in the same local context.
+3. Up to six bounded HTML/XML/text documents, with an 8 MB per-document limit, to test whether ticker and fund-name terms appear in the same local context. The parser supports the SEC header tags OWNER-CIK and CLASS-CONTRACT-TICKER-SYMBOL; if the HTML header endpoint returns 404 it falls back to the accession's SGML header file.
 
 Every fetched source is represented by URL, retrieval time, byte count and SHA-256. The manifest stores extracted metadata and match flags only; it does not store raw filing text, names/addresses, prices or returns.
 
