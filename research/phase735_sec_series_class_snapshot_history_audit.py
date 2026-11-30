@@ -90,27 +90,57 @@ def parse_csv_snapshot(data: bytes, year: int) -> dict[str, Any]:
     except UnicodeDecodeError:
         text = data.decode("cp1252")
         encoding = "cp1252"
-    reader = csv.DictReader(io.StringIO(text, newline=""))
-    if not reader.fieldnames:
-        raise ValueError(f"{year}: missing CSV header")
-    normalized_headers = {normalize_header(h): h for h in reader.fieldnames if h is not None}
+
+    stream = io.StringIO(text, newline="")
+    reader = csv.reader(stream)
+    header: list[str] | None = None
+    normalized_headers: dict[str, str] = {}
+    preamble_rows = 0
     resolved: dict[str, str] = {}
-    for logical, aliases in HEADER_ALIASES.items():
-        for alias in aliases:
-            if alias in normalized_headers:
-                resolved[logical] = normalized_headers[alias]
-                break
-    missing = [field for field in REQUIRED_FIELDS if field not in resolved]
-    if missing:
-        raise ValueError(f"{year}: missing required SEC fields: {','.join(missing)}; normalized headers: {sorted(normalized_headers)}")
+    for candidate in reader:
+        candidate_map = {
+            normalize_header(value): value
+            for value in candidate
+            if value is not None
+        }
+        candidate_resolved: dict[str, str] = {}
+        for logical, aliases in HEADER_ALIASES.items():
+            for alias in aliases:
+                if alias in candidate_map:
+                    candidate_resolved[logical] = candidate_map[alias]
+                    break
+        missing = [field for field in REQUIRED_FIELDS if field not in candidate_resolved]
+        if not missing:
+            header = candidate
+            normalized_headers = candidate_map
+            resolved = candidate_resolved
+            break
+        normalized_headers = candidate_map
+        preamble_rows += 1
+        if preamble_rows >= 10:
+            break
+    if header is None:
+        missing = [field for field in REQUIRED_FIELDS if field not in resolved]
+        raise ValueError(
+            f"{year}: missing required SEC fields: {','.join(missing)}; "
+            f"normalized headers: {sorted(normalized_headers)}"
+        )
 
     rows: list[dict[str, str | None]] = []
+    source_row_count = 0
     invalid_identity_rows = 0
     blank_ticker_rows = 0
     invalid_series_ids = 0
     invalid_class_ids = 0
     invalid_ciks = 0
-    for raw in reader:
+    for values in reader:
+        if not values or not any(str(value or "").strip() for value in values):
+            continue
+        source_row_count += 1
+        raw = {
+            name: values[index] if index < len(values) else ""
+            for index, name in enumerate(header)
+        }
         cik_raw = (raw.get(resolved["CIK"]) or "").strip()
         series_id = (raw.get(resolved["SERIES_ID"]) or "").strip().upper()
         class_id = (raw.get(resolved["CLASS_ID"]) or "").strip().upper()
@@ -131,13 +161,14 @@ def parse_csv_snapshot(data: bytes, year: int) -> dict[str, Any]:
         if not valid:
             invalid_identity_rows += 1
             continue
+        reporting_field = resolved.get("REPORTING_FILE_NUMBER")
         rows.append({
             "cik": cik,
             "series_id": series_id,
             "class_id": class_id,
             "ticker": ticker or None,
             "organization_type": (raw.get(resolved["ORGANIZATION_TYPE"]) or "").strip(),
-            "reporting_file_number": (raw.get(resolved.get("REPORTING_FILE_NUMBER", "")) or "").strip(),
+            "reporting_file_number": (raw.get(reporting_field, "") or "").strip() if reporting_field else "",
         })
 
     class_groups: dict[str, set[tuple[str, str, str | None]]] = defaultdict(set)
@@ -158,7 +189,8 @@ def parse_csv_snapshot(data: bytes, year: int) -> dict[str, Any]:
     return {
         "year": year,
         "encoding": encoding,
-        "source_row_count": sum(1 for _ in csv.DictReader(io.StringIO(text, newline=""))),
+        "header_preamble_rows": preamble_rows,
+        "source_row_count": source_row_count,
         "valid_identity_row_count": len(rows),
         "invalid_identity_row_count": invalid_identity_rows,
         "invalid_cik_count": invalid_ciks,
