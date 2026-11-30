@@ -139,7 +139,7 @@ def parse_header(text,r,cal):
         status="HEADER_MISMATCH_OR_INVALID"; rule="ACCESSION_FORM_OR_FILED_DATE_MISMATCH"
     elif dt is None:
         status="MISSING_OR_INVALID_ACCEPTANCE_DATETIME"; rule="MISSING_OR_INVALID_ACCEPTANCE_DATETIME"
-    return {"header_accession":acc,"header_form_type":form,"header_filed_as_of_date":filed,
+    return {"header_accession":acc,"header_form_type":form,"header_filed_as_of_date":filed,"sample_filing_date_iso":sample_filed,
             "date_as_of_change_raw":change_raw,"date_as_of_change":change,
             "date_as_of_change_matches_filed_date":change_matches,
             "date_as_of_change_status":change_status,
