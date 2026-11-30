@@ -27,3 +27,11 @@ This is a data-identity correction, not an effective-dated security master. No t
 No prices/returns, event study, alpha, OOS, bootstrap/LOO or holdout test. No signal promoted. No production or portfolio changes. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 Next: effective-dated identity, listing/first-public-availability clocks, CUSIP/ISIN continuity and actual historical F80 membership remain prerequisites before any Form 4/13F/FTD return test.
+
+
+## Reproducibility and integration
+
+- PR [#307](https://github.com/jafelix81/NuevaEstrategia/pull/307) merged on 2026-11-30 10:47:48 UTC; merge commit e4fabb12b367decf2126edf783f5c26e0eb7c6f2.
+- Phase 740 branch run [46403214837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403214837) passed and produced artifact [15371396653](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403214837/artifacts/15371396653). PR run [46403237200](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237200), Phase 460 run [46403237177](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237177) and Phase 461 run [46403237179](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237179) also passed.
+- Post-merge MAIN run [46403329324](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403329324) passed all 13 offline tests and produced artifact [15370602461](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403329324/artifacts/15370602461).
+- MAIN summary JSON SHA-256: 493c45fd0d046da30dce7c30f9a2a2f369970935c7c8697ecdb1b6e6435ac1bb. Artifact ZIP SHA-256: 5fe5715b64aa657c57ec03615d6c4a0f40760860bbca1be95912e83625410ea9.
