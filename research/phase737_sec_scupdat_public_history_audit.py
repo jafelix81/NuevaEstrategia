@@ -262,6 +262,7 @@ def run_live(output: Path) -> dict[str, Any]:
                 continue
             url = f"{API_ROOT}/{name}"
             time.sleep(REQUEST_PAUSE_SECONDS)
+            request_count += 1
             try:
                 historical_payload, historical_metadata = download_json(url, user_agent)
                 historical_rows, _ = parse_submissions_payload(historical_payload)
@@ -275,7 +276,6 @@ def run_live(output: Path) -> dict[str, Any]:
                     **historical_metadata,
                 })
                 fetched_count += 1
-                request_count += 1
             except Exception as exc:
                 history_errors.append({
                     "file": name,
