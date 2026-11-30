@@ -1,6 +1,6 @@
 # Phase 747 — Phase 746 Form 4 acceptance and XNYS clock extension
 
-**Date:** 2026-11-30. **Status at branch creation:** 20 offline tests pass; live 620-record run pending.
+**Date:** 2026-11-30. **Status at branch creation:** 16 offline tests pass; live 620-record run pending.
 
 ## Frozen input and preflight
 - Phase 746 run [46478165613](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46478165613), artifact [15407438094](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46478165613/artifacts/15407438094).
@@ -13,7 +13,7 @@
 ## Method
 The workflow downloads the immutable Phase 746 artifact, verifies its manifest hash, role counts, primary reconciliation and 620 source hashes, then re-fetches the 620 original SEC complete-submission text files. Each response SHA-256 must exactly match Phase 746 before header parsing.
 
-The parser validates accession, Form 4, filed-as-of date and timezone-aware EDGAR acceptance datetime. Same-date headers pass. A previous-date acceptance after 22:00 ET is accepted only if the next SEC business day equals the filed date; this is labeled as consistent with the Form 4 10 p.m. rule, with transmission commencement time explicitly unobserved. Other mismatches are quarantined. SEC business days use weekdays excluding federal holidays, not XNYS sessions: Good Friday is an SEC business day even though the exchange is closed.
+The parser validates accession, Form 4, filed-as-of date and timezone-aware EDGAR acceptance datetime. Same-date headers pass. A previous-date acceptance strictly after 22:00 ET is accepted only if the next SEC business day equals the filed date; this is labeled as consistent with the Form 4 10 p.m. rule, with transmission commencement time explicitly unobserved. Other mismatches are quarantined. SEC business days use weekdays excluding federal holidays, not XNYS sessions: Good Friday is an SEC business day even though the exchange is closed.
 
 Regulatory reference: [17 CFR 232.13](https://www.govinfo.gov/content/pkg/CFR-2025-title17-vol3/xhtml/CFR-2025-title17-vol3-part232.html), especially (a)(2) and (a)(4). The Form 3/4/5 same-day exception applies to submissions commencing on or before 10 p.m.; the acceptance header does not expose commencement time.
 
