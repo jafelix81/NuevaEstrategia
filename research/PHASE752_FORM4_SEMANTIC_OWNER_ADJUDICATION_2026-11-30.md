@@ -84,3 +84,11 @@ The corrected redaction tests passed. The targeted live packet run is triggered 
 - Structured-only replacement passed 7/7 offline tests on the final code/test head: push run [46532375458](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532375458); PR regression [46532384002](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532384002) also passed.
 - The report-only final-head regression [46532546666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532546666) passed; the live job was intentionally skipped because its commit message was not the explicit live trigger.
 - The PR remains draft. The next live packet run is explicitly triggered from this reviewed code and will be inspected for schema-only output before any semantic review.
+
+
+## Phase 752A strict owner-candidate matching
+
+- Replaced the order-invariant token-set candidate matcher with a stricter rule: full contiguous normalized owner name in forward or reversed token order, or exact CIK. Partial surname/token-set coincidence is rejected.
+- Added a negative fixture where a shared surname and unrelated first-name token appear in the same sentence; it must not create an owner candidate.
+- Final offline suite: 8/8 passed on the current code/test head; PR check [46532892314](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532892314) succeeded.
+- The next live packet will use this stricter match rule. Candidate labels remain screening cues only and never constitute owner assignment.
