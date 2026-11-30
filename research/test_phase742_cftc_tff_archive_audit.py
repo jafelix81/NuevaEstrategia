@@ -28,7 +28,15 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         self.assertEqual(parse_date("01/05/2016"), "2016-01-05")
         self.assertEqual(parse_date("12/27/2016 12:00:00 AM"), "2016-12-27")
         self.assertEqual(parse_date("20160105"), "2016-01-05")
+        self.assertEqual(parse_date("101221"), "2010-12-21")
+        self.assertEqual(parse_date("07/20/10"), "2010-07-20")
         self.assertEqual(parse_date("bad"), "")
+
+    def test_legacy_as_of_date_header_is_supported(self):
+        self.assertEqual(
+            locate_key_columns(["as_of_date_in_form_yymmdd", "cftc_contract_market_code", "market_and_exchange_names"])["report_date"],
+            "as_of_date_in_form_yymmdd",
+        )
 
     def test_required_key_columns(self):
         with self.assertRaisesRegex(ValueError, "Missing required"):

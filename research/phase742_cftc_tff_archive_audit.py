@@ -56,7 +56,7 @@ def build_archives() -> dict[str, dict[str, str]]:
 ARCHIVES = build_archives()
 USER_AGENT = "Mozilla/5.0 (compatible; NuevaEstrategia-CFTC-TFF-Audit/1.0)"
 KEY_ALIASES = {
-    "report_date": ("report_date_as_yyyy_mm_dd",),
+    "report_date": ("report_date_as_yyyy_mm_dd", "as_of_date_in_form_yymmdd"),
     "market_code": ("cftc_contract_market_code",),
     "market_name": ("market_and_exchange_names", "contract_market_name"),
 }
@@ -101,7 +101,7 @@ def parse_date(value: str) -> str:
     try:
         return date.fromisoformat(candidate).isoformat()
     except ValueError:
-        for fmt in ("%m/%d/%Y", "%Y%m%d"):
+        for fmt in ("%m/%d/%Y", "%m/%d/%y", "%Y%m%d", "%y%m%d"):
             try:
                 from datetime import datetime
                 return datetime.strptime(candidate, fmt).date().isoformat()
@@ -323,6 +323,7 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
     summaries: dict[str, dict[str, Any]] = {}
     for name, spec in ARCHIVES.items():
         path = download_dir / f"{name}.zip"
+        print(f"Downloading {name}: {spec['url']}")
         download(spec["url"], path)
         headers, rows, members = read_zip(path)
         summary = audit_rows(name, spec, headers, rows)
