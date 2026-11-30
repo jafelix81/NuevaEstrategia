@@ -496,6 +496,7 @@ def run_live() -> dict[str, Any]:
             "sampling_seed_committed_before_live_adjudication": True,
             "sampling_unit_is_accession_not_issuer": True,
             "issuer_deduplication_used": False,
+            "sec_xsd_date_timezone_offsets_preserved_as_calendar_dates": True,
             "transaction_code_p_treated_as_open_market_proof": False,
             "lexical_bucket_treated_as_venue_truth": False,
             "same_sentence_phrase_treated_as_exchange_execution_proof": False,
