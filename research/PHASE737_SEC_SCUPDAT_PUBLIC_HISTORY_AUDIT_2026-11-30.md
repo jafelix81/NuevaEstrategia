@@ -61,3 +61,8 @@ Disposition rules:
 ## 6. Next gate
 
 After the offline PR checks pass, merge the audit code and explicitly dispatch the bounded live job once. If SCUPDAT is absent from complete histories, archive the public-API hypothesis as no-go and prioritize public N-1A/485APOS/485BPOS/497 filings plus independent exchange/issuer evidence. Do not infer row-level effective dates from annual snapshots.
+
+
+## Live execution
+
+The bounded public Submissions API audit was explicitly dispatched from MAIN on 2026-11-30 after offline validation. The run ID and artifact digest will be recorded in a follow-up audit entry after inspection.
