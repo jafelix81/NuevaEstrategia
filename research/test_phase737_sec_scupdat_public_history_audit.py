@@ -2,6 +2,7 @@ import unittest
 
 from research.phase737_sec_scupdat_public_history_audit import (
     PROSPECTUS_FORMS,
+    RELEVANT_FORMS,
     TARGETS,
     deduplicate_rows,
     normalize_form,
@@ -138,7 +139,7 @@ class ScopeTests(unittest.TestCase):
     def test_four_ciks_and_target_class_ids_are_fixed(self):
         self.assertEqual(set(TARGETS), {"0001100663", "0001579982", "0001064641", "0001174610"})
         self.assertEqual(len(TARGETS["0001579982"]["class_ids"]), 4)
-        self.assertIn("SCUPDAT", PROSPECTUS_FORMS)
+        self.assertIn("SCUPDAT", RELEVANT_FORMS)
 
 
 if __name__ == "__main__":
