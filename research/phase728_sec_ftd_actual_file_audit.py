@@ -330,8 +330,8 @@ def run_live_audit(output_dir: Path) -> dict[str, Any]:
         status == "PASS_SCHEMA_TYPES_AND_TRAILERS" for status in statuses
     )
     summary = {
-        "phase": 728,
-        "audit": "SEC_FTD_TWO_FILE_ACTUAL_SOURCE_AUDIT",
+        "phase": 729,
+        "audit": "SEC_FTD_TWO_FILE_ACTUAL_SOURCE_AUDIT_TRAILER_SEMANTICS_RECHECK",
         "observed_at_utc": observed_at,
         "source": "SEC Fails-to-Deliver Data",
         "sample_files": results,
@@ -384,7 +384,7 @@ def main() -> None:
         parser.error("--live is required; offline parsing is exercised by unit tests.")
     summary = run_live_audit(args.output_dir)
     print(json.dumps(summary, indent=2, sort_keys=True))
-    if summary["disposition"] != "PASS_ACTUAL_FILE_SCHEMA_AND_TYPE_AUDIT_ONLY":
+    if summary["disposition"] != "PASS_ACTUAL_FILE_SCHEMA_TYPE_AND_TRAILER_AUDIT_ONLY":
         raise SystemExit(1)
 
 
