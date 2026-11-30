@@ -83,7 +83,7 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual(x["header_status"],"MISSING_OR_INVALID_DATE_AS_OF_CHANGE")
     def test_before_10pm_mismatch_fails(self):
         x=parse_header(hdr("20260827","20260826215959"),rec("2026-08-27"),CAL)
-        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
+        self.assertEqual(x["header_status"],"ACCEPTANCE_FILED_DATE_MISMATCH_UNRESOLVED")
     def test_weekend_acceptance_fails(self):
         x=parse_header(hdr("20260831","20260829221500"),rec("2026-08-31"),CAL)
         self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
