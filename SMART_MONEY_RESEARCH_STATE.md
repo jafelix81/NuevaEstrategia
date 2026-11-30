@@ -25,7 +25,7 @@
 - No production, universe, capital, exposure, costs, parameters or holding-period changes.
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains **FROZEN**.
 
-**Integration pending PR review.** Preflight before Phase 744: latest 100 Actions runs inspected (9,023 total at 11:41:05 UTC), no active/queued jobs; latest main run 46403329324 succeeded; Phase 742 run 46407303986 and Phase 743 regressions 46408110521 / 46408110409 succeeded; only open PR #280 remains draft and untouched.
+**Integrated:** [PR #311](https://github.com/jafelix81/NuevaEstrategia/pull/311), merge commit `aa9157fcc7c9d35c157cf51067bd03d4bf57275f`. Final PR checks: Phase 744 run [46412723855](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723855) passed; Phase 460 [46412723837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723837) and Phase 461 [46412723888](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723888) also passed. Preflight before Phase 744: latest 100 Actions runs inspected (9,023 total at 11:41:05 UTC), no active/queued jobs; latest main run 46403329324 succeeded; Phase 742 run 46407303986 and Phase 743 regressions 46408110521 / 46408110409 succeeded; only open PR #280 remains draft and untouched.
 
 ---
 
