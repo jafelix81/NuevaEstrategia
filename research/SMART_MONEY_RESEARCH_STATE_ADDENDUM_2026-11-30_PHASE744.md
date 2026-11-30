@@ -1,7 +1,7 @@
 # Smart Money Research State Addendum — Phase 744 (2026-11-30)
 
 - Reviewed official CFTC release schedule, historical special-announcement page, 2019 shutdown release plan, 2023 ION notices, 2025 shutdown catch-up notices and 2026 semiweekly announcement.
-- Curated ledger: 28 events/event groups. It distinguishes TFF-explicit notices, generic COT notices with TFF applicability unverified, market-specific candidates, and explicitly non-TFF/explicitly-unaffected cases.
+- Curated ledger: 29 events/event groups. It distinguishes TFF-explicit notices, generic COT notices with TFF applicability unverified, market-specific candidates, and explicitly non-TFF/explicitly-unaffected cases.
 - Confirmed TFF-specific facts: historical TFF backfill published 2010-12-03 (never backdate 2006–2010 report dates); TFF Combined report for 2014-04-22 announced available 2014-04-28; CBOE Bitcoin futures added to TFF in December 2017.
 - Important PIT exceptions include 2011 MF Global transfer issues, 2012 VIX report-date/as-of mismatch, 2012 account-classification updates, 2013 market-specific omissions, 2014 premature release, 2015 format/incomplete releases, 2018–2019 shutdown catch-up, 2023 ION delays/revisions, 2025 shutdown catch-up and 2026 schedule changes.
 - TFF applicability is not assumed for generic COT or market-specific notices unless CFTC explicitly names TFF. The 2014 soybean option correction is excluded from TFF; the 2018 Legacy concentration-ratio correction explicitly says TFF was accurate.
