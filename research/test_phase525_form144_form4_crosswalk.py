@@ -284,6 +284,55 @@ class Phase525CrosswalkTests(unittest.TestCase):
         proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
         self.assertEqual(proposed["availability_relation"], "ACCEPTANCE_CLOCK_UNRESOLVED")
 
+    def test_acceptance_reconciliation_recovers_missing_form144_clock_without_signal_promotion(self):
+        f144, f4, owners = fixtures()
+        f144[0]["submission_acceptance_utc"] = ""
+        reconciliation = [{
+            "accession": "144-A",
+            "acceptance_utc": "2026-11-19T20:00:00Z",
+            "acceptance_source": "SEC_filing_detail_index",
+            "first_seen_at_utc": "2026-11-19T22:00:00Z",
+            "public_availability_certified": "False",
+            "signal_eligible": "False",
+            "reconciliation_run_id": "123",
+        }]
+        rows, summary = build_crosswalk(f144, f4, owners, reconciliation)
+        proposed = next(x for x in rows if x["form144_event_role"] == "PROPOSED_SALE")
+        self.assertEqual(proposed["form144_acceptance_utc"], "2026-11-19T20:00:00Z")
+        self.assertEqual(proposed["form144_acceptance_source"], "SEC_filing_detail_index")
+        self.assertEqual(proposed["form144_acceptance_reconciliation_run_id"], "123")
+        self.assertTrue(proposed["form144_acceptance_recovered_from_reconciliation"])
+        self.assertEqual(proposed["form144_public_availability_certified"], "False")
+        self.assertEqual(proposed["availability_relation"], "FORM144_ACCEPTED_BEFORE_FORM4_ACCEPTANCE_EXECUTION_TIME_UNKNOWN")
+        self.assertFalse(proposed["signal_eligible"])
+        self.assertEqual(summary["acceptance_clock_audit"]["missing_form144_acceptance_rows"], 0)
+        self.assertEqual(summary["acceptance_clock_audit"]["unresolved_acceptance_clock_rows"], 0)
+        self.assertEqual(summary["acceptance_reconciliation"]["form144_sale_events_acceptance_recovered"], 1)
+        self.assertEqual(summary["acceptance_reconciliation"]["public_availability_certified_sale_events"], 0)
+        self.assertEqual(summary["acceptance_reconciliation"]["signal_eligible_reconciliation_accessions"], 0)
+
+    def test_conflicting_form144_acceptance_reconciliation_fails_closed(self):
+        f144, f4, owners = fixtures()
+        reconciliation = [{
+            "accession": "144-A",
+            "acceptance_utc": "2026-11-19T21:00:00Z",
+            "acceptance_source": "SEC_filing_detail_index",
+            "first_seen_at_utc": "2026-11-19T22:00:00Z",
+        }]
+        with self.assertRaisesRegex(ValueError, "acceptance_reconciliation_conflict"):
+            build_crosswalk(f144, f4, owners, reconciliation)
+
+    def test_duplicate_form144_acceptance_reconciliation_accession_fails_closed(self):
+        f144, f4, owners = fixtures()
+        reconciliation = [{
+            "accession": "144-A",
+            "acceptance_utc": "2026-11-19T20:00:00Z",
+            "acceptance_source": "SEC_filing_detail_index",
+            "first_seen_at_utc": "2026-11-19T22:00:00Z",
+        }]
+        with self.assertRaisesRegex(ValueError, "duplicate_acceptance_reconciliation_accession"):
+            build_crosswalk(f144, f4, owners, reconciliation + reconciliation)
+
     def test_missing_form4_acceptance_is_counted_separately(self):
         f144, f4, owners = fixtures()
         f4[0]["acceptance_datetime_utc"] = ""
