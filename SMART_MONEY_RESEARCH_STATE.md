@@ -3093,3 +3093,16 @@ Next: expand a high-specificity, issuer-clustered insider cohort. Require explic
 - The SEC public Submissions API is no-key, CIK-based and exposes recent history plus additional historical JSON files. Phase 737 targets four CIKs (0001100663, 0001579982, 0001064641, 0001174610) linked to seven Phase735 Class-ID ticker-version observations.
 - Script, offline tests and workflow are prepared. Live job is explicitly gated and has not been dispatched. No SCUPDAT presence/absence result exists yet.
 - No filing bodies, names/addresses, prices or returns downloaded; no event study, OOS, bootstrap/LOO or holdout; no signal promotion, identifier repair or production change. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 737 final result (2026-11-30)
+
+- SEC public Submissions API audit completed for four CIKs linked to seven Phase735 Class-ID ticker-version observations. 21 requests; all 17/17 historical JSON files listed by the API fetched and validated; 37,400 public submissions across 1998–2026; 16,133 relevant registration/prospectus forms.
+- SCUPDAT count: 0 across all four complete available histories. This is a bounded NO-GO for SCUPDAT as a public historical source through this endpoint for this cohort, not proof that filer-side EDGAR maintenance did not occur.
+- CIK 0001064641: 1,232 submissions (1998-06-26–2026-11-25), 1/1 history file; CIK 0001100663: 26,796 (1999-12-16–2026-11-27), 12/12; CIK 0001174610: 8,727 (2002-06-05–2026-11-27), 4/4; CIK 0001579982: 645 (2013-06-25–2026-11-25), no additional history files.
+- Form totals: 485APOS 807; 485BPOS 978; 485BXT 1,863; 497 2,123; 497J 515; 497K 9,840; N-14 3; N-1A 4. Public prospectus/registration filings remain a feasible fallback for document-level identity evidence.
+- Final run [46382017654](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654), artifact [15359665127](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654/artifacts/15359665127). Artifact ZIP SHA-256 d28362d7705c006e5a54ec51fa43587e0447acaa49b6c624fb7b939246536; manifest SHA-256 51c3317e7be12607819b7fd385c9353c81579a2c0c9d4229050e1c932a590bd6. Offline tests 38/38.
+- Next Phase 738: inspect public N-1A/485APOS/485BPOS/485BXT/497-family documents in the known transition windows (IGW/SOXX 2010–2011; ARK 2014–2015; XLRE 2015–2016; BITO 2022–2023) and the IEFA Series-ID discrepancy. Require explicit document-level support and preserve acceptance separately from first-seen; no effective date inferred from annual snapshots or filing counts.
+- No prices/returns, event study, OOS, bootstrap/LOO or holdout. No signal promoted, no identifiers repaired, no production change, no paid data. Spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
