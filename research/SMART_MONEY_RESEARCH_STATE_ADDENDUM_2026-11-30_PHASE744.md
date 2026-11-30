@@ -14,4 +14,8 @@
 ## Next gate
 
 Continue natural prospective TFF first-seen capture and keep Phase 387 / Phase 646 preregistrations unchanged. In parallel, return to SEC effective-dated security identity, historical F80 membership and the unresolved 13F/N-PORT cohort; no Smart Money feature is admitted until source availability, instrument identity and universe eligibility pass.
-\n\n## Integration\n\n- PR #311 merged to main at `aa9157fcc7c9d35c157cf51067bd03d4bf57275f`.\n- Final Phase 744 PR validation: run 46412723855 passed; artifact 15376160992.\n- Phase 460 and Phase 461 cross-regression runs 46412723837 and 46412723888 both passed.\n
+\n\n## Integration
+
+- PR #311 merged to main at `aa9157fcc7c9d35c157cf51067bd03d4bf57275f`.
+- Final Phase 744 PR validation: run 46412723855 passed; artifact 15376160992.
+- Phase 460 and Phase 461 cross-regression runs 46412723837 and 46412723888 both passed.
