@@ -148,7 +148,8 @@ def parse_pipe_text(raw: bytes) -> dict[str, Any]:
             negative_quantities += 1
         if price <= 0:
             nonpositive_prices += 1
-        key_counts[(settlement_date, cusip)] = key_counts.get((settlement_date, cusip), 0) + 1
+        if cusip:
+            key_counts[(settlement_date, cusip)] = key_counts.get((settlement_date, cusip), 0) + 1
         dates.append(settlement_date)
         valid_rows += 1
 
