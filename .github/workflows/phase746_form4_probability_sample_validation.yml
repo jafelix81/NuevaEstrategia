@@ -1,0 +1,94 @@
+name: Phase 746 SEC Form 4 probability-sample primary-source adjudication
+
+on:
+  push:
+    branches:
+      - phase746-form4-probability-sample-adjudication
+    paths:
+      - research/phase746_form4_probability_sample_validation.py
+      - research/test_phase746_form4_probability_sample_validation.py
+      - research/PHASE746_FORM4_PROBABILITY_SAMPLE_PREREGISTRATION_2026-11-30.md
+      - .github/workflows/phase746_form4_probability_sample_validation.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase746_form4_probability_sample_validation.py
+      - research/test_phase746_form4_probability_sample_validation.py
+      - research/PHASE746_FORM4_PROBABILITY_SAMPLE_PREREGISTRATION_2026-11-30.md
+      - .github/workflows/phase746_form4_probability_sample_validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase746-form4-probability-sample-adjudication
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile probability-sample validator
+        run: |
+          python -m py_compile \
+            research/phase713_sec_form4_bulk_six_quarter_audit.py \
+            research/phase714_sec_form4_full_quarter_census.py \
+            research/phase717_form4_purchase_footnote_semantics_census.py \
+            research/phase733_form4_historical_primary_source_stratified_cohort.py \
+            research/phase734_form4_sentence_context_validation.py \
+            research/phase746_form4_probability_sample_validation.py \
+            research/test_phase746_form4_probability_sample_validation.py
+      - name: Run source and probability-sample regression suites
+        run: |
+          python -m unittest -v \
+            research.test_phase713_sec_form4_bulk_six_quarter_audit \
+            research.test_phase714_sec_form4_full_quarter_census \
+            research.test_phase717_form4_purchase_footnote_semantics_census \
+            research.test_phase733_form4_historical_primary_source_stratified_cohort \
+            research.test_phase734_form4_sentence_context_validation \
+            research.test_phase746_form4_probability_sample_validation
+
+  live-primary-source-validation:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Verify frozen source inputs
+        run: |
+          test "$(git hash-object research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv)" = "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7"
+      - name: Draw preregistered sample and adjudicate original SEC filings
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          mkdir -p phase746_output
+          python -m research.phase746_form4_probability_sample_validation \
+            --live \
+            --output phase746_output/phase746_probability_sample_manifest.json
+      - name: Upload metadata-only probability-sample result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase746-form4-probability-sample-primary-adjudication
+          path: phase746_output/phase746_probability_sample_manifest.json
+          if-no-files-found: warn
+          retention-days: 90
