@@ -1,0 +1,66 @@
+name: Phase 746A SEC Form 4 transaction-date quarantine diagnostics
+
+on:
+  push:
+    branches:
+      - phase746a-form4-date-field-quarantine-diagnostic
+    paths:
+      - research/phase746a_form4_date_field_quarantine_diagnostic.py
+      - .github/workflows/phase746a_form4_date_field_quarantine_diagnostic.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase746a-form4-date-field-quarantine-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile targeted diagnostic
+        run: |
+          python -m py_compile \
+            research/phase733_form4_historical_primary_source_stratified_cohort.py \
+            research/phase746a_form4_date_field_quarantine_diagnostic.py
+
+  live-primary-source-diagnostic:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-diagnostic]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout immutable history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Fetch only quarantined and unavailable SEC filings
+        env:
+          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+        run: |
+          mkdir -p phase746a_output
+          python -m research.phase746a_form4_date_field_quarantine_diagnostic \
+            --live \
+            --output phase746a_output/phase746a_date_diagnostics.json
+      - name: Upload metadata-only diagnostic
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase746a-form4-date-field-diagnostics
+          path: phase746a_output/phase746a_date_diagnostics.json
+          if-no-files-found: warn
+          retention-days: 90
