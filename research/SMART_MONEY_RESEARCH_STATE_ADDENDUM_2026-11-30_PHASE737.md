@@ -12,7 +12,15 @@ Phase 737 adds a bounded, aggregate-only audit for four CIKs covering seven Phas
 
 The script fetches each CIK submissions JSON and every older JSON file listed by the API, validates columnar arrays and CIK identity, deduplicates accessions, and counts SCUPDAT plus relevant registration/prospectus forms. It stores only aggregate counts, date ranges, accessions if SCUPDAT exists, retrieval metadata and hashes. It does not download filing bodies or persist filer names/addresses.
 
-**Live audit has not yet been dispatched.** Zero SCUPDAT has not been observed; no public-visibility conclusion is made.
+**Final live result:** all 17/17 historical JSON files listed by the SEC API were fetched and validated across four CIKs. The four histories contain 37,400 submissions (1998–2026) and 16,133 relevant registration/prospectus forms. SCUPDAT count is zero for all four CIKs. This is a bounded NO-GO for SCUPDAT as a public historical source through the Submissions API for this cohort, not proof that filer-side updates did not occur.
+
+- Run: [46382017654](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654)
+- Artifact: [15359665127](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654/artifacts/15359665127)
+- Artifact ZIP SHA-256: d28362d7705c006e5a54ec51fa43587e0447acaa49b6c624fb7b939246536
+- Manifest SHA-256: 51c3317e7be12607819b7fd385c9353c81579a2c0c9d4229050e1c932a590bd6
+- Offline regression: 38/38 tests passed.
+
+Next: inspect public 485APOS/485BPOS/485BXT/497-family documents around the seven ticker-version observations; form counts alone do not establish an identity change.
 
 - Report: research/PHASE737_SEC_SCUPDAT_PUBLIC_HISTORY_AUDIT_2026-11-30.md
 - Script: research/phase737_sec_scupdat_public_history_audit.py
