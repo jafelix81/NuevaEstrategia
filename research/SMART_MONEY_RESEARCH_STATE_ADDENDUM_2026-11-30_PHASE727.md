@@ -31,3 +31,13 @@ Acceptance-to-first-seen upper-bound median is 4.79 hours across 1,104 records. 
 - `F80_TOP20_PARTIAL50_BASELINE_C20`: frozen.
 
 Phase 727 is a data-integrity repair only. No insider signal is promoted.
+
+## Validation
+
+- Phase 403 PR run 46337634019: success; 125 offline tests passed.
+- Phase 476 PR run 46337633930: success.
+- Phase 727 artifact 15341181005 records the two source SHA-256 hashes and all 1,104 reconciliations.
+- Phase 525 crosswalk artifact 15340851788: 18 proposed-sale matches, zero unresolved acceptance clocks, zero signal-eligible matches. A total of 1,031 sale-detail rows recovered acceptance from the sidecar; these are rows, not unique accessions.
+- Seven Form 4 sale accessions still lack a verified single-owner sidecar; three transaction-reuse groups remain quarantined.
+
+The source ledgers remain unchanged. No live SEC capture ran during PR validation.
