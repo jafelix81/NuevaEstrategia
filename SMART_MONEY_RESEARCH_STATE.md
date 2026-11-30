@@ -4,7 +4,7 @@
 **Compact manifest:** [Phase 725 JSON](research/phase725_form4_amendment_date_adjudication_2026-11-29.json)  
 **State addendum:** [Phase 725 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-29_PHASE725.md)  
 **Live evidence:** [Actions run 46326086038](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46326086038) · [artifact 15335572298](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46326086038/artifacts/15335572298)  
-**Integration:** [PR #291 — draft](https://github.com/jafelix81/NuevaEstrategia/pull/291).
+**Integration:** [PR #291 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/291) · merge commit 934d9402d4a4a851990fc474d922fd2670556877.
 
 ## Current findings
 
