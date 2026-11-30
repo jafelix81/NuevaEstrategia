@@ -1,0 +1,89 @@
+{
+  "phase": 751,
+  "date": "2026-11-30",
+  "status": "PASS_PHASE751_FIELD_SPECIFIC_DIAGNOSTIC",
+  "live_run_id": 46524181837,
+  "live_run_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524181837",
+  "offline_tests": {
+    "passed": 16,
+    "failed": 0
+  },
+  "artifact": {
+    "id": 15429012010,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524181837/artifacts/15429012010",
+    "zip_sha256": "3d0e9142896b01f2f16f6ddf4256b791af319d23a1a27a91d8f13fa178e1c2b8",
+    "manifest_sha256": "5b8a47fc94b05275fe8f72b382e61c8e58c2f3b660569b5473a106252f9d21ec"
+  },
+  "inputs": {
+    "phase750_run_id": 46522132859,
+    "phase750_artifact_id": 15427722782,
+    "phase750_artifact_zip_sha256": "233bcd0c857390483d8785778d53f89c04202b58ac4ebb6ba4b035d0a49c90c0",
+    "phase750_manifest_sha256": "a82f86ce088366b2fe6e98cf0489c1b32026b98283500eaa6f82a9445344fa45",
+    "phase746_run_id": 46478165613,
+    "phase746_artifact_id": 15407438094,
+    "phase746_artifact_zip_sha256": "4f0cc01e5e5e67f1c44f422815a793d84c46d6f03bac7b18dbdb7658e1a7a0ea",
+    "phase746_manifest_sha256": "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
+  },
+  "design": {
+    "method": "targeted_census_of_all_18_multi_owner_filings_in_phase750_nested_probability_sample",
+    "selected_multi_owner_filings": 18,
+    "exact_source_hash_and_field_parse": 18,
+    "transaction_rows": 32,
+    "population_inference": false,
+    "issuer_deduplication": false
+  },
+  "field_diagnostics": {
+    "transaction_rows_with_order_sensitive_false_unique": 5,
+    "transaction_actor_unique_candidate_fields": 4,
+    "direct_holder_unique_candidate_fields": 6,
+    "beneficial_or_indirect_unique_candidate_fields": 9,
+    "beneficial_or_indirect_ambiguous_fields": 15,
+    "transaction_rows_with_actor_and_beneficial_unique_candidates": 4,
+    "unresolved_footnote_reference_count": 0,
+    "field_context_counts": {
+      "BENEFICIAL_OR_INDIRECT": 25,
+      "PRICE_QUANTITY_CONTEXT": 24,
+      "TRANSACTION_ACTOR": 14,
+      "DIRECT_HOLDER": 6,
+      "PLAN_CONTEXT": 2
+    }
+  },
+  "known_regression_cases": [
+    {
+      "accession": "0001144692-12-000017",
+      "finding": "Two transaction rows each separate a unique transactionShares actor candidate from a unique postTransactionAmounts beneficial/indirect candidate; row union contains two owners and exposes the order-sensitive false-unique.",
+      "passed": true,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/9235/000114469212000017/xslF345X03/primary_doc.xml"
+    },
+    {
+      "accession": "0000899243-15-004270",
+      "finding": "ownershipNature.natureOfOwnership field yields a unique direct-holder candidate; no transaction-actor inference is made from that field.",
+      "passed": true,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/801645/000089924315004270/xslF345X03/doc4.xml"
+    }
+  ],
+  "guardrails": {
+    "raw_xml_persisted": false,
+    "owner_names_or_ciks_persisted": false,
+    "footnote_ids_or_text_persisted": false,
+    "prices_or_share_quantities_persisted": false,
+    "owner_assignment_performed": false,
+    "multi_owner_lines_admitted": false,
+    "population_estimate_produced": false,
+    "prices_or_returns_accessed": false,
+    "event_study": false,
+    "chronological_oos": false,
+    "bootstrap": false,
+    "loo": false,
+    "holdout": false,
+    "signals_promoted": 0,
+    "production_changed": false,
+    "paid_data_spend_usd": 0,
+    "frozen_baseline": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  },
+  "decision": {
+    "manual_semantic_adjudication": "GO for bounded follow-up",
+    "automatic_multi_owner_assignment": "NO-GO",
+    "next_phase": "Phase 752 manual adjudication of field-specific actor, direct-holder and beneficial/indirect candidate fields"
+  }
+}
