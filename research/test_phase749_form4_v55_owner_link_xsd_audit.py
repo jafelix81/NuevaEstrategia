@@ -118,9 +118,9 @@ class SchemaAuditTests(unittest.TestCase):
         def result(path,h):
             return {"status":"DOWNLOADED_AND_CRC_VALID","xsd_files":[{"path":path,"sha256":h}]}
         out=compare_xsd_versions({
-            "v5.4":result("a.xsd","a"),
-            "v5.5":result("EDGAR Reduced Content XML Schema Files.zip!/ownershipDocumentCommon.xsd.xml","a"),
-            "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/ownershipDocumentCommon.xsd.xml","b")
+            "v5.4":result("old/a.xsd","a"),
+            "v5.5":result("EDGAR Reduced Content XML Schema Files.zip!/a.xsd","b"),
+            "v5.6-draft":result("EDGAR Ownership XML Technical Specification/EDGAR Reduced Content XML Schema Files/a.xsd","b")
         })
         self.assertEqual(out["v5.4_vs_v5.5"]["changed_xsd_files"],["a.xsd"])
         self.assertEqual(out["v5.5_vs_v5.6-draft"]["changed_xsd_files"],["ownershipdocumentcommon.xsd.xml"])
