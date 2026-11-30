@@ -1,0 +1,93 @@
+name: Phase 726 SEC Form 4/A residual anomaly correction audit
+
+on:
+  push:
+    branches:
+      - phase726-form4-residual-correction-audit
+    paths:
+      - research/phase726_form4_residual_correction_audit.py
+      - research/test_phase726_form4_residual_correction_audit.py
+      - research/phase726_form4_residual_correction_candidate_manifest_2026-11-30.json
+      - .github/workflows/phase726_form4_residual_correction_audit.yml
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - research/phase726_form4_residual_correction_audit.py
+      - research/test_phase726_form4_residual_correction_audit.py
+      - research/phase726_form4_residual_correction_candidate_manifest_2026-11-30.json
+      - .github/workflows/phase726_form4_residual_correction_audit.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase726-form4-residual-correction-audit
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile and run Form 4 regressions
+        run: |
+          python -m py_compile \
+            research/phase726_form4_residual_correction_audit.py \
+            research/test_phase726_form4_residual_correction_audit.py
+          python -m unittest -v \
+            research.test_phase713_sec_form4_bulk_six_quarter_audit \
+            research.test_phase714_sec_form4_full_quarter_census \
+            research.test_phase715_sec_form4_edgar_acceptance_header_pit_audit \
+            research.test_phase717_form4_purchase_footnote_semantics_census \
+            research.test_phase718_form4_primary_filing_adjudication \
+            research.test_phase719_form4_reconciliation_residual_diagnostics \
+            research.test_phase720_form4_footnote_field_mismatch_diagnosis \
+            research.test_phase721_form4_precision_aware_reconciliation \
+            research.test_phase722_form4_after_filing_date_adjudication \
+            research.test_phase723_form4_deemed_execution_timeliness_audit \
+            research.test_phase724_form4_correction_lineage_audit \
+            research.test_phase725_form4_amendment_date_adjudication \
+            research.test_phase726_form4_residual_correction_audit
+
+  live-residual-correction-audit:
+    needs: offline-regression
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Recheck residual original filings and all issuer-level Form 4/A candidates
+        # The Python resolver uses a validated shared project contact if the secret is empty.
+        # Candidate-specific issuer CIK metadata may override the target issuer CIK for archive lookup.
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python -m research.phase726_form4_residual_correction_audit \
+            --live \
+            --manifest research/phase726_form4_residual_correction_candidate_manifest_2026-11-30.json \
+            --output phase726_output/phase726_form4_residual_correction_audit.json
+      - name: Upload metadata-only Phase 726 artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: phase726-form4-residual-correction-audit
+          path: phase726_output/phase726_form4_residual_correction_audit.json
+          if-no-files-found: warn
+          retention-days: 90
