@@ -12,6 +12,7 @@ DATA_DIR = Path("research/data")
 FORM144_PATH = DATA_DIR / "sec_form144_first_seen" / "sale_details.csv"
 FORM4_PATH = DATA_DIR / "sec_form4_first_seen" / "transaction_details.csv"
 OWNERS_PATH = DATA_DIR / "sec_form4_first_seen" / "reporting_owners.csv"
+ACCEPTANCE_RECONCILIATION_PATH = DATA_DIR / "sec_form144_first_seen" / "acceptance_reconciliation.csv"
 
 OUTPUT_FIELDS = [
     "form144_event_role", "form144_accession", "form4_accession",
@@ -19,7 +20,9 @@ OUTPUT_FIELDS = [
     "transaction_date", "shares", "transaction_code", "acquired_disposed_code",
     "security_class", "security_title", "form4_table_type", "form144_reported_value",
     "form4_calculated_gross_value", "value_difference",
-    "form144_acceptance_utc", "form144_first_seen_upper_utc",
+    "form144_acceptance_utc", "form144_acceptance_source",
+    "form144_acceptance_reconciliation_run_id", "form144_acceptance_recovered_from_reconciliation",
+    "form144_public_availability_certified", "form144_first_seen_upper_utc",
     "form144_plan_adoption_dates_json", "form144_10b5_plan_date_present",
     "form4_acceptance_utc", "form4_first_seen_upper_utc",
     "availability_relation", "form4_remarks_flags_json",
@@ -127,7 +130,11 @@ def economic_context(flags: dict) -> str:
     return "NO_SPECIFIC_REMARKS_FLAG"
 
 
-def form144_events(rows: list[dict]) -> list[dict]:
+def form144_events(
+    rows: list[dict],
+    acceptance_index: dict[str, dict] | None = None,
+) -> list[dict]:
+    acceptance_index = acceptance_index or {}
     result = []
     for row in rows:
         if row.get("parse_status") != "parsed" or row.get("form") == "144/A":
@@ -149,6 +156,34 @@ def form144_events(rows: list[dict]) -> list[dict]:
             continue
         if quantity is None or not event_date or not row.get("issuer_cik") or not row.get("filer_cik"):
             continue
+
+        accession = str(row.get("accession") or "").strip()
+        reconciliation = acceptance_index.get(accession, {})
+        detail_acceptance = str(row.get("submission_acceptance_utc") or "").strip()
+        reconciled_acceptance = str(reconciliation.get("acceptance_utc") or "").strip()
+        if detail_acceptance and reconciled_acceptance and detail_acceptance != reconciled_acceptance:
+            raise ValueError(f"acceptance_reconciliation_conflict:{accession}")
+        detail_first_seen = str(
+            row.get("first_seen_interval_upper_bound_utc") or row.get("first_seen_at_utc") or ""
+        ).strip()
+        reconciled_first_seen = str(reconciliation.get("first_seen_at_utc") or "").strip()
+        if detail_first_seen and reconciled_first_seen and detail_first_seen != reconciled_first_seen:
+            raise ValueError(f"first_seen_reconciliation_conflict:{accession}")
+
+        acceptance = detail_acceptance or reconciled_acceptance
+        acceptance_source = (
+            str(reconciliation.get("acceptance_source") or "acceptance_reconciliation")
+            if reconciled_acceptance
+            else ("sale_details" if detail_acceptance else "MISSING")
+        )
+        first_seen_upper = detail_first_seen or reconciled_first_seen
+        public_availability_certified = str(
+            reconciliation.get("public_availability_certified")
+            or row.get("public_availability_certified")
+            or "False"
+        )
+        reconciliation_run_id = str(reconciliation.get("reconciliation_run_id") or "")
+
         try:
             plan_dates = json.loads(row.get("plan_adoption_dates_json") or "[]")
         except (json.JSONDecodeError, TypeError):
@@ -160,7 +195,7 @@ def form144_events(rows: list[dict]) -> list[dict]:
             plan_dates = []
         result.append({
             "role": role,
-            "accession": row.get("accession"),
+            "accession": accession,
             "issuer_cik": row.get("issuer_cik"),
             "issuer_name": row.get("issuer_name"),
             "owner_cik": row.get("filer_cik"),
@@ -170,8 +205,12 @@ def form144_events(rows: list[dict]) -> list[dict]:
             "quantity": quantity,
             "security_class": row.get("security_class"),
             "reported_value": reported_value,
-            "acceptance": row.get("submission_acceptance_utc"),
-            "first_seen_upper": row.get("first_seen_interval_upper_bound_utc") or row.get("first_seen_at_utc"),
+            "acceptance": acceptance,
+            "acceptance_source": acceptance_source,
+            "acceptance_reconciliation_run_id": reconciliation_run_id,
+            "acceptance_recovered_from_reconciliation": bool(not detail_acceptance and reconciled_acceptance),
+            "public_availability_certified": public_availability_certified,
+            "first_seen_upper": first_seen_upper,
             "plan_adoption_dates": plan_dates,
         })
     return result
@@ -298,9 +337,23 @@ def build_form4_sale_groups(transactions: list[dict], owner_index: dict) -> list
     return result
 
 
-def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows: list[dict]) -> tuple[list[dict], dict]:
+def build_crosswalk(
+    form144_rows: list[dict],
+    form4_rows: list[dict],
+    owner_rows: list[dict],
+    acceptance_reconciliation_rows: list[dict] | None = None,
+) -> tuple[list[dict], dict]:
     owner_index, multi_owner = load_single_owner_index(owner_rows)
-    sales = form144_events(form144_rows)
+    reconciliation_rows = acceptance_reconciliation_rows or []
+    acceptance_index: dict[str, dict] = {}
+    for reconciliation in reconciliation_rows:
+        accession = str(reconciliation.get("accession") or "").strip()
+        if not accession:
+            raise ValueError("blank_acceptance_reconciliation_accession")
+        if accession in acceptance_index:
+            raise ValueError(f"duplicate_acceptance_reconciliation_accession:{accession}")
+        acceptance_index[accession] = reconciliation
+    sales = form144_events(form144_rows, acceptance_index)
     transactions = [
         row for row in form4_rows
         if row.get("detail_type") == "transaction_row"
@@ -373,6 +426,10 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
             "form4_calculated_gross_value": str(gross) if gross is not None else "",
             "value_difference": str(difference) if difference is not None else "",
             "form144_acceptance_utc": sale["acceptance"],
+            "form144_acceptance_source": sale["acceptance_source"],
+            "form144_acceptance_reconciliation_run_id": sale["acceptance_reconciliation_run_id"],
+            "form144_acceptance_recovered_from_reconciliation": sale["acceptance_recovered_from_reconciliation"],
+            "form144_public_availability_certified": sale["public_availability_certified"],
             "form144_first_seen_upper_utc": sale["first_seen_upper"],
             "form144_plan_adoption_dates_json": json.dumps(sale["plan_adoption_dates"], separators=(",", ":")),
             "form144_10b5_plan_date_present": bool(sale["plan_adoption_dates"]),
@@ -418,8 +475,28 @@ def build_crosswalk(form144_rows: list[dict], form4_rows: list[dict], owner_rows
         for row in transactions
         if row.get("accession", "") not in owner_index
     })
+    reconciliation_sale_events = [sale for sale in sales if sale["accession"] in acceptance_index]
     summary = {
         "phase": PHASE,
+        "acceptance_reconciliation": {
+            "reconciliation_rows": len(reconciliation_rows),
+            "unique_reconciliation_accessions": len(acceptance_index),
+            "form144_sale_events": len(sales),
+            "form144_sale_events_with_reconciliation": len(reconciliation_sale_events),
+            "form144_sale_events_acceptance_recovered": sum(
+                1 for sale in sales if sale["acceptance_recovered_from_reconciliation"]
+            ),
+            "form144_sale_events_unresolved_after_reconciliation": sum(
+                1 for sale in sales if not sale["acceptance"]
+            ),
+            "public_availability_certified_sale_events": sum(
+                1 for sale in sales if str(sale["public_availability_certified"]).strip().lower() == "true"
+            ),
+            "signal_eligible_reconciliation_accessions": sum(
+                1 for row in reconciliation_rows
+                if str(row.get("signal_eligible") or "").strip().lower() == "true"
+            ),
+        },
         "acceptance_clock_audit": acceptance_clock_audit,
         "form144_proposed_sale_rows": sum(1 for x in form144_rows if x.get("detail_section") == "securities_information" and x.get("parse_status") == "parsed"),
         "form144_prior_sale_rows": sum(1 for x in form144_rows if x.get("detail_section") == "securities_sold_in_past_3_months" and x.get("parse_status") == "parsed"),
@@ -458,10 +535,14 @@ def run_crosswalk(
     form144_path: Path = FORM144_PATH,
     form4_path: Path = FORM4_PATH,
     owners_path: Path = OWNERS_PATH,
+    acceptance_reconciliation_path: Path = ACCEPTANCE_RECONCILIATION_PATH,
 ) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     rows, summary = build_crosswalk(
-        read_csv(form144_path), read_csv(form4_path), read_csv(owners_path)
+        read_csv(form144_path),
+        read_csv(form4_path),
+        read_csv(owners_path),
+        read_csv(acceptance_reconciliation_path),
     )
     with (output_dir / "form144_form4_crosswalk.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=OUTPUT_FIELDS)
@@ -478,8 +559,9 @@ def run_crosswalk(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--acceptance-reconciliation", type=Path, default=ACCEPTANCE_RECONCILIATION_PATH)
     args = parser.parse_args()
-    print(json.dumps(run_crosswalk(args.output), indent=2, sort_keys=True))
+    print(json.dumps(run_crosswalk(args.output, acceptance_reconciliation_path=args.acceptance_reconciliation), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
