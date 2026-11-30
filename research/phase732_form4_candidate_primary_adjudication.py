@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import subprocess
 from collections import defaultdict
@@ -73,7 +74,7 @@ def _git_blob_sha(data: bytes) -> str:
 
 def _read_csv(data: bytes) -> list[dict[str, str]]:
     text = data.decode("utf-8-sig")
-    return list(csv.DictReader(text.splitlines()))
+    return list(csv.DictReader(io.StringIO(text, newline="")))
 
 
 def _true(value: object) -> bool:
@@ -208,7 +209,7 @@ def build_manifest(repo_root: Path) -> dict:
                 roles.append("DIRECTOR")
             if _true(owner.get("is_ten_percent_owner")):
                 roles.append("TEN_PERCENT_OWNER")
-            role_profiles.append("+".join(roles) if roles else "OTHER_OR_UNCLASSIFIED")
+            role_profiles.append("+".join(sorted(roles)) if roles else "OTHER_OR_UNCLASSIFIED")
 
         intervals = []
         for accession in ticker_accessions:
