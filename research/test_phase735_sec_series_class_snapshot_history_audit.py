@@ -6,6 +6,7 @@ from research.phase735_sec_series_class_snapshot_history_audit import (
     build_cross_snapshot_summary,
     configure_user_agent,
     is_request_form_response,
+    is_non_tabular_response,
     normalize_cik,
     normalize_header,
     parse_csv_snapshot,
@@ -194,6 +195,9 @@ class SnapshotPanelTests(unittest.TestCase):
     def test_2012_request_form_is_classified_as_non_csv_not_empty_data(self):
         self.assertTrue(is_request_form_response(ValueError("2012: REQUESTFORSERIESCLASSREPORTWITHADDRESSDATA")))
         self.assertFalse(is_request_form_response(ValueError("2020: missing required CIK")))
+        self.assertTrue(is_non_tabular_response(ValueError("2015: normalized headers: ['']"), "application/octet-stream"))
+        self.assertTrue(is_non_tabular_response(ValueError("missing header"), "text/html; charset=utf-8"))
+        self.assertFalse(is_non_tabular_response(ValueError("missing required CIK"), "application/octet-stream"))
 
     def test_snapshot_panel_has_all_years_2010_through_2026(self):
         self.assertEqual([x.year for x in SNAPSHOTS], list(range(2010, 2027)))
