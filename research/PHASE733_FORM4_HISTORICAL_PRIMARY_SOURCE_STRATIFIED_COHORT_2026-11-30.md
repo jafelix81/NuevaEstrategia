@@ -93,6 +93,8 @@ No prices or forward returns are accessed. No event study, alpha, chronological 
 
 ## 9. Final live result — row-level primary-source reconciliation passed
 
+**Integration:** [PR #298 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/298) at 2026-11-30 05:58:50 UTC; squash merge commit 2c5b30ad0d52778e62ca4f415ad2694a138d9dbb. PR regression runs [46363122390](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122390), [46363122368](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122368) and [46363122350](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122350) all passed.
+
 The corrected second live pass completed successfully:
 
 - [GitHub Actions run 46362566153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153)
