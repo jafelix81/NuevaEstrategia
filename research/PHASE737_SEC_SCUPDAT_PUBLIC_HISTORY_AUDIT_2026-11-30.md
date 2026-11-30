@@ -66,7 +66,7 @@ After the offline PR checks pass, merge the audit code and explicitly dispatch t
 
 ## 6. Final live result
 
-<badge>Complete</badge>
+**Complete**
 
 The final run audited all available public Submissions API history for the four target CIKs.
 
