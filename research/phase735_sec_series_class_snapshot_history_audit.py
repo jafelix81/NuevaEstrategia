@@ -252,7 +252,7 @@ def summarize_target_coverage(
         observed_tuples = sorted({
             (row["cik"], row["series_id"], row["class_id"], row["ticker"])
             for row in matches
-        })
+        }, key=lambda x: (x[0], x[1], x[2], x[3] or ""))
         per_class.append({
             "ticker": expected["ticker"],
             "expected_cik": expected["cik"],
