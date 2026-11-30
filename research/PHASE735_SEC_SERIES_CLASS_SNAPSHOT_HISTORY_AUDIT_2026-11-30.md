@@ -9,10 +9,11 @@
 - The first legacy-header fixture had literal escaped newlines and failed its own regression; the fixture was corrected and the offline suite passed before the next live attempt.
 - The 2012 CSV URL initially returned a request-form response; adding the official SEC page as the HTTP Referer resolved that retrieval issue on the next run. The 2012 endpoint is no longer treated as a gap.
 - The 2013 file uses the legacy `ORGTYPE` and `FILENO` header vocabulary; the parser now supports those aliases and has a dedicated offline fixture.
-- The 2015 URL returned a non-tabular response with no CSV header. The parser now hashes and quarantines clearly non-tabular endpoint responses while continuing the panel; unexplained schema changes still fail closed.
+- The 2015 file also contains a legacy preamble; after bounded header-row detection it parsed normally. The earlier blank-header diagnosis was a parser limitation, not a source outage.
 - The 2016 CSV uses `ClassTickerSymbol` and `RepFileNum`; both aliases are now covered by an offline regression fixture.
 - The 2017 CSV begins with a title line and blank row before its schema header. The parser now scans a bounded ten-row preamble for the required schema and has a dedicated regression fixture.
 - The live runner now logs only per-year source status, byte count, SHA-256 and row/class counts. A listed URL returning HTTP 404 is recorded as unavailable with its exact year/URL instead of aborting the remaining source panel.
+- The SEC's current 2024–2026 links use mixed path and filename conventions. The live check identified incorrect local URL transcription; all three URLs are now matched to the current SEC page's exact links and locked in offline tests.
 
 ## 1. Research question
 
@@ -38,7 +39,7 @@ The SEC page gives no publication date for the 2010, 2011, 2012 and 2022 CSV ent
 
 ## 4. Frozen audit design
 
-The live workflow will attempt all 17 annual CSV snapshots, 2010–2026, sequentially with the established SEC User-Agent resolver and bounded retries. Each response is hashed in memory; valid CSVs are parsed and discarded. The HTTP request includes the official SEC page as Referer. The 2012 endpoint then parsed, while the 2015 endpoint returned a non-tabular response that is now quarantined by hash rather than counted as an empty dataset.
+The live workflow will attempt all 17 annual CSV snapshots, 2010–2026, sequentially with the established SEC User-Agent resolver and bounded retries. Each response is hashed in memory; valid CSVs are parsed and discarded. The HTTP request includes the official SEC page as Referer. The 2012 endpoint then parsed. The 2015 file also parsed after bounded preamble detection; the 2024–2026 URL transcription was corrected against the current SEC page.
 
 For every annual file, the audit will record only:
 - URL, published update date if displayed, retrieval timestamp, HTTP metadata, byte count and SHA-256;
