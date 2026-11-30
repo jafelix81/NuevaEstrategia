@@ -103,10 +103,12 @@ class Phase727AcceptanceReconciliationTests(unittest.TestCase):
             )
 
     def test_acceptance_after_first_seen_upper_bound_fails_closed(self) -> None:
+        bad = reconciliation(first_seen="2026-11-19T19:00:00Z")
+        bad["first_seen_upper_minus_acceptance_seconds"] = "-3600.0"
         with self.assertRaisesRegex(ValueError, "acceptance_reconciliation_integrity_failure"):
             self.build(
                 [event(first_seen="2026-11-19T19:00:00Z")],
-                [reconciliation()],
+                [bad],
             )
 
     def test_timezone_naive_acceptance_fails_closed(self) -> None:
