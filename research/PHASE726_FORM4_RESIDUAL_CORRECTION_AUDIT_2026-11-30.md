@@ -1,6 +1,6 @@
 # Phase 726 — SEC Form 4/A residual anomaly cross-code and footnote-context audit
 
-**Status:** IN PROGRESS — offline validation passed; first live retrieval completed; one owner-history candidate was adjudicated as a different issuer and is being excluded from the same-issuer correction search.
+**Status:** COMPLETE — live primary-source audit passed; all 38 candidate filings were retrieved and adjudicated.
 
 ## Scope
 
@@ -42,15 +42,30 @@ Numeric values are normalized to two decimals using half-up rounding, consistent
 - Run 46327842744 passed the code-only regression (163 tests). Run 46327854180 passed **166 tests**, including three new cases for empty-secret fallback, valid-secret precedence and fail-closed behavior when both sources are invalid. The live job was skipped on these non-`[run-live]` commits.
 - Live run [46327949437](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46327949437) completed: all nine original XML hashes matched; 37/38 candidate filings were retrieved; the 37 retrieved candidates had zero strict non-date matches and zero relaxed economic matches. One candidate failed at its previously known retrieval point.
 - The failed accession `0001415889-23-004868` is not an amendment of the target issuer. Its official SEC filing index identifies issuer CIK `0001380936`, while its target filing issuer is CIK `0001864208`; it entered the candidate set because it appeared in the reporting owner's submission history. See the [SEC filing index](https://www.sec.gov/Archives/edgar/data/1380936/000141588923004868/0001415889-23-004868-index.htm).
-- The candidate manifest now records the primary-source issuer CIK and URL. The fetcher uses that issuer CIK to retrieve the filing, validates the mismatch, and records it as `CROSS_ISSUER_CANDIDATE_EXCLUDED` rather than a failed same-issuer amendment. A confirming live run will verify the exclusion path.
-- The shared SEC User-Agent fallback worked: the Actions secret remained empty, but the established Phase 401 project contact was accepted by the shared resolver. No human configuration is required unless that fallback later fails validation.
+- The candidate manifest records the primary-source issuer CIK and URL. The final live run retrieved the document using its actual issuer CIK, verified the mismatch, and recorded it as `CROSS_ISSUER_CANDIDATE_EXCLUDED` rather than a failed same-issuer amendment.
+- The shared SEC User-Agent fallback worked: the Actions secret remained empty, but the established Phase 401 project contact was accepted by the shared resolver. No human configuration was required.
+
+## Final result
+
+Final live run [46328307471](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46328307471) completed successfully; metadata-only artifact [15337510862](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46328307471/artifacts/15337510862) was downloaded and independently inspected.
+
+| Audit metric | Result |
+|---|---:|
+| Original Form 4 filings re-fetched and XML hashes matched | 9/9 |
+| Candidate Form 4/A documents retrieved | 38/38 |
+| Same-issuer candidates reviewed | 37 |
+| Cross-issuer owner-history candidates excluded | 1 |
+| Strict non-date row matches among same-issuer candidates | 0 |
+| Relaxed security/shares/price matches | 0 |
+| Row-linked date-correction text | 0 |
+| Targets with no later candidate in the frozen owner-history census | 1 |
+| Residual future-dated P/A rows resolved | 0/9 |
+
+The nine residual observations remain unresolved. The search found no row-level correction evidence among the 37 same-issuer candidates, but it does not prove that no other amendment exists outside the frozen owner-history candidate set, nor does it prove that the original transaction dates are erroneous. They remain quarantined and must not be treated as executed purchases.
 
 ## Research disposition
 
-Until live retrieval and row-level adjudication complete:
-
-- All nine remaining observations stay quarantined.
-- The 16 Phase 725 high-confidence correction candidates remain a separate versioned layer; their corrected facts are known only from their Form 4/A acceptance timestamps.
+- The 16 Phase 725 high-confidence correction candidates remain a separate versioned layer; corrected facts are knowable only from their Form 4/A acceptance timestamps.
 - No source row is overwritten or deleted.
 - No reporting-owner identifiers/names, transaction dates, shares, prices, footnote IDs/text, remarks or raw XML are persisted.
 - No signal or model feature is created or promoted.
