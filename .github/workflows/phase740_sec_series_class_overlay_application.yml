@@ -1,0 +1,59 @@
+name: Phase 740 — SEC Series/Class IEFA/IXUS overlay application
+
+on:
+  push:
+    branches:
+      - main
+      - phase740-sec-series-class-overlay-application
+    paths:
+      - research/phase740_sec_series_class_overlay_application.py
+      - research/test_phase740_sec_series_class_overlay_application.py
+      - research/phase740_phase735_aggregate_evidence_input_2026-11-30.json
+      - research/phase739_sec_series_class_crosswalk_correction_overlay_2026-11-30.json
+      - research/phase735_sec_series_class_snapshot_history_audit.py
+      - research/phase685_sec_series_class_identity_mapping_pilot_2026-11-28.json
+      - research/phase686_sec_f80_unmapped_symbol_identity_role_reconciliation_2026-11-28.json
+      - research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv
+      - .github/workflows/phase740_sec_series_class_overlay_application.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - research/phase740_sec_series_class_overlay_application.py
+      - research/test_phase740_sec_series_class_overlay_application.py
+      - research/phase740_phase735_aggregate_evidence_input_2026-11-30.json
+      - research/phase739_sec_series_class_crosswalk_correction_overlay_2026-11-30.json
+      - research/phase735_sec_series_class_snapshot_history_audit.py
+      - research/phase685_sec_series_class_identity_mapping_pilot_2026-11-28.json
+      - research/phase686_sec_f80_unmapped_symbol_identity_role_reconciliation_2026-11-28.json
+      - research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv
+      - .github/workflows/phase740_sec_series_class_overlay_application.yml
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Phase 735/740 modules
+        run: |
+          python -m py_compile research/phase735_sec_series_class_snapshot_history_audit.py
+          python -m py_compile research/phase740_sec_series_class_overlay_application.py
+          python -m py_compile research/test_phase740_sec_series_class_overlay_application.py
+      - name: Run Phase 740 regression suite
+        run: python -m unittest research.test_phase740_sec_series_class_overlay_application -v
+      - name: Build aggregate overlay summary
+        run: |
+          python -m research.phase740_sec_series_class_overlay_application \
+            --output phase740_output/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase740-sec-series-class-overlay-summary
+          path: phase740_output/summary.json
+          if-no-files-found: error
+          retention-days: 90
