@@ -1,3 +1,30 @@
+# Current research snapshot — Phase 727 (2026-11-30)
+
+**Latest completed major phase:** [Phase 727 — Form 144 acceptance-clock reconciliation sidecar audit](research/PHASE727_FORM144_ACCEPTANCE_RECONCILIATION_GAP_AUDIT_2026-11-30.md)  
+**State addendum:** [Phase 727 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE727.md)  
+**Reproducible audit:** [Actions run 46337752524](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337752524) · [Phase 727 artifact 15341136534](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337752524/artifacts/15341136534)  
+**Crosswalk:** [Phase 525 artifact 15340513294](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337752524/artifacts/15340513294)  
+**Integration:** [PR #293 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/293) · merge commit `4c8f4b5cae3d7beb0b453af90f7e9fc10c93761e`.
+
+## Current findings
+
+- The Form 144 append-only event ledger and its separate acceptance-reconciliation sidecar each contain 1,104 unique accessions. The event ledger has 350 blank `submission_acceptance_utc` values; all 350 are recovered from the sidecar. The other 754 populated event values match exactly.
+- No acceptance, feed-updated, first-seen upper-bound, stored-lag, or acceptance-after-first-seen conflicts. All 1,104 acceptance clocks are sourced from SEC filing-detail indexes. Neither source ledger was modified.
+- Phase 525 now consumes the sidecar without mutating source data. Its current-ledger crosswalk has 18 proposed-sale matches, zero missing Form 144 acceptance clocks, zero missing Form 4 acceptance clocks, and zero unresolved acceptance-clock rows. A total of 1,031 Form 144 sale-detail rows recovered acceptance from the sidecar (detail rows, not unique accessions); two of the 18 matched proposed-sale rows were recovered.
+- Seven Form 4 sale accessions still lack a verified single-owner sidecar; three transaction-reuse groups remain quarantined. Signal-eligible matches: zero.
+- Acceptance-to-first-seen upper-bound median is 4.79 hours across 1,104 rows. The 912 bounded-poll rows have a 4.69-hour median and 28.15-hour maximum; 142 initial-baseline rows have no lower bound and include the 45.18-hour maximum; 50 possible feed-window-gap rows have a 0.32-hour median. These are collector receipt upper bounds, **not SEC public-dissemination latency**.
+- Public availability certified: zero. Signal eligible: zero. First-seen upper bounds remain conservative availability constraints, not exact publication timestamps.
+
+## Research disposition and next gate
+
+Phase 727 is a completed data-integrity repair, not an economic signal test. Form 144 remains a proposed-sale notice, not execution confirmation. Do not infer discretionary or informed selling from a Form 144/Form 4 match; compensation/vesting, 10b5-1, owner identity, execution time, and historical universe gates remain.
+
+Next: return to the broader source program—effective-dated issuer/security/class identity and historical F80 membership; continue the SEC 13F/N-PORT identity adjudication; preserve the 13D/G manual-dispatch gate; and continue public-source feasibility for CFTC/SEC FTD and options/microstructure alternatives. Do not purchase data or request vendor quotes without new authorization.
+
+Offline validation: **125 tests passed** in Phase 403; Phase 476 PR regression passed. The live-capture job was skipped on the PR event. No returns/alpha/OOS/bootstrap/LOO result; holdout untouched. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. **F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.**
+
+---
+
 # Current research snapshot — Phase 726 (2026-11-30)
 
 **Latest completed major phase:** [Phase 726 — SEC Form 4/A residual anomaly cross-code and footnote-context audit](research/PHASE726_FORM4_RESIDUAL_CORRECTION_AUDIT_2026-11-30.md)  
