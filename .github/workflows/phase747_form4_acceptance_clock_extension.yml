@@ -63,7 +63,7 @@ jobs:
           mkdir -p phase747_output
           test -f phase747_input/phase746_probability_sample_manifest.json
           test "$(sha256sum phase747_input/phase746_probability_sample_manifest.json | cut -d' ' -f1)" = "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
-          python research/phase747_form4_acceptance_clock_extension.py --live --input phase747_input/phase746_probability_sample_manifest.json --output phase747_output/phase747_form4_acceptance_clock_extension.json
+          python -m research.phase747_form4_acceptance_clock_extension --live --input phase747_input/phase746_probability_sample_manifest.json --output phase747_output/phase747_form4_acceptance_clock_extension.json
       - name: Upload metadata-only artifact
         if: always() && hashFiles('phase747_output/phase747_form4_acceptance_clock_extension.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
