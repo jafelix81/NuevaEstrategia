@@ -1,7 +1,7 @@
 # Phase 744 — CFTC TFF release-exception and revision ledger
 
 **Audit cutoff:** 2026-11-30 11:41:05 UTC  
-**Status:** COMPLETE_DOCUMENTED_EXCEPTION_AND_REVISION_LEDGER  
+**Status:** COMPLETE_DOCUMENTED_EXCEPTION_AND_REVISION_LEDGER; MERGED  
 **Parent:** [Phase 743 — DataHub metadata/PIT feasibility](PHASE743_CFTC_TFF_DATAHUB_METADATA_PIT_FEASIBILITY_2026-11-30.md)
 
 ## Executive decision
@@ -114,7 +114,7 @@ The offline validator checks:
 
 It makes no network requests and does not mutate raw source data, historical backfill, prospective events or production files.
 
-## Frozen controls
+## Integration\n\n- [PR #311](https://github.com/jafelix81/NuevaEstrategia/pull/311) merged to main at `aa9157fcc7c9d35c157cf51067bd03d4bf57275f`.\n- Final PR workflow: [46412723855](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723855), success; artifact [15376160992](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723855/artifacts/15376160992).\n- Cross-phase regression checks: [Phase 460 run 46412723837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723837) and [Phase 461 run 46412723888](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46412723888), both success.\n\n## Frozen controls
 
 - Signals promoted: **0**.
 - Historical TFF PIT panel: not created.
