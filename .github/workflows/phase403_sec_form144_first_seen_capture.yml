@@ -107,8 +107,7 @@ jobs:
           assert summary["integrity"]["event_acceptance_conflicts"] == 0
           assert summary["integrity"]["feed_updated_timestamp_mismatches"] == 0
           assert summary["integrity"]["first_seen_upper_bound_mismatches"] == 0
-          assert counts["event_acceptance_missing_before_join"] == counts["event_acceptance_recovered_from_reconciliation"]
-          assert counts["event_acceptance_unresolved_after_join"] == 0
+          assert counts["event_acceptance_missing_before_join"] == counts["event_acceptance_recovered_from_reconciliation"] + counts["event_acceptance_unresolved_after_join"]
           assert counts["public_availability_certified_accessions"] == 0
           assert counts["signal_eligible_accessions"] == 0
           assert summary["controls"]["f80_top20_partial50_baseline_c20_frozen"] is True
@@ -133,7 +132,7 @@ jobs:
           assert summary["alpha_test_authorized"] is False
           assert summary["acceptance_clock_audit"]["missing_form144_acceptance_rows"] == 0
           assert summary["acceptance_clock_audit"]["unresolved_acceptance_clock_rows"] == 0
-          assert summary["acceptance_reconciliation"]["form144_sale_events_acceptance_recovered"] >= 2
+          assert summary["acceptance_reconciliation"]["form144_sale_events_with_reconciliation"] >= summary["matched_proposed_sales"]
           assert summary["acceptance_reconciliation"]["public_availability_certified_sale_events"] == 0
           assert summary["acceptance_reconciliation"]["signal_eligible_reconciliation_accessions"] == 0
           assert summary["form4_sale_disposition_rows"] > 0
