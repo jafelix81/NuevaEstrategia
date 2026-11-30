@@ -90,101 +90,55 @@ def owner_labels_in_text(text: str, owners: list[dict]) -> list[str]:
             labels.append("OWNER_" + str(idx))
     return labels
 
-def _protect_role_phrases(text: str) -> tuple[str, dict[str, str]]:
-    protected = {}
-    result = text
-    for idx, phrase in enumerate(sorted(ROLE_PHRASES, key=len, reverse=True), start=1):
-        token = "__ROLE_" + str(idx) + "__"
-        pattern = r"\b" + re.escape(phrase).replace(r"\ ", r"\s+") + r"\b"
-        result = re.sub(pattern, token, result, flags=re.IGNORECASE)
-        protected[token.casefold()] = phrase.casefold()
-    return result, protected
+def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
+    """Emit an allowlisted semantic feature record; never emit source text.
 
-def redact_footnote_text(text: str, owners: list[dict]) -> str:
-    """Return a de-identified, price/quantity-free excerpt; never return raw text."""
-    result = text or ""
-    # Replace full owner names and their distinctive tokens with opaque labels.
-    for idx, owner in enumerate(owners, start=1):
-        token = "__OWNER_" + str(idx) + "__"
-        raw_name = owner.get("name_raw", "").strip()
-        name_matched = p751.order_invariant_name_match(result, owner.get("name_norm", ""))
-        if name_matched:
-            for name_token in sorted(set(p751.name_tokens(owner.get("name_norm", ""))), key=len, reverse=True):
-                if len(name_token) >= 4 and name_token not in STOP_OWNER_TOKENS:
-                    result = re.sub(r"\b" + re.escape(name_token) + r"\b", token, result, flags=re.IGNORECASE)
-        if raw_name:
-            result = re.sub(re.escape(raw_name), token, result, flags=re.IGNORECASE)
-        cik = owner.get("cik", "")
-        if cik:
-            result = re.sub(r"(?<!\d)0*" + re.escape(cik) + r"(?!\d)", token, result)
+    This deliberately avoids free-text de-identification. The source sentence,
+    issuer/entity names, dates, quantities and all unrecognized tokens are
+    discarded before the artifact is constructed.
+    """
+    evidence = []
+    sentences = re.split(r"(?<=[.!?])\\s+|\\n+", text or "")
+    for sentence_index, sentence in enumerate(sentences, start=1):
+        if not sentence.strip():
+            continue
+        labels = owner_labels_in_text(sentence, owners)
+        role_hits = []
+        for phrase in ROLE_PHRASES:
+            pattern = r"\\b" + r"\\s+".join(re.escape(part) for part in phrase.split()) + r"\\b"
+            if re.search(pattern, sentence, flags=re.IGNORECASE):
+                role_hits.append(phrase)
+        context_flags = sorted(set(p751.classify_context(sentence)))
+        if labels or role_hits or context_flags:
+            evidence.append({
+                "sentence_index": sentence_index,
+                "candidate_owner_labels": labels,
+                "role_phrases": sorted(role_hits),
+                "context_flags": context_flags,
+            })
+    return evidence
 
-    result, role_map = _protect_role_phrases(result)
-    result = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[EMAIL]", result, flags=re.IGNORECASE)
-    result = re.sub(r"https?://\S+", "[URL]", result, flags=re.IGNORECASE)
-    result = re.sub(r"\b\d{3}[-.)]\s*\d{3}[-.\s]\d{4}\b", "[PHONE]", result)
-    result = re.sub(
-        r"\b\d{1,6}\s+(?:[A-Z0-9.'-]+\s+){0,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Suite|Ste)\b[^,;\n]*",
-        "[ADDRESS]", result, flags=re.IGNORECASE,
-    )
-    result = re.sub(r"\$\s*\d[\d,]*(?:\.\d+)?", "[AMOUNT]", result)
-    result = re.sub(r"\b\d[\d,]*(?:\.\d+)?\s+(?:shares?|options?|units?|contracts?)\b", "[QUANTITY]", result, flags=re.IGNORECASE)
-    result = re.sub(r"\b\d+(?:\.\d+)?\s*%", "[PERCENT]", result)
-    result = re.sub(r"\b(?:CIK\s*)?0*\d{8,10}\b", "[ID]", result, flags=re.IGNORECASE)
-    result = re.sub(
-        r"\b(?:Mr|Mrs|Ms|Miss|Dr|Prof)\.?\s+(?:[A-Z][A-Za-z'’-]+\s+){0,3}[A-Z][A-Za-z'’-]+\b",
-        "[PERSON]", result,
-    )
-    result = re.sub(
-        r"\b[A-Z][a-z'’-]{2,}(?:\s+[A-Z][a-z'’-]{2,}){1,3}\b",
-        "[ENTITY]", result,
-    )
-    result = re.sub(r"\b[A-Z]{2,}(?:\s+[A-Z]{2,})+\b", "[ENTITY]", result)
 
-    result = result.casefold()
-    for token, phrase in role_map.items():
-        result = result.replace(token, phrase)
-    result = re.sub(r"__owner_(\d+)__", lambda m: "OWNER_" + m.group(1), result)
-    result = re.sub(r"\s+", " ", result).strip()
-    return result
-
-def redact_leak_check(redacted: str, owners: list[dict]) -> bool:
-    value = redacted.casefold()
-    for owner in owners:
-        raw_name = owner.get("name_raw", "").strip().casefold()
-        if raw_name and len(raw_name) >= 4 and raw_name in value:
+def semantic_evidence_is_allowlisted(evidence: list[dict]) -> bool:
+    allowed_keys = {"sentence_index", "candidate_owner_labels", "role_phrases", "context_flags"}
+    allowed_roles = set(ROLE_PHRASES)
+    allowed_flags = {
+        "TRANSACTION_ACTOR", "DIRECT_HOLDER", "BENEFICIAL_OR_INDIRECT",
+        "PLAN_CONTEXT", "PRICE_QUANTITY_CONTEXT",
+    }
+    for item in evidence:
+        if set(item) != allowed_keys:
             return False
-        cik = owner.get("cik", "")
-        if cik and cik in value:
+        if not isinstance(item["sentence_index"], int) or item["sentence_index"] < 1:
             return False
-    if re.search(r"\$\s*\d", redacted):
-        return False
-    if re.search(r"\b\d[\d,]*(?:\.\d+)?\s+(?:shares?|options?|units?|contracts?)\b", redacted, flags=re.I):
-        return False
+        if any(not re.fullmatch(r"OWNER_\\d+", label) for label in item["candidate_owner_labels"]):
+            return False
+        if any(phrase not in allowed_roles for phrase in item["role_phrases"]):
+            return False
+        if any(flag not in allowed_flags for flag in item["context_flags"]):
+            return False
     return True
 
-def relevant_excerpt(text: str, owners: list[dict]) -> dict:
-    labels = owner_labels_in_text(text, owners)
-    redacted = redact_footnote_text(text, owners)
-    if not redact_leak_check(redacted, owners):
-        return {"owner_labels": labels, "text": "[REDACTION_FAILED]", "redaction_pass": False}
-    sentences = re.split(r"(?<=[.!?])\s+|\n+", redacted)
-    keep_terms = (
-        "purchas", "acquir", "sold", "dispos", "direct", "indirect", "beneficial",
-        "trust", "trustee", "benefit", "behalf", "voting", "investment power",
-        "spouse", "husband", "wife", "family", "estate", "plan", "held by",
-        "owned by", "general partner", "limited partner", "custodian", "guardian",
-    )
-    chosen = [
-        sentence.strip() for sentence in sentences
-        if sentence.strip() and (
-            re.search(r"\bOWNER_\d+\b", sentence)
-            or any(term in sentence for term in keep_terms)
-        )
-    ]
-    if not chosen:
-        chosen = [redacted[:360]]
-    excerpt = " ".join(chosen)[:720]
-    return {"owner_labels": labels, "text": excerpt, "redaction_pass": redact_leak_check(excerpt, owners)}
 
 def analyze_document(root: ET.Element, filing: dict) -> tuple[dict, bool]:
     owners = parse_raw_reporting_owners(root)
@@ -198,17 +152,25 @@ def analyze_document(root: ET.Element, filing: dict) -> tuple[dict, bool]:
         groups, unresolved = p751.field_footnote_groups(node, footnotes)
         fields = []
         for field_path, texts in sorted(groups.items()):
-            snippets = [relevant_excerpt(text, owners) for text in texts]
-            if any(not item["redaction_pass"] for item in snippets):
+            evidence = [
+                item
+                for source_text in texts
+                for item in semantic_evidence_for_text(source_text, owners)
+            ]
+            if not semantic_evidence_is_allowlisted(evidence):
                 redaction_pass = False
-            labels = sorted({label for item in snippets for label in item["owner_labels"]})
-            contexts = sorted({flag for text in texts for flag in p751.classify_context(text)})
+            labels = sorted({
+                label for item in evidence for label in item["candidate_owner_labels"]
+            })
+            contexts = sorted({
+                flag for item in evidence for flag in item["context_flags"]
+            })
             fields.append({
                 "field_path": field_path,
                 "footnote_count": len(texts),
                 "candidate_owner_labels": labels,
                 "context_flags": contexts,
-                "redacted_context_excerpts": [item["text"] for item in snippets],
+                "semantic_evidence": evidence,
                 "manual_adjudication": "PENDING",
             })
         transactions.append({
@@ -218,8 +180,6 @@ def analyze_document(root: ET.Element, filing: dict) -> tuple[dict, bool]:
             "fields": fields,
         })
     item = {
-        "accession": filing["accession"],
-        "filing_date": filing["filing_date"],
         "sample_stratum": filing["sample_stratum"],
         "reporting_owner_count": len(owners),
         "transaction_line_count": len(transactions),
@@ -253,7 +213,8 @@ def run_live(phase750_path: Path, phase746_path: Path, output_path: Path) -> dic
             "population_inference": False,
             "sampling_unit": "Form 4 accession",
             "review_unit": "field-specific footnote group within transaction line",
-            "owner_labels": "within-filing ordinal placeholders only; no owner identity mapping persisted",
+            "owner_labels": "within-filing ordinal candidates only; no owner identity mapping persisted",
+            "output_policy": "allowlisted sentence-level semantic cues only; no source text, accession, filing date, source hash, owner/entity name or CIK persisted",
             "manual_adjudication_required": True,
             "permitted_labels": [
                 "TRANSACTION_ACTOR", "DIRECT_HOLDER", "BENEFICIAL_OWNER",
@@ -271,18 +232,21 @@ def run_live(phase750_path: Path, phase746_path: Path, output_path: Path) -> dic
         },
         "selected_accessions": [
             {
-                "accession": x["accession"],
-                "filing_date": x["filing_date"],
+                "case_id": "CASE_" + str(idx).zfill(3),
                 "sample_stratum": x["sample_stratum"],
                 "reporting_owner_count": x["phase750_reporting_owner_count"],
             }
-            for x in selected
+            for idx, x in enumerate(selected, start=1)
         ],
         "primary_results": [],
         "guardrails": {
             "raw_xml_persisted": False,
             "raw_footnote_text_persisted": False,
-            "redacted_excerpts_in_ephemeral_artifact": True,
+            "redacted_excerpts_in_ephemeral_artifact": False,
+            "structured_semantic_evidence_only": True,
+            "accessions_or_filing_dates_persisted": False,
+            "source_hashes_persisted": False,
+            "issuer_or_other_entity_names_persisted": False,
             "artifact_retention_days": 1,
             "owner_names_or_ciks_persisted": False,
             "owner_identity_mapping_persisted": False,
@@ -310,12 +274,14 @@ def run_live(phase750_path: Path, phase746_path: Path, output_path: Path) -> dic
             attempts=3,
         )
         item = {
-            "accession": row["accession"],
-            "filing_date": row["filing_date"],
+            "case_id": "CASE_" + str(idx).zfill(3),
             "sample_stratum": row["sample_stratum"],
             "expected_reporting_owner_count": row["phase750_reporting_owner_count"],
             "attempts": meta.get("attempts"),
-            "response_sha256": meta.get("response_sha256"),
+            "source_hash_match": bool(
+                raw is not None
+                and meta.get("response_sha256") == row["expected_primary_submission_sha256"]
+            ),
         }
         if raw is not None:
             try:
