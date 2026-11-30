@@ -248,9 +248,12 @@ def compare_future_rows(original_future: list[dict[str, Any]], candidate_rows: l
 def classify_candidate(metrics: dict[str, Any], owner_overlap: int, owner_exact: bool,
                        period_match: bool, text_flags: dict[str, Any]) -> str:
     if (
-        metrics["strict_nondate_matches"]
+        metrics["strict_nondate_matches"] == metrics["target_future_pa_rows"]
         and metrics["relaxed_unique_matches"] == metrics["target_future_pa_rows"]
         and metrics["relaxed_matches_candidate_date_on_or_before_original_filing"] == metrics["target_future_pa_rows"]
+        and metrics["relaxed_matches_with_transaction_code_change"] == 0
+        and metrics["relaxed_matches_with_acquired_disposed_change"] == 0
+        and metrics["relaxed_matches_with_ownership_change"] == 0
         and owner_exact and period_match
     ):
         return "SAME_OWNER_PERIOD_ROW_MATCH_CORRECTION_CANDIDATE"
