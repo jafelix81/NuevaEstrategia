@@ -158,6 +158,11 @@ def analyze_xsd_documents(xsd_documents: list[tuple[str, bytes]]) -> dict:
         ),
     }
 
+def is_xsd_path(path: str) -> bool:
+    lower = path.lower()
+    return lower.endswith((".xsd", ".xsd.xml", ".xsd.txt"))
+
+
 def download_zip(url: str, user_agent: str, max_attempts: int = 3) -> dict:
     last_error = None
     for attempt in range(1, max_attempts + 1):
@@ -189,14 +194,32 @@ def download_zip(url: str, user_agent: str, max_attempts: int = 3) -> dict:
                     if info.is_dir():
                         continue
                     data = archive.read(info.filename)
+                    is_xsd = is_xsd_path(info.filename)
                     files.append({
                         "path": info.filename,
                         "size_bytes": info.file_size,
                         "sha256": hashlib.sha256(data).hexdigest(),
                         "extension": Path(info.filename).suffix.lower(),
+                        "xsd_candidate": is_xsd,
                     })
-                    if info.filename.lower().endswith(".xsd"):
+                    if is_xsd:
                         xsd_docs.append((info.filename, data))
+            analysis = analyze_xsd_documents(xsd_docs)
+            if not xsd_docs:
+                return {
+                    "status": "DOWNLOADED_NO_XSD_FILES",
+                    "http_status": status,
+                    "content_type": content_type,
+                    "attempts": attempt,
+                    "response_bytes": len(raw),
+                    "zip_sha256": hashlib.sha256(raw).hexdigest(),
+                    "file_count": len(files),
+                    "file_inventory": files,
+                    "xsd_files": [],
+                    "non_xsd_file_count": len(files),
+                    "analysis": analysis,
+                    "error": "archive_has_no_recognized_xsd_or_xsd_xml_files",
+                }
             return {
                 "status": "DOWNLOADED_AND_CRC_VALID",
                 "http_status": status,
@@ -205,9 +228,10 @@ def download_zip(url: str, user_agent: str, max_attempts: int = 3) -> dict:
                 "response_bytes": len(raw),
                 "zip_sha256": hashlib.sha256(raw).hexdigest(),
                 "file_count": len(files),
-                "xsd_files": [x for x in files if x["extension"] == ".xsd"],
-                "non_xsd_file_count": sum(x["extension"] != ".xsd" for x in files),
-                "analysis": analyze_xsd_documents(xsd_docs),
+                "file_inventory": files,
+                "xsd_files": [x for x in files if x["xsd_candidate"]],
+                "non_xsd_file_count": sum(not x["xsd_candidate"] for x in files),
+                "analysis": analysis,
             }
         except Exception as exc:
             last_error = f"{type(exc).__name__}:{exc}"
@@ -223,7 +247,8 @@ def compare_xsd_versions(results: dict) -> dict:
     comparisons = {}
     for left, right in (("v5.4", "v5.5"), ("v5.5", "v5.6-draft")):
         a, b = results.get(left, {}), results.get(right, {})
-        if a.get("status") != "DOWNLOADED_AND_CRC_VALID" or b.get("status") != "DOWNLOADED_AND_CRC_VALID":
+        if (a.get("status") != "DOWNLOADED_AND_CRC_VALID" or b.get("status") != "DOWNLOADED_AND_CRC_VALID"
+                or not a.get("xsd_files") or not b.get("xsd_files")):
             comparisons[f"{left}_vs_{right}"] = {"status": "NOT_COMPARABLE"}
             continue
         ah = {x["path"]: x["sha256"] for x in a["xsd_files"]}
@@ -247,7 +272,11 @@ def run_audit(user_agent: str) -> dict:
         time.sleep(0.75)
     comparisons = compare_xsd_versions(versions)
     current = versions.get("v5.5", {})
-    current_ok = current.get("status") == "DOWNLOADED_AND_CRC_VALID"
+    current_ok = (
+        current.get("status") == "DOWNLOADED_AND_CRC_VALID"
+        and bool(current.get("xsd_files"))
+        and not current.get("analysis", {}).get("parse_errors")
+    )
     current_link = current.get("analysis", {}).get("schema_owner_link_found")
     status = (
         "PASS_V55_XSD_AUDITED_NO_LINE_OWNER_LINK"
@@ -291,7 +320,8 @@ def main():
     print(json.dumps({
         "phase": result["phase"], "status": result["status"],
         "versions": {k: {"status": v.get("status"), "xsd_count": len(v.get("xsd_files", [])),
-                         "zip_sha256": v.get("zip_sha256")} for k,v in result["versions"].items()},
+                         "zip_sha256": v.get("zip_sha256"), "error": v.get("error")}
+                     for k,v in result["versions"].items()},
         "comparisons": result["xsd_version_comparisons"],
     }, sort_keys=True), flush=True)
     if result["status"] == "INCOMPLETE_V55_SCHEMA_AUDIT":

@@ -56,3 +56,10 @@ Pending. The metadata-only artifact and exact XSD hashes will be recorded here a
 - Initial push run [46517711305](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517711305) found one fixture expectation error: the test expected one owner-related path but the synthetic schema correctly yielded both the `reportingOwner` element and nested `reportingOwnerId` element. The other six tests passed. The live SEC job was skipped because offline regression failed; no SEC request was made.
 - Corrected the fixture assertion without changing the schema-link detection rule. Push run [46517826751](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517826751) passed **7/7 offline tests**. The live job was intentionally skipped because the commit did not use the explicit live trigger.
 - The next exact-gated push performs the official v5.4/v5.5/draft-v5.6 ZIP audit.
+
+
+## First live transport diagnostic — XSD filename suffix correction
+
+Run [46517931096](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517931096) downloaded the current v5.5 and draft v5.6 ZIPs successfully (HTTP 200, valid ZIP CRC), but the first scanner recognized only filenames ending exactly in .xsd. The SEC package uses schema filenames with a compound .xsd.xml suffix, so the first artifact contained zero recognized XSD files. **That artifact is invalid for any owner-link conclusion and is not evidence that the schema lacks a link.**
+
+The v5.4 archive URL returned HTML rather than a ZIP and is retained as unavailable; no inferred alternate URL is substituted. The scanner is corrected to recognize .xsd, .xsd.xml and .xsd.txt, retain a complete filename/hash inventory, and fail closed if the final v5.5 archive contains no parseable XSDs. A new exact-gated run will repeat the three small official schema downloads; no filing XML is requested.

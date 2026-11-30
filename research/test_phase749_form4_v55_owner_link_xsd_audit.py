@@ -1,5 +1,5 @@
 import unittest
-from research.phase749_form4_v55_owner_link_xsd_audit import analyze_xsd_documents, compare_xsd_versions
+from research.phase749_form4_v55_owner_link_xsd_audit import analyze_xsd_documents, compare_xsd_versions, is_xsd_path
 
 NS = "http://www.w3.org/2001/XMLSchema"
 
@@ -78,6 +78,12 @@ class SchemaAuditTests(unittest.TestCase):
         """)
         a=analyze_xsd_documents([("fixture.xsd",doc)])
         self.assertFalse(a["schema_owner_link_found"])
+
+    def test_xsd_suffix_variants_are_recognized(self):
+        self.assertTrue(is_xsd_path("ownership4Document.xsd"))
+        self.assertTrue(is_xsd_path("ownership4Document.xsd.xml"))
+        self.assertTrue(is_xsd_path("nested/ownershipCommon.xsd.txt"))
+        self.assertFalse(is_xsd_path("ownershipxmltechspec.pdf"))
 
     def test_parse_errors_are_retained(self):
         a=analyze_xsd_documents([("bad.xsd",b"<not-closed>")])
