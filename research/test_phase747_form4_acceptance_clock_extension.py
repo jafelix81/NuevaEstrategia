@@ -84,7 +84,7 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual(x["date_as_of_change_status"],"NOT_REPORTED_OPTIONAL_FIELD")
 
     def test_sgml_date_of_filing_date_change_tag_is_parsed(self):
-        text="ACCESSION NUMBER: 0000320193-26-000058\\nCONFORMED SUBMISSION TYPE: 4\\nFILED AS OF DATE: 20260826\\n<DATE-OF-FILING-DATE-CHANGE>20260826\\n<ACCEPTANCE-DATETIME>20260826150000\\n"
+        text="ACCESSION NUMBER: 0000320193-26-000058\nCONFORMED SUBMISSION TYPE: 4\nFILED AS OF DATE: 20260826\n<DATE-OF-FILING-DATE-CHANGE>20260826\n<ACCEPTANCE-DATETIME>20260826150000\n"
         x=parse_header(text,rec("2026-08-26"),CAL)
         self.assertEqual(x["header_status"],"PASS_SAME_DATE")
         self.assertEqual(x["date_as_of_change_status"],"MATCH")
