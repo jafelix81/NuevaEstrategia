@@ -1,3 +1,21 @@
+# Current research snapshot — Phase 741 (2026-11-30)
+
+**Latest source-feasibility phase:** [Phase 741 — CFTC TFF historical archive and PIT feasibility](research/PHASE741_CFTC_TFF_ARCHIVE_PIT_FEASIBILITY_2026-11-30.md)  
+**State addendum:** [Phase 741 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE741.md)
+
+## Phase 741 result
+
+- CFTC FAQ states TFF historical data back to 2006-06-13; the official archive index lists annual Futures-Only and Futures-and-Options-Combined files from 2009 onward and a 2006–2016 historical file.
+- TFF has enough historical depth to justify a bounded archive and publication-calendar audit. It is not yet eligible for a historical backtest.
+- Tuesday position date is not public availability. Ordinary release is Friday 3:30 p.m. ET, but holiday and operational delays require actual release-date reconstruction. The 2025 appropriations lapse is a documented counterexample to a naive Friday clock.
+- The current TFF report remains positions as of 2026-11-17; Data Hub Futures-Only was last updated 2026-11-20. The CFTC schedule lists a delayed release on 2026-11-30, which had not occurred at the audit time.
+- The 2026-10-27 semiweekly COT announcement focuses on agricultural markets; TFF applicability is unconfirmed. No collector cadence change.
+- TFF trader categories are broad business-purpose classifications, not named beneficial owners or proof of informed trades. Potential use is a broad risk-regime feature, not single-stock flow.
+
+**Disposition:** conditional GO for free archive/hash/schema/revision and actual publication-calendar audit; NO-GO for historical model use until vintage and PIT controls pass. No files downloaded in Phase 741, no row counts/hashes claimed, no return/OOS/holdout test, no signal promoted, data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+---
+
 # Current research snapshot — Phase 740 (2026-11-30)
 
 **Latest completed major phase:** [Phase 740 — SEC Series/Class IEFA/IXUS correction overlay application](research/PHASE740_SEC_SERIES_CLASS_OVERLAY_APPLICATION_2026-11-30.md)  
