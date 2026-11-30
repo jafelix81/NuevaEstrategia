@@ -81,7 +81,6 @@
     "source_text_persisted": false,
     "identity_fields_persisted": false,
     "transaction_detail_values_persisted": false,
-    "prices_or_forward_returns_accessed": false,
     "event_study_or_alpha_tested": false,
     "chronological_oos_tested": false,
     "bootstrap_loo_tested": false,
@@ -89,6 +88,7 @@
     "signal_promoted": false,
     "production_changed": false,
     "paid_data_spend_usd": 0,
-    "f80_baseline_frozen": "F80_TOP20_PARTIAL50_BASELINE_C20"
+    "f80_baseline_frozen": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "market_data_accessed": false
   }
 }
