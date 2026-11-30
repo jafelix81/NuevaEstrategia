@@ -62,9 +62,8 @@ class QuarterSampleTests(unittest.TestCase):
 
     def test_sample_plan_reports_repeated_issuers_across_quarters(self):
         q1, p1 = phase.select_quarter_sample("2006Q1", 0, self._filings("2006Q1"))
-        q2_rows = self._filings("2006Q2")
-        q2_rows[0]["issuer_cik"] = q1[0]["issuer_cik"]
-        q2, p2 = phase.select_quarter_sample("2006Q2", 1, q2_rows)
+        q2, p2 = phase.select_quarter_sample("2006Q2", 1, self._filings("2006Q2"))
+        q2[0]["issuer_cik"] = q1[0]["issuer_cik"]
         plan = phase.build_sample_plan([p1, p2], q1 + q2)
         self.assertEqual(plan["selected_total"], 6)
         self.assertGreaterEqual(plan["issuer_repeats_across_quarters"], 1)
