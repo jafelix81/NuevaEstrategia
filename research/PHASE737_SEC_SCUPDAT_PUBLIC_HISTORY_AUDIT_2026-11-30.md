@@ -1,7 +1,7 @@
 # Phase 737 — SEC SCUPDAT public submissions history audit
 
 **Date:** 2026-11-30  
-**Status:** CODE AND OFFLINE TESTS PREPARED; live public-history audit pending explicit workflow dispatch.
+**Status:** COMPLETE — all available public Submissions API history files fetched for four target CIKs; no SCUPDAT record found.
 
 ## 1. Research question
 
@@ -56,22 +56,64 @@ Disposition rules:
 - SEC requests use the repository's existing validated User-Agent resolver from Phase 616 / Phase 401.
 - Requests are sequential with a 250 ms pause and bounded retries / response-size limits.
 - The live job is disabled on pull requests and requires explicit workflow dispatch with run_live=true (or a push commit marked [run-live]).
-- No SEC API request has been made in Phase 737 yet. No prices or forward returns were accessed; no event study, alpha, OOS, bootstrap/LOO or holdout test was performed. No signal or identifier was promoted/repaired. No production or strategy settings changed. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+- Final live run 46382017654 completed successfully. It made 21 sequential SEC requests: four current CIK submissions JSON files plus all 17 historical JSON files listed by the API. All 17/17 historical files passed schema, CIK/count validation. The four CIK histories contain 37,400 submissions from 1998–2026. No SCUPDAT record was found. The aggregate artifact contains only metadata and hashes. No filing bodies, prices or forward returns were downloaded; no event study, alpha, OOS, bootstrap/LOO or holdout test was performed. No signal or identifier was promoted/repaired. No production or strategy settings changed. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 ## 6. Next gate
 
 After the offline PR checks pass, merge the audit code and explicitly dispatch the bounded live job once. If SCUPDAT is absent from complete histories, archive the public-API hypothesis as no-go and prioritize public N-1A/485APOS/485BPOS/497 filings plus independent exchange/issuer evidence. Do not infer row-level effective dates from annual snapshots.
 
 
-## Live execution
 
-The bounded public Submissions API audit was explicitly dispatched from MAIN on 2026-11-30 after offline validation. The run ID and artifact digest will be recorded in a follow-up audit entry after inspection.
+## 6. Final live result
 
+<badge>Complete</badge>
 
-The first live dispatch (run 46381439320) failed at preflight because the workflow referenced the Phase 736 correction JSON under an incorrect filename. The job stopped before making any SEC API request. The workflow path was corrected and offline validation passed in run 46381551691; this commit deliberately re-dispatches the live audit.
+The final run audited all available public Submissions API history for the four target CIKs.
 
+| CIK | Public submissions | Filing-date coverage | Historical JSON files | SCUPDAT |
+|---|---:|---|---:|---:|
+| 0001064641 | 1,232 | 1998-06-26 to 2026-11-25 | 1/1 | 0 |
+| 0001100663 | 26,796 | 1999-12-16 to 2026-11-27 | 12/12 | 0 |
+| 0001174610 | 8,727 | 2002-06-05 to 2026-11-27 | 4/4 | 0 |
+| 0001579982 | 645 | 2013-06-25 to 2026-11-25 | 0/0 | 0 |
+| **Total** | **37,400** | **1998–2026** | **17/17** | **0** |
 
-The first successful live execution (run 46381618386) reached the SEC API and uploaded an artifact, but three CIK histories were incomplete because every listed historical JSON file failed strict validation. No SCUPDAT was found in the current recent-history windows; this is inconclusive for those CIKs. A diagnostic rerun will record bounded validation details to identify whether the issue is the SEC file schema or filingCount metadata. The fourth CIK (0001579982) had no additional history files and no SCUPDAT in its complete API-listed history.
+The four histories contain 16,133 relevant registration/prospectus forms:
 
+| Form | Count |
+|---|---:|
+| 485APOS | 807 |
+| 485BPOS | 978 |
+| 485BXT | 1,863 |
+| 497 | 2,123 |
+| 497J | 515 |
+| 497K | 9,840 |
+| N-14 | 3 |
+| N-1A | 4 |
 
-The diagnostic rerun (46381835526) confirmed the schema issue: SEC historical submissions JSON files expose top-level parallel arrays and do not wrap them in a filings object. The parser now accepts both current and historical shapes, and a regression test covers the top-level form. The prior zero-SCUPDAT counts for the three incomplete CIKs are not treated as evidence; a corrected full-history rerun follows.
+**Conclusion:** SCUPDAT is not discoverable in the complete available public Submissions API histories for these four CIKs. This is a bounded **NO-GO for SCUPDAT as a public historical source through this endpoint**. It is not proof that filers did not update their Series/Class records; the SEC guide describes filer notifications and does not state that the update transmission itself is publicly disseminated.
+
+The public prospectus/registration history is substantial and remains a feasible fallback. The next phase should inspect only documents in the relevant ticker-transition windows (IGW/SOXX 2010–2011; ARK classes 2014–2015; XLRE 2015–2016; BITO 2022–2023) and the IEFA Series-ID discrepancy. A filing counts as evidence only if its own text explicitly identifies the relevant class/ticker change and an effective or public-availability date. Filing counts alone are not evidence of a change.
+
+## 7. Reproducibility
+
+- Final live run: https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654
+- Offline regression: 38/38 tests passed in the same run.
+- Aggregate artifact: https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382017654/artifacts/15359665127
+- Artifact ZIP SHA-256: d28362d7705c006e5a54ec51fa43587e0447acaa49b6c624fb7b939246536
+- Extracted manifest SHA-256: 51c3317e7be12607819b7fd385c9353c81579a2c0c9d4229050e1c932a590bd6
+
+Earlier execution attempts are retained for audit transparency:
+- Run 46381439320 stopped at preflight due an incorrect Phase 736 JSON path; it made no SEC requests.
+- Run 46381618386 reached the API but the parser incorrectly assumed historical JSON files wrapped columns in a filings object; three CIK histories were therefore incomplete and no no-go conclusion was drawn.
+- Run 46381835526 diagnosed the top-level parallel-array schema.
+- The parser was corrected to support both current and historical formats; the final run above fetched and validated all 17 historical files.
+
+## 8. Guardrails and disposition
+
+- SCUPDAT public Submissions API hypothesis: **NO-GO** for these four CIKs after complete API-listed history review.
+- Public 485/497 prospectus filings: **GO for document-level evidence audit**, not yet for signal construction.
+- No ticker effective dates inferred from annual snapshots or filing counts.
+- No CUSIP/ISIN repairs, historical F80 membership claims, prices/returns, event study, OOS, bootstrap/LOO or holdout.
+- No signal promoted; no production or strategy settings changed; no paid data or vendor contact. Data spend USD 0.
+- F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
