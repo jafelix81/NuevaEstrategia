@@ -26,7 +26,8 @@ class SchemaAuditTests(unittest.TestCase):
         """)
         a=analyze_xsd_documents([("fixture.xsd",doc)])
         self.assertFalse(a["schema_owner_link_found"])
-        self.assertEqual(len(a["reporting_owner_paths"]),1)
+        self.assertEqual(len(a["reporting_owner_paths"]),2)
+        self.assertTrue(any(x["path"].endswith("element:reportingOwner") for x in a["reporting_owner_paths"]))
         self.assertEqual(len(a["transaction_paths"]),1)
 
     def test_direct_owner_cik_under_transaction_is_detected(self):
