@@ -60,7 +60,7 @@ SNAPSHOTS = (
     SnapshotSpec(2019, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment_company_series_class_2019.csv", "2019-07-09"),
     SnapshotSpec(2020, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment_company_series_class_2020.csv", "2020-07-13"),
     SnapshotSpec(2021, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment_company_series_class_2021.csv", "2021-07-12"),
-    SnapshotSpec(2022, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment_company_series_class_2022.csv", None),
+    SnapshotSpec(2022, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment_company_series_class_2022.csv", "2022-06-27"),
     SnapshotSpec(2023, "https://www.sec.gov/files/investment/data/other/investment-company-series-class-information/investment_company_series_class_2023.csv", "2023-06-08"),
     SnapshotSpec(2024, "https://www.sec.gov/files/investment/data/other/investment-company-series-and-class-information/investment-company-series-class-2024.csv", "2024-06-05"),
     SnapshotSpec(2025, "https://www.sec.gov/files/investment/data/other/investment-company-series-class-information/investment-company-series-class-2025.csv", "2025-06-02"),
