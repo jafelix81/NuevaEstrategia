@@ -1,0 +1,94 @@
+{
+  "phase": 753,
+  "title": "SEC Form 4 primary-source owner adjudication",
+  "design": "targeted_manual_primary_source_confirmation_of_two_phase752d_candidate_filings",
+  "inputs": {
+    "phase746_primary_sample_size": 620,
+    "phase750_owner_sample_size": 100,
+    "phase750_multi_owner_filings": 18,
+    "phase752d_reviewed_filings": 18,
+    "phase752d_transaction_lines": 32,
+    "phase752d_strict_actor_candidate_filings": 2,
+    "phase752d_strict_actor_candidate_lines": 4,
+    "phase752d_artifact_id": 15433208134
+  },
+  "adjudication": {
+    "filings_reviewed": 2,
+    "original_sec_submissions_reviewed": 2,
+    "transaction_rows_reviewed": 4,
+    "transaction_code_p_rows": 4,
+    "acquired_code_a_rows": 4,
+    "issuer_clusters": 1,
+    "distinct_transaction_actor_reporting_owners": 1,
+    "actor_reporting_owner_type": "CORPORATE_REPORTING_OWNER",
+    "actor_owner_label": "OWNER_1",
+    "individual_reporting_owner_label": "OWNER_2",
+    "individual_owner_is_transaction_actor": false,
+    "individual_owner_relationship": "DEEMED_BENEFICIAL_OWNER_OF_ENTITY_HELD_SHARES",
+    "case_results": [
+      {
+        "case_id": "CASE_006",
+        "transaction_line_indices": [
+          1,
+          2
+        ],
+        "actor_owner_label": "OWNER_1",
+        "actor_owner_type": "CORPORATE_REPORTING_OWNER",
+        "other_owner_label": "OWNER_2",
+        "other_owner_relationship": "DEEMED_BENEFICIAL_OWNER_OF_ENTITY_HELD_SHARES"
+      },
+      {
+        "case_id": "CASE_007",
+        "transaction_line_indices": [
+          1,
+          2
+        ],
+        "actor_owner_label": "OWNER_1",
+        "actor_owner_type": "CORPORATE_REPORTING_OWNER",
+        "other_owner_label": "OWNER_2",
+        "other_owner_relationship": "DEEMED_BENEFICIAL_OWNER_OF_ENTITY_HELD_SHARES"
+      }
+    ],
+    "explicit_open_market_purchaser_statement": true,
+    "transaction_field_footnote_link_confirmed": true,
+    "repeated_footnote_within_each_filing": true,
+    "distinct_issuer_events": 1
+  },
+  "universe_and_availability": {
+    "exact_match_to_static_335_symbol_reference": false,
+    "static_335_is_historical_f80_membership": false,
+    "historical_f80_membership": "UNRESOLVED",
+    "effective_dated_security_identity": "UNRESOLVED",
+    "acceptance_header_present": true,
+    "first_public_availability_certified": false
+  },
+  "decision": {
+    "owner_attribution_for_two_cases": "CONFIRMED",
+    "individual_insider_purchase": "NOT_CONFIRMED",
+    "corporate_reporting_owner_purchase": "CONFIRMED",
+    "independent_event_count": 1,
+    "signal_eligible": false,
+    "reason_codes": [
+      "CORPORATE_REPORTING_OWNER_IS_TRANSACTION_ACTOR",
+      "INDIVIDUAL_OWNER_IS_DEEMED_BENEFICIAL_OWNER_NOT_PURCHASER",
+      "ONE_ISSUER_CLUSTER_NOT_FOUR_INDEPENDENT_ROWS",
+      "HISTORICAL_F80_MEMBERSHIP_UNRESOLVED",
+      "FIRST_PUBLIC_AVAILABILITY_NOT_CERTIFIED"
+    ]
+  },
+  "guardrails": {
+    "source_payload_persisted": false,
+    "source_text_persisted": false,
+    "identity_fields_persisted": false,
+    "transaction_detail_values_persisted": false,
+    "event_study_or_alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "holdout_used": false,
+    "signal_promoted": false,
+    "production_changed": false,
+    "paid_data_spend_usd": 0,
+    "f80_baseline_frozen": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "market_data_accessed": false
+  }
+}
