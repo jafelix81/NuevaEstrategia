@@ -126,3 +126,7 @@ The updated crosswalk reports 18 proposed-sale matches, zero missing Form 144 ac
 - Data budget: USD 0.
 
 `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Integration
+
+PR [#293](https://github.com/jafelix81/NuevaEstrategia/pull/293) was merged into `main` on 2026-11-30. Merge commit: `4c8f4b5cae3d7beb0b453af90f7e9fc10c93761e`. The main research snapshot now points to Phase 727.
