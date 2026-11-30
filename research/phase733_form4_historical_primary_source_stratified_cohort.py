@@ -32,11 +32,11 @@ ROOT = Path(__file__).resolve().parent
 REPO_ROOT = ROOT.parent
 SOURCE_COMMIT = "954fc41acab845d08ce7b899efa9485c971509db"
 CATALOG_PATH = ROOT / "phase714_sec_form4_archive_hash_catalog_2026-11-29.json"
-CENSUS_PATH = ROOT / "phase714_sec_form4_full_quarter_census_2026-11-29.json"
+CENSUS_PATH = ROOT / "phase714_sec_form4_full_quarter_archive_census_2026-11-29.json"
 UNIVERSE_PATH = ROOT / "data" / "finra_regsho_daily_first_seen" / "frozen_universe_335_tickers.csv"
 EXPECTED_BLOBS = {
     "research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json": "fe6e0412e13b63c14dcfba0b91e6eee447baee12",
-    "research/phase714_sec_form4_full_quarter_census_2026-11-29.json": "2a798287c1b2f9da2d1e867af3a66b5fdbbb7f7d",
+    "research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json": "2a798287c1b2f9da2d1e867af3a66b5fdbbb7f7d",
     "research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv": "7edbd62b4fb34a6123276e4ce45cb3c1c62479c7",
 }
 SAMPLE_QUARTERS = (
@@ -129,8 +129,14 @@ def verify_frozen_inputs() -> dict[str, Any]:
     ).decode("utf-8"))
     if catalog.get("expected_quarters") != 83 or len(catalog.get("quarters", [])) != 83:
         raise ValueError("phase714_hash_catalog_not_83_quarters")
-    if census.get("expected_quarters") != 83:
-        raise ValueError("phase714_census_not_83_quarters")
+    if (
+        census.get("phase") != 714
+        or census.get("source", {}).get("expected_quarters") != 83
+        or census.get("core_integrity", {}).get("pass_quarters") != 83
+        or census.get("core_integrity", {}).get("quarantined_quarters") != 0
+        or census.get("summary", {}).get("original_form4_table1_p_a_rows") != 809273
+    ):
+        raise ValueError("phase714_census_not_83_quarters_or_integrity_drift")
     by_quarter = {
         row["quarter"]: row["zip_sha256"]
         for row in catalog["quarters"]
@@ -143,6 +149,10 @@ def verify_frozen_inputs() -> dict[str, Any]:
         "phase714_catalog_sha256": hashlib.sha256(
             frozen_git_bytes("research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json")
         ).hexdigest(),
+        "phase714_census_sha256": hashlib.sha256(
+            frozen_git_bytes("research/phase714_sec_form4_full_quarter_archive_census_2026-11-29.json")
+        ).hexdigest(),
+        "phase714_original_form4_p_a_rows": census["summary"]["original_form4_table1_p_a_rows"],
         "expected_quarters": 83,
         "sample_quarters": list(SAMPLE_QUARTERS),
         "sample_archive_hashes": {q: by_quarter[q] for q in SAMPLE_QUARTERS},
