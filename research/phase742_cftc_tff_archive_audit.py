@@ -18,14 +18,42 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-ARCHIVES = {
-    "tff_futures_only_2006_2016": {"url": "https://www.cftc.gov/files/dea/history/fin_fut_txt_2006_2016.zip", "format": "futures_only", "period": "2006-2016"},
-    "tff_futures_only_2016": {"url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2016.zip", "format": "futures_only", "period": "2016"},
-    "tff_futures_only_2026": {"url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip", "format": "futures_only", "period": "2026"},
-    "tff_combined_2006_2016": {"url": "https://www.cftc.gov/files/dea/history/fin_com_txt_2006_2016.zip", "format": "futures_and_options_combined", "period": "2006-2016"},
-    "tff_combined_2016": {"url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2016.zip", "format": "futures_and_options_combined", "period": "2016"},
-    "tff_combined_2026": {"url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2026.zip", "format": "futures_and_options_combined", "period": "2026"},
-}
+CFTC_ARCHIVE_INDEX = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm"
+
+
+def build_archives() -> dict[str, dict[str, str]]:
+    """Build the complete public TFF archive catalog shown by the CFTC index.
+
+    The 2010 files start on July 20, 2010. Annual files are published for
+    2011-2026. The 2006-2016 aggregate supplies the earlier historical span.
+    Futures-only and futures-and-options-combined remain distinct products.
+    """
+    result: dict[str, dict[str, str]] = {}
+    products = (
+        ("futures_only", "fut_fin_txt", "fin_fut_txt"),
+        ("futures_and_options_combined", "com_fin_txt", "fin_com_txt"),
+    )
+    for format_name, annual_prefix, aggregate_prefix in products:
+        result[f"tff_{format_name}_2006_2016"] = {
+            "url": f"https://www.cftc.gov/files/dea/history/{aggregate_prefix}_2006_2016.zip",
+            "format": format_name,
+            "period": "2006-2016",
+        }
+        result[f"tff_{format_name}_2010_start"] = {
+            "url": f"https://www.cftc.gov/files/dea/history/{annual_prefix}_2010.zip",
+            "format": format_name,
+            "period": "2010-07-20 onward",
+        }
+        for year in range(2011, 2027):
+            result[f"tff_{format_name}_{year}"] = {
+                "url": f"https://www.cftc.gov/files/dea/history/{annual_prefix}_{year}.zip",
+                "format": format_name,
+                "period": str(year),
+            }
+    return result
+
+
+ARCHIVES = build_archives()
 USER_AGENT = "Mozilla/5.0 (compatible; NuevaEstrategia-CFTC-TFF-Audit/1.0)"
 KEY_ALIASES = {
     "report_date": ("report_date_as_yyyy_mm_dd",),
@@ -135,7 +163,9 @@ def audit_rows(name: str, spec: dict[str, str], headers: list[str], rows: list[d
         dates.append(d)
         codes.add(code)
         names.add(market)
-        key = (d, code, market)
+        # CFTC contract market code is the stable market identifier. Keep
+        # the display name as a comparable field, not part of the primary key.
+        key = (d, code)
         key_counts[key] = key_counts.get(key, 0) + 1
         row_by_key[key] = row
     duplicate_keys = sum(1 for n in key_counts.values() if n > 1)
@@ -212,13 +242,18 @@ def read_zip(path: Path) -> tuple[list[str], list[dict[str, str]], list[dict[str
         return base_headers or [], combined_rows, members
 
 
-def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+def compare_overlap(
+    left: dict[str, Any],
+    right: dict[str, Any],
+    start_date: str,
+    end_date: str,
+) -> dict[str, Any]:
     left_rows = left["_rows_by_key"]
     right_rows = right["_rows_by_key"]
-    left_keys = {k for k in left_rows if k[0].startswith("2016-")}
-    right_keys = {k for k in right_rows if k[0].startswith("2016-")}
-    left_duplicates = {k for k in left["_duplicate_keys"] if k[0].startswith("2016-")}
-    right_duplicates = {k for k in right["_duplicate_keys"] if k[0].startswith("2016-")}
+    left_keys = {k for k in left_rows if start_date <= k[0] <= end_date}
+    right_keys = {k for k in right_rows if start_date <= k[0] <= end_date}
+    left_duplicates = {k for k in left["_duplicate_keys"] if start_date <= k[0] <= end_date}
+    right_duplicates = {k for k in right["_duplicate_keys"] if start_date <= k[0] <= end_date}
     common = sorted(left_keys & right_keys)
     common_cols = sorted(set(left["columns"]) & set(right["columns"]))
     compare_cols = [x for x in common_cols if x != "id"]
@@ -226,8 +261,11 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
         c for c in compare_cols
         if c == "open_interest_all" or c.endswith(("_positions_long_all", "_positions_short_all", "_positions_spread_all"))
     ]
+    change_columns = [c for c in compare_cols if c.startswith("change_in_")]
     derived_metric_columns = [c for c in compare_cols if c.startswith(("pct_of_oi_", "conc_"))]
-    mismatch_rows = mismatch_cells = raw_mismatch_cells = derived_mismatch_cells = other_mismatch_cells = 0
+    mismatch_rows = mismatch_cells = 0
+    raw_mismatch_cells = change_mismatch_cells = 0
+    derived_mismatch_cells = other_mismatch_cells = 0
     derived_mismatch_fields = set()
     for key in common:
         row_mismatch = False
@@ -236,6 +274,8 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
                 mismatch_cells += 1
                 if col in raw_position_columns:
                     raw_mismatch_cells += 1
+                elif col in change_columns:
+                    change_mismatch_cells += 1
                 elif col in derived_metric_columns:
                     derived_mismatch_cells += 1
                     derived_mismatch_fields.add(col)
@@ -247,6 +287,7 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
     return {
         "left": left["name"],
         "right": right["name"],
+        "date_range": [start_date, end_date],
         "left_key_count": len(left_keys),
         "right_key_count": len(right_keys),
         "common_key_count": len(common),
@@ -254,13 +295,15 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
         "right_only_keys": len(right_keys - left_keys),
         "common_columns_compared": len(compare_cols),
         "raw_position_columns_compared": len(raw_position_columns),
+        "change_columns_compared": len(change_columns),
         "derived_metric_columns_compared": len(derived_metric_columns),
         "schema_identical": left["columns"] == right["columns"],
-        "left_duplicate_2016_keys": len(left_duplicates),
-        "right_duplicate_2016_keys": len(right_duplicates),
+        "left_duplicate_report_date_market_keys": len(left_duplicates),
+        "right_duplicate_report_date_market_keys": len(right_duplicates),
         "value_mismatch_rows": mismatch_rows,
         "value_mismatch_cells": mismatch_cells,
         "raw_position_mismatch_cells": raw_mismatch_cells,
+        "change_mismatch_cells": change_mismatch_cells,
         "derived_metric_mismatch_cells": derived_mismatch_cells,
         "derived_metric_mismatch_fields": sorted(derived_mismatch_fields),
         "other_mismatch_cells": other_mismatch_cells,
@@ -275,7 +318,6 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
             and len(compare_cols) >= 10
         ),
     }
-
 
 def run_audit(download_dir: Path) -> dict[str, Any]:
     summaries: dict[str, dict[str, Any]] = {}
@@ -294,10 +336,18 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
         summary["members"] = members
         summaries[name] = summary
 
-    overlaps = {
-        "futures_only_2016_aggregate_vs_annual": compare_overlap(summaries["tff_futures_only_2006_2016"], summaries["tff_futures_only_2016"]),
-        "combined_2016_aggregate_vs_annual": compare_overlap(summaries["tff_combined_2006_2016"], summaries["tff_combined_2016"]),
-    }
+    overlaps: dict[str, dict[str, Any]] = {}
+    for format_name in ("futures_only", "futures_and_options_combined"):
+        aggregate = summaries[f"tff_{format_name}_2006_2016"]
+        for year in range(2010, 2017):
+            annual_key = (
+                f"tff_{format_name}_2010_start" if year == 2010
+                else f"tff_{format_name}_{year}"
+            )
+            start_date = "2010-07-20" if year == 2010 else f"{year}-01-01"
+            overlaps[f"{format_name}_aggregate_vs_{year}"] = compare_overlap(
+                aggregate, summaries[annual_key], start_date, f"{year}-12-31"
+            )
     public_summaries = {
         name: {k: v for k, v in summary.items() if not k.startswith("_")}
         for name, summary in summaries.items()
@@ -307,6 +357,14 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
         "status": "COMPLETE_ARCHIVE_INTEGRITY_AUDIT",
         "audit_date": "2026-11-30",
         "source": "Official CFTC Historical Compressed TFF archives",
+        "source_index_url": CFTC_ARCHIVE_INDEX,
+        "archive_count": len(public_summaries),
+        "archive_catalog": {
+            "formats": ["futures_only", "futures_and_options_combined"],
+            "aggregate_period": "2006-2016",
+            "2010_start_date": "2010-07-20",
+            "annual_years": list(range(2011, 2027)),
+        },
         "archives": public_summaries,
         "overlap_checks": overlaps,
         "guardrails": {

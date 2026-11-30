@@ -6,6 +6,7 @@ from research.phase742_cftc_tff_archive_audit import (
     locate_key_columns,
     parse_csv_text,
     parse_date,
+    ARCHIVES,
 )
 
 CSV = """Market_and_Exchange_Names,CFTC_Contract_Market_Code,Report_Date_as_YYYY-MM-DD,Open_Interest_All,Dealer_Positions_Long_All,Dealer_Positions_Short_All,Asset_Mgr_Positions_Long_All,Asset_Mgr_Positions_Short_All,Lev_Money_Positions_Long_All,Lev_Money_Positions_Short_All,Other_Rept_Positions_Long_All,Other_Rept_Positions_Short_All,NonRept_Positions_Long_All,NonRept_Positions_Short_All,Pct_of_OI_Dealer_Long_All
@@ -33,11 +34,21 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing required"):
             locate_key_columns(["report_date_as_yyyy_mm_dd", "market_and_exchange_names"])
 
-    def test_duplicate_report_date_market_key_is_detected(self):
+    def test_duplicate_report_date_market_key_is_detected_even_if_display_name_differs(self):
         headers, rows = parse_csv_text(CSV)
-        rows.append(dict(rows[0]))
+        duplicate = dict(rows[0])
+        duplicate["market_and_exchange_names"] = "RENAMED MARKET"
+        rows.append(duplicate)
         summary = audit_rows("sample", {"url": "x", "format": "futures_only", "period": "2016"}, headers, rows)
         self.assertEqual(summary["duplicate_report_date_market_keys"], 1)
+
+    def test_archive_catalog_covers_aggregate_2010_start_and_2011_2026(self):
+        self.assertEqual(len(ARCHIVES), 36)
+        self.assertIn("tff_futures_only_2006_2016", ARCHIVES)
+        self.assertIn("tff_futures_only_2010_start", ARCHIVES)
+        self.assertIn("tff_futures_only_2026", ARCHIVES)
+        self.assertIn("tff_futures_and_options_combined_2011", ARCHIVES)
+        self.assertEqual(ARCHIVES["tff_futures_only_2010_start"]["period"], "2010-07-20 onward")
 
     def test_aggregate_and_annual_2016_overlap_compares_only_2016_rows(self):
         headers, rows = parse_csv_text(CSV)
@@ -54,7 +65,7 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         spec = {"url": "x", "format": "futures_only", "period": "2016"}
         aggregate = audit_rows("aggregate", spec, headers, aggregate_rows)
         annual = audit_rows("annual", spec, headers, annual_rows)
-        result = compare_overlap(aggregate, annual)
+        result = compare_overlap(aggregate, annual, "2016-01-01", "2016-12-31")
         self.assertEqual(result["left_key_count"], 2)
         self.assertEqual(result["right_key_count"], 2)
         self.assertTrue(result["exact_overlap_match"])
@@ -65,7 +76,7 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         changed = [dict(x) for x in rows]
         changed[0]["pct_of_oi_dealer_long_all"] = "39.9"
         right = audit_rows("right", {"url": "x", "format": "futures_only", "period": "2016"}, headers, changed)
-        result = compare_overlap(left, right)
+        result = compare_overlap(left, right, "2016-01-01", "2016-12-31")
         self.assertTrue(result["exact_raw_position_overlap_match"])
         self.assertEqual(result["raw_position_mismatch_cells"], 0)
         self.assertEqual(result["derived_metric_mismatch_cells"], 1)
@@ -77,7 +88,7 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         spec = {"url": "x", "format": "futures_only", "period": "2016"}
         left = audit_rows("left", spec, headers, duplicate_rows)
         right = audit_rows("right", spec, headers, rows)
-        result = compare_overlap(left, right)
+        result = compare_overlap(left, right, "2016-01-01", "2016-12-31")
         self.assertEqual(result["left_duplicate_2016_keys"], 1)
         self.assertFalse(result["exact_overlap_match"])
 
@@ -87,9 +98,21 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         changed = [dict(x) for x in rows]
         changed[0]["open_interest_all"] = "999"
         right = audit_rows("right", {"url": "x", "format": "futures_only", "period": "2016"}, headers, changed)
-        result = compare_overlap(left, right)
+        result = compare_overlap(left, right, "2016-01-01", "2016-12-31")
         self.assertEqual(result["raw_position_mismatch_cells"], 1)
         self.assertFalse(result["exact_raw_position_overlap_match"])
+
+    def test_market_name_is_compared_but_not_part_of_key(self):
+        headers, rows = parse_csv_text(CSV)
+        left = audit_rows("left", {"url": "x", "format": "futures_only", "period": "2016"}, headers, rows)
+        renamed = [dict(x) for x in rows]
+        renamed[0]["market_and_exchange_names"] = "RENAMED MARKET"
+        right = audit_rows("right", {"url": "x", "format": "futures_only", "period": "2016"}, headers, renamed)
+        result = compare_overlap(left, right, "2016-01-01", "2016-12-31")
+        self.assertEqual(result["common_key_count"], 2)
+        self.assertEqual(result["other_mismatch_cells"], 1)
+        self.assertTrue(result["exact_raw_position_overlap_match"])
+        self.assertFalse(result["exact_overlap_match"])
 
 
 if __name__ == "__main__":
