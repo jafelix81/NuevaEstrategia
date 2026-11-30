@@ -117,3 +117,18 @@ Earlier execution attempts are retained for audit transparency:
 - No CUSIP/ISIN repairs, historical F80 membership claims, prices/returns, event study, OOS, bootstrap/LOO or holdout.
 - No signal promoted; no production or strategy settings changed; no paid data or vendor contact. Data spend USD 0.
 - F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## 9. Adjacent public source discovered: filing-specific SEC-HEADER
+
+The SEC accession directory exposes an immutable `-index-headers.html` document. Its SEC-HEADER can contain an `ACCEPTANCE-DATETIME` and a `SERIES-AND-CLASSES-CONTRACTS-DATA` block with CIK, Series ID, Class ID, class name and (when populated) ticker. This is an as-submitted filing-header observation, not a guaranteed complete or effective-dated master.
+
+Three primary-source examples were inspected:
+
+1. **BITO, 2022-06-22:** accession 0001683863-22-005107, Form 497K, accepted 2022-06-22 17:21:36. Its header contains Series S000073908 and Class C000231184 but no ticker tag. The associated prospectus document identifies BITO and says it is listed on NYSE Arca. This is five days before the 2022 annual snapshot page date (2022-06-27), showing that a blank header/annual-snapshot ticker field does not prove the ticker was not already publicly disclosed. Header: https://www.sec.gov/Archives/edgar/data/1174610/000168386322005107/0001683863-22-005107-index-headers.html; prospectus: https://www.sec.gov/Archives/edgar/data/1174610/000168386322005107/f12515d1.htm.
+2. **XLRE, 2015-10-07:** accession 0001193125-15-339047. Its SEC-HEADER includes Class C000161049 with ticker XLRE, shortly after the 2015 annual snapshot date (2015-09-25). Header: https://www.sec.gov/Archives/edgar/data/1064641/000119312515339047/0001193125-15-339047-index-headers.html.
+3. **ARK funds, 2025-12-02:** accession 0001213900-25-117113, Form 497J. Its SEC-HEADER includes Classes C000133119–C000133122 with ARKG, ARKQ, ARKK and ARKW. Header: https://www.sec.gov/Archives/edgar/data/1579982/000121390025117113/0001213900-25-117113-index-headers.html.
+
+This is a promising complementary source for point-in-time class identity. However, the BITO example demonstrates that the ticker field can be absent even when the filing body explicitly names the ticker. Phase 738 should therefore parse both the filing-specific SEC-HEADER and the relevant prospectus/registration body, keep each evidence type separate, and treat a missing ticker tag as UNKNOWN. Use acceptance time as the header's submission clock; do not assume it is an independently measured first-seen timestamp.
+
+The SCUPDAT result remains a bounded NO-GO for the public Submissions API. Public filing headers and bodies are a distinct, feasible fallback that merits a controlled sample audit.
