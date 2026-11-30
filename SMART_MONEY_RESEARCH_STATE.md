@@ -4,6 +4,7 @@
 **State addendum:** [Phase 733 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE733.md)  
 **Live run:** [46362566153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153) · [artifact 15351322192](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153/artifacts/15351322192)  
 **Offline regression:** 62/62 passed.
+**Integration:** [PR #298 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/298) at 2026-11-30 05:58:50 UTC; squash merge commit 2c5b30ad0d52778e62ca4f415ad2694a138d9dbb. PR regression runs [46363122390](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122390), [46363122368](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122368) and [46363122350](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46363122350) all passed.
 
 ## Phase 733 result
 
