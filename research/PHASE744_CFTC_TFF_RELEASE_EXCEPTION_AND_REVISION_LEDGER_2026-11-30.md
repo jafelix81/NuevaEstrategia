@@ -36,7 +36,7 @@ Evidence limitation: no raw HTML snapshot or source-page hash was captured. The 
 
 ## 3. Findings
 
-The manifest contains 28 dated events or event groups. It deliberately distinguishes:
+The manifest contains 29 dated events or event groups. It deliberately distinguishes:
 
 - TFF-explicit notices;
 - generic COT notices whose TFF applicability is unverified;
