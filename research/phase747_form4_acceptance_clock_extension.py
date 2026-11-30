@@ -71,12 +71,12 @@ def parse_header(text,r,cal):
     change_raw=p715._field(text,"DATE AS OF CHANGE")
     change=p715.normalize_date(change_raw or "")
     raw=p715._field(text,"ACCEPTANCE-DATETIME")
-    acc_ok=bool(acc and re.sub(r"\\D","",acc)==re.sub(r"\\D","",r["accession"]))
+    acc_ok=bool(acc and re.sub(r"\D","",acc)==re.sub(r"\D","",r["accession"]))
     form_ok=form=="4"
     filed_ok=filed==r["filing_date"]
     change_matches=bool(change and filed and change==filed)
     dt=None; utc=None; bucket=None; rule="UNRESOLVED"; status="HEADER_MISMATCH_OR_INVALID"
-    if raw and re.fullmatch(r"\\d{14}",raw):
+    if raw and re.fullmatch(r"\d{14}",raw):
         try:
             dt=datetime.strptime(raw,"%Y%m%d%H%M%S").replace(tzinfo=ET)
             utc=dt.astimezone(UTC).isoformat().replace("+00:00","Z")
