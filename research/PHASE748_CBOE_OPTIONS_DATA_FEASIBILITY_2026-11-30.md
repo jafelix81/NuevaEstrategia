@@ -119,9 +119,13 @@ Source: https://datashop.cboe.com/option-quote-intervals
 
 ## 5. Option EOD Summary
 
-Cboe describes an EOD product with 3:45 p.m. ET and end-of-day quote/volume snapshots, with optional IV/Greeks and open interest. Historical data is listed from January 2012. Underlying bid/ask is included for stocks and ETFs by default; index fields may require an additional Cboe Global Indices license.
+Cboe describes two daily snapshots:
+- 15:45 ET: NBBO bid/ask and size for each option series; optional IV and Greeks are calculated at this snapshot.
+- End of day: OHLC, trade volume, VWAP, NBBO and open interest.
 
-This daily panel is operationally more manageable than intraday full OPRA data and may be sufficient for daily skew/IV/OI hypotheses. It remains a paid product, and the 3:45 p.m. snapshot, EOD snapshot and OI timestamps must be separated before use.
+Historical data is listed from January 2012 and the product covers listed U.S. stock, ETF and index options over OPRA. Underlying bid/ask is included for stocks and ETFs by default; index fields may require an additional Cboe Global Indices license. Files are delivered daily, one file per day or month.
+
+This daily panel is operationally more manageable than intraday full OPRA data and may be sufficient for daily skew/IV/OI hypotheses. It remains a paid product. The 15:45 IV/Greeks snapshot, EOD open interest, and the actual file-receipt time must be kept separate. Because no guaranteed historical delivery timestamp is provided, a backtest must not assume the EOD file was available at that day's close; availability should be set from a prospective collector's verified receipt (or a conservative next-session rule).
 
 Decision: NO-GO under USD 0; highest-priority daily options dataset to re-evaluate if the user later authorizes a data budget.
 
