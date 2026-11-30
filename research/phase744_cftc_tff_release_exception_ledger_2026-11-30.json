@@ -1,0 +1,739 @@
+{
+  "phase": 744,
+  "audit_date": "2026-11-30",
+  "audit_cutoff_utc": "2026-11-30T11:41:05Z",
+  "status": "COMPLETE_DOCUMENTED_EXCEPTION_AND_REVISION_LEDGER",
+  "source_method": "Manual structured transcription from official CFTC pages reviewed at the audit cutoff. No raw HTML snapshot or source-page hash was captured; each event retains official URLs and scope classifications.",
+  "normal_schedule": {
+    "position_as_of": "Usually prior Tuesday",
+    "usual_publication_weekday": "Friday",
+    "usual_publication_time_et": "15:30",
+    "holiday_rule": "Federal holidays may delay release by one or two days",
+    "pit_usable_as_actual": false
+  },
+  "prelaunch_backfill": {
+    "report_date_start": "2006-06-13",
+    "report_date_end": "2010-07-13",
+    "first_documented_historical_backfill_publication_date": "2010-12-03",
+    "exact_publication_time_et": null,
+    "earliest_conservative_use_date": "2010-12-06",
+    "signal_eligible": false
+  },
+  "events": [
+    {
+      "event_id": "2010-tff-historical-backfill",
+      "announcement_date": "2010-12-03",
+      "event_kind": "historical_backfill",
+      "scope_code": "TFF_EXPLICIT",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC announced publication of historical TFF COT data back to June 2006.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date_start": "2006-06-13",
+      "report_date_end": "2010-07-13",
+      "documented_publication_date": "2010-12-03",
+      "pit_disposition": "BACKFILL_FIRST_KNOWN_2010_12_03"
+    },
+    {
+      "event_id": "2011-funding-lapse-policy",
+      "announcement_date": "2011-04-08",
+      "event_kind": "publication_policy",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "COT reports would not be published in weeks when a funding lapse furloughed CFTC staff on Wednesday, Thursday or Friday.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "pit_disposition": "POLICY_NOTICE_NOT_AN_ACTUAL_RELEASE_RECORD"
+    },
+    {
+      "event_id": "2011-msci-em-mini-delay",
+      "announcement_date": "2011-11-10",
+      "event_kind": "market_specific_delayed_publication",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "244042"
+      ],
+      "revision_or_correction": false,
+      "summary": "NYL MSCI Emerging Markets Mini reports were not published Nov 4 and were published Nov 10 after corrected large-trader data; the earlier notice expected publication by Nov 9.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2011-11-01",
+      "documented_publication_date": "2011-11-10",
+      "announced_new_publish_date": "2011-11-09",
+      "pit_disposition": "MARKET_SPECIFIC_COT_DATE_EVIDENCE_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2011-mf-global-transfer",
+      "announcement_date": "2011-11-14",
+      "event_kind": "account_transfer_and_classification_risk",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "02265J",
+        "064A58",
+        "06765G",
+        "023396",
+        "023397",
+        "064392"
+      ],
+      "revision_or_correction": false,
+      "summary": "MF Global account transfers affected identification/classification; several market reports dated Nov 8 were withheld pending corrected large-trader information.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2011-11-08",
+      "pit_disposition": "MARKET_COVERAGE_AND_CLASSIFICATION_GAP_NO_EXACT_RELEASE_DATE"
+    },
+    {
+      "event_id": "2012-vix-asof-date-mismatch",
+      "announcement_date": "2012-11-02",
+      "event_kind": "report_date_semantics_exception",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "1170E1"
+      ],
+      "revision_or_correction": false,
+      "summary": "The VIX futures report labeled Oct 30 actually reflected positions as of Friday Oct 26 because CBOE was closed Oct 29-30.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2012-10-30",
+      "actual_position_date": "2012-10-26",
+      "documented_publication_date": "2012-11-02",
+      "pit_disposition": "DO_NOT_ASSUME_REPORT_DATE_EQUALS_POSITION_ASOF_DATE"
+    },
+    {
+      "event_id": "2012-account-transfer-classification-update",
+      "announcement_date": "2012-12-04",
+      "event_kind": "classification_revision",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": true,
+      "summary": "Initial reports omitted classifications for some transferred accounts; updated Nov 27 reports were published Dec 5 at 15:30 ET.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2012-11-27",
+      "documented_publication_date": "2012-12-05",
+      "announced_new_publish_date": "2012-12-05",
+      "publication_time_et": "15:30",
+      "pit_disposition": "REVISED_VINTAGE_AFTER_INITIAL_RELEASE_TFF_SCOPE_UNCONFIRMED"
+    },
+    {
+      "event_id": "2013-pge-citygate-report-gap",
+      "announcement_date": "2013-01-15",
+      "event_kind": "market_specific_missing_and_corrected_report",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "023394"
+      ],
+      "revision_or_correction": true,
+      "summary": "PG&E Citygate Financial Basis reports were withheld due to position errors; corrected reports were published Jan 15, ahead of the Jan 18 expectation.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2013-01-08",
+      "documented_publication_date": "2013-01-15",
+      "announced_new_publish_date": "2013-01-18",
+      "pit_disposition": "MARKET_SPECIFIC_CORRECTION_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2014-soybean-options-correction-excluded",
+      "announcement_date": "2014-03-18",
+      "event_kind": "report_family_specific_correction",
+      "scope_code": "NON_TFF_EXPLICIT",
+      "affected_market_codes": [
+        "005602"
+      ],
+      "revision_or_correction": true,
+      "summary": "Soybean option corrections were limited to Legacy, Index Supplement and Disaggregated report families; TFF was not listed.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2014-03-11",
+      "documented_publication_date": "2014-03-18",
+      "pit_disposition": "DO_NOT_PROPAGATE_NON_TFF_CORRECTION_TO_TFF"
+    },
+    {
+      "event_id": "2014-tff-combined-report-available",
+      "announcement_date": "2014-04-28",
+      "event_kind": "tff_report_availability_notice",
+      "scope_code": "TFF_EXPLICIT",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC explicitly stated that TFF Futures-and-Options-Combined reports for Apr 22 were available.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2014-04-22",
+      "documented_publication_date": "2014-04-28",
+      "pit_disposition": "TFF_DATE_ONLY_AVAILABILITY_EVIDENCE_NO_INTRADAY_CLOCK"
+    },
+    {
+      "event_id": "2014-premature-july-release",
+      "announcement_date": "2014-07-07",
+      "event_kind": "premature_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "Reports scheduled Jul 7 at 15:30 ET were inadvertently published Jul 4 at 15:30 ET; CFTC said early data were identical.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2014-07-04",
+      "documented_publication_time_et": "15:30",
+      "announced_new_publish_date": "2014-07-07",
+      "pit_disposition": "EARLY_GENERIC_COT_RELEASE_TFF_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2015-format-revision",
+      "announcement_date": "2015-06-22",
+      "event_kind": "format_revision",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": true,
+      "summary": "CFTC announced COT file-format changes and a revised report on Jun 23.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2015-06-16",
+      "documented_publication_date": "2015-06-23",
+      "announced_new_publish_date": "2015-06-23",
+      "pit_disposition": "SCHEMA_VINTAGE_BREAK_REVISED_FILE_MUST_NOT_BE_BACKDATED"
+    },
+    {
+      "event_id": "2015-premature-incomplete-release",
+      "announcement_date": "2015-07-06",
+      "event_kind": "premature_incomplete_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": true,
+      "summary": "An incomplete COT release appeared Jul 3; the complete report was to be released Jul 6 at 15:30 ET.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2015-06-30",
+      "documented_publication_date": "2015-07-06",
+      "documented_publication_time_et": "15:30",
+      "announced_new_publish_date": "2015-07-06",
+      "pit_disposition": "USE_COMPLETE_VERSION_ONLY_AFTER_DOCUMENTED_COMPLETION_TFF_SCOPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2017-index-position-corrections",
+      "announcement_date": "2017-04-04",
+      "event_kind": "position_reporting_correction",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "13874+",
+        "13874A",
+        "209742",
+        "124603"
+      ],
+      "revision_or_correction": true,
+      "summary": "Updated Mar 28 reports followed position-reporting errors; affected markets included consolidated and E-mini equity-index contracts.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2017-03-28",
+      "documented_publication_date": "2017-04-04",
+      "pit_disposition": "MARKET_SPECIFIC_EQUITY_INDEX_CORRECTION_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2017-bitcoin-tff-coverage-addition",
+      "announcement_date": "2017-12-22",
+      "event_kind": "tff_coverage_addition_and_classification",
+      "scope_code": "TFF_EXPLICIT",
+      "affected_market_codes": [
+        "1330E1"
+      ],
+      "revision_or_correction": false,
+      "summary": "CFTC added CBOE Bitcoin futures to Legacy and TFF reports and described TFF classification/default rules.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2017-12-22",
+      "pit_disposition": "STRUCTURAL_COVERAGE_BREAK_NOT_A_SIGNAL"
+    },
+    {
+      "event_id": "2018-legacy-concentration-correction-excluded",
+      "announcement_date": "2018-09-25",
+      "event_kind": "report_family_specific_derived_field_error",
+      "scope_code": "TFF_EXPLICIT_UNAFFECTED",
+      "affected_market_codes": [],
+      "revision_or_correction": true,
+      "summary": "Legacy concentration ratios were incorrect; CFTC explicitly said TFF concentration ratios were accurate.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2018-09-18",
+      "documented_publication_date": "2018-09-26",
+      "announced_new_publish_date": "2018-09-26",
+      "pit_disposition": "TFF_UNAFFECTED_FOR_THIS_REPORTED_ERROR"
+    },
+    {
+      "event_id": "2018-shutdown-suspension",
+      "announcement_date": "2018-12-22",
+      "event_kind": "publication_suspension",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "During the shutdown COT publication stopped; the first missed report was based on Dec 24 data and later expected Feb 1, 2019.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+        "https://www.cftc.gov/PressRoom/PressReleases/7864-19"
+      ],
+      "report_date": "2018-12-24",
+      "announced_new_publish_date": "2019-02-01",
+      "pit_disposition": "DO_NOT_USE_NORMAL_FRIDAY_CLOCK_DURING_SHUTDOWN"
+    },
+    {
+      "event_id": "2019-shutdown-catchup-first-report",
+      "announcement_date": "2019-01-29",
+      "event_kind": "catch_up_schedule",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC said the last COT report was published Dec 21, 2018; the first missed report based on Dec 24 data was expected Feb 1, 2019, then two per week until current.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/PressRoom/PressReleases/7864-19"
+      ],
+      "report_date": "2018-12-24",
+      "documented_publication_date": "2019-02-01",
+      "announced_new_publish_date": "2019-02-01",
+      "pit_disposition": "FIRST_CATCHUP_DATE_DOCUMENTED_REMAINING_VINTAGES_REQUIRE_OWN_EVIDENCE"
+    },
+    {
+      "event_id": "2019-april-reporting-firm-correction",
+      "announcement_date": "2019-04-03",
+      "event_kind": "position_reporting_correction",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "001602",
+        "001612",
+        "002602",
+        "005602",
+        "007601",
+        "026603",
+        "043602",
+        "1170E1",
+        "13874A",
+        "209742",
+        "054642",
+        "095741"
+      ],
+      "revision_or_correction": true,
+      "summary": "Additional reportable positions were added after a reporting-firm problem; affected markets included E-mini S&P, Nasdaq Mini and VIX futures.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2019-03-26",
+      "documented_publication_date": "2019-03-29",
+      "pit_disposition": "MARKET_SPECIFIC_CORRECTION_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2019-october-reporting-firm-correction",
+      "announcement_date": "2019-10-24",
+      "event_kind": "position_reporting_correction",
+      "scope_code": "TFF_MARKET_CANDIDATE_UNVERIFIED",
+      "affected_market_codes": [
+        "002602",
+        "005602",
+        "007601",
+        "026603",
+        "135731",
+        "043602",
+        "1170E1",
+        "054642",
+        "095741",
+        "13874A",
+        "209742",
+        "025608",
+        "06665G",
+        "075651",
+        "076651",
+        "084691",
+        "088691",
+        "033661",
+        "073732",
+        "080732",
+        "083731"
+      ],
+      "revision_or_correction": true,
+      "summary": "Additional reportable positions were added after a reporting-firm problem for Oct 15; affected markets included E-mini S&P and Nasdaq Mini.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2019-10-15",
+      "documented_publication_date": "2019-10-18",
+      "pit_disposition": "MARKET_SPECIFIC_CORRECTION_REPORT_TYPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2020-holiday-release",
+      "announcement_date": "2020-12-28",
+      "event_kind": "holiday_delayed_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC said data dated Monday Dec 21 were published Monday Dec 28 due to an additional federal holiday.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2020-12-21",
+      "documented_publication_date": "2020-12-28",
+      "announced_new_publish_date": "2020-12-28",
+      "pit_disposition": "USE_DOCUMENTED_DELAY_NOT_NORMAL_FRIDAY_PROXY_TFF_SCOPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2021-juneteenth-holiday-release",
+      "announcement_date": "2021-06-17",
+      "event_kind": "holiday_delayed_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "The report using Jun 15 positions, originally due Jun 18, was moved to Monday Jun 21 due to the new federal holiday.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "report_date": "2021-06-15",
+      "documented_publication_date": "2021-06-21",
+      "announced_new_publish_date": "2021-06-21",
+      "pit_disposition": "USE_DOCUMENTED_DELAY_NOT_NORMAL_FRIDAY_PROXY_TFF_SCOPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2022-market-name-schema-change",
+      "announcement_date": "2022-02-11",
+      "event_kind": "market_name_metadata_change",
+      "scope_code": "COT_METADATA_ONLY",
+      "affected_market_codes": [
+        "022651",
+        "043602",
+        "134742",
+        "042601",
+        "045601",
+        "132741",
+        "134741",
+        "044601",
+        "191693",
+        "221602",
+        "06765T",
+        "096742",
+        "0063D9",
+        "0063DX",
+        "0063CJ",
+        "025651",
+        "085692",
+        "067651",
+        "124603",
+        "239742",
+        "13874A",
+        "111659",
+        "244041",
+        "244042",
+        "06665O",
+        "209742",
+        "023391",
+        "023392",
+        "112741",
+        "0063DZ",
+        "122741",
+        "098662",
+        "020601",
+        "043607",
+        "020604",
+        "192651"
+      ],
+      "revision_or_correction": false,
+      "summary": "CFTC shortened names for some markets and stated contract codes and other data elements were unaffected.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2022-02-11",
+      "pit_disposition": "USE_STABLE_CONTRACT_CODE_NOT_DISPLAY_NAME"
+    },
+    {
+      "event_id": "2023-ion-catchup",
+      "announcement_date": "2023-03-21",
+      "event_kind": "systemic_reporting_delay_and_catchup",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "ION cyber incident delayed COT production; CFTC issued seven missed reports sequentially and adjusted some open-interest estimates.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+        "https://www.cftc.gov/PressRoom/PressReleases/8655-23",
+        "https://www.cftc.gov/PressRoom/PressReleases/8662-23"
+      ],
+      "report_vintages": [
+        {
+          "report_date": "2023-01-31",
+          "normal_publish_date": "2023-02-03",
+          "documented_publication_date": "2023-02-24"
+        },
+        {
+          "report_date": "2023-02-07",
+          "normal_publish_date": "2023-02-10",
+          "documented_publication_date": "2023-03-03"
+        },
+        {
+          "report_date": "2023-02-14",
+          "normal_publish_date": "2023-02-17",
+          "documented_publication_date": "2023-03-08"
+        },
+        {
+          "report_date": "2023-02-21",
+          "normal_publish_date": "2023-02-24",
+          "documented_publication_date": "2023-03-10"
+        },
+        {
+          "report_date": "2023-02-28",
+          "normal_publish_date": "2023-03-03",
+          "documented_publication_date": "2023-03-14"
+        },
+        {
+          "report_date": "2023-03-07",
+          "normal_publish_date": "2023-03-10",
+          "documented_publication_date": "2023-03-16"
+        },
+        {
+          "report_date": "2023-03-14",
+          "normal_publish_date": "2023-03-17",
+          "documented_publication_date": "2023-03-21"
+        }
+      ],
+      "pit_disposition": "COT_DELAYED_VINTAGES_DATE_ONLY_REVISION_AWARENESS_REQUIRED_TFF_SCOPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2023-e-micro-consolidated-contracts",
+      "announcement_date": "2023-05-05",
+      "event_kind": "contract_consolidation_coverage_change",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [
+        "13874+",
+        "20974+",
+        "12460+"
+      ],
+      "revision_or_correction": false,
+      "summary": "Consolidated S&P, Nasdaq and DJIA reports combine e-micro contracts; mini positions are adjusted to standard-contract size.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2023-05-05",
+      "pit_disposition": "STRUCTURAL_CONTRACT_COVERAGE_BREAK_NEVER_ADD_CONSOLIDATED_AND_COMPONENTS"
+    },
+    {
+      "event_id": "2024-mgex-miax-name-change",
+      "announcement_date": "2024-11-13",
+      "event_kind": "exchange_name_metadata_change",
+      "scope_code": "COT_METADATA_ONLY",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "MGEX was renamed MIAX Futures Exchange; wheat-HRSpring display names changed.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2024-11-13",
+      "pit_disposition": "EXCHANGE_LABEL_CHANGE_NOT_A_POSITION_SIGNAL"
+    },
+    {
+      "event_id": "2025-carter-national-day-of-mourning",
+      "announcement_date": "2025-01-07",
+      "event_kind": "holiday_delayed_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC announced closure Jan 9 for a National Day of Mourning and said that week's COT report would be released Jan 13.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm"
+      ],
+      "documented_publication_date": "2025-01-13",
+      "announced_new_publish_date": "2025-01-13",
+      "pit_disposition": "DOCUMENTED_COT_DATE_ONLY_DELAY_TFF_SCOPE_UNVERIFIED"
+    },
+    {
+      "event_id": "2025-shutdown-catchup",
+      "announcement_date": "2025-12-09",
+      "event_kind": "appropriations_lapse_catchup_schedule",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "The CFTC published a revised catch-up schedule after the Oct 1-Nov 12, 2025 appropriations lapse. Replacement dates are retained as announced schedule, not independently observed first-seen.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+        "https://www.cftc.gov/PressRoom/PressReleases/9138-25",
+        "https://www.cftc.gov/PressRoom/PressReleases/9147-25"
+      ],
+      "report_vintages": [
+        {
+          "report_date": "2025-09-30",
+          "original_publish_date": "2025-10-03",
+          "announced_new_publish_date": "2025-11-19"
+        },
+        {
+          "report_date": "2025-10-07",
+          "original_publish_date": "2025-10-10",
+          "announced_new_publish_date": "2025-11-21"
+        },
+        {
+          "report_date": "2025-10-14",
+          "original_publish_date": "2025-10-17",
+          "announced_new_publish_date": "2025-11-25"
+        },
+        {
+          "report_date": "2025-10-21",
+          "original_publish_date": "2025-10-24",
+          "announced_new_publish_date": "2025-12-02"
+        },
+        {
+          "report_date": "2025-10-28",
+          "original_publish_date": "2025-10-31",
+          "announced_new_publish_date": "2025-12-05"
+        },
+        {
+          "report_date": "2025-11-04",
+          "original_publish_date": "2025-11-07",
+          "announced_new_publish_date": "2025-12-09"
+        },
+        {
+          "report_date": "2025-11-10",
+          "original_publish_date": "2025-11-14",
+          "announced_new_publish_date": "2025-12-10"
+        },
+        {
+          "report_date": "2025-11-18",
+          "original_publish_date": "2025-11-21",
+          "announced_new_publish_date": "2025-12-12"
+        },
+        {
+          "report_date": "2025-11-25",
+          "original_publish_date": "2025-12-01",
+          "announced_new_publish_date": "2025-12-15"
+        },
+        {
+          "report_date": "2025-12-02",
+          "original_publish_date": "2025-12-05",
+          "announced_new_publish_date": "2025-12-17"
+        },
+        {
+          "report_date": "2025-12-09",
+          "original_publish_date": "2025-12-12",
+          "announced_new_publish_date": "2025-12-19"
+        },
+        {
+          "report_date": "2025-12-16",
+          "original_publish_date": "2025-12-19",
+          "announced_new_publish_date": "2025-12-23"
+        },
+        {
+          "report_date": "2025-12-23",
+          "original_publish_date": "2025-12-29",
+          "announced_new_publish_date": "2025-12-29"
+        }
+      ],
+      "pit_disposition": "REVISED_SCHEDULE_IS_ANNOUNCED_PLAN_NOT_FIRST_SEEN"
+    },
+    {
+      "event_id": "2026-semiweekly-cot-plan",
+      "announcement_date": "2026-10-27",
+      "event_kind": "planned_publication_frequency_change",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "CFTC announced Monday data on Wednesday and Wednesday data on Friday at 15:30 ET; TFF-specific implementation/effective date is not established.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/PressRoom/PressReleases/9316-26"
+      ],
+      "pit_disposition": "WATCH_ONLY_DO_NOT_SWITCH_TFF_CADENCE"
+    },
+    {
+      "event_id": "2026-november-30-holiday-scheduled-release",
+      "announcement_date": "2026-11-30",
+      "event_kind": "scheduled_holiday_delayed_publication",
+      "scope_code": "COT_GENERAL_TFF_UNCONFIRMED",
+      "affected_market_codes": [],
+      "revision_or_correction": false,
+      "summary": "The tentative CFTC schedule lists a delayed Nov 30 release; at the 11:41:05Z audit cutoff, the 15:30 ET scheduled time had not occurred.",
+      "first_public_timestamp_certified": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm"
+      ],
+      "announced_new_publish_date": "2026-11-30",
+      "pit_disposition": "PLANNED_ONLY_AT_AUDIT_CUTOFF_WAIT_FOR_NATURAL_FIRST_SEEN"
+    }
+  ],
+  "global_disposition": {
+    "event_count": 29,
+    "full_weekly_actual_release_calendar_available": false,
+    "exact_historical_first_public_timestamps_available": false,
+    "row_level_as_published_revision_vintages_available": false,
+    "tff_scope_resolved_for_all_general_cot_events": false,
+    "historical_pit_panel_created": false,
+    "historical_backtest_allowed": false,
+    "prospective_first_seen_capture_remains_authoritative": true,
+    "signal_eligible": false,
+    "signals_promoted": 0,
+    "paid_data_spend_usd": 0,
+    "baseline": "F80_TOP20_PARTIAL50_BASELINE_C20",
+    "baseline_status": "FROZEN"
+  }
+}
