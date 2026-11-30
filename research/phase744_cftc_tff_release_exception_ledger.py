@@ -34,7 +34,7 @@ def validate_manifest(payload: dict[str, Any]) -> dict[str, Any]:
     if iso(backfill["report_date_end"], "backfill.report_date_end") >= iso(backfill["first_documented_historical_backfill_publication_date"], "backfill.first_known"):
         raise ValueError("pre-launch report dates were backdated")
     events = payload.get("events")
-    if not isinstance(events, list) or len(events) != 28:
+    if not isinstance(events, list) or len(events) != 29:
         raise ValueError("expected 28 documented event records")
     ids = set()
     for event in events:
