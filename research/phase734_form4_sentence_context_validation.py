@@ -325,6 +325,21 @@ def extract_context_rows(raw, accession, issuer_cik):
     }
 
 
+def bulk_primary_component_matches(filing, primary):
+    """Return privacy-safe component flags for bulk/primary reconciliation."""
+    bulk_pairs = {(x["field"], x["footnote_id"]) for x in filing["transaction_field_reference_pairs"]}
+    primary_pairs = {(x["field"], x["footnote_id"]) for x in primary["transaction_field_reference_pairs"]}
+    return {
+        "p_a_row_count": primary["p_a_row_count"] == filing["p_a_row_count"],
+        "transaction_dates": primary["transaction_dates"] == filing["transaction_dates"],
+        "transaction_field_reference_pairs": primary_pairs == bulk_pairs,
+        "footnote_text_hashes": primary["footnote_text_sha256_by_id"] == filing["bulk_footnote_text_sha256_by_id"],
+        "row_bucket_counts": primary["row_bucket_counts"] == filing["row_bucket_counts"],
+        "filing_bucket": primary["bucket"] == filing["bucket"],
+        "issuer_cik": norm_cik(primary["issuer_cik"]) == norm_cik(filing["issuer_cik"]),
+    }
+
+
 def adjudicate_one(filing, user_agent):
     result = {
         "sample_role": filing["sample_role"],
@@ -345,17 +360,8 @@ def adjudicate_one(filing, user_agent):
         )
         primary = p733.extract_primary_xml(raw, filing["accession"], filing["issuer_cik"])
         context = extract_context_rows(raw, filing["accession"], filing["issuer_cik"])
-        bulk_pairs = {(x["field"], x["footnote_id"]) for x in filing["transaction_field_reference_pairs"]}
-        primary_pairs = {(x["field"], x["footnote_id"]) for x in primary["transaction_field_reference_pairs"]}
-        exact = all((
-            primary["p_a_row_count"] == filing["p_a_row_count"],
-            primary["transaction_dates"] == filing["transaction_dates"],
-            primary_pairs == bulk_pairs,
-            primary["footnote_text_sha256_by_id"] == filing["bulk_footnote_text_sha256_by_id"],
-            primary["row_bucket_counts"] == filing["row_bucket_counts"],
-            primary["bucket"] == filing["bucket"],
-            norm_cik(primary["issuer_cik"]) == norm_cik(filing["issuer_cik"]),
-        ))
+        component_matches = bulk_primary_component_matches(filing, primary)
+        exact = all(component_matches.values())
         labels = [x["context_label"] for x in context["row_contexts"]]
         result.update({
             "primary_status": "MATCH_BULK_AND_PRIMARY_XML" if exact else "QUARANTINE_BULK_PRIMARY_MISMATCH",
@@ -375,10 +381,14 @@ def adjudicate_one(filing, user_agent):
                 1 for x in context["row_contexts"]
                 if x["context_label"] == "SAME_SENTENCE_EXPLICIT_PURCHASE_MARKET"
             ),
-            "p_a_row_count_match": primary["p_a_row_count"] == filing["p_a_row_count"],
-            "transaction_date_set_match": primary["transaction_dates"] == filing["transaction_dates"],
-            "transaction_field_reference_pair_set_match": primary_pairs == bulk_pairs,
-            "footnote_hashes_match": primary["footnote_text_sha256_by_id"] == filing["bulk_footnote_text_sha256_by_id"],
+            "bulk_primary_component_matches": component_matches,
+            "p_a_row_count_match": component_matches["p_a_row_count"],
+            "transaction_date_set_match": component_matches["transaction_dates"],
+            "transaction_field_reference_pair_set_match": component_matches["transaction_field_reference_pairs"],
+            "footnote_hashes_match": component_matches["footnote_text_hashes"],
+            "row_bucket_counts_match": component_matches["row_bucket_counts"],
+            "filing_bucket_match": component_matches["filing_bucket"],
+            "issuer_cik_match": component_matches["issuer_cik"],
         })
     except Exception as exc:
         result.update({
