@@ -79,6 +79,17 @@ class CsvParsingTests(unittest.TestCase):
         self.assertEqual(parsed["rows"][0]["cik"], "0000001234")
         self.assertEqual(parsed["rows"][0]["organization_type"], "30")
 
+
+    def test_accepts_2013_orgtype_and_fileno_aliases(self):
+        header = (
+            "File No,CIK,Registrant Name,Org Type,Series ID,Series Name,"
+            "Class ID,Class Name,Class Ticker,EDGAR\n"
+        )
+        data = (header + "811-00001,1234,Example Fund,30,S000000001,Series,C000000001,Class,ABC,1\n").encode("utf-8")
+        parsed = parse_csv_snapshot(data, 2013)
+        self.assertEqual(parsed["valid_identity_row_count"], 1)
+        self.assertEqual(parsed["rows"][0]["organization_type"], "30")
+
     def test_rejects_missing_required_header(self):
         with self.assertRaisesRegex(ValueError, "missing required SEC fields"):
             parse_csv_snapshot(
