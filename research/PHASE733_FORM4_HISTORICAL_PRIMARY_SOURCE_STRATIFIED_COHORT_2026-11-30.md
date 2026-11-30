@@ -41,6 +41,8 @@ For each selected accession, the live job retrieves the original SEC complete su
 
 No raw XML, raw footnote text, reporting-owner names, or row-level personal details are persisted.
 
+The offline implementation reuses the Phase 717 SEC date parser so bulk `DD-MON-YYYY` transaction dates and XML ISO dates are compared in the same normalized form. It also compares the exact transaction-field/footnote-ID pair set, not only the accession-level footnote-ID union.
+
 ## 4. Classification discipline
 
 A Form 4 code P is not treated as proof of open-market execution; it can include private purchases. A high-specificity candidate requires a transaction-field footnote reference and explicit purchase/acquisition wording linked to an open/public-market phrase, without conflicting sale/private wording. Rule 10b5-1 context is retained as a separate flag, not treated as proof of discretion.
