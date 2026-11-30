@@ -107,12 +107,13 @@ def redact_footnote_text(text: str, owners: list[dict]) -> str:
     for idx, owner in enumerate(owners, start=1):
         token = "__OWNER_" + str(idx) + "__"
         raw_name = owner.get("name_raw", "").strip()
-        if raw_name:
-            result = re.sub(re.escape(raw_name), token, result, flags=re.IGNORECASE)
-        if p751.order_invariant_name_match(result, owner.get("name_norm", "")):
+        name_matched = p751.order_invariant_name_match(result, owner.get("name_norm", ""))
+        if name_matched:
             for name_token in sorted(set(p751.name_tokens(owner.get("name_norm", ""))), key=len, reverse=True):
                 if len(name_token) >= 4 and name_token not in STOP_OWNER_TOKENS:
-                    result = re.sub(r"\b" + re.escape(name_token) + r"\b", token, result, flags=re.IGNORECASE)
+                    result = re.sub(r"\\b" + re.escape(name_token) + r"\\b", token, result, flags=re.IGNORECASE)
+        if raw_name:
+            result = re.sub(re.escape(raw_name), token, result, flags=re.IGNORECASE)
         cik = owner.get("cik", "")
         if cik:
             result = re.sub(r"(?<!\d)0*" + re.escape(cik) + r"(?!\d)", token, result)
