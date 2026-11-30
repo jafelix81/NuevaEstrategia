@@ -51,3 +51,16 @@ Free SEC `Oldloads` and `Feed` daily archives are publicly browsable from 1996/1
 - Run [46494198527](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494198527): final PR-head offline regression passed.
 - Earlier live attempt [46493082059](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46493082059) stopped before any SEC request because the cross-run artifact download received a bad token. The workflow had an escaped GitHub token expression; this was corrected and both the subsequent push and PR offline checks passed.
 - The next exact-gated push run will re-use the frozen Phase 746 artifact. It must preserve a metadata-only artifact even if any records are quarantined; quarantine is not converted to acceptance.
+
+## Final parser clarification before live re-adjudication
+
+The SEC PDS specification defines `DATE-OF-FILING-DATE-CHANGE` as an **optional** header tag: it records the date of the last post-acceptance correction (PAC). The parser now supports both the SGML tag and the human-readable header label. If the optional field is absent, the record is treated as having no PAC date reported; if present but invalid or different from `FILED AS OF DATE`, it remains quarantined for PAC review. This avoids incorrectly treating normal absence of an optional field as a failed filing.
+
+The Form 4 10 p.m. exception in 17 CFR 232.13(a)(4) depends on when the direct transmission **commences**. Since the acceptance header records acceptance time, not commencement time, any acceptance-date/filed-date mismatch stays unresolved and is not promoted through a guessed rule. The SEC also states that no timestamp records the first moment filing content becomes available on sec.gov; typical 1–3 minute lag is not guaranteed. Our XNYS mapping is therefore a conservative execution floor, not a certified first-public timestamp.
+
+### Current validation and retry history
+
+- [Run 46494806112](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494806112): PR-head offline regression passed, **25/25 tests**.
+- [Run 46494793225](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494793225): push offline regression passed, 25/25 tests; live correctly skipped because the commit message was not the explicit live trigger.
+- [Run 46494338742](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46494338742): cross-run Phase 746 artifact download succeeded after the token fix, but the script stopped before any SEC request because direct script invocation could not import the repository package. The workflow now invokes the module from repository root (`python -m research.phase747_form4_acceptance_clock_extension`).
+- The next exact-gated push run reuses the same immutable Phase 746 sample artifact. No sample redraw, SEC purchase, or data-provider request is involved.
