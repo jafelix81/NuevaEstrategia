@@ -93,6 +93,22 @@ def parse_submissions_payload(payload: dict[str, Any]) -> tuple[list[dict[str, A
     return rows, [item for item in files if isinstance(item, dict)]
 
 
+
+def validate_history_file(
+    payload: dict[str, Any], expected_cik: str, rows: list[dict[str, Any]], expected_count: Any
+) -> None:
+    reported_cik = str(payload.get("cik") or "").strip()
+    if reported_cik and reported_cik.zfill(10) != expected_cik:
+        raise ValueError(f"historical submissions CIK mismatch: expected {expected_cik}, got {reported_cik}")
+    if expected_count not in (None, ""):
+        try:
+            count = int(expected_count)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("historical file filingCount metadata is not an integer") from exc
+        if count != len(rows):
+            raise ValueError(f"historical file filingCount mismatch: listed {count}, parsed {len(rows)}")
+
+
 def deduplicate_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     by_accession: dict[str, dict[str, Any]] = {}
     for row in rows:
@@ -266,6 +282,7 @@ def run_live(output: Path) -> dict[str, Any]:
             try:
                 historical_payload, historical_metadata = download_json(url, user_agent)
                 historical_rows, _ = parse_submissions_payload(historical_payload)
+                validate_history_file(historical_payload, cik, historical_rows, file_item.get("filingCount"))
                 rows.extend(historical_rows)
                 source_files.append({
                     "kind": "historical",
@@ -273,6 +290,7 @@ def run_live(output: Path) -> dict[str, Any]:
                     "filing_from": str(file_item.get("filingFrom") or ""),
                     "filing_to": str(file_item.get("filingTo") or ""),
                     "filing_count_listed": file_item.get("filingCount"),
+                    "parsed_row_count": len(historical_rows),
                     **historical_metadata,
                 })
                 fetched_count += 1
