@@ -1,0 +1,67 @@
+name: Phase 738 — SEC Series/Class primary-document identity audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase738_sec_series_class_primary_document_audit.yml"
+      - "research/phase738_sec_series_class_primary_document_audit.py"
+      - "research/test_phase738_sec_series_class_primary_document_audit.py"
+      - "research/PHASE738_SEC_SERIES_CLASS_PRIMARY_DOCUMENT_AUDIT_2026-11-30.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase738_sec_series_class_primary_document_audit.yml"
+      - "research/phase738_sec_series_class_primary_document_audit.py"
+      - "research/test_phase738_sec_series_class_primary_document_audit.py"
+      - "research/PHASE738_SEC_SERIES_CLASS_PRIMARY_DOCUMENT_AUDIT_2026-11-30.md"
+  workflow_dispatch:
+    inputs:
+      run_live:
+        description: "Run the bounded SEC primary-document identity audit"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run Phase 738 parser regressions
+        run: |
+          python -m py_compile research/phase738_sec_series_class_primary_document_audit.py research/test_phase738_sec_series_class_primary_document_audit.py
+          python -m unittest -v research.test_phase738_sec_series_class_primary_document_audit
+
+  live-primary-document-audit:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_live == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify bounded Phase 738 cohort
+        run: |
+          python - <<'PY'
+          from research.phase738_sec_series_class_primary_document_audit import ACCESSIONS
+          assert len(ACCESSIONS) == 11
+          assert len({x["accession"] for x in ACCESSIONS}) == 11
+          PY
+      - name: Fetch SEC filing indexes, headers and bounded text documents
+        run: |
+          mkdir -p phase738_output
+          python -m research.phase738_sec_series_class_primary_document_audit --live --run-id "$GITHUB_RUN_ID" --output phase738_output/manifest.json
+      - name: Upload aggregate-only Phase 738 manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase738-sec-series-class-primary-document-audit
+          path: phase738_output/manifest.json
+          if-no-files-found: error
+          retention-days: 90
