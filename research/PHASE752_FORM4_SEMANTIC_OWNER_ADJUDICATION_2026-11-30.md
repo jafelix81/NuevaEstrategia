@@ -92,3 +92,13 @@ The corrected redaction tests passed. The targeted live packet run is triggered 
 - Added a negative fixture where a shared surname and unrelated first-name token appear in the same sentence; it must not create an owner candidate.
 - Final offline suite: 8/8 passed on the current code/test head; PR check [46532892314](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532892314) succeeded.
 - The next live packet will use this stricter match rule. Candidate labels remain screening cues only and never constitute owner assignment.
+
+
+## Phase 752B — strict structured review result
+
+- Live run [46533096345](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533096345) completed successfully. Artifact 15432907812 contains 18/18 hash-matched and parsed source submissions, 32 transaction lines, 86 field-specific footnote groups and zero unresolved footnote references.
+- The independent artifact scan found no accession pattern, 10-digit CIK, filing date, source hash, raw text field or sampled residual entity-name strings. No free-text excerpt is present.
+- Across the 86 groups, 67 contain context flags and 41 contain at least one strict owner candidate.
+- Fourteen sentence-level contexts carry the Phase 751 transaction-actor flag. Five have exactly one full-name (forward/reversed) or exact-CIK candidate; zero have multiple candidates; nine have no owner candidate. Those five candidate sentences span five transaction lines in three filings, with repeated footnote references across two of the filings.
+- This is a **candidate subset only**, not completed owner adjudication. The artifact intentionally omits source text and identity mappings; no final owner assignments were made, no multi-owner line was admitted to a signal, and no return data was accessed.
+- Final strict-match PR regression [46533120882](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533120882) succeeded; the live push run and offline tests succeeded. The PR remains draft pending a controlled primary-source confirmation step.
