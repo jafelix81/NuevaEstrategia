@@ -225,6 +225,10 @@ class SnapshotPanelTests(unittest.TestCase):
     def test_snapshot_panel_has_all_years_2010_through_2026(self):
         self.assertEqual([x.year for x in SNAPSHOTS], list(range(2010, 2027)))
         self.assertEqual(len({x.url for x in SNAPSHOTS}), 17)
+        by_year = {x.year: x.url for x in SNAPSHOTS}
+        self.assertTrue(by_year[2024].endswith("/investment-company-series-and-class-information/investment-company-series-class-2024.csv"))
+        self.assertTrue(by_year[2025].endswith("/investment-company-series-class-information/investment-company-series-class-2025.csv"))
+        self.assertTrue(by_year[2026].endswith("/investment-company-series-class-information/investment-company-series-class-2026.csv"))
 
     def test_unknown_publication_dates_remain_unknown(self):
         unknown = {x.year for x in SNAPSHOTS if x.published_date is None}
