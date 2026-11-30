@@ -79,8 +79,20 @@ The first live two-file run [46338375246](https://github.com/jafelix81/NuevaEstr
 - The 2026-10B file has 63,157 data rows and 412 missing-price markers.
 - Both trailer row counts and total quantities match exactly. Both files have zero exact duplicate rows and zero duplicate settlement-date/CUSIP keys. All nonblank CUSIPs are nine characters; 2026-10B has one missing ticker and no missing CUSIP.
 
-The parser is being corrected and regression-tested before the same two-file sample is retried. This does not expand the sample or authorize a historical backfill.
+The parser correction passed 38 offline tests and the same two-file sample passed the live actual-file gate in Run 46338820516. This does not expand the sample or authorize a historical backfill.
 
 ## Phase 729 integration
 
 PR [#295](https://github.com/jafelix81/NuevaEstrategia/pull/295) merged into `main` at `24cdf25cc9813a4778b295882d9ce75fa04b1bf4` after 38 offline tests passed. The parser now recognizes the SEC dot-price missing marker and reconciles both official trailer records. The same two-file sample is ready for one bounded live recheck; no historical backfill is authorized.
+
+## Phase 729 final live result — 2026-11-30
+
+The corrected parser passed the bounded live recheck:
+
+- [Run 46338820516](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516) — live job success.
+- [Artifact 15340808939](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516/artifacts/15340808939) — both raw ZIPs and the final JSON summary.
+- 2018A: 43,567 rows; 650 missing PRICE markers; exact trailer count/quantity; zero invalid rows or duplicate keys.
+- 2026-10B: 63,157 rows; 412 missing PRICE markers; exact trailer count/quantity; zero invalid rows or duplicate keys; one missing ticker.
+- No row was deduplicated and no missing price was converted to zero.
+
+Future live samples require a deliberate update to `research/SEC_FTD_LIVE_TRIGGER.md` or an explicit manual dispatch with `run_live_audit=true`. Documentation edits no longer trigger SEC downloads.
