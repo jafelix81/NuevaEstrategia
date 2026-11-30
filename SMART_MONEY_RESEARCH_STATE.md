@@ -1,3 +1,28 @@
+# Current research snapshot — Phase 734 (2026-11-30)
+
+**Latest completed major phase:** [Phase 734 — SEC Form 4 sentence-level purchase/open-market footnote context validation](research/PHASE734_FORM4_SENTENCE_CONTEXT_VALIDATION_2026-11-30.md)  
+**State addendum:** [Phase 734 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE734.md)  
+**Machine-readable summary:** [Phase 734 summary JSON](research/phase734_form4_sentence_context_validation_summary_2026-11-30.json)  
+**Final live run:** [46366228651](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651) · [artifact 15353110153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651/artifacts/15353110153)  
+**Offline regression:** 79/79 passed.  
+**Integration:** PR #299 pending final repository checks.
+
+## Phase 734 result
+
+- Twelve SEC quarterly archives spanning 2006Q1–2026Q3 matched the immutable Phase 714 archive hashes. The selected quarters contain 58,075 Form 4 P/A accessions and 740 lexical BUY_OPEN_MARKET_EXPLICIT candidates.
+- The 60-document primary-source sample comprised 12 prior Phase 733 positives, 24 additional positive-phrase filings (two per quarter), and 24 contrast controls.
+- All 60 original EDGAR submissions were retrieved and parsed. Bulk/primary reconciliation was exact for 60/60; there were zero fetch/parse failures, quarantines or unresolved transaction-footnote references.
+- All 36 positive-phrase filings had at least one transaction-row-linked footnote sentence containing both purchase/acquisition and open/public-market wording. None of the 24 contrast controls did. This is a deterministic quarter-stratified semantic validation sample, not a random population sample; it does not establish population precision/recall, actual exchange execution, discretion, informed status or alpha.
+- The prior 12 positive examples include one repeated issuer CIK across two quarters (11 distinct CIKs). The 48 incremental positive/control observations are issuer-distinct and disjoint from the prior cohort; 59 distinct CIKs appear across all 60 documents.
+- Three documents mention a 10b5-1/trading plan; zero carry the compensation-context flag. Plan mention is not proof of automatic execution.
+- Raw XML, footnote text and reporting-owner names were not persisted. No prices or forward returns were accessed.
+
+## Current research decision
+
+No signal promoted. No event study, chronological OOS, bootstrap/LOO or holdout test performed. Historical security-class identity, historical F80 membership and conservative first-public-availability clocks remain unresolved. SEC Form 4 is a source-semantic candidate only, not an approved model feature.
+
+Data spend USD 0. No production, universe, exposure, costs, capital, parameters or holding-period changes. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
 # Current research snapshot — Phase 733 (2026-11-30)
 
 **Latest completed major phase:** [Phase 733 — SEC Form 4 historical stratified primary-source footnote adjudication](research/PHASE733_FORM4_HISTORICAL_PRIMARY_SOURCE_STRATIFIED_COHORT_2026-11-30.md)  
