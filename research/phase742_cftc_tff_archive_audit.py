@@ -19,38 +19,13 @@ from pathlib import Path
 from typing import Any
 
 ARCHIVES = {
-    "tff_futures_only_2006_2016": {
-        "url": "https://www.cftc.gov/files/dea/history/fin_fut_txt_2006_2016.zip",
-        "format": "futures_only",
-        "period": "2006-2016",
-    },
-    "tff_futures_only_2016": {
-        "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2016.zip",
-        "format": "futures_only",
-        "period": "2016",
-    },
-    "tff_futures_only_2026": {
-        "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip",
-        "format": "futures_only",
-        "period": "2026",
-    },
-    "tff_combined_2006_2016": {
-        "url": "https://www.cftc.gov/files/dea/history/fin_com_txt_2006_2016.zip",
-        "format": "futures_and_options_combined",
-        "period": "2006-2016",
-    },
-    "tff_combined_2016": {
-        "url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2016.zip",
-        "format": "futures_and_options_combined",
-        "period": "2016",
-    },
-    "tff_combined_2026": {
-        "url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2026.zip",
-        "format": "futures_and_options_combined",
-        "period": "2026",
-    },
+    "tff_futures_only_2006_2016": {"url": "https://www.cftc.gov/files/dea/history/fin_fut_txt_2006_2016.zip", "format": "futures_only", "period": "2006-2016"},
+    "tff_futures_only_2016": {"url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2016.zip", "format": "futures_only", "period": "2016"},
+    "tff_futures_only_2026": {"url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip", "format": "futures_only", "period": "2026"},
+    "tff_combined_2006_2016": {"url": "https://www.cftc.gov/files/dea/history/fin_com_txt_2006_2016.zip", "format": "futures_and_options_combined", "period": "2006-2016"},
+    "tff_combined_2016": {"url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2016.zip", "format": "futures_and_options_combined", "period": "2016"},
+    "tff_combined_2026": {"url": "https://www.cftc.gov/files/dea/history/com_fin_txt_2026.zip", "format": "futures_and_options_combined", "period": "2026"},
 }
-
 USER_AGENT = "Mozilla/5.0 (compatible; NuevaEstrategia-CFTC-TFF-Audit/1.0)"
 KEY_ALIASES = {
     "report_date": ("report_date_as_yyyy_mm_dd",),
@@ -72,7 +47,9 @@ def normalize_value(value: str) -> str:
 
 def canonical_cell(value: str, column: str) -> str:
     value = (value or "").strip()
-    if column in {"report_date_as_yyyy_mm_dd", "cftc_contract_market_code", "market_and_exchange_names", "contract_market_name", "id"}:
+    if column == "report_date_as_yyyy_mm_dd":
+        return parse_date(value)
+    if column in {"cftc_contract_market_code", "market_and_exchange_names", "contract_market_name", "id"}:
         return value
     if value in {"", ".", "N/A", "NA"}:
         return ""
@@ -90,14 +67,16 @@ def parse_date(value: str) -> str:
     value = (value or "").strip()
     if not value:
         return ""
-    candidate = value[:10]
+    candidate = value.split()[0]
+    if len(candidate) >= 10 and candidate[4:5] == "-":
+        candidate = candidate[:10]
     try:
         return date.fromisoformat(candidate).isoformat()
     except ValueError:
         for fmt in ("%m/%d/%Y", "%Y%m%d"):
             try:
                 from datetime import datetime
-                return datetime.strptime(value, fmt).date().isoformat()
+                return datetime.strptime(candidate, fmt).date().isoformat()
             except ValueError:
                 pass
     return ""
@@ -229,11 +208,7 @@ def read_zip(path: Path) -> tuple[list[str], list[dict[str, str]], list[dict[str
             elif headers != base_headers:
                 raise ValueError(f"Schema differs between members inside {path.name}")
             combined_rows.extend(rows)
-            members.append({
-                "name": member.filename,
-                "size_bytes": member.file_size,
-                "row_count": len(rows),
-            })
+            members.append({"name": member.filename, "size_bytes": member.file_size, "row_count": len(rows)})
         return base_headers or [], combined_rows, members
 
 
@@ -245,17 +220,27 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
     left_duplicates = {k for k in left["_duplicate_keys"] if k[0].startswith("2016-")}
     right_duplicates = {k for k in right["_duplicate_keys"] if k[0].startswith("2016-")}
     common = sorted(left_keys & right_keys)
-    left_cols = set(left["columns"])
-    right_cols = set(right["columns"])
-    common_cols = sorted(left_cols & right_cols)
+    common_cols = sorted(set(left["columns"]) & set(right["columns"]))
     compare_cols = [x for x in common_cols if x != "id"]
-    mismatch_rows = 0
-    mismatch_cells = 0
+    raw_position_columns = [
+        c for c in compare_cols
+        if c == "open_interest_all" or c.endswith(("_positions_long_all", "_positions_short_all", "_positions_spread_all"))
+    ]
+    derived_metric_columns = [c for c in compare_cols if c.startswith(("pct_of_oi_", "conc_"))]
+    mismatch_rows = mismatch_cells = raw_mismatch_cells = derived_mismatch_cells = other_mismatch_cells = 0
+    derived_mismatch_fields = set()
     for key in common:
         row_mismatch = False
         for col in compare_cols:
             if canonical_cell(left_rows[key].get(col, ""), col) != canonical_cell(right_rows[key].get(col, ""), col):
                 mismatch_cells += 1
+                if col in raw_position_columns:
+                    raw_mismatch_cells += 1
+                elif col in derived_metric_columns:
+                    derived_mismatch_cells += 1
+                    derived_mismatch_fields.add(col)
+                else:
+                    other_mismatch_cells += 1
                 row_mismatch = True
         if row_mismatch:
             mismatch_rows += 1
@@ -268,11 +253,22 @@ def compare_overlap(left: dict[str, Any], right: dict[str, Any]) -> dict[str, An
         "left_only_keys": len(left_keys - right_keys),
         "right_only_keys": len(right_keys - left_keys),
         "common_columns_compared": len(compare_cols),
+        "raw_position_columns_compared": len(raw_position_columns),
+        "derived_metric_columns_compared": len(derived_metric_columns),
         "schema_identical": left["columns"] == right["columns"],
         "left_duplicate_2016_keys": len(left_duplicates),
         "right_duplicate_2016_keys": len(right_duplicates),
         "value_mismatch_rows": mismatch_rows,
         "value_mismatch_cells": mismatch_cells,
+        "raw_position_mismatch_cells": raw_mismatch_cells,
+        "derived_metric_mismatch_cells": derived_mismatch_cells,
+        "derived_metric_mismatch_fields": sorted(derived_mismatch_fields),
+        "other_mismatch_cells": other_mismatch_cells,
+        "exact_raw_position_overlap_match": (
+            left_keys == right_keys and raw_mismatch_cells == 0
+            and not left_duplicates and not right_duplicates
+            and len(raw_position_columns) >= 10
+        ),
         "exact_overlap_match": (
             left_keys == right_keys and mismatch_rows == 0
             and not left_duplicates and not right_duplicates
@@ -288,20 +284,19 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
         download(spec["url"], path)
         headers, rows, members = read_zip(path)
         summary = audit_rows(name, spec, headers, rows)
+        if summary["valid_key_row_count"] != summary["row_count"]:
+            raise ValueError(
+                f"{name}: {summary['bad_date_rows']} bad dates and "
+                f"{summary['missing_market_code_rows']} missing market codes"
+            )
         summary["zip_size_bytes"] = path.stat().st_size
         summary["zip_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         summary["members"] = members
         summaries[name] = summary
 
     overlaps = {
-        "futures_only_2016_aggregate_vs_annual": compare_overlap(
-            summaries["tff_futures_only_2006_2016"],
-            summaries["tff_futures_only_2016"],
-        ),
-        "combined_2016_aggregate_vs_annual": compare_overlap(
-            summaries["tff_combined_2006_2016"],
-            summaries["tff_combined_2016"],
-        ),
+        "futures_only_2016_aggregate_vs_annual": compare_overlap(summaries["tff_futures_only_2006_2016"], summaries["tff_futures_only_2016"]),
+        "combined_2016_aggregate_vs_annual": compare_overlap(summaries["tff_combined_2006_2016"], summaries["tff_combined_2016"]),
     }
     public_summaries = {
         name: {k: v for k, v in summary.items() if not k.startswith("_")}
