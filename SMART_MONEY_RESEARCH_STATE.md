@@ -1,4 +1,30 @@
-# Current research snapshot — Phase 725 (2026-11-29)
+# Current research snapshot — Phase 726 (2026-11-30)
+
+**Latest completed major phase:** [Phase 726 — SEC Form 4/A residual anomaly cross-code and footnote-context audit](research/PHASE726_FORM4_RESIDUAL_CORRECTION_AUDIT_2026-11-30.md)  
+**Compact manifest:** [Phase 726 candidate manifest](research/phase726_form4_residual_correction_candidate_manifest_2026-11-30.json)  
+**State addendum:** [Phase 726 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE726.md)  
+**Live evidence:** [Actions run 46328307471](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46328307471) · [artifact 15337510862](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46328307471/artifacts/15337510862)  
+**Integration:** [PR #292 — merged](https://github.com/jafelix81/NuevaEstrategia/pull/292) · merge commit 7a641e7e55df67253b29979e29619cdceaeafa71.
+
+## Current findings
+
+- Phase 726 re-fetched and SHA-256 validated all nine original Form 4 XML submissions containing the nine residual future-dated P/A rows left after Phase 725.
+- All 38 deterministic later Form 4/A candidates from the Phase 724 reporting-owner history census were retrieved and adjudicated. Thirty-seven were confirmed as same-issuer candidates; one owner-history candidate was cross-issuer and excluded.
+- The excluded accession 0001415889-23-004868 belongs to issuer CIK 0001380936, not target issuer CIK 0001864208. The official SEC filing index is preserved in the candidate manifest; the collector fetched the document using its actual issuer CIK and recorded the exclusion explicitly.
+- Among the 37 same-issuer candidates: zero strict non-date transaction-row matches, zero relaxed security/shares/price matches, zero unique economic matches and zero row-linked transaction-date correction text.
+- One target had no later candidate in the frozen owner-history census. Therefore all nine residual future-dated P/A rows remain unresolved and quarantined. The negative result is bounded by the frozen candidate census; it does not prove that no other amendment exists or that the reported dates are wrong.
+- The SEC User-Agent transport issue was corrected by reusing the shared Phase 616/635/662 resolver: valid Actions secret first, established Phase 401 project-contact fallback second, fail closed if both are invalid. The secret was empty during live capture, but the validated fallback worked without logging or persisting the contact.
+
+## Research disposition and next gate
+
+Phase 726 is a completed negative data-adjudication phase, not an economic signal test. Preserve the 16 Phase 725 candidate corrections as a separate versioned layer and keep the nine residual observations excluded from any insider-buying feature. Next, complete effective-dated issuer/security/class/listing identity and historical F80 membership before constructing an event panel or testing returns.
+
+SEC Form 4 remains a viable historical event source but not a validated predictive signal. FINRA rights hold remains. SEC 13D/G's 44-header sample remains manual-dispatch-only. CFTC history remains prospectively under-sampled for an outcome test. OCC automated ingestion is no-go under published website terms; Cboe volatility surfaces remain license/PIT/universe gated. No historical options vendor has been approved or purchased.
+
+Offline regression: **169 tests passed**. Live run and PR check passed. No returns/alpha/OOS/bootstrap/LOO result; holdout untouched. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. Data spend USD 0. **F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.**
+
+---
+
 
 **Latest completed major phase:** [Phase 725 — SEC Form 4/A XML-level date correction adjudication](research/PHASE725_SEC_FORM4_AMENDMENT_DATE_ADJUDICATION_2026-11-29.md)  
 **Compact manifest:** [Phase 725 JSON](research/phase725_form4_amendment_date_adjudication_2026-11-29.json)  
