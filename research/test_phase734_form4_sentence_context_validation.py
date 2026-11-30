@@ -74,6 +74,11 @@ class SentenceClassificationTests(unittest.TestCase):
 
 
 class SampleSelectionTests(unittest.TestCase):
+    def test_archive_url_map_accepts_quarter_pairs_and_rejects_duplicates(self):
+        self.assertEqual(phase.archive_url_map([("2006Q1", "url")]), {"2006Q1": "url"})
+        with self.assertRaises(ValueError):
+            phase.archive_url_map([("2006Q1", "a"), ("2006Q1", "b")])
+
     def _filings(self):
         rows = []
         for qi, quarter in enumerate(phase.p733.SAMPLE_QUARTERS):
