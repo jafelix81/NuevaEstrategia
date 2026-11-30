@@ -1,0 +1,51 @@
+# Phase 749 — SEC Ownership v5.5 XSD transaction-owner link feasibility audit
+
+**Date:** 2026-11-30  
+**Status:** implementation and live official-schema audit pending.  
+**Base MAIN:** `f3f4bb6105a8560070850335c11362cdad1b6285`
+
+## Research question
+
+Can the SEC's official Ownership XML schema represent an explicit link from each Form 4 transaction line to a particular reporting owner, or are reporting-owner blocks and transaction tables structurally separate?
+
+This audit follows Phase 459/460, which removed unverified synthetic owner-reference tags and retained a fail-closed multi-owner policy. It does not attempt to infer owner assignment from block order, signatures, roles, names, or proximity.
+
+## Official schema vintages
+
+The SEC Technical Specifications index lists:
+- Ownership v5.4 final, 2023-07-17.
+- Ownership v5.5 final, 2026-03-18.
+- Ownership v5.6 draft, 2026-11-06, planned for EDGAR Release 26.4 on 2026-12-07; draft only, not effective.
+
+Official index: https://www.sec.gov/submit-filings/technical-specifications
+
+Direct SEC ZIPs:
+- https://www.sec.gov/info/edgar/specifications/ownershipxmltechspec-v5-4.zip
+- https://www.sec.gov/files/edgar/filer-information/specifications/ownershipxmltechspec-v5-5.zip
+- https://www.sec.gov/files/edgar/filer-information/specifications/ownershipxmltechspec-v5-6-draft.zip
+
+## Method
+
+The live workflow downloads the three public SEC ZIPs sequentially using the repository's established SEC_USER_AGENT configuration, validates HTTP status, ZIP CRCs and SHA-256, inventories every file, parses every XSD, and records:
+- element and attribute declarations with owner-related names/types;
+- declarations nested under nonDerivativeTransaction or derivativeTransaction;
+- IDREF/IDREFS types under transaction nodes;
+- xs:key/xs:unique/xs:keyref selectors and fields, including any transaction-to-owner key relationship;
+- paths of reportingOwner and transaction nodes;
+- exact per-XSD hashes and version-to-version differences.
+
+Only schema metadata, filenames, file hashes, declaration paths and aggregate findings are retained. Raw ZIPs/XSD bodies, filing XML, owner names and transaction rows are not committed.
+
+## Decision rule
+
+A schema-defined line-owner link is considered present only if the official XSD contains an owner identifier/reference under a transaction node, an IDREF/IDREFS transaction field, or an explicit keyref connecting transaction nodes to a reporting-owner key. Owner-related fields elsewhere in the document do not qualify.
+
+A candidate requires manual review; no attribution is enabled automatically. If no such mechanism exists in v5.5, multi-owner transaction lines remain quarantined. Single-owner filings may be associated with the sole reporting owner only at filing grain, not at execution-account grain.
+
+## Guardrails
+
+No owner-to-transaction attribution is performed in this phase. No raw SEC filing data, personal names, prices or returns are downloaded. No event study, alpha, OOS, bootstrap, LOO or holdout. No signal or production change; data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Live result
+
+Pending. The metadata-only artifact and exact XSD hashes will be recorded here after the official ZIP audit completes.

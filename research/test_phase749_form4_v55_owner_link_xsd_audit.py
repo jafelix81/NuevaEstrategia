@@ -1,0 +1,94 @@
+import unittest
+from research.phase749_form4_v55_owner_link_xsd_audit import analyze_xsd_documents, compare_xsd_versions
+
+NS = "http://www.w3.org/2001/XMLSchema"
+
+def xsd(body):
+    return (f'<xs:schema xmlns:xs="{NS}" xmlns:tns="urn:test" targetNamespace="urn:test">{body}</xs:schema>').encode()
+
+class SchemaAuditTests(unittest.TestCase):
+    def test_separate_owner_and_transaction_siblings_no_link(self):
+        doc=xsd("""
+          <xs:element name="ownershipDocument"><xs:complexType><xs:sequence>
+            <xs:element name="reportingOwner" type="tns:ReportingOwnerType" maxOccurs="unbounded"/>
+            <xs:element name="nonDerivativeTable" type="tns:NonDerivativeTableType"/>
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:complexType name="ReportingOwnerType"><xs:sequence>
+            <xs:element name="reportingOwnerId" type="tns:ReportingOwnerIdType"/>
+          </xs:sequence></xs:complexType>
+          <xs:complexType name="NonDerivativeTableType"><xs:sequence>
+            <xs:element name="nonDerivativeTransaction" type="tns:NonDerivativeTransactionType" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+          <xs:complexType name="NonDerivativeTransactionType"><xs:sequence>
+            <xs:element name="transactionDate" type="xs:string"/>
+            <xs:element name="transactionAmounts" type="xs:string"/>
+          </xs:sequence></xs:complexType>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertFalse(a["schema_owner_link_found"])
+        self.assertEqual(len(a["reporting_owner_paths"]),1)
+        self.assertEqual(len(a["transaction_paths"]),1)
+
+    def test_direct_owner_cik_under_transaction_is_detected(self):
+        doc=xsd("""
+          <xs:complexType name="NonDerivativeTransactionType"><xs:sequence>
+            <xs:element name="reportingOwnerCik" type="xs:string"/>
+          </xs:sequence></xs:complexType>
+          <xs:element name="nonDerivativeTransaction" type="tns:NonDerivativeTransactionType"/>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertTrue(a["schema_owner_link_found"])
+        self.assertEqual(len(a["transaction_owner_link_candidates"]),1)
+
+    def test_idref_under_transaction_is_detected(self):
+        doc=xsd("""
+          <xs:complexType name="NonDerivativeTransactionType"><xs:attribute name="ownerReference" type="xs:IDREF"/></xs:complexType>
+          <xs:element name="nonDerivativeTransaction" type="tns:NonDerivativeTransactionType"/>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertTrue(a["schema_owner_link_found"])
+        self.assertEqual(len(a["transaction_idref_candidates"]),1)
+
+    def test_keyref_from_transaction_to_owner_key_is_detected(self):
+        doc=xsd("""
+          <xs:element name="ownershipDocument">
+            <xs:complexType><xs:sequence>
+              <xs:element name="reportingOwner" maxOccurs="unbounded"/>
+              <xs:element name="nonDerivativeTransaction" maxOccurs="unbounded"/>
+            </xs:sequence></xs:complexType>
+            <xs:key name="reportingOwnerKey"><xs:selector xpath=".//reportingOwner"/><xs:field xpath="reportingOwnerId/rptOwnerCik"/></xs:key>
+            <xs:keyref name="transactionOwnerRef" refer="tns:reportingOwnerKey">
+              <xs:selector xpath=".//nonDerivativeTransaction"/><xs:field xpath="@reportingOwnerRef"/>
+            </xs:keyref>
+          </xs:element>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertTrue(a["schema_owner_link_found"])
+        self.assertEqual(len(a["transaction_keyref_candidates"]),1)
+
+    def test_annotation_mentions_are_not_schema_link(self):
+        doc=xsd("""
+          <xs:complexType name="NonDerivativeTransactionType"><xs:annotation><xs:documentation>
+            A reportingOwner may be described elsewhere.
+          </xs:documentation></xs:annotation><xs:sequence>
+            <xs:element name="transactionDate" type="xs:string"/>
+          </xs:sequence></xs:complexType>
+          <xs:element name="nonDerivativeTransaction" type="tns:NonDerivativeTransactionType"/>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertFalse(a["schema_owner_link_found"])
+
+    def test_parse_errors_are_retained(self):
+        a=analyze_xsd_documents([("bad.xsd",b"<not-closed>")])
+        self.assertEqual(a["parse_errors"][0]["file"],"bad.xsd")
+        self.assertFalse(a["schema_owner_link_found"])
+
+    def test_xsd_version_comparison_detects_changed_file(self):
+        def result(h):
+            return {"status":"DOWNLOADED_AND_CRC_VALID","xsd_files":[{"path":"a.xsd","sha256":h}]}
+        out=compare_xsd_versions({"v5.4":result("a"),"v5.5":result("b"),"v5.6-draft":result("b")})
+        self.assertEqual(out["v5.4_vs_v5.5"]["changed_xsd_files"],["a.xsd"])
+        self.assertTrue(out["v5.5_vs_v5.6-draft"]["identical_xsd_file_hashes"])
+
+if __name__=="__main__":
+    unittest.main()
