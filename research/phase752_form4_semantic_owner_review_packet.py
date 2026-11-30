@@ -23,7 +23,7 @@ from research import phase751_form4_field_specific_footnote_owner_audit as p751
 
 PHASE = 752
 ROLE_PHRASES = [
-    "transaction actor", "purchased by", "acquired by", "sold by", "disposed by",
+    "transaction actor", "purchased", "acquired", "sold", "disposed", "purchased by", "acquired by", "sold by", "disposed by",
     "on behalf of", "for the benefit of", "beneficial owner", "beneficially owned",
     "directly held", "owned directly", "direct holder", "indirectly held",
     "indirectly owned", "voting and investment power", "investment power",
@@ -230,7 +230,7 @@ def run_live(phase750_path: Path, phase746_path: Path, output_path: Path) -> dic
             "phase746_artifact_id": p751.PHASE746_ARTIFACT_ID,
             "phase746_manifest_sha256": p751.PHASE746_MANIFEST_SHA256,
         },
-        "selected_accessions": [
+        "selected_cases": [
             {
                 "case_id": "CASE_" + str(idx).zfill(3),
                 "sample_stratum": x["sample_stratum"],
