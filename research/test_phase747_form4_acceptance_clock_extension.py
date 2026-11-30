@@ -11,8 +11,12 @@ CAL=xcals.get_calendar("XNYS",start="2001-01-01",end="2027-12-31")
 def rec(fd="2026-08-26"):
     return {"accession":"0000320193-26-000058","issuer_cik":"0000320193","filing_date":fd,
     "primary_submission_url":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000058/0000320193-26-000058.txt"}
-def hdr(filed="20260826",accepted="20260826150000",form="4",acc="0000320193-26-000058"):
-    return f"ACCESSION NUMBER: {acc}\nCONFORMED SUBMISSION TYPE: {form}\nFILED AS OF DATE: {filed}\n<ACCEPTANCE-DATETIME>{accepted}\n"
+def hdr(filed="20260826",accepted="20260826150000",form="4",acc="0000320193-26-000058",change=None):
+    if change is None:
+        change=filed
+    change_line=f"DATE AS OF CHANGE: {change}\\n" if change else ""
+    return f"ACCESSION NUMBER: {acc}\\nCONFORMED SUBMISSION TYPE: {form}\\nFILED AS OF DATE: {filed}\\n{change_line}<ACCEPTANCE-DATETIME>{accepted}\\n"
+
 
 class UrlTests(unittest.TestCase):
     def test_valid(self): validate_url(rec())
@@ -32,22 +36,22 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual(x["header_status"],"PASS_SAME_DATE")
         self.assertEqual(x["acceptance_datetime_utc"],"2026-08-26T19:00:00Z")
         self.assertIn(x["header_status"],PASS)
-    def test_10pm_next_sec_day(self):
+    def test_previous_date_after_10pm_is_quarantined_not_inferred_from_commencement(self):
         x=parse_header(hdr("20260827","20260826221500"),rec("2026-08-27"),CAL)
-        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
-        self.assertIn("COMMENCEMENT_TIME_UNOBSERVED",x["acceptance_filed_date_rule"])
-    def test_friday_to_monday(self):
+        self.assertEqual(x["header_status"],"ACCEPTANCE_FILED_DATE_MISMATCH_UNRESOLVED")
+        self.assertIn("TRANSMISSION_COMMENCEMENT_UNOBSERVED",x["acceptance_filed_date_rule"])
+    def test_friday_to_monday_acceptance_filed_date_mismatch_is_quarantined(self):
         x=parse_header(hdr("20260831","20260828221500"),rec("2026-08-31"),CAL)
-        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+        self.assertEqual(x["header_status"],"ACCEPTANCE_FILED_DATE_MISMATCH_UNRESOLVED")
     def test_same_date_good_friday_is_sec_business_day(self):
         x=parse_header(hdr("20260403","20260403150000"),rec("2026-04-03"),CAL)
         self.assertEqual(x["header_status"],"PASS_SAME_DATE")
     def test_weekend_same_date_is_rejected(self):
         x=parse_header(hdr("20260829","20260829150000"),rec("2026-08-29"),CAL)
         self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
-    def test_good_friday_is_sec_but_not_xnys(self):
+    def test_good_friday_is_sec_but_not_xnys_and_mismatch_is_quarantined(self):
         x=parse_header(hdr("20260403","20260402221500"),rec("2026-04-03"),CAL)
-        self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+        self.assertEqual(x["header_status"],"ACCEPTANCE_FILED_DATE_MISMATCH_UNRESOLVED")
         self.assertFalse(CAL.is_session(pd.Timestamp("2026-04-03")))
     def test_special_federal_closures_are_not_sec_business_days(self):
         h=federal_holidays()
@@ -62,9 +66,21 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual(next_sec_business_day(date(2025,12,23),h).isoformat(),"2025-12-29")
     def test_federal_holiday_rolls(self):
         self.assertEqual(next_sec_business_day(date(2026,7,2),federal_holidays()).isoformat(),"2026-07-06")
-    def test_exactly_10pm_is_inclusive_same_day_cutoff(self):
-        x=parse_header(hdr("20260827","20260826220000"),rec("2026-08-27"),CAL)
-        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
+    def test_exactly_10pm_on_filed_date_passes_inclusive_rule(self):
+        x=parse_header(hdr("20260826","20260826220000"),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+
+    def test_after_10pm_on_filed_date_is_quarantined(self):
+        x=parse_header(hdr("20260826","20260826221500"),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"ACCEPTANCE_OUTSIDE_EDGAR_HOURS")
+
+    def test_date_as_of_change_mismatch_is_quarantined(self):
+        x=parse_header(hdr("20260826","20260826150000",change="20260827"),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"DATE_AS_OF_CHANGE_MISMATCH")
+
+    def test_missing_date_as_of_change_is_quarantined(self):
+        x=parse_header(hdr("20260826","20260826150000",change=""),rec("2026-08-26"),CAL)
+        self.assertEqual(x["header_status"],"MISSING_OR_INVALID_DATE_AS_OF_CHANGE")
     def test_before_10pm_mismatch_fails(self):
         x=parse_header(hdr("20260827","20260826215959"),rec("2026-08-27"),CAL)
         self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
