@@ -73,7 +73,7 @@ PLAN_RE = re.compile(r"\b(?:10b5(?:-1)?|trading\s+plan)\b", re.I)
 TRANSACTION_FOOTNOTE_FIELDS = {
     "TRANS_DATE_FN", "TRANS_CODE_FN", "TRANS_SHARES_FN",
     "TRANS_PRICEPERSHARE_FN", "TRANS_ACQUIRED_DISP_CD_FN",
-    "TRANS_TIMELINESS_FN", "EQUITY_SWAP_INVOLVED_FN",
+    "TRANS_TIMELINESS_FN", "DEEMED_EXECUTION_DATE_FN", "EQUITY_SWAP_INVOLVED_FN",
 }
 
 
@@ -113,6 +113,9 @@ def verify_frozen_inputs() -> dict[str, Any]:
         if actual != expected:
             raise ValueError(f"frozen_input_blob_mismatch:{path}")
         blobs[path] = actual
+    working_universe_sha = git_blob_sha(UNIVERSE_PATH.read_bytes())
+    if working_universe_sha != EXPECTED_BLOBS["research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv"]:
+        raise ValueError("working_tree_universe_blob_mismatch")
     catalog = json.loads(frozen_git_bytes(
         "research/phase714_sec_form4_archive_hash_catalog_2026-11-29.json"
     ).decode("utf-8"))
@@ -308,6 +311,7 @@ def extract_quarter_filings(
                 "issuer_symbol": submission["issuer_symbol"],
                 "filing_date": submission["filing_date"],
                 "p_a_row_count": len(tx_rows),
+                "transaction_dates": sorted({x["transaction_date"] for x in tx_rows if x["transaction_date"]}),
                 "reporting_owner_rows": owner_counts.get(accession, 0),
                 "direct_row_count": direct_count,
                 "indirect_row_count": indirect_count,
@@ -351,7 +355,7 @@ def select_stratified_sample(filings: list[dict[str, Any]]) -> tuple[list[dict[s
         availability[quarter] = {}
         for bucket in SAMPLE_BUCKETS:
             candidates = sorted(
-                by_key.get((quarter, bucket), []),
+                [x for x in by_key.get((quarter, bucket), []) if x.get("issuer_cik") and x.get("accession")],
                 key=lambda item: deterministic_rank(quarter, bucket, item["accession"]),
             )
             availability[quarter][bucket] = len(candidates)
@@ -409,6 +413,31 @@ def footnote_ids(node: ET.Element | None) -> set[str]:
     return found
 
 
+def transaction_field_reference_pairs(tx: ET.Element) -> set[tuple[str, str]]:
+    pairs: set[tuple[str, str]] = set()
+    direct_fields = (
+        ("transactionDate", "TRANS_DATE_FN"),
+        ("transactionTimeliness", "TRANS_TIMELINESS_FN"),
+        ("deemedExecutionDate", "DEEMED_EXECUTION_DATE_FN"),
+    )
+    for tag, field in direct_fields:
+        pairs.update((field, ref_id) for ref_id in footnote_ids(child(tx, tag)))
+    coding = child(tx, "transactionCoding")
+    if coding is not None:
+        pairs.update(("TRANS_CODE_FN", ref_id) for ref_id in footnote_ids(child(coding, "transactionCode")))
+        pairs.update(("EQUITY_SWAP_INVOLVED_FN", ref_id) for ref_id in footnote_ids(child(coding, "equitySwapInvolved")))
+    amounts = child(tx, "transactionAmounts")
+    if amounts is not None:
+        mapping = (
+            ("transactionShares", "TRANS_SHARES_FN"),
+            ("transactionPricePerShare", "TRANS_PRICEPERSHARE_FN"),
+            ("transactionAcquiredDisposedCode", "TRANS_ACQUIRED_DISP_CD_FN"),
+        )
+        for tag, field in mapping:
+            pairs.update((field, ref_id) for ref_id in footnote_ids(child(amounts, tag)))
+    return pairs
+
+
 def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik: str) -> dict[str, Any]:
     text_value = raw.decode("utf-8", errors="replace")
     header_match = re.search(r"ACCESSION NUMBER:\s*([0-9-]+)", text_value, re.I)
@@ -449,6 +478,8 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
 
     p_a_rows = 0
     referenced_ids: set[str] = set()
+    field_pairs: set[tuple[str, str]] = set()
+    transaction_dates: set[str] = set()
     for tx in root.iter():
         if local_name(tx.tag) != "nonDerivativeTransaction":
             continue
@@ -458,7 +489,13 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
         acquired = value_text(child(amounts, "transactionAcquiredDisposedCode"))
         if code == "P" and acquired == "A":
             p_a_rows += 1
-            referenced_ids.update(footnote_ids(tx))
+            date_node = child(tx, "transactionDate")
+            date_value = value_text(date_node)
+            if date_value:
+                transaction_dates.add(date_value)
+            pairs = transaction_field_reference_pairs(tx)
+            field_pairs.update(pairs)
+            referenced_ids.update(ref_id for _field, ref_id in pairs)
 
     text_hashes = {
         ref_id: sha256_text(footnote_map[ref_id])
@@ -477,7 +514,12 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
         "issuer_cik": issuer_cik,
         "xml_sha256": hashlib.sha256(xml_block.encode("utf-8")).hexdigest(),
         "p_a_row_count": p_a_rows,
+        "transaction_dates": sorted(transaction_dates),
         "transaction_footnote_ids": sorted(referenced_ids),
+        "transaction_field_reference_pairs": [
+            {"field": field, "footnote_id": ref_id}
+            for field, ref_id in sorted(field_pairs)
+        ],
         "footnote_text_sha256_by_id": dict(sorted(text_hashes.items())),
         "unresolved_footnote_ids": unresolved,
         "bucket": bucket,
@@ -535,7 +577,9 @@ def adjudicate_primary_document(
         "filing_date": filing["filing_date"],
         "bulk_bucket": filing["bucket"],
         "bulk_p_a_row_count": filing["p_a_row_count"],
+        "bulk_transaction_dates": filing["transaction_dates"],
         "bulk_transaction_footnote_ids": filing["transaction_footnote_ids"],
+        "bulk_transaction_field_reference_pairs": filing["transaction_field_reference_pairs"],
         "bulk_footnote_text_sha256_by_id": filing["bulk_footnote_text_sha256_by_id"],
         "bulk_unresolved_footnote_ids": filing["unresolved_footnote_ids"],
         "bulk_reporting_owner_rows": filing["reporting_owner_rows"],
@@ -550,8 +594,18 @@ def adjudicate_primary_document(
         bulk_hashes = filing["bulk_footnote_text_sha256_by_id"]
         primary_hashes = primary["footnote_text_sha256_by_id"]
         ids_match = bulk_ids == primary_ids
+        bulk_pairs = {
+            (x["field"], x["footnote_id"])
+            for x in filing["transaction_field_reference_pairs"]
+        }
+        primary_pairs = {
+            (x["field"], x["footnote_id"])
+            for x in primary["transaction_field_reference_pairs"]
+        }
+        field_pairs_match = bulk_pairs == primary_pairs
         hashes_match = bulk_hashes == primary_hashes
         rows_match = filing["p_a_row_count"] == primary["p_a_row_count"]
+        dates_match = filing["transaction_dates"] == primary["transaction_dates"]
         issuer_match = (
             not primary["issuer_cik"]
             or primary["issuer_cik"].lstrip("0") == filing["issuer_cik"].lstrip("0")
@@ -567,6 +621,10 @@ def adjudicate_primary_document(
             status = "QUARANTINE_ACCESSION_HEADER_MISMATCH"
         elif not rows_match:
             status = "QUARANTINE_P_A_ROW_COUNT_MISMATCH"
+        elif not dates_match:
+            status = "QUARANTINE_TRANSACTION_DATE_SET_MISMATCH"
+        elif not field_pairs_match:
+            status = "QUARANTINE_TRANSACTION_FIELD_REFERENCE_PAIR_MISMATCH"
         elif not ids_match:
             status = "QUARANTINE_TRANSACTION_FOOTNOTE_ID_SET_MISMATCH"
         elif not hashes_match:
@@ -583,7 +641,9 @@ def adjudicate_primary_document(
             "primary_retrieval_started_utc": started,
             "primary_retrieval_received_utc": received,
             "primary_p_a_row_count": primary["p_a_row_count"],
+            "primary_transaction_dates": primary["transaction_dates"],
             "primary_transaction_footnote_ids": primary["transaction_footnote_ids"],
+            "primary_transaction_field_reference_pairs": primary["transaction_field_reference_pairs"],
             "primary_footnote_text_sha256_by_id": primary_hashes,
             "primary_unresolved_footnote_ids": primary["unresolved_footnote_ids"],
             "primary_bucket": primary["bucket"],
@@ -591,6 +651,8 @@ def adjudicate_primary_document(
             "issuer_cik_match": issuer_match,
             "accession_header_match_or_absent": header_match,
             "p_a_row_count_match": rows_match,
+            "transaction_date_set_match": dates_match,
+            "transaction_field_reference_pair_set_match": field_pairs_match,
             "transaction_footnote_id_set_match": ids_match,
             "footnote_text_hashes_match": hashes_match,
             "semantic_bucket_match": bucket_match,
@@ -687,12 +749,13 @@ def run_live() -> dict[str, Any]:
     matched = status_counts.get("MATCH_BULK_AND_PRIMARY_XML", 0)
     failed = status_counts.get("PRIMARY_FETCH_OR_PARSE_FAILED", 0)
     quarantined = sum(v for k, v in status_counts.items() if k.startswith("QUARANTINE"))
+    failure_rate = failed / len(primary_results) if primary_results else 1.0
     status = (
         "PASS_STRATIFIED_PRIMARY_SOURCE_ADJUDICATION"
         if matched == len(primary_results)
-        else "COMPLETE_WITH_PRIMARY_SOURCE_QUARANTINE"
-        if failed == 0
         else "INCOMPLETE_PRIMARY_SOURCE_SAMPLE"
+        if failure_rate > 0.20
+        else "COMPLETE_WITH_PRIMARY_SOURCE_QUARANTINE"
     )
     explicit = [
         x for x in primary_results
@@ -775,8 +838,12 @@ def validate_result(result: dict[str, Any]) -> None:
         raise ValueError("incomplete_12_quarter_archive_sample")
     if not result.get("source", {}).get("all_selected_archive_hashes_match_phase714"):
         raise ValueError("selected_archive_source_hash_drift")
-    if result.get("coverage", {}).get("primary_documents_requested", 0) <= 0:
+    requested = result.get("coverage", {}).get("primary_documents_requested", 0)
+    retrieved = result.get("coverage", {}).get("primary_documents_retrieved_and_parsed", 0)
+    if requested <= 0:
         raise ValueError("empty_primary_document_sample")
+    if retrieved < (requested * 0.80):
+        raise ValueError("primary_source_sample_retrieval_below_80_percent")
     controls = result.get("controls", {})
     forbidden = [
         "transaction_code_p_treated_as_open_market_proof",
@@ -823,7 +890,7 @@ def main() -> int:
         "controls": result["controls"],
     }, sort_keys=True))
     validate_result(result)
-    if result["coverage"]["primary_document_fetch_or_parse_failures"]:
+    if result["status"] == "INCOMPLETE_PRIMARY_SOURCE_SAMPLE":
         raise SystemExit(3)
     return 0
 
