@@ -82,7 +82,7 @@ def _true(value: object) -> bool:
 
 
 def _false(value: object) -> bool:
-    return str(value or "").strip().lower() in {"false", "0"}
+    return str(value or "").strip().lower() in {"false", "0", "no"}
 
 
 def _money(value: Decimal) -> str:
