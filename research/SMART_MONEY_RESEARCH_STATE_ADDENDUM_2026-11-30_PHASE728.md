@@ -23,3 +23,7 @@ The existing Phase 43 workflow is retained, not duplicated. PR runs are offline-
 - No signal, returns, OOS, bootstrap, LOO or holdout.
 - No vendor contact or data purchase; USD 0.
 - `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Phase 729 parser correction
+
+The first live Phase 728 run downloaded both ZIP files successfully but quarantined them due to a parser assumption. SEC uses `.` as a missing PRICE marker and appends two trailer records: record count and total quantity of shares. Raw inspection confirms both files' trailer counts and quantity totals match exactly; no duplicate settlement-date/CUSIP keys or exact duplicate rows were found. The parser is being updated to preserve missing price as null and reconcile both trailer records. No second download will occur until offline tests pass.

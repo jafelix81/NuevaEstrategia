@@ -68,3 +68,15 @@ This remains a parser/source-integrity gate. It does not certify historical acti
 ## Phase 728 integration
 
 PR [#294](https://github.com/jafelix81/NuevaEstrategia/pull/294) merged into `main` at `787ba41cfe15de77ec8d5758e6d1d52f1f1c8498` on 2026-11-30 after 33 offline tests passed. The canonical Phase 43 live workflow is now enabled for the bounded 2018A / 2026-10B sample using the shared SEC User-Agent resolver. No full-history backfill is authorized.
+
+## Phase 729 parser-semantics correction — 2026-11-30
+
+The first live two-file run [46338375246](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338375246) downloaded both SEC ZIPs successfully but quarantined them because the parser treated the literal `.` in PRICE as invalid and treated the two official trailer rows as malformed records. Inspection of the uploaded raw ZIP artifact [15341142298](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338375246/artifacts/15341142298) showed these are source-format conventions, not source corruption.
+
+- `PRICE='.'` is a missing-price marker; it is preserved as missing, never converted to zero.
+- Each file ends with `Trailer record count` and `Trailer total quantity of shares`. Both are parsed and reconciled to data-row count and quantity sum.
+- The 2018A file has 43,567 data rows and 650 missing-price markers.
+- The 2026-10B file has 63,157 data rows and 412 missing-price markers.
+- Both trailer row counts and total quantities match exactly. Both files have zero exact duplicate rows and zero duplicate settlement-date/CUSIP keys. All nonblank CUSIPs are nine characters; 2026-10B has one missing ticker and no missing CUSIP.
+
+The parser is being corrected and regression-tested before the same two-file sample is retried. This does not expand the sample or authorize a historical backfill.
