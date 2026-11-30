@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from research import phase616_sec_13dg_global_index_discovery as p616
+
 
 SOURCE_PAGE = "https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information"
 UNIVERSE_PATH = Path("research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv")
@@ -320,6 +322,11 @@ def build_cross_snapshot_summary(summaries: list[dict[str, Any]]) -> dict[str, A
         "interpretation": "Annual snapshot presence is a dated observation only; it is not a row-level effective interval or a historical F80 membership record.",
     }
 
+def configure_user_agent() -> str:
+    """Reuse the validated shared SEC resolver and its established project-contact fallback."""
+    return p616.configure_user_agent()
+
+
 def download_bytes(url: str, user_agent: str, retries: int = 5) -> tuple[bytes, dict[str, str]]:
     if not user_agent or "@" not in user_agent:
         raise ValueError("SEC_USER_AGENT must contain an identified contact email")
@@ -354,7 +361,7 @@ def download_bytes(url: str, user_agent: str, retries: int = 5) -> tuple[bytes, 
     raise RuntimeError(f"SEC download failed after {retries} attempts: {last_error}")
 
 def run_live(root: Path, output: Path) -> dict[str, Any]:
-    user_agent = os.environ.get("SEC_USER_AGENT", "").strip()
+    user_agent = configure_user_agent()
     target_tickers, expected_classes, corporate_issuers = load_target_inputs(root)
     snapshot_results: list[dict[str, Any]] = []
     for index, spec in enumerate(SNAPSHOTS):
