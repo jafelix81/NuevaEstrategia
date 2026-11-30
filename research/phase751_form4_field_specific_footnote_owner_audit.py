@@ -324,6 +324,39 @@ def join_multi_owner_filings(phase750: dict, phase746: dict) -> list[dict]:
         raise ValueError("known_direct_holder_case_missing")
     return selected
 
+def aggregate_field_metrics(filings: list[dict]) -> dict:
+    transactions = [
+        tx for filing in filings for tx in filing.get("transactions", [])
+    ]
+    fields = [
+        field for tx in transactions for field in tx.get("fields", [])
+    ]
+    def has_context(field: dict, context: str) -> bool:
+        return context in field.get("context_flags", [])
+    def unique(field: dict) -> bool:
+        return int(field.get("combined_order_invariant_owner_match_count", 0)) == 1
+    actor_unique_rows = 0
+    direct_unique_rows = 0
+    actor_and_beneficial_unique_rows = 0
+    for tx in transactions:
+        actor = any(has_context(f, "TRANSACTION_ACTOR") and unique(f) for f in tx.get("fields", []))
+        direct = any(has_context(f, "DIRECT_HOLDER") and unique(f) for f in tx.get("fields", []))
+        beneficial = any(has_context(f, "BENEFICIAL_OR_INDIRECT") and unique(f) for f in tx.get("fields", []))
+        actor_unique_rows += int(actor)
+        direct_unique_rows += int(direct)
+        actor_and_beneficial_unique_rows += int(actor and beneficial)
+    return {
+        "field_context_counts": dict(sorted(Counter(
+            context for field in fields for context in field.get("context_flags", [])
+        ).items())),
+        "beneficial_or_indirect_unique_candidate_fields": sum(
+            1 for field in fields if has_context(field, "BENEFICIAL_OR_INDIRECT") and unique(field)
+        ),
+        "transaction_rows_with_actor_unique_candidate": actor_unique_rows,
+        "transaction_rows_with_direct_holder_unique_candidate": direct_unique_rows,
+        "transaction_rows_with_actor_and_beneficial_unique_candidates": actor_and_beneficial_unique_rows,
+    }
+
 def persist(result: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -439,6 +472,7 @@ def run_live(phase750_path: Path, phase746_path: Path, output_path: Path) -> dic
         "direct_holder_unique_candidate_fields": sum(x.get("direct_holder_unique_candidate_fields", 0) for x in exact),
         "beneficial_or_indirect_ambiguous_fields": sum(x.get("beneficial_or_indirect_ambiguous_fields", 0) for x in exact),
         "unresolved_footnote_reference_count": sum(x.get("unresolved_footnote_reference_count", 0) for x in exact),
+        **aggregate_field_metrics(exact),
         "known_order_inversion_case_detected": order_detected,
         "known_direct_holder_case_detected": direct_detected,
         "owner_assignment_performed": False,

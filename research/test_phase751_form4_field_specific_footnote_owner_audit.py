@@ -16,6 +16,7 @@ from research.phase751_form4_field_specific_footnote_owner_audit import (
     field_footnote_groups,
     analyze_document,
     analyze_transaction,
+    aggregate_field_metrics,
     read_artifact_json,
 )
 
@@ -142,6 +143,17 @@ class Phase751FieldSpecificTests(unittest.TestCase):
         result = analyze_transaction(tx, owners, footnotes, 1)
         self.assertEqual(result["unresolved_footnote_reference_count"], 1)
         self.assertEqual(result["field_count_with_footnotes"], 0)
+
+    def test_aggregate_separates_actor_and_beneficial_candidate_fields(self):
+        metrics = aggregate_field_metrics([analyze_document(bkf_fixture())])
+        self.assertEqual(metrics["transaction_rows_with_actor_unique_candidate"], 1)
+        self.assertEqual(metrics["transaction_rows_with_actor_and_beneficial_unique_candidates"], 1)
+        self.assertEqual(metrics["beneficial_or_indirect_unique_candidate_fields"], 1)
+
+    def test_aggregate_counts_direct_holder_candidates_separately(self):
+        metrics = aggregate_field_metrics([analyze_document(direct_holder_fixture())])
+        self.assertEqual(metrics["transaction_rows_with_direct_holder_unique_candidate"], 1)
+        self.assertEqual(metrics["transaction_rows_with_actor_unique_candidate"], 0)
 
     def test_no_owner_assignment_is_created(self):
         result = analyze_document(bkf_fixture())

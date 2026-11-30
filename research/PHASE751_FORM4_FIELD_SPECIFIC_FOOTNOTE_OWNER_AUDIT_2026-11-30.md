@@ -79,3 +79,41 @@ Run [46523916621](https://github.com/jafelix81/NuevaEstrategia/actions/runs/4652
 ## Corrected offline gate
 
 The extracted-artifact reader regression passed 16/16 tests in run [46524086014](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524086014). Both immutable input ZIP digests were verified by the Actions downloader and both extracted JSON manifest digests are checked by the script. The frozen 18-filing diagnostic is authorized by the following commit.
+
+
+## Live result — Phase 751 completed
+
+- Final live run [46524181837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524181837) passed. The offline gate passed 16/16 tests. Both immutable Phase 750 and Phase 746 artifact ZIP digests were verified by the Actions downloader; both extracted manifest SHA-256 values were then verified by the script.
+- All **18/18** multi-owner SEC filings were re-fetched, exact source-hash matched and parsed. The targeted diagnostic contains 32 transaction rows and zero unresolved transaction-footnote references. Artifact [15429012010](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46524181837/artifacts/15429012010), ZIP SHA-256 3d0e9142896b01f2f16f6ddf4256b791af319d23a1a27a91d8f13fa178e1c2b8; contained manifest SHA-256 5b8a47fc94b05275fe8f72b382e61c8e58c2f3b660569b5473a106252f9d21ec.
+
+### Field-specific result
+
+Across the 18 filings / 32 transaction rows:
+
+| Diagnostic | Count |
+|---|---:|
+| Row-level exact-order false-unique cases exposed by order-invariant matching | 5 |
+| Unique transaction-actor/purchaser candidate fields | 4 |
+| Unique direct-holder candidate fields | 6 |
+| Unique beneficial/indirect candidate fields | 9 |
+| Ambiguous beneficial/indirect candidate fields | 15 |
+| Transaction rows with both a unique actor field and a unique beneficial/indirect field | 4 |
+| Unresolved footnote references | 0 |
+
+These are parser-screening counts within a targeted 18-filing diagnostic, not population estimates or adjudicated owner assignments.
+
+### Two primary-document regression cases
+
+- [SEC accession 0001144692-12-000017](https://www.sec.gov/Archives/edgar/data/9235/000114469212000017/xslF345X03/primary_doc.xml): both transaction rows now show the field distinction. The transactionShares footnote has one transaction-actor candidate; the postTransactionAmounts footnote has one beneficial/indirect candidate. The row-wide union contains two owners, exposing the exact-order false-unique. This is the intended result: purchaser and deemed/beneficial owner are not collapsed into one label.
+- [SEC accession 0000899243-15-004270](https://www.sec.gov/Archives/edgar/data/801645/000089924315004270/xslF345X03/doc4.xml): ownershipNature.natureOfOwnership yields one direct-holder candidate, while no transaction-actor candidate is inferred from that field. Other indirect ownership described outside the transaction-linked footnote is not used.
+
+The known order-inversion and direct-holder regression checks both passed. No owner names, CIKs, footnote IDs/text or raw XML were persisted. No owner assignment was performed and all multi-owner lines remain quarantined.
+
+## Decision
+
+- **GO:** proceed to a bounded manual semantic adjudication of the field-specific candidate set, with transaction actor, direct holder, beneficial/indirect owner and plan/price context kept separate.
+- **NO-GO:** automatic multi-owner owner assignment or signal eligibility from text matching alone. Even order-invariant full-token matching is a candidate generator, not proof.
+- Phase 752 should manually adjudicate the 4 actor, 6 direct-holder, 9 unique beneficial/indirect and 15 ambiguous field candidates in the 18-filing diagnostic, preserving source links and hashes but not storing names or footnote text in the repository.
+- This is not a new probability sample and must not be presented as a population precision estimate.
+
+No prices/returns, event study, alpha test, chronological OOS, bootstrap, LOO or holdout. No signal promoted, no production/portfolio change, paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
