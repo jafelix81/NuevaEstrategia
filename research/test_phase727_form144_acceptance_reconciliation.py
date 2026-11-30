@@ -70,6 +70,8 @@ class Phase727AcceptanceReconciliationTests(unittest.TestCase):
         self.assertEqual(counts["event_acceptance_unresolved_after_join"], 0)
         self.assertEqual(counts["public_availability_certified_accessions"], 0)
         self.assertEqual(counts["signal_eligible_accessions"], 0)
+        self.assertTrue(summary["controls"]["no_public_availability_certified_accessions"])
+        self.assertTrue(summary["controls"]["no_signal_eligible_accessions"])
         self.assertTrue(summary["controls"]["f80_top20_partial50_baseline_c20_frozen"])
         self.assertEqual(summary["disposition"], "PASS_DERIVED_ACCEPTANCE_CLOCK_RECONCILIATION_ONLY_NO_PUBLIC_AVAILABILITY_OR_SIGNAL")
 
@@ -134,8 +136,8 @@ class Phase727AcceptanceReconciliationTests(unittest.TestCase):
 
     def test_public_availability_or_signal_flag_is_not_silently_admitted(self) -> None:
         summary = self.build([event()], [reconciliation(public="True", signal="True")])
-        self.assertFalse(summary["controls"]["public_availability_certified"])
-        self.assertFalse(summary["controls"]["signal_eligible"])
+        self.assertFalse(summary["controls"]["no_public_availability_certified_accessions"])
+        self.assertFalse(summary["controls"]["no_signal_eligible_accessions"])
         self.assertEqual(summary["disposition"], "PASS_WITH_UNRESOLVED_NEW_EVENTS_OR_NON_SIGNAL_FLAGS")
 
     def test_summary_contains_hashes_but_no_accession_level_identifiers(self) -> None:
