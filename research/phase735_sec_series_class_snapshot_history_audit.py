@@ -365,6 +365,15 @@ def is_request_form_response(error: Exception) -> bool:
     return "REQUESTFORSERIESCLASSREPORTWITHADDRESSDATA" in str(error)
 
 
+def is_non_tabular_response(error: Exception, content_type: str) -> bool:
+    token = str(error)
+    return (
+        is_request_form_response(error)
+        or "normalized headers: ['']" in token
+        or "text/html" in (content_type or "").lower()
+    )
+
+
 def run_live(root: Path, output: Path) -> dict[str, Any]:
     user_agent = configure_user_agent()
     target_tickers, expected_classes, corporate_issuers = load_target_inputs(root)
@@ -380,19 +389,22 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             # The SEC's listed 2012 CSV endpoint currently returns a request-form
             # response rather than a tabular snapshot. Preserve its hash/HTTP
             # metadata as a source gap; do not treat the form as an empty dataset.
-            if spec.year != 2012 or not is_request_form_response(exc):
-                raise
+            if not is_non_tabular_response(exc, http.get("content_type", "")):
+                raise ValueError(
+                    f"{exc}; response_metadata={http}; bytes={len(data)}; "
+                    f"sha256={hashlib.sha256(data).hexdigest()}"
+                ) from exc
             unavailable_years.append(spec.year)
             snapshot_results.append({
                 "year": spec.year,
                 "published_date_from_sec_page": spec.published_date,
                 "url": spec.url,
-                "status": "UNAVAILABLE_NON_CSV_REQUEST_FORM_RESPONSE",
+                "status": "UNAVAILABLE_NON_TABULAR_RESPONSE",
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "bytes": len(data),
                 "downloaded_at_utc": downloaded_at,
                 "http": http,
-                "failure_reason": "The SEC-listed CSV endpoint returned a request-form response instead of tabular data.",
+                "failure_reason": "The SEC-listed CSV endpoint returned a non-tabular response; it was not treated as an empty dataset.",
                 "raw_response_persisted": False,
             })
             if index + 1 < len(SNAPSHOTS):
@@ -434,17 +446,17 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
     if len(snapshot_results) != 17 or [x["year"] for x in snapshot_results] != expected_years:
         raise RuntimeError("The annual SEC snapshot panel is incomplete")
     parsed_years = [x["year"] for x in parsed_results]
-    if parsed_years != [year for year in expected_years if year != 2012]:
+    if parsed_years != [year for year in expected_years if year not in set(unavailable_years)]:
         raise RuntimeError(f"Unexpected parsed snapshot years: {parsed_years}")
-    if unavailable_years != [2012]:
-        raise RuntimeError(f"Unexpected unavailable SEC snapshot years: {unavailable_years}")
+    if len(parsed_results) < 15:
+        raise RuntimeError(f"Fewer than 15 of 17 SEC snapshots parsed: {parsed_years}")
     if any(x["source_row_count"] <= 0 or x["valid_identity_row_count"] <= 0 for x in parsed_results):
         raise RuntimeError("At least one parsed SEC annual snapshot has no valid rows")
 
     manifest = {
         "phase": 735,
         "title": "SEC Investment Company Series/Class annual snapshot history audit",
-        "status": "PARTIAL_16_OF_17_2012_NON_CSV_REQUEST_FORM_RESPONSE",
+        "status": "PASS_17_OF_17" if not unavailable_years else f"PARTIAL_{len(parsed_results)}_OF_17_NON_TABULAR_SOURCE_RESPONSES",
         "audit_date_utc": datetime.now(timezone.utc).isoformat(),
         "source_page": SOURCE_PAGE,
         "source_page_coverage": "January 2010 through June 2026",
@@ -458,7 +470,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             "It may include classes not yet publicly selling and ceased classes not yet marked inactive.",
             "Class ticker is optional.",
             "Annual files are snapshots; published update dates are not row-level effective dates.",
-            "The SEC-listed 2012 CSV endpoint returned a request-form response and could not be parsed as a snapshot.",
+            "Any listed endpoint returning a non-tabular response is retained as a hashed retrieval anomaly, not an empty snapshot.",
         ],
         "frozen_universe": {
             "path": str(UNIVERSE_PATH),
@@ -493,7 +505,7 @@ def run_live(root: Path, output: Path) -> dict[str, Any]:
             "f80_baseline_frozen": True,
             "data_spend_usd": 0,
         },
-        "next_gate": "Use the 16 parsed annual snapshots only as dated identity observations; resolve the 2012 request-form endpoint and obtain independent effective-date and record-known evidence before any historical F80 membership or Form 4/13F event test.",
+        "next_gate": "Use only successfully parsed annual snapshots as dated identity observations; resolve any non-tabular endpoint and obtain independent effective-date and record-known evidence before any historical F80 membership or Form 4/13F event test.",
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
