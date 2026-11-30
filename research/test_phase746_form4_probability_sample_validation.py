@@ -148,5 +148,68 @@ class EstimatorTests(unittest.TestCase):
         self.assertAlmostEqual(estimate["nonresponse_lower_bound"], estimate["nonresponse_upper_bound"])
 
 
+    def test_worst_case_variance_checks_interior_nonresponse_assignments(self):
+        role = "CONTROL_BUY_WITHOUT_VENUE"
+        plan = {
+            "population_total": 1000,
+            "sample_total": 10,
+            "strata": {
+                "2006-2010": {
+                    "population_count": 1000,
+                    "sample_count": 10,
+                    "inclusion_probability": 0.01,
+                    "sampling_weight": 100.0,
+                },
+            },
+        }
+        rows = [
+            {
+                "sample_role": role,
+                "sampling_stratum": "2006-2010",
+                "primary_status": phase.EXACT_STATUS,
+                "same_sentence_positive_row_count": 1 if i == 0 else 0,
+            }
+            for i in range(2)
+        ]
+        rows.extend([
+            {
+                "sample_role": role,
+                "sampling_stratum": "2006-2010",
+                "primary_status": "QUARANTINE_BULK_PRIMARY_MISMATCH",
+                "same_sentence_positive_row_count": 0,
+            }
+            for _ in range(8)
+        ])
+        estimate = phase.estimate_role_bounds(role, plan, rows)
+        self.assertEqual(
+            estimate["strata"]["2006-2010"]["worst_case_variance_successes"], 5
+        )
+        self.assertGreater(
+            estimate["sampling_standard_error_worst_case"],
+            max(
+                estimate["sampling_standard_error_lower_scenario"],
+                estimate["sampling_standard_error_upper_scenario"],
+            ),
+        )
+        self.assertTrue(
+            estimate["design_based_95pct_worst_case_interval"][
+                "variance_maximized_over_all_feasible_missing_outcomes"
+            ]
+        )
+
+    def test_manifest_is_persisted_before_failed_acceptance_validation(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        invalid_result = {"phase": 746, "status": "INCOMPLETE"}
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "partial" / "manifest.json"
+            with self.assertRaises(ValueError):
+                phase.persist_manifest_then_validate(invalid_result, output)
+            self.assertTrue(output.exists())
+            self.assertEqual(json.loads(output.read_text()), invalid_result)
+
+
 if __name__ == "__main__":
     unittest.main()
