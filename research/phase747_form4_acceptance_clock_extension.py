@@ -64,10 +64,34 @@ def next_sec_business_day(d, holidays):
     while not is_sec_business_day(x,holidays): x+=timedelta(days=1)
     return x
 
+def normalize_sample_filing_date(value):
+    """Normalize Phase 746's filed-date representation without changing its calendar day."""
+    s=str(value or "").strip()
+    if not s:
+        return None
+    if re.fullmatch(r"\\d{8}",s):
+        try:
+            return datetime.strptime(s,"%Y%m%d").date().isoformat()
+        except ValueError:
+            return None
+    if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",s):
+        try:
+            return date.fromisoformat(s).isoformat()
+        except ValueError:
+            return None
+    for fmt in ("%d-%b-%Y","%d-%B-%Y"):
+        try:
+            return datetime.strptime(s,fmt).date().isoformat()
+        except ValueError:
+            pass
+    return None
+
+
 def parse_header(text,r,cal):
     acc=p715._field(text,"ACCESSION NUMBER")
     form=p715._field(text,"CONFORMED SUBMISSION TYPE")
     filed=p715.normalize_date(p715._field(text,"FILED AS OF DATE") or "")
+    sample_filed=normalize_sample_filing_date(r.get("filing_date"))
     change_raw=p715._field(text,"DATE AS OF CHANGE")
     if not change_raw:
         change_raw=p715._field(text,"DATE-OF-FILING-DATE-CHANGE")
@@ -75,7 +99,7 @@ def parse_header(text,r,cal):
     raw=p715._field(text,"ACCEPTANCE-DATETIME")
     acc_ok=bool(acc and re.sub(r"\D","",acc)==re.sub(r"\D","",r["accession"]))
     form_ok=form=="4"
-    filed_ok=filed==r["filing_date"]
+    filed_ok=bool(sample_filed and filed==sample_filed)
     change_matches=bool(change and filed and change==filed)
     change_status=("MATCH" if change_matches else "INVALID" if change_raw and not change else "DIFFERS" if change else "NOT_REPORTED_OPTIONAL_FIELD")
     dt=None; utc=None; bucket=None; rule="UNRESOLVED"; status="HEADER_MISMATCH_OR_INVALID"
@@ -85,9 +109,11 @@ def parse_header(text,r,cal):
             utc=dt.astimezone(UTC).isoformat().replace("+00:00","Z")
             t=dt.time()
             bucket="PREMARKET" if t<dtime(9,30) else "REGULAR_HOURS" if t<dtime(16) else "AFTER_HOURS"
-            fd=date.fromisoformat(r["filing_date"])
+            fd=date.fromisoformat(sample_filed) if sample_filed else None
             h=federal_holidays()
-            if not is_sec_business_day(dt.date(),h):
+            if fd is None:
+                status="HEADER_MISMATCH_OR_INVALID"; rule="INVALID_SAMPLE_FILING_DATE"
+            elif not is_sec_business_day(dt.date(),h):
                 status="HEADER_MISMATCH_OR_INVALID"; rule="ACCEPTANCE_ON_NON_SEC_BUSINESS_DAY"
             elif dt.date()!=fd:
                 # Regulation S-T's Form 4 exception is based on transmission
@@ -120,7 +146,7 @@ def parse_header(text,r,cal):
             "acceptance_datetime_raw":raw,"acceptance_datetime_et":dt.isoformat() if dt else None,
             "acceptance_datetime_utc":utc,"acceptance_clock_bucket":bucket,
             "accession_match":acc_ok,"form_type_match":form_ok,"filed_date_match":filed_ok,
-            "acceptance_date_matches_filed_date":bool(dt and dt.date().isoformat()==r["filing_date"]),
+            "acceptance_date_matches_filed_date":bool(dt and sample_filed and dt.date().isoformat()==sample_filed),
             "acceptance_filed_date_rule":rule,"header_status":status}
 
 def fetch_one(r,ua,cal):
@@ -146,7 +172,9 @@ def fetch_one(r,ua,cal):
             out.update(parse_header(payload.decode("utf-8","replace"),r,cal))
             if out["header_status"] in PASS:
                 m=p716.map_acceptance_to_xnys(out["acceptance_datetime_utc"],cal)
-                filed_end=datetime.combine(date.fromisoformat(r["filing_date"]),dtime(23,59,59),tzinfo=ET)
+                filed_iso=normalize_sample_filing_date(r.get("filing_date"))
+                if filed_iso is None: raise ValueError("invalid_sample_filing_date_after_header_pass")
+                filed_end=datetime.combine(date.fromisoformat(filed_iso),dtime(23,59,59),tzinfo=ET)
                 f=p716.map_acceptance_to_xnys(filed_end.astimezone(UTC).isoformat(),cal)
                 out.update({"event_only_next_xnys_open_session":m["event_only_next_xnys_open_session"],
                     "event_only_next_xnys_open_at_utc":m["event_only_next_xnys_open_at_utc"],
