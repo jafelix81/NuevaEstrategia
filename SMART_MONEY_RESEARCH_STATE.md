@@ -1,3 +1,32 @@
+# Current research snapshot — Phase 753 (2026-11-30)
+
+**Latest completed Form 4 owner-attribution phase:** [Phase 753 — SEC Form 4 primary-source owner adjudication](research/PHASE753_FORM4_PRIMARY_SOURCE_OWNER_ADJUDICATION_2026-11-30.md)  
+**Machine-readable result:** [Phase 753 adjudication summary](research/phase753_form4_primary_source_owner_adjudication_2026-11-30.json)  
+**Base MAIN:** `05f83a7a547e1f4ee8f393c37ec17ec233331d8c`  
+**Phase 752 integration:** [PR #319](https://github.com/jafelix81/NuevaEstrategia/pull/319), merged; structured-only packet and 9/9 offline tests passed.
+
+## Phase 753 result
+
+- Independently reviewed the two original SEC Form 4 submissions behind Phase 752D's four strict actor-slot candidates (CASE_006 and CASE_007).
+- Both filings contain two reporting owners: a corporate reporting owner and an individual reporting owner. All four transaction rows are code P / acquired A.
+- The transaction-shares footnote in each filing expressly identifies the corporate reporting owner as purchaser in an open-market transaction. Separate post-transaction footnotes describe the individual as a deemed beneficial owner of shares held by the corporation.
+- The corporate reporting owner is the transaction actor; the individual is not the purchaser. Four rows and two filings collapse to one issuer-level cluster, not four independent insider observations.
+- The as-filed symbol does not exactly match the static 335-symbol comparison list. That list is not a point-in-time historical F80 security master, so historical F80 membership remains unresolved.
+- Acceptance headers are present, but first public availability is not certified. Phase 747's conservative availability gate remains open.
+- Decision: keep the event signal-ineligible. The result corrects an attribution hypothesis; it does not establish informed trading or predictive value.
+
+## Latest natural captures inspected
+
+- [Phase 476 Form 4 capture, Run 46529394489](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46529394489): 402 new Form 4 accessions, 417 canonical issuer events and 847 accession/entity observations; 0 research-eligible and 0 signal-eligible rows. The bounded structured backfill processed 10 accessions, appended 20 transaction-detail rows and 74 footnote-reference rows; 0 eligible.
+- [Phase 614 13F capture, Run 46531580233](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46531580233): all four SEC feeds complete; 15 new 13F-HR/13F-HR/A accessions; 48 accession observations; no filing XML or holdings rows downloaded; 0 research-eligible and 0 signal-eligible observations.
+- No Actions run was active or queued at the preflight cutoff. The latest Phase 752 PR check [46533962786](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533962786) passed all 9 offline tests; its live job was correctly skipped for the pull-request event. The last Phase 752 live artifact remains [15433208134](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533684510/artifacts/15433208134).
+
+## Strategy discipline
+
+No prices/forward returns, event study, incremental alpha, chronological OOS, bootstrap, LOO or holdout test was run in Phase 753. No signal was promoted; no production/portfolio change; no paid data spend. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+---
+
 # Current research snapshot — Phase 745 (2026-11-30)
 
 **Latest completed full-history Form 4 phase:** [Phase 745 — SEC Form 4 full-history primary-source context validation](research/PHASE745_FORM4_FULL_HISTORY_PRIMARY_CONTEXT_VALIDATION_2026-11-30.md)  
