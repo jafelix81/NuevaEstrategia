@@ -232,6 +232,18 @@ Sources:
 - https://datashop.cboe.com/option-quote-intervals
 - https://datashop.cboe.com/option-eod-summary
 
+## Recommended acquisition order if a budget is later authorized
+
+This is a research-value ranking, not a purchase recommendation:
+1. **Option Sentiment** — best single daily panel for directional flow, OCC participant-class proxies, OI, IV/skew and DTE/size context.
+2. **Volatility Surfaces** — best complement for full skew and term-structure shape; model-derived values require version controls.
+3. **Open-Close EOD** — useful explicit open/close and participant categories, but venue-limited and requires historical convention corrections.
+4. **Option EOD Summary** — simpler OPRA daily NBBO/volume/OI panel; less flow classification than Option Sentiment.
+5. **OPRA Option Trades/Quotes** — highest granularity and broadest coverage, but more costly/storage-intensive and requires custom trade-side/complex-order handling.
+6. **CFE Futures Trades / Options PITCH** — secondary VIX-futures or venue-specific microstructure experiments, not broad equity-level features.
+
+For any future sample, first verify historical F80 symbol/date coverage, data vintage and revision policy, first receipt timestamps, field missingness, corporate-action/symbology treatment, and licensing. Only then design a preregistered incremental test against frozen LTM/F80.
+
 ## Research disposition
 
 - No Cboe data were downloaded or purchased.
