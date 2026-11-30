@@ -1,8 +1,10 @@
 import unittest
+from unittest.mock import patch
 
 from research.phase735_sec_series_class_snapshot_history_audit import (
     SNAPSHOTS,
     build_cross_snapshot_summary,
+    configure_user_agent,
     normalize_cik,
     normalize_header,
     parse_csv_snapshot,
@@ -22,6 +24,13 @@ def csv_bytes(rows: str, bom: bool = False) -> bytes:
 
 def expected(ticker="ABC", cik="0000001234", series="S000000001", class_id="C000000001"):
     return {"ticker": ticker, "cik": cik, "series_id": series, "class_id": class_id}
+
+class EnvironmentTests(unittest.TestCase):
+    def test_empty_secret_uses_validated_shared_project_contact(self):
+        with patch.dict("os.environ", {"SEC_USER_AGENT": ""}):
+            value = configure_user_agent()
+        self.assertIn("@", value)
+        self.assertGreaterEqual(len(value), 20)
 
 class NormalizationTests(unittest.TestCase):
     def test_header_normalization_ignores_spaces_and_punctuation(self):
