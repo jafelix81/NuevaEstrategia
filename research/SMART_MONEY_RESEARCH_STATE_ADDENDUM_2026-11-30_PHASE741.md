@@ -14,3 +14,10 @@ Phase 741 upgrades CFTC TFF from a limited-history watch item to a **conditional
 **Disposition:** conditional GO for a free historical archive/hash/schema/revision and actual-publication-calendar audit; NO-GO for historical feature use until revision-vintage and PIT gates pass.
 
 Phase 742 will inspect official annual archives, compare archive vintages with Data Hub, reconcile report dates to actual release dates and special announcements, and keep Futures-Only and Combined separate. No files were downloaded in Phase 741; no new data counts or hashes are claimed. No model tests or signal promotion. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Integration and repository validation
+
+- PR [#308](https://github.com/jafelix81/NuevaEstrategia/pull/308) merged on 2026-11-30 10:51:31 UTC; merge commit c249235cf53bd7c0e376c51c6df124ed386ae804.
+- Phase 460 regression [Run 46403870408](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870408) and Phase 461 regression [Run 46403870348](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870348) both succeeded. No Phase 741 code or external-data workflow was added because this phase is a source-feasibility document only.
+- Post-merge check found no active or queued Actions runs.
