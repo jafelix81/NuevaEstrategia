@@ -1,0 +1,80 @@
+name: Phase 737 — SEC SCUPDAT public submissions history audit
+
+on:
+  push:
+    branches:
+      - main
+      - phase737-sec-scupdat-public-history-review
+    paths:
+      - ".github/workflows/phase737_sec_scupdat_public_history_audit.yml"
+      - "research/phase737_sec_scupdat_public_history_audit.py"
+      - "research/test_phase737_sec_scupdat_public_history_audit.py"
+      - "research/PHASE737_SEC_SCUPDAT_PUBLIC_HISTORY_AUDIT_2026-11-30.md"
+  pull_request:
+    paths:
+      - ".github/workflows/phase737_sec_scupdat_public_history_audit.yml"
+      - "research/phase737_sec_scupdat_public_history_audit.py"
+      - "research/test_phase737_sec_scupdat_public_history_audit.py"
+      - "research/PHASE737_SEC_SCUPDAT_PUBLIC_HISTORY_AUDIT_2026-11-30.md"
+  workflow_dispatch:
+    inputs:
+      run_live:
+        description: "Run the bounded SEC public submissions history audit"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run SEC metadata and SCUPDAT regressions
+        run: |
+          python -m py_compile \
+            research/phase735_sec_series_class_snapshot_history_audit.py \
+            research/test_phase735_sec_series_class_snapshot_history_audit.py \
+            research/phase737_sec_scupdat_public_history_audit.py \
+            research/test_phase737_sec_scupdat_public_history_audit.py
+          python -m unittest -v \
+            research.test_phase735_sec_series_class_snapshot_history_audit \
+            research.test_phase737_sec_scupdat_public_history_audit
+
+  live-public-submissions-audit:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_live == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-live]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify Phase 735 source and corrected metadata are present
+        run: |
+          test -s research/PHASE735_SEC_SERIES_CLASS_SNAPSHOT_HISTORY_AUDIT_2026-11-30.md
+          test -s research/phase736_sec_series_class_metadata_correction_2026-11-30.json
+          python - <<'PY'
+          from research.phase735_sec_series_class_snapshot_history_audit import SNAPSHOTS
+          unknown = [item.year for item in SNAPSHOTS if item.published_date is None]
+          assert unknown == [2010, 2011, 2012], unknown
+          assert next(item for item in SNAPSHOTS if item.year == 2022).published_date == "2022-06-27"
+          PY
+      - name: Run bounded public Submissions API audit
+        run: |
+          mkdir -p phase737_output
+          python -m research.phase737_sec_scupdat_public_history_audit \
+            --live \
+            --output phase737_output/manifest.json
+      - name: Upload aggregate-only audit manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase737-sec-scupdat-public-history-audit
+          path: phase737_output/manifest.json
+          if-no-files-found: error
+          retention-days: 90
