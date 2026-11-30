@@ -33,6 +33,7 @@ from typing import Any
 from research import phase715_sec_form4_edgar_acceptance_header_pit_audit as p715
 from research import phase718_form4_primary_filing_adjudication as p718
 from research import phase724_form4_correction_lineage_audit as p724
+from research import phase616_sec_13dg_global_index_discovery as p616
 
 PHASE = 726
 CORRECTION_RE = re.compile(
@@ -49,6 +50,11 @@ TRANSACTION_DATE_RE = re.compile(
 )
 STRICT_FIELDS = ("transaction_code", "acquired_disposed", "security_title", "shares_2dp", "price_2dp", "ownership")
 RELAXED_FIELDS = ("security_title", "shares_2dp", "price_2dp")
+
+
+def configure_user_agent() -> str:
+    """Use the shared SEC resolver: valid secret first, established project contact fallback."""
+    return p616.configure_user_agent()
 
 
 def now_utc() -> str:
@@ -553,10 +559,10 @@ def main() -> None:
     args = parser.parse_args()
     if not args.live:
         raise SystemExit("use --live for SEC retrieval; offline tests are separate")
-    import os
-    user_agent = os.environ.get("SEC_USER_AGENT", "").strip()
-    if not user_agent:
-        raise SystemExit("SEC_USER_AGENT is required")
+    try:
+        user_agent = configure_user_agent()
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
     result = run_live(args.manifest, user_agent)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
