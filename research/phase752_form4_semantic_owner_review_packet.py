@@ -98,14 +98,14 @@ def semantic_evidence_for_text(text: str, owners: list[dict]) -> list[dict]:
     discarded before the artifact is constructed.
     """
     evidence = []
-    sentences = re.split(r"(?<=[.!?])\\s+|\\n+", text or "")
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text or "")
     for sentence_index, sentence in enumerate(sentences, start=1):
         if not sentence.strip():
             continue
         labels = owner_labels_in_text(sentence, owners)
         role_hits = []
         for phrase in ROLE_PHRASES:
-            pattern = r"\\b" + r"\\s+".join(re.escape(part) for part in phrase.split()) + r"\\b"
+            pattern = r"\b" + r"\s+".join(re.escape(part) for part in phrase.split()) + r"\b"
             if re.search(pattern, sentence, flags=re.IGNORECASE):
                 role_hits.append(phrase)
         context_flags = sorted(set(p751.classify_context(sentence)))
@@ -131,7 +131,7 @@ def semantic_evidence_is_allowlisted(evidence: list[dict]) -> bool:
             return False
         if not isinstance(item["sentence_index"], int) or item["sentence_index"] < 1:
             return False
-        if any(not re.fullmatch(r"OWNER_\\d+", label) for label in item["candidate_owner_labels"]):
+        if any(not re.fullmatch(r"OWNER_\d+", label) for label in item["candidate_owner_labels"]):
             return False
         if any(phrase not in allowed_roles for phrase in item["role_phrases"]):
             return False
