@@ -77,6 +77,7 @@ class Phase750SampleTests(unittest.TestCase):
         result = parse_owner_and_transaction_breadth(__import__("xml.etree.ElementTree", fromlist=["ElementTree"]).fromstring(xml))
         self.assertEqual(result["reporting_owner_count"], 1)
         self.assertEqual(result["single_owner_filing_grain_line_count"], 1)
+        self.assertEqual(result["single_owner_identified_filing_grain_line_count"], 1)
         self.assertEqual(result["multi_owner_quarantined_line_count"], 0)
         self.assertFalse(result["owner_to_transaction_attribution_performed"])
 

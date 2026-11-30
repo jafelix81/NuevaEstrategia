@@ -49,7 +49,8 @@ A unique exact owner mention in a transaction-linked footnote is only a **manual
 
 ### Filing-grain rule
 
-- Exactly one reporting owner and at least one transaction line: eligible only for a sole-owner **filing-grain proxy**.
+- Exactly one reporting-owner block and at least one transaction line: structural single-owner filing-grain candidate.
+- For an identified filing-grain proxy, the sole reporting-owner CIK must be present and unique; a missing CIK is not eligible.
 - More than one reporting owner: all transaction lines remain quarantined unless a candidate is independently adjudicated later.
 - Zero reporting owners: no owner proxy.
 - A single reporting owner does not prove the execution account, beneficial recipient, discretion or informed status.
@@ -65,10 +66,12 @@ For missing or quarantined primary documents:
 No normal interval is allowed to collapse to a misleading [0,0] or [1,1] interval for an all-zero or all-one sample.
 
 Predeclared outcomes:
-- single-owner filing-grain eligibility;
+- structural single-owner filing-grain eligibility;
+- identified single-owner filing-grain eligibility (sole reporting-owner CIK present and unique);
 - multi-owner filing prevalence;
 - Phase 746 semantic-positive rate in the nested sample (already adjudicated and known);
-- joint semantic-positive and single-owner eligibility;
+- joint semantic-positive and structural single-owner eligibility;
+- joint semantic-positive and identified single-owner eligibility;
 - joint semantic-positive and multi-owner prevalence;
 - multi-owner filings with at least one unique exact footnote-owner candidate.
 

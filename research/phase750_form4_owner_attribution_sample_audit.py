@@ -288,6 +288,7 @@ def parse_owner_and_transaction_breadth(root: ET.Element) -> dict:
         "transaction_lines_with_footnote_references": linked_lines,
         "unresolved_transaction_footnote_reference_count": unresolved_refs,
         "single_owner_filing_grain_line_count": transaction_count if owner_count == 1 else 0,
+        "single_owner_identified_filing_grain_line_count": transaction_count if owner_count == 1 and owners[0]["has_cik"] and not duplicate_owner_cik else 0,
         "multi_owner_quarantined_line_count": transaction_count if owner_count > 1 else 0,
         "no_owner_line_count": transaction_count if owner_count == 0 else 0,
         "multi_owner_unique_explicit_footnote_candidate_lines": unique_candidates,
@@ -550,7 +551,7 @@ def run_live(input_path: Path, output_path: Path) -> dict:
         if i < len(selected):
             time.sleep(0.15)
 
-    for key in ("single_owner_filing_grain", "multi_owner_filing", "semantic_positive", "semantic_positive_and_single_owner", "semantic_positive_and_multi_owner", "multi_owner_with_explicit_footnote_candidate"):
+    for key in ("single_owner_filing_grain", "single_owner_identified_filing_grain", "multi_owner_filing", "semantic_positive", "semantic_positive_and_single_owner", "semantic_positive_and_single_owner_identified", "semantic_positive_and_multi_owner", "multi_owner_with_explicit_footnote_candidate"):
         for row in result["primary_results"]:
             if key == "semantic_positive":
                 # This outcome is already adjudicated in the immutable Phase 746 sample;
@@ -560,12 +561,16 @@ def run_live(input_path: Path, output_path: Path) -> dict:
                 row[key] = None
             elif key == "single_owner_filing_grain":
                 row[key] = int(row.get("reporting_owner_count", -1)) == 1 and int(row.get("transaction_line_count", 0)) > 0
+            elif key == "single_owner_identified_filing_grain":
+                row[key] = int(row.get("reporting_owner_count", -1)) == 1 and int(row.get("transaction_line_count", 0)) > 0 and int(row.get("reporting_owner_blocks_missing_cik", 1)) == 0 and not bool(row.get("duplicate_reporting_owner_cik"))
             elif key == "multi_owner_filing":
                 row[key] = int(row.get("reporting_owner_count", -1)) > 1 and int(row.get("transaction_line_count", 0)) > 0
             elif key == "semantic_positive":
                 row[key] = bool(row.get("semantic_positive"))
             elif key == "semantic_positive_and_single_owner":
                 row[key] = bool(row.get("semantic_positive")) and int(row.get("reporting_owner_count", -1)) == 1 and int(row.get("transaction_line_count", 0)) > 0
+            elif key == "semantic_positive_and_single_owner_identified":
+                row[key] = bool(row.get("semantic_positive")) and int(row.get("reporting_owner_count", -1)) == 1 and int(row.get("transaction_line_count", 0)) > 0 and int(row.get("reporting_owner_blocks_missing_cik", 1)) == 0 and not bool(row.get("duplicate_reporting_owner_cik"))
             elif key == "semantic_positive_and_multi_owner":
                 row[key] = bool(row.get("semantic_positive")) and int(row.get("reporting_owner_count", -1)) > 1 and int(row.get("transaction_line_count", 0)) > 0
             elif key == "multi_owner_with_explicit_footnote_candidate":
