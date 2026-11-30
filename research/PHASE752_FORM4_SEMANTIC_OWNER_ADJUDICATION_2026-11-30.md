@@ -58,3 +58,8 @@ A candidate name/CIK match is never itself an assignment. Signature blocks, owne
 The packet-generation phase does not complete semantic adjudication. It does not resolve cross-filing owner identity, security identity, filing availability, F80 membership or economic usefulness. Those remain separate gates.
 
 No event study, return test, OOS validation, bootstrap, LOO or signal promotion is authorized by this phase. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Live packet execution
+
+The corrected redaction tests passed. The targeted live packet run is triggered from this branch only after the offline gate succeeds; it uses the exact frozen Phase 746/750 artifacts and one-day artifact retention.
