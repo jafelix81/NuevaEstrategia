@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase746-form4-probability-sample-adjudication
+  group: phase746-form4-probability-sample-adjudication-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
