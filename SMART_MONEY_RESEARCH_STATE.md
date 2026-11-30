@@ -1,3 +1,24 @@
+# Current research snapshot — Phase 730 (2026-11-30)
+
+**Latest completed research audit:** [Phase 730 — Cboe public historical options-volume archive and rights feasibility](research/PHASE730_CBOE_PUBLIC_OPTIONS_VOLUME_RIGHTS_FEASIBILITY_AUDIT_2026-11-30.md)  
+**Machine-readable disposition:** [Phase 730 manifest](research/phase730_cboe_public_options_volume_rights_audit_2026-11-30.json)
+
+## Phase 730 decision
+
+- Cboe's public historical options-volume / put-call materials are **NO-GO for automated ingestion, electronic persistence, feature construction, or model use without prior written consent**. The public page advertises aggregate volume/put-call history from 2006-11-01 to 2019-10-04 and a separate post-2019 interactive volume-download path, but its schema, correction vintages, exact first-publication/receipt clock, and continuous post-2019 coverage are not certified.
+- The Cboe website terms materially restrict copying, electronic storage, derivative works, and other uses absent prior written consent (subject to stated exceptions). The public data page also disclaims accuracy. No files were downloaded.
+- DataShop Open-Close, Option Quotes, and PITCH remain conditional/proprietary candidates only. No price, entitlement, first-receipt vintage, or strategy/model-development permission was established; no vendor contact, quote, account, purchase, or license acceptance occurred.
+- Open-Close capacity and buy/sell/open/close fields would be hypotheses about order-flow composition, not beneficial-owner or institutional identity. Cboe-venue scope and historical convention breaks require separate treatment.
+- No feature, signal, event study, backtest, OOS, bootstrap, LOO, or holdout test. Data spend USD 0.
+
+## Next gate
+
+Do not pursue the public Cboe archive further without written permission or a license that expressly permits automated storage and model research. Keep DataShop products in the conditional queue only. Continue the existing SEC 13F/N-PORT identity adjudication and historical security/F80 identity work; keep CFTC TFF on actual prospective receipts because its historical archive Updated field is not a globally certified PIT clock. SEC FTD remains parser/source-integrity only.
+
+`F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. No production, universe, exposure, cost, capital, parameter, or holding-period change.
+
+---
+
 # Current research snapshot — Phase 729 (2026-11-30)
 
 **Latest completed phase:** [Phase 729 — SEC FTD trailer and missing-price semantics correction](research/PHASE729_SEC_FTD_TRAILER_AND_MISSING_PRICE_SEMANTICS_2026-11-30.md)  
