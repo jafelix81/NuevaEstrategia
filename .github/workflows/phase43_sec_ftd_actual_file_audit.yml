@@ -10,10 +10,11 @@ on:
       - "research/PHASE43_SEC_FTD_ACTUAL_FILE_AUDIT_2026-10-27.md"
       - "research/PHASE728_SEC_FTD_CURRENT_FILE_ACTUAL_AUDIT_2026-11-30.md"
       - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE728.md"
+  # A dedicated marker file is required for a bounded live sample; documentation edits never trigger SEC downloads.
   push:
     branches: [main]
     paths:
-      - "research/PHASE43_SEC_FTD_ACTUAL_FILE_AUDIT_2026-10-27.md"
+      - "research/SEC_FTD_LIVE_TRIGGER.md"
   workflow_dispatch:
     inputs:
       run_live_audit:
