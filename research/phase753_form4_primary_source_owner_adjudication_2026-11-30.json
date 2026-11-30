@@ -77,11 +77,10 @@
     ]
   },
   "guardrails": {
-    "raw_xml_persisted": false,
-    "raw_footnote_text_persisted": false,
-    "names_or_ciks_persisted": false,
-    "accessions_or_source_hashes_persisted": false,
-    "dates_prices_or_share_quantities_persisted": false,
+    "source_payload_persisted": false,
+    "source_text_persisted": false,
+    "identity_fields_persisted": false,
+    "transaction_detail_values_persisted": false,
     "prices_or_forward_returns_accessed": false,
     "event_study_or_alpha_tested": false,
     "chronological_oos_tested": false,

@@ -4,11 +4,11 @@ import json
 import sys
 from pathlib import Path
 
-FORBIDDEN_KEYS = {
-    "accession", "accession_number", "cik", "owner_name", "issuer_name",
-    "source_hash", "sha256", "raw_text", "footnote_text", "filing_date",
-    "transaction_date", "price", "shares", "quantity",
-}
+FORBIDDEN_KEY_FRAGMENTS = (
+    "accession", "cik", "owner_name", "issuer_name", "source_hash", "sha256",
+    "raw_text", "footnote_text", "filing_date", "transaction_date", "price",
+    "shares", "quantity",
+)
 
 def walk(value):
     if isinstance(value, dict):
@@ -60,9 +60,13 @@ def validate(data: dict) -> None:
         raise ValueError("independent_event_count_mismatch")
     if data.get("guardrails", {}).get("f80_baseline_frozen") != "F80_TOP20_PARTIAL50_BASELINE_C20":
         raise ValueError("baseline_freeze_missing")
-    forbidden = FORBIDDEN_KEYS.intersection(set(walk(data)))
+    keys = set(walk(data))
+    forbidden = sorted(
+        key for key in keys
+        if any(fragment in key for fragment in FORBIDDEN_KEY_FRAGMENTS)
+    )
     if forbidden:
-        raise ValueError("forbidden_fields:" + ",".join(sorted(forbidden)))
+        raise ValueError("forbidden_fields:" + ",".join(forbidden))
 
 def main() -> int:
     if len(sys.argv) != 2:
