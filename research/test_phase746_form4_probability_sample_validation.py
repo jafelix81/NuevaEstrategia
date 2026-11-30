@@ -3,6 +3,49 @@ import unittest
 from research import phase746_form4_probability_sample_validation as phase
 
 
+class SECXSDDateTests(unittest.TestCase):
+    def test_timezone_qualified_xml_dates_reconcile_to_bulk_calendar_dates(self):
+        raw_dates = ["2022-05-31-05:00", "2022-06-01-05:00"]
+        normalized = sorted(phase.p733.normalize_sec_date(x) for x in raw_dates)
+        filing = {
+            "p_a_row_count": 2,
+            "transaction_dates": ["2022-05-31", "2022-06-01"],
+            "transaction_field_reference_pairs": [],
+            "bulk_footnote_text_sha256_by_id": {},
+            "row_bucket_counts": {"BUY_OPEN_MARKET_EXPLICIT": 2},
+            "bucket": "BUY_OPEN_MARKET_EXPLICIT",
+            "issuer_cik": "0001408057",
+        }
+        primary = {
+            "p_a_row_count": 2,
+            "transaction_dates": normalized,
+            "transaction_field_reference_pairs": [],
+            "footnote_text_sha256_by_id": {},
+            "row_bucket_counts": {"BUY_OPEN_MARKET_EXPLICIT": 2},
+            "bucket": "BUY_OPEN_MARKET_EXPLICIT",
+            "issuer_cik": "0001408057",
+        }
+        matches = phase.p734.bulk_primary_component_matches(filing, primary)
+        self.assertEqual(normalized, filing["transaction_dates"])
+        self.assertTrue(matches["transaction_dates"])
+        self.assertTrue(all(matches.values()))
+
+    def test_timezone_qualified_dates_are_not_utc_shifted(self):
+        self.assertEqual(
+            phase.p733.normalize_sec_date("2013-03-28-04:00"),
+            "2013-03-28",
+        )
+        self.assertEqual(
+            phase.p733.normalize_sec_date("2023-04-07-05:00"),
+            "2023-04-07",
+        )
+        self.assertEqual(
+            phase.p733.normalize_sec_date("2026-01-04+00:00"),
+            "2026-01-04",
+        )
+        self.assertEqual(phase.p733.normalize_sec_date("2026-01-04-15:00"), "")
+
+
 class AllocationTests(unittest.TestCase):
     def test_allocation_hits_target_and_respects_population(self):
         counts = {"2006-2010": 100, "2011-2015": 200, "2016-2020": 50, "2021-2026": 5}
