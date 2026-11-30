@@ -3315,3 +3315,17 @@ This is a source-semantic validation result only. It does not prove actual excha
 Next: reconcile the 277 high-specificity candidate accessions with conservative public-availability/first-seen clocks; resolve reporting-owner attribution and footnote semantics; complete effective-dated security identity and historical F80 membership. Only then consider a preregistered return test against frozen LTM/F80 with identical exposure and costs.
 
 No signal promoted; no production or portfolio change; no paid data (USD 0). `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 747/747A final result (2026-11-30)
+
+- Phase 747 acceptance-header/XNYS extension completed on the immutable Phase 746 620-accession probability sample. Initial run [46501266931](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46501266931) passed 619/620; one positive-cohort accession (`0001019687-14-004774`) returned HTTP 502 after three attempts. Partial artifact [15419292850](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46501266931/artifacts/15419292850) preserved the nonresponse.
+- Phase 747A recovery run [46516620133](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133) retried **only that one accession** (not the full 620); HTTP 200 on attempt 1, exact 4,744-byte submission hash match, Form 4/accession/filed-date/acceptance checks passed. Recovery artifact [15425232734](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133/artifacts/15425232734), ZIP SHA-256 `04329d02eb0913af222e978b04833491ee62fbddfb7b80cda1ca639d07916a0a`, JSON SHA-256 `5dddb55bd4f7fbd2e2f57bcfa2211a30d9f717fac9c1c2094ad484b495c3a6a5`.
+- Final result: 620/620 unique accessions; 620/620 submissions and exact Phase746 SHA-256 matches; 620/620 same-date acceptance-header passes; 620/620 conservative XNYS daily-bar entry clocks. Role counts 300/120/100/100 preserved. Acceptance buckets: 412 after-hours, 54 premarket, 154 regular hours. Conservative wait median 2,419.367 minutes, p90 5,331.917, max 8,004.417.
+- XNYS audit PASS (3,496 sessions in 2013-01-01–2026-11-24; 29 13:00 ET early closes; selected official 2026, DST and historical emergency-closure checks passed). Third-party calendar, not an official NYSE feed; not a guarantee of execution.
+- The first Phase747A workflow attempt [46516445179](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516445179) failed before any SEC request due to a workflow directory typo; corrected in the final recovery workflow. Final push and PR offline regressions [46516620133](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133) and [46516630497](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516630497) passed 35/35 tests.
+- Acceptance is not exact first-public receipt. The 620 filings predate prospective first-seen capture; no historical first-seen is imputed. No transaction-owner attribution, discretion, exchange execution, effective-dated security identity or historical F80 membership is certified.
+- No prices/returns, event study, alpha, OOS, bootstrap, LOO or holdout. No signal promoted, no production change, paid-data spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+- Next gate: transaction-owner/footnote attribution, effective-dated CUSIP/class/ticker identity and historical F80 membership. Only after those pass should a preregistered, chronological event study compare verified insider purchases incrementally against frozen LTM/F80 with identical exposure and costs.

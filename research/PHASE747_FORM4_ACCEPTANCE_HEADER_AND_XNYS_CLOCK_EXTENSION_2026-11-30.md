@@ -89,3 +89,37 @@ The Form 4 10 p.m. exception in 17 CFR 232.13(a)(4) depends on when the direct t
 The next exact-gated push run reuses the same frozen Phase 746 sample, seed, role counts, source hashes and inclusion weights. It does not redraw the sample. The live result must retain every nonresponse or mismatch and must not equate acceptance time with certified first-public receipt. The first failed run remains in the audit trail; it is not overwritten or relabeled as successful.
 
 No prices or returns were used. No transaction-owner attribution, effective-dated security identity or historical F80 membership is inferred. No event study, alpha, chronological OOS, bootstrap, LOO or holdout test was run. No signal or production change; paid-data spend remains USD 0 and F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Phase 747A — single-accession recovery and final 620/620 result
+
+### Initial corrected full-sample run
+
+- Run [46501266931](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46501266931) re-fetched the 620 frozen Phase 746 submissions. 619 returned HTTP 200 with exact SHA-256 matches and passed same-date Form 4/accession/filed-date checks; one positive-cohort accession, `0001019687-14-004774`, returned HTTP 502 after three attempts. The metadata-only partial artifact is [15419292850](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46501266931/artifacts/15419292850), with output JSON SHA-256 `117a6149be601bf5d40db52f6cd9e048578349a3c293b0e671c7c07a92eac49a`.
+- The XNYS calendar audit passed, but the run correctly remained partial at 619/620. No failed record was silently dropped or treated as accepted.
+
+### Targeted recovery only
+
+- The first recovery workflow attempt [46516445179](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516445179) stopped before any SEC request because the workflow's manifest path used `phase746_input` while the download destination was `phase747_input`. This was a workflow path typo, not a source or parser result; no SEC request occurred in that attempt.
+- Corrected the path and added an isolated recovery job that validates the immutable Phase 746 manifest, the exact prior Phase 747 JSON SHA-256, the 620-accession role counts and the one-and-only unresolved 502 row. It calls the existing SEC fetch/parser only for accession `0001019687-14-004774`; no other accession is re-fetched.
+- Run [46516620133](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133) succeeded. The one targeted request returned HTTP 200 on attempt 1; the 4,744-byte complete submission matched expected SHA-256 `ff8c59468dd495509eed8546b67507fbeba35c2f7e39a2e163835c246d106caf`. Accession, Form 4 type, filed date and acceptance header passed.
+- Recovery artifact [15425232734](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133/artifacts/15425232734); ZIP SHA-256 `04329d02eb0913af222e978b04833491ee62fbddfb7b80cda1ca639d07916a0a`; JSON SHA-256 `5dddb55bd4f7fbd2e2f57bcfa2211a30d9f717fac9c1c2094ad484b495c3a6a5`.
+
+### Final coverage
+
+- 620/620 unique sampled accessions retained.
+- 620/620 original SEC submissions retrieved and response hashes exactly match Phase 746.
+- 620/620 same-date acceptance/header checks passed; 620/620 conservative XNYS daily-bar clocks mapped.
+- Role coverage: 300/300 lexical-positive; 120/120 buy-without-venue; 100/100 private-purchase; 100/100 mixed/ambiguous.
+- Acceptance-time buckets: 412 after-hours, 54 premarket, 154 regular-hours.
+- Conservative daily-bar entry wait from the acceptance/filed-date floor: median 2,419.367 minutes (40.32 hours), p90 5,331.917 minutes (88.87 hours), maximum 8,004.417 minutes (133.41 hours).
+- XNYS calendar audit: PASS; 3,496 sessions in the checked 2013-01-01 through 2026-11-24 range and 29 13:00 ET early closes. Selected official 2026 dates, DST opens and historical emergency closures passed. The third-party calendar is cross-checked, not an official NYSE feed and not a guarantee that every historical halt/closure is represented.
+- Recovered accession `0001019687-14-004774`: acceptance 2014-12-19 16:37:15 ET; event-only next open 2014-12-22; first completed daily bar 2014-12-22; conservative daily-bar entry floor 2014-12-23 09:30 ET.
+
+### Interpretation and remaining limits
+
+The 620/620 result completes the acceptance-header and conservative XNYS mapping audit for the frozen sample. It does **not** certify the exact first instant each filing became publicly visible on sec.gov. Acceptance time is not first-public receipt; the XNYS mapping is a conservative research/execution floor, not proof of an executable fill, auction allocation, or historical public availability. No 10 p.m. exception is inferred from acceptance because the regulatory exception depends on transmission commencement, which is not exposed in the header. The 620 records all predate the prospective first-seen baseline, so no historical first-seen interval is imputed.
+
+No reporting-owner-to-transaction attribution, discretionary intent, exchange execution, effective-dated security-class identity or historical F80 membership is certified. No prices/returns, event study, incremental alpha, chronological OOS, bootstrap, LOO or holdout were run. No signal or production change; paid-data spend USD 0; `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+Offline regression on the final recovery code: **35/35 tests passed** in push run [46516620133](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516620133) and PR run [46516630497](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46516630497).
