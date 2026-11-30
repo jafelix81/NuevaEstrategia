@@ -67,6 +67,16 @@ class ClassificationTests(unittest.TestCase):
         bucket, _ = phase.classify_footnote_texts([], False)
         self.assertEqual(bucket, "NO_TRANSACTION_FOOTNOTE_REFERENCE")
 
+    def test_filing_aggregation_preserves_row_level_mixed_context(self):
+        self.assertEqual(
+            phase.aggregate_filing_bucket(["PRIVATE_PURCHASE_CONTEXT", "OTHER_TRANSACTION_FOOTNOTE"]),
+            "MIXED_OR_AMBIGUOUS",
+        )
+        self.assertEqual(
+            phase.aggregate_filing_bucket(["BUY_OPEN_MARKET_EXPLICIT", "NO_TRANSACTION_FOOTNOTE_REFERENCE"]),
+            "BUY_OPEN_MARKET_EXPLICIT",
+        )
+
     def test_ownership_nature_reference_is_not_transaction_field(self):
         self.assertTrue(phase.is_transaction_field("TRANS_SHARES_FN"))
         self.assertTrue(phase.is_transaction_field("TRANS_PRICEPERSHARE_FN"))
@@ -151,6 +161,7 @@ ACCESSION NUMBER: 0000000000-26-000001
         self.assertEqual(result["p_a_row_count"], 1)
         self.assertEqual(result["transaction_footnote_ids"], ["F1"])
         self.assertEqual(result["bucket"], "BUY_OPEN_MARKET_EXPLICIT")
+        self.assertEqual(result["row_bucket_counts"], {"BUY_OPEN_MARKET_EXPLICIT": 1})
         self.assertEqual(result["transaction_field_reference_pairs"], [{"field": "TRANS_SHARES_FN", "footnote_id": "F1"}])
         self.assertEqual(len(result["footnote_text_sha256_by_id"]["F1"]), 64)
         self.assertNotIn("footnote_text", result)
