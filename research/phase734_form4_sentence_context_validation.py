@@ -129,9 +129,14 @@ def select_validation_sample(filings):
     selected.extend(controls)
     if len(selected) != 60 or len({x["accession"] for x in selected}) != 60:
         raise ValueError("phase734_sample_size_or_accession_duplicate")
+    prior_ciks = {norm_cik(x["issuer_cik"]) for x in prior}
+    incremental = new_positive + controls
+    incremental_ciks = [norm_cik(x["issuer_cik"]) for x in incremental]
+    if len(set(incremental_ciks)) != len(incremental_ciks):
+        raise ValueError("phase734_incremental_issuer_duplicate")
+    if set(incremental_ciks) & prior_ciks:
+        raise ValueError("phase734_incremental_issuer_overlaps_prior_sample")
     ciks = [norm_cik(x["issuer_cik"]) for x in selected]
-    if len(set(ciks)) != 60:
-        raise ValueError("phase734_issuer_not_unique_across_sample")
     return selected, {
         "selection": "deterministic_hash_rank_stratified_by_quarter_and_bucket",
         "prior_phase733_positive_count": len(prior),
@@ -139,6 +144,9 @@ def select_validation_sample(filings):
         "contrast_control_count": len(controls),
         "selected_total": len(selected),
         "distinct_issuer_ciks": len(set(ciks)),
+        "prior_distinct_issuer_ciks": len(prior_ciks),
+        "incremental_distinct_issuer_ciks": len(set(incremental_ciks)),
+        "incremental_issuer_unique_and_disjoint_from_prior": True,
         "role_counts": dict(sorted(Counter(x["sample_role"] for x in selected).items())),
         "new_positive_per_quarter": 2,
         "controls_per_quarter": 2,

@@ -107,6 +107,22 @@ class SampleSelectionTests(unittest.TestCase):
         self.assertEqual(plan["contrast_control_count"], 24)
         self.assertEqual(plan["distinct_issuer_ciks"], 60)
 
+    def test_prior_phase733_duplicate_issuer_does_not_invalidate_incremental_sample(self):
+        rows = self._filings()
+        prior, _ = phase.p733.select_stratified_sample(rows)
+        positives = [x for x in prior if x["bucket"] == phase.POSITIVE]
+        first_cik = positives[0]["issuer_cik"]
+        second_accession = positives[1]["accession"]
+        for row in rows:
+            if row["accession"] == second_accession:
+                row["issuer_cik"] = first_cik
+                break
+        selected, plan = phase.select_validation_sample(rows)
+        self.assertEqual(len(selected), 60)
+        self.assertEqual(plan["prior_distinct_issuer_ciks"], 11)
+        self.assertEqual(plan["distinct_issuer_ciks"], 59)
+        self.assertTrue(plan["incremental_issuer_unique_and_disjoint_from_prior"])
+
     def test_sample_is_deterministic(self):
         rows = self._filings()
         first, plan1 = phase.select_validation_sample(rows)
