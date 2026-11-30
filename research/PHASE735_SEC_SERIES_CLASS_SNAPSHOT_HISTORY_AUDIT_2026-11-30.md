@@ -10,6 +10,7 @@
 - The 2012 CSV URL initially returned a request-form response; adding the official SEC page as the HTTP Referer resolved that retrieval issue on the next run. The 2012 endpoint is no longer treated as a gap.
 - The 2013 file uses the legacy `ORGTYPE` and `FILENO` header vocabulary; the parser now supports those aliases and has a dedicated offline fixture.
 - The 2015 URL returned a non-tabular response with no CSV header. The parser now hashes and quarantines clearly non-tabular endpoint responses while continuing the panel; unexplained schema changes still fail closed.
+- The 2016 CSV uses `ClassTickerSymbol` and `RepFileNum`; both aliases are now covered by an offline regression fixture.
 
 ## 1. Research question
 
