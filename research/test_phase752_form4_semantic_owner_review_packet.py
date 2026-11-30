@@ -1,13 +1,14 @@
+import json
 import unittest
 
 from research.phase752_form4_semantic_owner_review_packet import (
     owner_labels_in_text,
-    redact_footnote_text,
-    redact_leak_check,
-    relevant_excerpt,
+    semantic_evidence_for_text,
+    semantic_evidence_is_allowlisted,
 )
 
-class Phase752RedactionTests(unittest.TestCase):
+
+class Phase752StructuredEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.owners = [
             {
@@ -22,67 +23,81 @@ class Phase752RedactionTests(unittest.TestCase):
             },
         ]
 
-    def test_full_owner_name_and_cik_are_replaced(self):
-        raw = "Alexandra Example (CIK 0000123456) is the direct holder."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertIn("OWNER_1", redacted)
-        self.assertNotIn("Alexandra Example".casefold(), redacted)
-        self.assertNotIn("0000123456", redacted)
-        self.assertTrue(redact_leak_check(redacted, self.owners))
-
-    def test_owner_last_name_is_not_left_in_trust_name(self):
-        raw = "Alexandra Example is trustee of the Example Family Trust."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertNotIn("example", redacted)
-        self.assertIn("family trust", redacted)
-
-    def test_reversed_owner_name_order_is_detected(self):
-        raw = "Example, Alexandra, as trustee, holds the securities."
+    def test_reversed_owner_name_order_remains_candidate_only(self):
+        raw = "Example, Alexandra, purchased the securities."
         self.assertEqual(owner_labels_in_text(raw, self.owners), ["OWNER_1"])
+        evidence = semantic_evidence_for_text(raw, self.owners)
+        self.assertEqual(evidence[0]["candidate_owner_labels"], ["OWNER_1"])
+        self.assertFalse(any("assignment" in str(x).casefold() for x in evidence))
 
-    def test_cik_match_is_detected(self):
+    def test_cik_match_is_candidate_only(self):
         raw = "Reporting person CIK 0000654321 has voting power."
         self.assertEqual(owner_labels_in_text(raw, self.owners), ["OWNER_2"])
 
-    def test_role_phrases_are_preserved(self):
-        raw = "The shares are directly held by Alexandra Example as trustee for the benefit of a family trust."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertIn("directly held by", redacted)
-        self.assertIn("trustee", redacted)
-        self.assertIn("for the benefit of", redacted)
-        self.assertIn("family trust", redacted)
+    def test_actor_phrase_and_owner_candidate_are_sentence_scoped(self):
+        raw = (
+            "The securities were purchased by Alexandra Example. "
+            "Robert Sample may be deemed a beneficial owner."
+        )
+        evidence = semantic_evidence_for_text(raw, self.owners)
+        self.assertEqual(len(evidence), 2)
+        self.assertEqual(evidence[0]["candidate_owner_labels"], ["OWNER_1"])
+        self.assertIn("TRANSACTION_ACTOR", evidence[0]["context_flags"])
+        self.assertEqual(evidence[1]["candidate_owner_labels"], ["OWNER_2"])
+        self.assertIn("BENEFICIAL_OR_INDIRECT", evidence[1]["context_flags"])
 
-    def test_price_quantity_and_percent_are_removed(self):
-        raw = "The person purchased 120 shares for $1,234.50, representing 5.2%."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertNotIn("$1,234.50", redacted)
-        self.assertNotIn("120 shares", redacted)
-        self.assertNotIn("5.2%", redacted)
-        self.assertIn("[amount]", redacted)
-        self.assertIn("[quantity]", redacted)
-        self.assertIn("[percent]", redacted)
+    def test_issuer_and_other_entity_names_never_enter_evidence(self):
+        raw = (
+            "Alexandra Example purchased 120 shares of Acme Holdings LLC "
+            "for the benefit of the Sample Family Trust."
+        )
+        evidence = semantic_evidence_for_text(raw, self.owners)
+        serialized = json.dumps(evidence).casefold()
+        for forbidden in (
+            "alexandra", "example", "acme", "holdings", "sample family trust",
+            "120", "shares", "0000123456",
+        ):
+            self.assertNotIn(forbidden, serialized)
+        self.assertTrue(semantic_evidence_is_allowlisted(evidence))
 
-    def test_person_email_phone_and_address_are_removed(self):
-        raw = "Contact Dr. Jane Doe at jane@example.com or 212-555-1212 at 10 Main Street."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertNotIn("jane doe", redacted)
-        self.assertNotIn("jane@example.com", redacted)
-        self.assertNotIn("212-555-1212", redacted)
-        self.assertNotIn("10 main street", redacted)
+    def test_packet_evidence_contains_no_free_text_field(self):
+        evidence = semantic_evidence_for_text(
+            "The shares are directly held by Alexandra Example as trustee.",
+            self.owners,
+        )
+        for item in evidence:
+            self.assertEqual(
+                set(item),
+                {"sentence_index", "candidate_owner_labels", "role_phrases", "context_flags"},
+            )
+            self.assertTrue(semantic_evidence_is_allowlisted([item]))
 
-    def test_relevant_excerpt_keeps_owner_and_relation(self):
-        raw = "Alexandra Example purchased the securities. She is the general partner of the trust."
-        item = relevant_excerpt(raw, self.owners)
-        self.assertTrue(item["redaction_pass"])
-        self.assertIn("OWNER_1", item["text"])
-        self.assertIn("general partner", item["text"])
+    def test_allowlist_rejects_unexpected_text_field(self):
+        evidence = [{
+            "sentence_index": 1,
+            "candidate_owner_labels": ["OWNER_1"],
+            "role_phrases": ["purchased"],
+            "context_flags": ["TRANSACTION_ACTOR"],
+            "text": "raw source text",
+        }]
+        self.assertFalse(semantic_evidence_is_allowlisted(evidence))
 
-    def test_other_proper_names_are_masked(self):
-        raw = "The securities are held by John Smith for the benefit of the family trust."
-        redacted = redact_footnote_text(raw, self.owners)
-        self.assertNotIn("john smith", redacted)
-        self.assertIn("[entity]", redacted)
-        self.assertIn("family trust", redacted)
+    def test_allowlist_rejects_unknown_owner_label_and_role(self):
+        bad_owner = [{
+            "sentence_index": 1,
+            "candidate_owner_labels": ["Alexandra Example"],
+            "role_phrases": ["purchased"],
+            "context_flags": [],
+        }]
+        bad_role = [{
+            "sentence_index": 1,
+            "candidate_owner_labels": [],
+            "role_phrases": ["Acme Holdings"],
+            "context_flags": [],
+        }]
+        self.assertFalse(semantic_evidence_is_allowlisted(bad_owner))
+        self.assertFalse(semantic_evidence_is_allowlisted(bad_role))
+
 
 if __name__ == "__main__":
     unittest.main()
