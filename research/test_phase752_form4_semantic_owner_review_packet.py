@@ -46,9 +46,32 @@ class Phase752StructuredEvidenceTests(unittest.TestCase):
         evidence = semantic_evidence_for_text(raw, self.owners)
         self.assertEqual(len(evidence), 2)
         self.assertEqual(evidence[0]["candidate_owner_labels"], ["OWNER_1"])
+        self.assertEqual(evidence[0]["transaction_actor_owner_candidates"], ["OWNER_1"])
         self.assertIn("TRANSACTION_ACTOR", evidence[0]["context_flags"])
         self.assertEqual(evidence[1]["candidate_owner_labels"], ["OWNER_2"])
+        self.assertEqual(evidence[1]["transaction_actor_owner_candidates"], [])
         self.assertIn("BENEFICIAL_OR_INDIRECT", evidence[1]["context_flags"])
+
+    def test_transaction_actor_candidate_requires_owner_in_by_slot(self):
+        self.assertEqual(
+            transaction_actor_owner_labels(
+                "The securities were purchased by Alexandra Example.", self.owners
+            ),
+            ["OWNER_1"],
+        )
+        self.assertEqual(
+            transaction_actor_owner_labels(
+                "The securities were purchased by Acme Holdings LLC for Alexandra Example.",
+                self.owners,
+            ),
+            [],
+        )
+        self.assertEqual(
+            transaction_actor_owner_labels(
+                "The securities were not purchased by Alexandra Example.", self.owners
+            ),
+            [],
+        )
 
     def test_issuer_and_other_entity_names_never_enter_evidence(self):
         raw = (
@@ -72,7 +95,7 @@ class Phase752StructuredEvidenceTests(unittest.TestCase):
         for item in evidence:
             self.assertEqual(
                 set(item),
-                {"sentence_index", "candidate_owner_labels", "role_phrases", "context_flags"},
+                {"sentence_index", "candidate_owner_labels", "transaction_actor_owner_candidates", "role_phrases", "context_flags"},
             )
             self.assertTrue(semantic_evidence_is_allowlisted([item]))
 
@@ -80,6 +103,7 @@ class Phase752StructuredEvidenceTests(unittest.TestCase):
         evidence = [{
             "sentence_index": 1,
             "candidate_owner_labels": ["OWNER_1"],
+            "transaction_actor_owner_candidates": [],
             "role_phrases": ["purchased"],
             "context_flags": ["TRANSACTION_ACTOR"],
             "text": "raw source text",
@@ -90,12 +114,14 @@ class Phase752StructuredEvidenceTests(unittest.TestCase):
         bad_owner = [{
             "sentence_index": 1,
             "candidate_owner_labels": ["Alexandra Example"],
+            "transaction_actor_owner_candidates": [],
             "role_phrases": ["purchased"],
             "context_flags": [],
         }]
         bad_role = [{
             "sentence_index": 1,
             "candidate_owner_labels": [],
+            "transaction_actor_owner_candidates": [],
             "role_phrases": ["Acme Holdings"],
             "context_flags": [],
         }]
