@@ -1,3 +1,37 @@
+# Current research snapshot — Phase 733 (2026-11-30)
+
+**Latest completed major phase:** [Phase 733 — SEC Form 4 historical stratified primary-source footnote adjudication](research/PHASE733_FORM4_HISTORICAL_PRIMARY_SOURCE_STRATIFIED_COHORT_2026-11-30.md)  
+**State addendum:** [Phase 733 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE733.md)  
+**Live run:** [46362566153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153) · [artifact 15351322192](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46362566153/artifacts/15351322192)  
+**Offline regression:** 62/62 passed.
+
+## Phase 733 result
+
+- Twelve SEC quarterly archives spanning 2006Q1–2026Q3 were selected from the Phase 714 immutable 83-quarter catalog. All 12 archive SHA-256 hashes matched and all passed core integrity; 136,802,670 compressed bytes were processed.
+- The sampled quarters contain 58,075 original Form 4 P/A accessions and 114,704 P/A rows. A deterministic stratified sample selected 75 original filings across 70 issuer CIKs. All 75 original submissions were retrieved and parsed.
+- Bulk and primary XML matched 75/75 on issuer CIK, accession header where present, P/A row count, normalized transaction-date set, transaction-field/footnote-ID pairs, normalized footnote-text hashes, row-level semantic bucket counts and filing-level bucket.
+- The first pass had 73/75 exact matches because our primary parser aggregated footnotes at accession level while the bulk classifier aggregated transaction-row buckets. Both residual cases matched on source fields and text hashes. Row-level aggregation was corrected and the second pass achieved 75/75; this was a classifier defect, not a source discrepancy.
+- In the 12 sampled quarters, the field-specific lexical classifier found 740 explicit buy/open-market phrase candidate accessions, 9,397 buy-without-venue, 183 private-purchase context, 884 mixed/ambiguous, 2 ambiguous market mentions, 4 sale/disposal contexts, 3,965 other transaction-footnote contexts and 42,900 with no transaction-field footnote reference.
+- The stratified sample included 12 explicit buy/open-market phrase candidates; all 12 reconciled to primary XML. They represent 11 issuer CIKs and 14 issuer/transaction-date events. This is not a random sample and does not estimate precision, prevalence or returns for all 740 candidates. The phrase classifier is not proof of execution venue, discretion, informed status or actionable public availability.
+- No raw XML, raw footnote text or reporting-owner names were persisted. No prices/forward returns were accessed. No alpha, event study, chronological OOS, bootstrap/LOO or holdout test was performed. No signal was promoted.
+
+## Other source status
+
+- SEC Form 144 remains a proposed-sale notice, not execution confirmation; zero signal-eligible matches.
+- SEC FTD remains source/parser-integrity only pending effective-dated CUSIP identity and PIT availability.
+- SEC 13F/N-PORT PR #280 remains draft; unresolved Pacer identifiers are not converted by fuzzy matching.
+- FINRA predictive use remains on rights hold.
+- Cboe public historical options-volume archive remains no-go for automated storage/model use without written permission; paid options/microstructure feeds remain unauthorized for purchase.
+- CFTC TFF remains a prospective macro/regime candidate, not a single-stock flow signal. Latest observed position date at this checkpoint: 2026-11-17; next scheduled release: 2026-11-30 3:30 p.m. ET. The historical Updated field is not a certified PIT timestamp.
+
+## Next gate
+
+Sentence-level/context adjudication of the 12 exact positive phrase candidates and a larger independent validation sample from the 740 candidates; then effective-dated issuer/security/class identity, historical F80 membership and conservative public-availability clocks. Only after those gates pass should any insider feature be tested against frozen LTM/F80 with identical exposure/costs and chronological OOS, bootstrap/LOO discipline.
+
+No economic edge has been demonstrated. Data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen. No production, universe, exposure, cost, capital, parameter or holding-period change.
+
+---
+
 # Current research snapshot — Phase 730 (2026-11-30)
 
 **Latest completed research audit:** [Phase 730 — Cboe public historical options-volume archive and rights feasibility](research/PHASE730_CBOE_PUBLIC_OPTIONS_VOLUME_RIGHTS_FEASIBILITY_AUDIT_2026-11-30.md)  
