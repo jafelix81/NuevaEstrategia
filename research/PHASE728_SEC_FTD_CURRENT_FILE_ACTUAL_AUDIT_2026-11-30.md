@@ -107,3 +107,7 @@ The existing Phase 44 fixed-335 overlap percentages remain diagnostics against a
 If the two-file parser passes, continue only with an effective-dated CUSIP/security identity and active-universe audit. Preserve the distinction between inactive, active-with-zero, active-with-observed-FTD and identity-unresolved. Use the conservative file-availability convention only as a sensitivity; prospective first-seen capture is preferable. If duplicate grain, schema drift, or source retrieval is unreliable, quarantine the affected file and do not backfill.
 
 No return/event study, alpha, OOS, bootstrap, LOO or holdout test in Phase 728. No vendor contact or purchase; USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Phase 729 final outcome
+
+The parser correction passed 38 offline tests and the same 2018A / 2026-10B sample passed the live actual-file gate in [Run 46338820516](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516). Final raw-file summary and ZIPs are in [artifact 15340808939](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516/artifacts/15340808939). The SEC dot-price marker remains missing (never zero); both trailer counts and total quantities match; no exact duplicate rows or duplicate settlement-date/CUSIP keys were found. This is parser integrity only, not a historical PIT or alpha result.
