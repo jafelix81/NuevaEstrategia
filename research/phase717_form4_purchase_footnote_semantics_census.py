@@ -49,12 +49,32 @@ def now_utc() -> str:
 
 
 def parse_sec_date(value: Any) -> date | None:
-    """Parse SEC bulk dates (DD-MON-YYYY) plus ISO dates used in tests."""
+    """Parse SEC bulk dates and XSD date values with optional timezone offsets.
+
+    For an XSD date such as 2022-05-31-05:00, preserve the stated calendar
+    date. The offset qualifies that date; it is not a time-of-day to convert
+    across UTC and must not shift the transaction to an adjacent date.
+    """
     token = norm(value)
     if not token:
         return None
+    xsd_match = re.fullmatch(
+        r"(\d{4}-\d{2}-\d{2})(Z|[+-]\d{2}:\d{2})?",
+        token,
+        flags=re.I,
+    )
+    if xsd_match:
+        offset = xsd_match.group(2)
+        if offset and offset.upper() != "Z":
+            hours = int(offset[1:3])
+            minutes = int(offset[4:6])
+            if hours > 14 or minutes > 59 or (hours == 14 and minutes != 0):
+                return None
+        try:
+            return datetime.strptime(xsd_match.group(1), "%Y-%m-%d").date()
+        except ValueError:
+            return None
     for candidate, fmt in (
-        (token, "%Y-%m-%d"),
         (token.title(), "%d-%b-%Y"),
         (token.title(), "%d-%B-%Y"),
     ):
