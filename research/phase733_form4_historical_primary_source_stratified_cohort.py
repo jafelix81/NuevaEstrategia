@@ -58,7 +58,7 @@ PASS_CORE = {
     "PASS_CORE_COHORT_INTEGRITY",
     "PASS_CORE_COHORT_INTEGRITY_AUXILIARY_WARNINGS",
 }
-BUY_RE = re.compile(r"\b(purchas(?:e|ed|es|ing)|acquir(?:e|ed|es|ing)|bought|buy)\b", re.I)
+BUY_RE = re.compile(r"\b(purchas(?:e|ed|es|ing)|acquir(?:e|ed|es|ing)|acquisition|bought|buy)\b", re.I)
 SELL_RE = re.compile(r"\b(sell|sold|sale|dispos(?:e|ed|al)|disposed)\b", re.I)
 MARKET_RE = re.compile(r"\b(open|public)[\s-]+market\b", re.I)
 PRIVATE_RE = re.compile(
@@ -87,6 +87,11 @@ def norm(value: Any) -> str:
 
 def normalize_text(value: str) -> str:
     return " ".join(norm(value).split())
+
+
+def normalize_sec_date(value: str) -> str:
+    parsed = p717.parse_sec_date(value)
+    return parsed.isoformat() if parsed is not None else ""
 
 
 def sha256_text(value: str) -> str:
@@ -254,7 +259,7 @@ def extract_quarter_filings(
             for _field, ref_id in refs:
                 refs_needed.add((accession, ref_id))
             rows_by_accession[accession].append({
-                "transaction_date": norm(row.get("TRANS_DATE")),
+                "transaction_date": normalize_sec_date(row.get("TRANS_DATE", "")),
                 "direct_indirect": norm(row.get("DIRECT_INDIRECT_OWNERSHIP")).upper(),
                 "refs": refs,
             })
@@ -490,7 +495,7 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
         if code == "P" and acquired == "A":
             p_a_rows += 1
             date_node = child(tx, "transactionDate")
-            date_value = value_text(date_node)
+            date_value = normalize_sec_date(value_text(date_node))
             if date_value:
                 transaction_dates.add(date_value)
             pairs = transaction_field_reference_pairs(tx)
