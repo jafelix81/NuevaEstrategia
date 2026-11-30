@@ -1,0 +1,22 @@
+name: One-time Phase 752 contaminated artifact cleanup
+
+on:
+  push:
+    branches: [phase752-form4-semantic-owner-adjudication]
+    paths:
+      - .github/workflows/phase752_cleanup_contaminated_artifact.yml
+
+permissions:
+  contents: read
+
+jobs:
+  delete-contaminated-artifact:
+    if: github.event.head_commit.message == 'Phase752 cleanup contaminated artifact'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete failed-redaction review artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/15431597950"
