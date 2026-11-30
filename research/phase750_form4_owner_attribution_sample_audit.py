@@ -596,6 +596,9 @@ def run_live(input_path: Path, output_path: Path) -> dict:
             for x in result["primary_results"] if x.get("status") == "PASS_EXACT_HASH_AND_OWNER_PARSE"
         ),
         "owner_to_transaction_attribution_performed": False,
+        "owner_name_match_method": "normalized_full_name_sequence_or_exact_CIK",
+        "owner_name_match_order_sensitive": True,
+        "footnote_candidate_assignments": 0,
     }
     all_exact = exact == len(selected)
     schema_ok = result["schema_v54_audit"].get("complete") is True

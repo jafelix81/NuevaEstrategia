@@ -90,3 +90,41 @@ Phase 750 downloads only this small official schema archive, validates ZIP CRCs,
 No prices or returns, event study, incremental alpha, chronological OOS, bootstrap, LOO or holdout. No owner-specific line attribution is enabled. No production, universe, capital, exposure, cost, parameter or holding-period changes. No paid data or provider quote requests. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 **Decision gate:** complete source retrieval and parsing, inspect owner-count distribution and exact-footnote candidates, then decide whether a bounded manual-adjudication phase is justified. If explicit links are absent or too rare, retain multi-owner quarantine and prioritize the single-owner filing-grain cohort plus effective-dated security identity/historical F80 membership.
+
+
+## Live result — Phase 750 completed
+
+- First push run [46521936967](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46521936967) stopped before any SEC request because the cross-run artifact token was emitted with a literal escape. The workflow expression was corrected; no source retrieval occurred in the failed run.
+- Final run [46522132859](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46522132859) passed. Offline regression: 14/14 tests. Live primary-source coverage: 100/100 original SEC complete submissions retrieved, exact SHA-256 matched to Phase 746, and ownership XML parsed. No raw XML, names, owner CIKs, footnote text, prices or share quantities were persisted.
+- Final artifact: [15427722782](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46522132859/artifacts/15427722782), ZIP SHA-256 233bcd0c857390483d8785778d53f89c04202b58ac4ebb6ba4b035d0a49c90c0; contained manifest SHA-256 a82f86ce088366b2fe6e98cf0489c1b32026b98283500eaa6f82a9445344fa45.
+
+### Owner-breadth result
+
+- Sample: 100 nested probability-sample accessions, 25 from each original time stratum; all 100 source hashes and XML parses passed.
+- Reporting-owner distribution: 82 single-owner filings and 18 multi-owner filings; no filing had zero reporting-owner blocks. All 82 single-owner filings had exactly one nonblank, unique reporting-owner CIK.
+- Design-weighted single-owner filing-grain eligibility: **79.8941%**, exact finite-population 95% Bonferroni interval **55.3163%–93.6070%**.
+- Design-weighted multi-owner prevalence: **20.1059%**, exact interval **6.3930%–44.6837%**.
+- Joint Phase 746 semantic-positive and identified single-owner filing-grain eligibility: **74.3993%**, exact interval **48.5419%–91.4311%**.
+- The sample is nested in the 4,458-accession lexical candidate frame. These are source/eligibility estimates, not return or alpha estimates.
+
+### Footnote candidate result — not an attribution result
+
+- The order-sensitive full-name/CIK screen found 16 unique-candidate transaction lines across 11 filings, plus 10 ambiguous lines across six filings. The design-weighted prevalence of filings with at least one such candidate was 12.1166%, exact interval 3.2526%–34.9260%.
+- **A manual primary-document spot-check exposed a false-unique risk in the current name matcher.** In [SEC accession 0001144692-12-000017](https://www.sec.gov/Archives/edgar/data/9235/000114469212000017/xslF345X03/primary_doc.xml), the XML reporting-owner name uses surname-first order, while a transaction-linked footnote uses given-name-first order. The current exact-order matcher missed the second reporting owner and therefore understated the set of owners mentioned in the linked footnotes. The filing also distinguishes the purchasing entity in a transaction-shares footnote from a second person who may be deemed a beneficial owner in post-transaction footnotes.
+- In [SEC accession 0000899243-15-004270](https://www.sec.gov/Archives/edgar/data/801645/000089924315004270/xslF345X03/doc4.xml), three reporting owners are present; a transaction-linked footnote identifies a direct holder, while the remarks describe additional indirect ownership. That is a direct-holder candidate, not proof of a unique beneficial owner.
+- These two primary-source examples show that a filing-wide or transaction-row-wide union of footnotes is too coarse. The next phase must preserve the exact XML field to which each footnote is attached and distinguish purchaser/transaction actor from direct holder, indirect beneficial owner and deemed beneficial owner. Name matching must be order-invariant for personal names and remain conservative for entities.
+- Accordingly, the 16 unique-candidate lines are **screening hits only**. None is promoted to an owner assignment. All multi-owner lines remain quarantined.
+
+### Historical schema v5.4 recovery
+
+- The current SEC Technical Specifications index resolved the archived v5.4 ZIP to the updated static-file path. Download succeeded with HTTP 200, content type application/zip, 1,106,158 bytes, 28 package files, eight XSDs, valid CRCs and zero XSD parse errors.
+- v5.4 ZIP SHA-256: a597c8a1dfa5cacdf519df55a61c06420b780123ddc3b5f19c862ab4dabafe2f.
+- v5.4 also has no schema-defined transaction-to-reporting-owner link.
+- Compared by XSD basename against v5.5: all eight filenames exist in both; six XSD hashes are identical; only edgarSubmission.xsd.xml and ownershipDocumentCommon.xsd.xml differ. Neither version defines an owner join under transaction types. This closes the v5.4/v5.5 gap but does not establish the same for pre-v5.4 historical vintages.
+
+## Decision and next gate
+
+- **GO:** single-owner filing-grain cohort construction, subject to reporting-owner CIK identity, conservative public-availability clocks, effective-dated security identity and historical F80 membership.
+- **NO-GO:** automatic multi-owner transaction-owner assignment from the current ordered-name candidate screen.
+- Phase 751 should reprocess only the 18 multi-owner filings in this frozen Phase 750 sample, using field-specific footnote references and order-invariant person-name matching. This is a targeted diagnostic census, not a new probability estimate. Keep direct purchaser, direct holder, indirect/deemed beneficial owner and transaction context as separate labels.
+- No prices/returns, event study, incremental alpha, chronological OOS, bootstrap, LOO or holdout. No signal promoted, no production or portfolio change, paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.

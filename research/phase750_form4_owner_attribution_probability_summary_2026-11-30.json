@@ -1,0 +1,199 @@
+{
+  "phase": 750,
+  "date": "2026-11-30",
+  "status": "PASS_PHASE750_SOURCE_AND_OWNER_AUDIT",
+  "base_main": "846080e25250cc6cbf1aa062024fc9800e959a7b",
+  "live_run_id": 46522132859,
+  "live_run_url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46522132859",
+  "offline_tests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "artifact": {
+    "id": 15427722782,
+    "url": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46522132859/artifacts/15427722782",
+    "zip_sha256": "233bcd0c857390483d8785778d53f89c04202b58ac4ebb6ba4b035d0a49c90c0",
+    "manifest_sha256": "a82f86ce088366b2fe6e98cf0489c1b32026b98283500eaa6f82a9445344fa45"
+  },
+  "phase746_input": {
+    "run_id": 46478165613,
+    "artifact_id": 15407438094,
+    "manifest_sha256": "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52",
+    "positive_lexical_population": 4458,
+    "sample_design": "nested stratified SRSWOR; 25 per original time stratum"
+  },
+  "source_coverage": {
+    "selected": 100,
+    "exact_submission_sha256": 100,
+    "ownership_xml_parsed": 100,
+    "missing": 0,
+    "reporting_owner_count_distribution": {
+      "1": 82,
+      "2": 5,
+      "3": 8,
+      "4": 1,
+      "7": 1,
+      "9": 2,
+      "10": 1
+    },
+    "single_owner_with_one_nonblank_unique_cik": 82,
+    "multi_owner_filings": 18
+  },
+  "strata": {
+    "2006-2010": {
+      "population": 548,
+      "sample": 25,
+      "single_owner": 25,
+      "multi_owner": 0,
+      "unique_ordered_name_candidate_filings": 0,
+      "unique_candidate_lines": 0,
+      "ambiguous_candidate_lines": 0
+    },
+    "2011-2015": {
+      "population": 1128,
+      "sample": 25,
+      "single_owner": 15,
+      "multi_owner": 10,
+      "unique_ordered_name_candidate_filings": 8,
+      "unique_candidate_lines": 10,
+      "ambiguous_candidate_lines": 3
+    },
+    "2016-2020": {
+      "population": 1084,
+      "sample": 25,
+      "single_owner": 21,
+      "multi_owner": 4,
+      "unique_ordered_name_candidate_filings": 1,
+      "unique_candidate_lines": 4,
+      "ambiguous_candidate_lines": 6
+    },
+    "2021-2026": {
+      "population": 1698,
+      "sample": 25,
+      "single_owner": 21,
+      "multi_owner": 4,
+      "unique_ordered_name_candidate_filings": 2,
+      "unique_candidate_lines": 2,
+      "ambiguous_candidate_lines": 1
+    }
+  },
+  "estimates": {
+    "single_owner_filing_grain": {
+      "sample_successes": 82,
+      "design_weighted": 0.7989412292507851,
+      "exact_finite_population_95pct_bonferroni": [
+        0.5531628532974427,
+        0.9360699865410498
+      ]
+    },
+    "single_owner_identified_filing_grain": {
+      "sample_successes": 82,
+      "design_weighted": 0.7989412292507851,
+      "exact_finite_population_95pct_bonferroni": [
+        0.5531628532974427,
+        0.9360699865410498
+      ]
+    },
+    "multi_owner_filing": {
+      "sample_successes": 18,
+      "design_weighted": 0.2010587707492149,
+      "exact_finite_population_95pct_bonferroni": [
+        0.0639300134589502,
+        0.44683714670255725
+      ]
+    },
+    "phase746_semantic_positive": {
+      "sample_successes": 91,
+      "design_weighted": 0.9095737999102738,
+      "exact_finite_population_95pct_bonferroni": [
+        0.6776581426648722,
+        0.9901301031852849
+      ]
+    },
+    "semantic_positive_and_single_owner_identified": {
+      "sample_successes": 76,
+      "design_weighted": 0.7439928218932257,
+      "exact_finite_population_95pct_bonferroni": [
+        0.48541947061462537,
+        0.9143113503813369
+      ]
+    },
+    "semantic_positive_and_multi_owner": {
+      "sample_successes": 15,
+      "design_weighted": 0.16558097801704802,
+      "exact_finite_population_95pct_bonferroni": [
+        0.043965903992821895,
+        0.4087034544638852
+      ]
+    },
+    "multi_owner_with_ordered_name_candidate": {
+      "sample_successes": 11,
+      "design_weighted": 0.12116644235082998,
+      "exact_finite_population_95pct_bonferroni": [
+        0.03252579632122028,
+        0.3492597577388964
+      ],
+      "caveat": "candidate screen only; exact-order name matching has a manually confirmed false-unique risk"
+    }
+  },
+  "footnote_screen": {
+    "unique_ordered_name_candidate_lines": 16,
+    "filings_with_unique_ordered_name_candidate": 11,
+    "ambiguous_candidate_lines": 10,
+    "filings_with_ambiguous_candidates": 6,
+    "automatic_owner_assignments": 0,
+    "manual_spot_checks": [
+      {
+        "accession": "0001144692-12-000017",
+        "result": "ordered-name matcher missed a second reporting owner named in linked footnotes; row-level union is not a safe beneficial-owner assignment; field-specific purchaser vs deemed-beneficial-owner labels are needed",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/9235/000114469212000017/xslF345X03/primary_doc.xml"
+      },
+      {
+        "accession": "0000899243-15-004270",
+        "result": "linked footnote identifies a direct holder while remarks describe additional indirect ownership; direct-holder candidate is not unique beneficial-owner proof",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/801645/000089924315004270/xslF345X03/doc4.xml"
+      }
+    ]
+  },
+  "schema_v54": {
+    "official_index": "https://www.sec.gov/submit-filings/technical-specifications",
+    "effective_date": "2023-07-17",
+    "url": "https://www.sec.gov/files/edgar/filer-information/specifications/ownershipxmltechspec-v5-4.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "bytes": 1106158,
+    "package_files": 28,
+    "xsd_files": 8,
+    "parse_errors": 0,
+    "schema_owner_link_found": false,
+    "zip_sha256": "a597c8a1dfa5cacdf519df55a61c06420b780123ddc3b5f19c862ab4dabafe2f"
+  },
+  "v54_vs_v55": {
+    "same_xsd_filenames": 8,
+    "identical_xsd_hashes": 6,
+    "changed_xsd_hashes": [
+      "edgarSubmission.xsd.xml",
+      "ownershipDocumentCommon.xsd.xml"
+    ],
+    "transaction_owner_link_found_in_either": false
+  },
+  "guardrails": {
+    "raw_xml_persisted": false,
+    "owner_names_or_ciks_persisted": false,
+    "footnote_text_persisted": false,
+    "prices_or_returns_accessed": false,
+    "backtest_oos": false,
+    "bootstrap": false,
+    "loo": false,
+    "holdout_used": false,
+    "signals_promoted": 0,
+    "production_changed": false,
+    "paid_data_spend_usd": 0,
+    "frozen_baseline": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  },
+  "decision": {
+    "single_owner_filing_grain_cohort": "GO subject to CIK, PIT, effective-dated security identity and historical F80 membership",
+    "multi_owner_automatic_attribution": "NO-GO",
+    "next_phase": "Phase 751 field-specific footnote and order-invariant owner-name sensitivity audit of the 18 multi-owner filings"
+  }
+}
