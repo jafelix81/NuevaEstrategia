@@ -51,6 +51,46 @@ The archive sample does not certify historical first public receipt. Filing date
 
 No prices or forward returns are accessed. No event study, alpha, chronological OOS, bootstrap/LOO or holdout test is performed. No signal promotion, production change, universe/exposure/cost/parameter/capital/holding-period change or data purchase is permitted. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen. Data spend is USD 0.
 
-## 7. Live result
+## 7. Final live result
 
-Pending GitHub Actions run and metadata-only artifact. This section will be completed only from the final artifact and job logs.
+<badge>PASS_SENTENCE_CONTEXT_VALIDATION</badge>
+
+Canonical final run: [GitHub Actions 46366228651](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651)  
+Metadata-only artifact: [15353110153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651/artifacts/15353110153)  
+Artifact ZIP SHA-256: `2a0b335caa5c759762122cda011081242be3febc2a0c8cc21c615a0e84d78825`  
+Offline regression: **79/79 tests passed**, including the Phase 713, 714, 717 and 733 regression suites.
+
+### Source reconciliation
+
+- All 12 selected quarterly archive hashes matched the immutable Phase 714 catalog.
+- The sampled quarters contain 58,075 Form 4 P/A accessions and the Phase 733 lexical cohort counts are unchanged: 740 BUY_OPEN_MARKET_EXPLICIT, 9,397 BUY_WITHOUT_VENUE, 183 PRIVATE_PURCHASE_CONTEXT, 884 MIXED_OR_AMBIGUOUS, 2 ambiguous market mentions, 4 sell/disposal contexts, 3,965 other transaction-footnote contexts and 42,900 with no transaction-field footnote reference.
+- **60/60** original EDGAR Form 4 submissions were retrieved and parsed; **60/60** matched the bulk dataset exactly on issuer CIK, P/A row count, transaction-date set, transaction-field/footnote reference pairs, footnote hashes, row-level bucket counts and filing-level bucket.
+- Primary fetch/parse failures: **0**. Bulk/primary quarantines: **0**. Unresolved transaction-footnote references: **0**.
+
+### Sentence/context result
+
+| Cohort | Filings | Same-sentence explicit purchase/market wording | Other result |
+|---|---:|---:|---|
+| Prior Phase 733 positive recheck | 12 | **12/12** | — |
+| Independent positive-phrase validation | 24 | **24/24** | — |
+| BUY_WITHOUT_VENUE controls | 12 | **0/12** | 12/12 BUY_WITHOUT_MARKET |
+| MIXED_OR_AMBIGUOUS controls | 6 | **0/6** | 6/6 document-level BUY_WITHOUT_MARKET |
+| PRIVATE_PURCHASE_CONTEXT controls | 6 | **0/6** | 5 private-context; 1 buy-without-market |
+
+Thus, **36/36** positive-phrase filings had at least one transaction-row-linked footnote sentence that explicitly contained both a purchase/acquisition verb and open/public-market wording. **0/24** contrast controls had such a sentence. This is a deterministic, quarter-stratified semantic validation sample, not a random sample; these ratios are not population precision/recall estimates and do not establish that the reported transaction was in fact executed on an exchange.
+
+Across the 60 documents, three mentioned a 10b5-1/trading plan; none contained the classifier's compensation-context flag. A plan mention is not proof of automatic execution or lack of discretion. No owner names were persisted or attributed to individual transaction rows.
+
+### Issuer-repeat accounting correction
+
+The 12 prior Phase 733 examples contain one issuer CIK repeated across two different quarters, so that prior cohort has **11 distinct CIKs**. Phase 734 therefore does not claim 60 unique issuers across all 60 documents: the final sample has **59 distinct issuer CIKs**. The 48 incremental validation/control filings are all issuer-distinct and disjoint from the prior 12's issuer set. The manifest records `issuer_unique_across_sample=false` and `incremental_issuer_unique_and_disjoint_from_prior=true`.
+
+Two implementation issues were caught before the final run: the SEC archive-link parser returns quarter/URL pairs rather than a dictionary, and the prior sample contains a repeated issuer CIK. Both were corrected and regression-tested. The final run used the corrected metadata flag; earlier failed/superseded attempts are not treated as results.
+
+## 8. Interpretation and next gate
+
+Phase 734 improves confidence that the selected lexical BUY_OPEN_MARKET_EXPLICIT examples are not merely combining a purchase mention in one sentence with a market mention in another. It does **not** establish exchange execution, discretionary intent, informed status, first public availability, historical F80 membership or return predictability.
+
+Next, resolve effective-dated issuer/security/class identity and historical F80 membership, then establish conservative public-availability clocks. Only after those gates pass should an insider feature be tested against frozen LTM/F80 with identical exposure and costs, chronological OOS validation, bootstrap/LOO and no holdout leakage.
+
+No prices or forward returns were accessed. No event study or alpha test was performed. No signal was promoted; no production, universe, exposure, cost, capital, parameter or holding-period change was made. Data spend remains USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
