@@ -200,6 +200,28 @@ Cboe All Access advertises a 14-day free trial with 500 points/day, but requires
 
 Source: https://datashop.cboe.com/cboe-all-access-api
 
+## 9. Adjacent market-microstructure candidates
+
+### CFE Futures Trades — VIX-futures regime / liquidity hypothesis
+
+Cboe's CFE Futures Trades product covers all CFE futures trades, including TAS and block trades. Records include trade price/size, prevailing bid/ask, whether buyer or seller initially added liquidity, cancellation flags/timestamps, buy/sell order IDs, number of complex-order legs and fill counts. Historical availability begins March 2018; RTH is included and GTH is an additional selection. Files are delivered daily at EOD. The product is proprietary and paid.
+
+This is potentially useful for a **VIX-futures risk-regime or volatility-hedging hypothesis**, not an individual-stock Smart Money signal. Order IDs and side-added-liquidity fields are more granular than CFTC weekly positioning, but only cover CFE instruments and the sample is much shorter than the equity baseline.
+
+Decision: NO-GO under USD 0; retain as a secondary candidate if the future research objective includes a volatility-regime overlay.
+
+Source: https://datashop.cboe.com/cfe-futures-trades
+
+### Cboe U.S. Options Multicast PITCH — venue-specific depth/order-flow hypothesis
+
+Cboe's PITCH archive contains depth-of-book and execution information for C1, C2, BZX and EDGX, with daily files typically available after 8 p.m. ET. Historical availability begins October 2019. It is proprietary, paid, and limited to Cboe venues rather than consolidated OPRA.
+
+This could support venue-specific order-book imbalance, queue depletion and liquidity-taking hypotheses, but it cannot be interpreted as the full options market or all institutional activity. Its daily archive delivery time must be logged; the event timestamps inside the feed are not the same as the historical file's first public/usable receipt.
+
+Decision: NO-GO under USD 0; revisit only for a narrowly scoped microstructure experiment after a data-budget and storage review.
+
+Source: https://datashop.cboe.com/cboe-us-options-multicast-pitch
+
 ## Research disposition
 
 - No Cboe data were downloaded or purchased.
