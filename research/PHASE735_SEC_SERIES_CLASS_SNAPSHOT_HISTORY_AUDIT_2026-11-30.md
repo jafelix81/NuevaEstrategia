@@ -1,74 +1,108 @@
 # Phase 735 — SEC Investment Company Series/Class annual snapshot history audit
 
 **Audit date:** 2026-11-30  
-**Base main HEAD:** `fa027d96bfc227a4488670add1b4a1c7f9d76400`  
-**Status:** LIVE AUDIT PENDING; no historical PIT or signal admission.
+**Status:** COMPLETE — 17/17 annual CSV snapshots parsed; identity-only result, not historical F80 membership.
 
-- Initial live attempt [46376601433](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46376601433) passed offline tests and frozen-input verification but stopped before any SEC request because the repository secret was empty. The script now reuses the validated shared SEC User-Agent resolver from Phase 616 / Phase 401; no new contact value or secret was introduced.
-- The first authenticated source read exposed a legacy 2010 header vocabulary (`CIK Number`, `Entity Org Type`). The parser now explicitly supports those documented schema aliases and has an offline regression fixture; this is a schema compatibility correction, not a data repair.
-- The first legacy-header fixture had literal escaped newlines and failed its own regression; the fixture was corrected and the offline suite passed before the next live attempt.
-- The 2012 CSV URL initially returned a request-form response; adding the official SEC page as the HTTP Referer resolved that retrieval issue on the next run. The 2012 endpoint is no longer treated as a gap.
-- The 2013 file uses the legacy `ORGTYPE` and `FILENO` header vocabulary; the parser now supports those aliases and has a dedicated offline fixture.
-- The 2015 file also contains a legacy preamble; after bounded header-row detection it parsed normally. The earlier blank-header diagnosis was a parser limitation, not a source outage.
-- The 2016 CSV uses `ClassTickerSymbol` and `RepFileNum`; both aliases are now covered by an offline regression fixture.
-- The 2017 CSV begins with a title line and blank row before its schema header. The parser now scans a bounded ten-row preamble for the required schema and has a dedicated regression fixture.
-- The live runner now logs only per-year source status, byte count, SHA-256 and row/class counts. A listed URL returning HTTP 404 is recorded as unavailable with its exact year/URL instead of aborting the remaining source panel.
-- The SEC's current 2024–2026 links use mixed path and filename conventions. The live check identified incorrect local URL transcription; all three URLs are now matched to the current SEC page's exact links and locked in offline tests.
+## 1. Executive result
 
-## 1. Research question
+The SEC annual Investment Company Series/Class source is technically feasible as a dated fund-class identity observation panel. All 17 listed annual CSV snapshots from 2010 through 2026 were retrieved, hashed and parsed.
 
-Can the SEC's annual Investment Company Series/Class CSV releases add reproducible historical observations to the current identifier-role work for the frozen 335-symbol comparison list, without misrepresenting annual snapshots as row-level effective dates?
+- 17/17 snapshots parsed; zero unavailable years.
+- 133,564,515 source bytes processed (about 133.6 MB).
+- 713,470 source rows across the 17 snapshots; 713,299 rows had valid CIK/Series/Class identifiers and 171 rows were invalid and excluded from identity counts.
+- No conflicting identity tuple for a Class ID within any individual snapshot.
+- The 2012 file contained 285 extra repeated Class-ID rows; these did not create a conflicting identity tuple.
+- Across snapshots, the number of tickers mapped to multiple Class IDs ranged from 101 to 414. A ticker alone is therefore not a safe security or class key.
+- The frozen 335-symbol input was verified against Git blob SHA-1 7edbd62b4fb34a6123276e4ce45cb3c1c62479c7.
+- The 28 current fund-class targets from Phases 685/686 were all present by Class ID in the 2026 snapshot. 27/28 matched the full expected CIK + Series ID + Class ID + ticker tuple. IEFA is the one persistent Series-ID discrepancy and remains quarantined.
+- Seven expected Class IDs exhibited more than one observed ticker version across annual snapshots. These are dated snapshot observations, not effective-date intervals.
 
-The audit is deliberately limited to identity and source coverage. It does not reconstruct historical F80 membership.
+The result supports a fund-class identity-history research layer. It does **not** establish the historical F80 constituent universe, historical listing intervals, first-public availability, or CUSIP/ISIN continuity.
 
-## 2. Preflight
+## 2. Official source and coverage
 
-- Reviewed the latest 100 GitHub Actions runs, all returned open PRs, the current main branch, Phase 734's live and PR runs, jobs, steps, logs and artifact metadata.
-- Phase 734's canonical live run [46366228651](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651) completed both jobs successfully; its metadata-only artifact is [15353110153](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366228651/artifacts/15353110153). The latest Phase 734 PR run [46366809156](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46366809156) passed offline regression and correctly skipped the live job.
-- No workflow was active or queued at preflight. No existing collector was dispatched, rerun or duplicated.
-- The static comparison file is `research/data/finra_regsho_daily_first_seen/frozen_universe_335_tickers.csv`, 335 unique symbols, Git blob `7edbd62b4fb34a6123276e4ce45cb3c1c62479c7`. It is not a date-effective F80 membership ledger.
-- Phase 685/686 have current SEC header evidence for 28 fund-class identities and seven corporate issuer identities among the previously unmapped symbols. Those header observations do not establish historical effective dates.
+Official SEC source page: https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information
 
-## 3. Official source and known limitations
+The SEC page displayed annual CSV/XML coverage from January 2010 through June 2026 and was last updated 2026-06-01. The 17 CSV snapshots were retrieved for years 2010–2026.
 
-Official SEC page: [Investment Company Series and Class Information](https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information).
+The SEC page did not provide a publication date for the 2010, 2011, 2012 and 2022 CSV entries. Those four publication dates remain unknown; no date was inferred from a filename. The other 13 dates are retained as page-displayed snapshot update dates, not row-level effective dates.
 
-The page currently displays annual CSV/XML snapshots from January 2010 through June 2026. It documents CIK, Series ID, Class ID, optional Class Ticker, and Organization Type. The SEC warns that registrant-maintained fields are not guaranteed accurate, the report is not comprehensive for N-2 closed-end funds or S-6 UITs, and records can include not-yet-publicly-selling or ceased classes not yet marked inactive.
+## 3. Annual coverage summary
 
-The SEC page gives no publication date for the 2010, 2011, 2012 and 2022 CSV entries. These dates will remain unknown rather than inferred from the year in the filename. For other snapshots, the page's displayed update date is retained as a snapshot-availability bound, not a row-level effective date.
+| Snapshot | Source rows | Valid identity rows | Invalid rows | 335 target tickers observed | 28 target Class IDs present | Exact full-tuple matches |
+|---|---:|---:|---:|---:|---:|---:|
+| 2010 | 39,867 | 39,821 | 46 | 15 | 16 | 15 |
+| 2011 | 39,204 | 39,085 | 119 | 16 | 16 | 16 |
+| 2012 | 39,634 | 39,633 | 1 | 18 | 18 | 18 |
+| 2013 | 39,937 | 39,937 | 0 | 19 | 19 | 18 |
+| 2014 | 40,532 | 40,528 | 4 | 19 | 23 | 18 |
+| 2015 | 42,617 | 42,617 | 0 | 24 | 25 | 23 |
+| 2016 | 43,344 | 43,344 | 0 | 25 | 25 | 24 |
+| 2017 | 45,638 | 45,638 | 0 | 25 | 25 | 24 |
+| 2018 | 45,349 | 45,349 | 0 | 25 | 25 | 24 |
+| 2019 | 44,894 | 44,894 | 0 | 26 | 26 | 25 |
+| 2020 | 43,194 | 43,194 | 0 | 26 | 26 | 25 |
+| 2021 | 42,209 | 42,209 | 0 | 27 | 26 | 25 |
+| 2022 | 41,721 | 41,721 | 0 | 26 | 27 | 25 |
+| 2023 | 40,692 | 40,692 | 0 | 27 | 27 | 26 |
+| 2024 | 40,694 | 40,694 | 0 | 27 | 27 | 26 |
+| 2025 | 40,822 | 40,822 | 0 | 27 | 27 | 26 |
+| 2026 | 43,122 | 43,121 | 1 | 28 | 28 | 27 |
 
-## 4. Frozen audit design
+The target-ticker column counts exact ticker presence in this investment-company class dataset, not membership in F80. The 307 symbols without a class row in the 2026 snapshot are simply not observed in this fund-class registry; their absence does not establish inactivity, delisting, non-membership or lack of historical eligibility.
 
-The live workflow will attempt all 17 annual CSV snapshots, 2010–2026, sequentially with the established SEC User-Agent resolver and bounded retries. Each response is hashed in memory; valid CSVs are parsed and discarded. The HTTP request includes the official SEC page as Referer. The 2012 endpoint then parsed. The 2015 file also parsed after bounded preamble detection; the 2024–2026 URL transcription was corrected against the current SEC page.
+## 4. Identity-version findings
 
-For every annual file, the audit will record only:
-- URL, published update date if displayed, retrieval timestamp, HTTP metadata, byte count and SHA-256;
-- total rows, valid identity rows, invalid CIK/Series/Class IDs, blank tickers;
-- distinct CIKs, Series IDs and Class IDs;
-- duplicate Class IDs, conflicting identity tuples and tickers mapped to multiple Class IDs;
-- exact ticker overlap with the frozen 335-symbol comparison list;
-- exact CIK + Series ID + Class ID + ticker matches for the 28 Phase 685/686 header-confirmed fund classes;
-- class-ID presence with a changed tuple/ticker, separately from an exact match.
+Seven expected Class IDs had multiple observed identity versions across annual snapshots:
 
-The seven corporate issuer identities from Phase 686 are kept in a separate role. Their presence as a ticker in a fund-class dataset is reported only as a cross-category collision diagnostic, never as proof of a fund-class identity.
+| Class ID | Observed versions | Interpretation limit |
+|---|---|---|
+| C000012084 | IGW in 2010; SOXX from 2011 onward | Same CIK/Series/Class; possible ticker change or data correction. Exact effective date unknown. |
+| C000133119 | Blank ticker in 2014; ARKG from 2015 onward | Snapshot interval only. |
+| C000133120 | Blank ticker in 2014; ARKQ from 2015 onward | Snapshot interval only. |
+| C000133121 | Blank ticker in 2014; ARKK from 2015 onward | Snapshot interval only. |
+| C000133122 | Blank ticker in 2014; ARKW from 2015 onward | Snapshot interval only. |
+| C000161049 | Blank ticker in 2015; XLRE from 2016 onward | Snapshot interval only. |
+| C000231184 | [NULL] ticker in 2022; BITO from 2023 onward | Snapshot interval only; 2022 publication date is unknown. |
 
-## 5. Interpretation rules
+A separate persistent discrepancy affects IEFA: Class ID C000119715 and CIK 0001100663 appear in every snapshot from 2013 through 2026 with Series ID S000038930, while the Phase 685/686 expected identity has Series ID S000038931. The ticker and Class ID are present, but the full tuple does not match. No repair was applied.
 
-- Presence in an annual file means only that the class/ticker tuple was observed in that particular published snapshot.
-- Absence is `UNKNOWN`, not inactive, delisted, nonexistent or outside F80.
-- A later snapshot is not backdated to an earlier transaction or filing date.
-- Ticker matches do not override CIK/Series/Class identity.
-- A Class ID with a changed CIK, Series ID or ticker is reported as a conflict/version, not silently repaired.
-- The SEC annual files do not provide exact listing/delisting intervals, CUSIP/ISIN history, first-public receipt, complete class continuity or historical F80 constituent membership.
+The 2026 snapshot therefore has 28/28 expected Class IDs present, 27/28 exact full-tuple matches and one unresolved IEFA discrepancy.
 
-## 6. Research guardrails
+## 5. Data-quality and source limitations
 
-No prices or forward returns are accessed. No event study, alpha, chronological OOS, bootstrap/LOO or holdout test is performed. No signal promotion, production change, parameter/universe/exposure/cost/capital/holding-period change or data purchase is permitted. Raw SEC rows, names, addresses and source bytes are not persisted in the repository or artifact. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen; data spend is USD 0.
+- SEC registrant-maintained fields are not guaranteed accurate.
+- The source is not comprehensive for N-2 closed-end registrants or S-6 UITs.
+- It may include classes not yet publicly selling and ceased classes not yet marked inactive.
+- Class ticker is optional and can be blank.
+- Many tickers map to multiple Class IDs; ticker is not a unique identity key.
+- Annual snapshots show only presence in that snapshot. They do not supply row-level effective dates or exact first-public availability.
+- Absence is UNKNOWN, not inactive.
+- The dataset does not supply a complete historical security-class/CUSIP/ISIN continuity chain or actual historical F80 membership.
 
-## 7. Live result
+## 6. Reproducibility
 
-Pending. The audit is not complete until all 17 source files have been downloaded, hashed and parsed, the target input hashes are verified, and the aggregate-only artifact is inspected.
+- Canonical live run: https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778
+- Final PR regression run: https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378847450
+- Live jobs: offline-regression and live-annual-snapshot-audit both completed successfully.
+- Offline regression: 23/23 tests passed.
+- Aggregate-only artifact: https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778/artifacts/15357069104
+- Artifact ZIP SHA-256: 579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f
+- Extracted manifest SHA-256: b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2
+- The manifest records each source URL, retrieval time, byte count, SHA-256, aggregate row/identity counts and fund-class target coverage. No raw rows, fund names, addresses or source bytes were persisted.
+
+The final live run succeeded after bounded parser/source-link corrections. The earlier failed attempts were caused by a missing shared SEC User-Agent value, legacy CSV header/preamble variants and incorrect transcription of the 2024–2026 URLs. The final run reused the existing validated SEC User-Agent resolver; no new contact value or secret was introduced.
+
+## 7. Research disposition
+
+**GO:** retain the 17 snapshots as dated, aggregate-audited fund-class identity observations.
+
+**NO-GO:** do not use these snapshots alone to reconstruct row-level ticker effective dates, historical F80 membership, listing/delisting intervals, or an investable PIT security master.
+
+No CIK, Series ID, Class ID, ticker, CUSIP or ISIN was repaired. No absence was treated as inactive. No prices or forward returns were accessed; no event study, alpha, chronological OOS, bootstrap/LOO or holdout test was performed. No signal was promoted, no production or strategy setting changed, and no paid data or vendor contact occurred. Data spend: USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 ## 8. Next gate
 
-Use the annual snapshots only as dated identity observations. Before any Form 4/13F return test, obtain independent evidence for effective-date and record-known intervals, corporate-action continuity, historical listing status, security-class/CUSIP linkage and actual historical universe membership. If the public annual snapshots cannot establish those fields, retain the gap as unresolved and do not backfill it with current tickers.
+Use the annual registry only to distinguish observed fund-class identities from other ticker roles at the snapshot dates. Investigate primary SEC filings and issuer/exchange evidence for the seven ticker-version histories and the IEFA Series-ID discrepancy. Separately obtain effective-dated corporate security identity, CUSIP/ISIN continuity, listing status, public-availability clocks and actual historical universe membership.
+
+Do not backdate annual snapshots, use current tickers as historical aliases without evidence, or run Form 4/13F return tests until the identity and point-in-time gates are independently satisfied.
