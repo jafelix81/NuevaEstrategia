@@ -19,6 +19,7 @@ No signal or trading hypothesis is promoted by this feasibility audit.
 
 | Dataset | History / coverage | Information content | Feasibility under USD 0 |
 |---|---|---|---|
+| Option Sentiment | Jan 2012–present; daily historical panel with multi-exchange volume fields | Model-classified initiating side, premium/delta, customer/firm/MM volume, OI, IV30/IV90, 25-delta skew, DTE/size buckets | NO-GO: paid; highest-priority daily options candidate if budget is later authorized |
 | Free Cboe historical volume/P-C data | Public Cboe exchange aggregates; selected series 2006–2019 plus current pages | Volume and put/call ratios; no participant or open/close identity | Conditional, low-priority market-regime proxy only |
 | Cboe Open-Close Summary | C1 EOD from 2005; other Cboe venues from 2018; selected intraday history | Participant type, buy/sell, open/close, size buckets | NO-GO: proprietary paid product; venue coverage incomplete |
 | OPRA Option Trades | Jan 2012–present, all listed U.S. options | Every print, price/size, exchange, NBBO; optional point-in-time IV/Greeks | NO-GO: paid |
@@ -82,7 +83,41 @@ Sources:
 - https://cdn.cboe.com/resources/regulation/rule_filings/approved/2023/SR-CBOE-2023-040.pdf
 - https://cdn.cboe.com/resources/regulation/rule_filings/approved/2022/SR-CBOE-2022-023.pdf
 
-## 3. OPRA Option Trades
+## 3. Option Sentiment — highest-priority daily options candidate
+
+The Cboe Option Sentiment specification describes a daily and historical panel assembled from proprietary trade-level systems that attempt to identify the initiating side of nearly five million executions per day. The DataShop FAQ lists historical coverage from January 2012.
+
+The published field set is unusually rich for a daily F80-style study:
+- call/put/total volume, trade counts, average sizes, underlying volume and call/put premium;
+- net option delta and directional buy/sell call/put premium/volume;
+- call and put open interest, including OTM call/put OI;
+- IV30, IV90, 20-day realized volatility, normalized 30-day 25-delta put/call skew, vega and implied borrow;
+- OCC clearing customer, firm and market-maker volume;
+- exchange-level volume fields across Cboe, Nasdaq, NYSE, MIAX, BOX and other listed options venues;
+- trade-size buckets and days-to-expiration buckets.
+
+Important interpretation limits:
+1. The initiating-side label is a proprietary classification, not an exchange-reported aggressor flag. The specification defines directional trades relative to the midpoint: above midpoint is treated as a buy and below midpoint as a sell; complex, late and tied trades are excluded. Cancelled trades are backed out.
+2. OCC clearing customer/firm/market-maker volume is a participant-class proxy, not beneficial-owner identity and not automatically “institutional smart money.”
+3. The product's open-interest fields must be interpreted using the DataShop FAQ: option OI uses the previous night's OCC end-of-day open interest at the start of the trading day. It is not same-day closing OI.
+4. The preliminary subscription file is expected after market close on the same day (around 8–9 p.m. ET); the complete file is expected the next morning by 5–6 a.m. ET. Historical-order files are delivered at the end of the day. The general DataShop FAQ says daily files are typically uploaded between 00:05 and 03:00 ET the following day, but delays can push delivery until after the market opens. Actual receipt timestamps are therefore essential; do not assume a guaranteed pre-open availability.
+5. The historical file is a later reconstruction, not proof of the exact first vintage delivered contemporaneously. A historical backtest must use a conservative availability lag unless prospective first-receipt records exist.
+
+Research hypotheses (not assumptions):
+- net option delta / underlying dollar volume and its persistence;
+- customer-versus-firm-versus-market-maker activity, normalized by total directional volume;
+- call/put premium imbalance and changes in 25-delta skew;
+- changes in IV30/IV90 term structure, vega demand and implied borrow;
+- DTE- and size-conditioned directional flow;
+- whether any of these add information beyond LTM/F80 after controlling for recent underlying returns, volatility and event-driven volume.
+
+Decision: **highest-priority daily options source if a data budget is later authorized**, because it combines market-wide-style exchange coverage and daily flow/volatility/OI features in one panel. It remains NO-GO under the current USD 0 authorization. No sample, quote, trial, provider contact or purchase was initiated. Before any acquisition, require a small sample to verify actual symbol coverage against historical F80, field missingness, first-vintage/revision behavior, split handling, and delivery timestamp reliability.
+
+Sources:
+- https://datashop.cboe.com/Documents/Cboe_OptionSentiment_Specs.pdf
+- https://datashop.cboe.com/faqs
+
+## 4. OPRA Option Trades
 
 Cboe's Option Trades product describes a trade-by-trade record across the entire OPRA universe: every listed U.S. option print, including execution price/size, executing exchange and prevailing NBBO. Optional calculations add point-in-time implied volatility and Greeks at execution. Published history starts January 2012.
 
@@ -100,7 +135,7 @@ Decision: NO-GO under USD 0. If budget is ever authorized, this is a stronger fu
 
 Source: https://datashop.cboe.com/option-trades
 
-## 4. OPRA Option Quotes / intervals
+## 5. OPRA Option Quotes / intervals
 
 Cboe Option Quotes provides 1-minute or custom N-minute snapshots for listed U.S. options, including NBBO quote/size, OHLC and interval trade volume. Optional fields include IV/Greeks and open interest. Published history starts January 2012. Intraday snapshots are delayed 15 minutes; daily files arrive overnight or early the next morning.
 
@@ -119,7 +154,7 @@ Decision: NO-GO under USD 0 and current storage constraints. A selected-symbol 1
 
 Source: https://datashop.cboe.com/option-quote-intervals
 
-## 5. Option EOD Summary
+## 6. Option EOD Summary
 
 Cboe describes two daily snapshots:
 - 15:45 ET: NBBO bid/ask and size for each option series; optional IV and Greeks are calculated at this snapshot.
@@ -133,7 +168,7 @@ Decision: NO-GO under USD 0; highest-priority daily options dataset to re-evalua
 
 Source: https://datashop.cboe.com/option-eod-summary
 
-## 6. API trial
+## 7. API trial
 
 Cboe All Access advertises a 14-day free trial with 500 points/day, but requires credit-card authorization; licensed data-provider access is optional and not included in the base API fee. No trial was started and no payment details were entered.
 
