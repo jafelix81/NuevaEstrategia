@@ -56,7 +56,7 @@ def build_archives() -> dict[str, dict[str, str]]:
 ARCHIVES = build_archives()
 USER_AGENT = "Mozilla/5.0 (compatible; NuevaEstrategia-CFTC-TFF-Audit/1.0)"
 KEY_ALIASES = {
-    "report_date": ("report_date_as_yyyy_mm_dd", "as_of_date_in_form_yymmdd"),
+    "report_date": ("report_date_as_yyyy_mm_dd", "report_date_as_mm_dd_yyyy", "as_of_date_in_form_yymmdd"),
     "market_code": ("cftc_contract_market_code",),
     "market_name": ("market_and_exchange_names", "contract_market_name"),
 }
@@ -148,10 +148,21 @@ def audit_rows(name: str, spec: dict[str, str], headers: list[str], rows: list[d
     keys = locate_key_columns(headers)
     dates, codes, names = [], set(), set()
     key_counts: dict[tuple[str, str], int] = {}
+    date_columns = [
+        c for c in ("report_date_as_yyyy_mm_dd", "report_date_as_mm_dd_yyyy", "as_of_date_in_form_yymmdd")
+        if c in headers
+    ]
+    date_crosscheck_rows = date_crosscheck_mismatches = 0
     bad_date = missing_code = 0
     row_by_key: dict[tuple[str, str], dict[str, str]] = {}
     for row in rows:
         d = parse_date(row.get(keys["report_date"], ""))
+        if len(date_columns) > 1:
+            parsed_dates = [parse_date(row.get(c, "")) for c in date_columns]
+            if all(parsed_dates):
+                date_crosscheck_rows += 1
+                if len(set(parsed_dates)) > 1:
+                    date_crosscheck_mismatches += 1
         code = row.get(keys["market_code"], "").strip()
         market = row.get(keys["market_name"], "").strip()
         if not d:
@@ -177,6 +188,10 @@ def audit_rows(name: str, spec: dict[str, str], headers: list[str], rows: list[d
         "period": spec["period"],
         "row_count": len(rows),
         "valid_key_row_count": len(dates),
+        "report_date_column": keys["report_date"],
+        "date_crosscheck_columns": date_columns,
+        "date_crosscheck_rows": date_crosscheck_rows,
+        "date_crosscheck_mismatches": date_crosscheck_mismatches,
         "bad_date_rows": bad_date,
         "missing_market_code_rows": missing_code,
         "unique_report_dates": len(set(dates)),
@@ -332,6 +347,10 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
                 f"{name}: {summary['bad_date_rows']} bad dates and "
                 f"{summary['missing_market_code_rows']} missing market codes"
             )
+        if summary["date_crosscheck_mismatches"]:
+            raise ValueError(
+                f"{name}: {summary['date_crosscheck_mismatches']} rows disagree across report-date columns"
+            )
         summary["zip_size_bytes"] = path.stat().st_size
         summary["zip_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         summary["members"] = members
@@ -349,6 +368,9 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
             overlaps[f"{format_name}_aggregate_vs_{year}"] = compare_overlap(
                 aggregate, summaries[annual_key], start_date, f"{year}-12-31"
             )
+    schema_variants: dict[str, list[str]] = {}
+    for name, summary in summaries.items():
+        schema_variants.setdefault(summary["schema_sha256"], []).append(name)
     public_summaries = {
         name: {k: v for k, v in summary.items() if not k.startswith("_")}
         for name, summary in summaries.items()
@@ -360,6 +382,8 @@ def run_audit(download_dir: Path) -> dict[str, Any]:
         "source": "Official CFTC Historical Compressed TFF archives",
         "source_index_url": CFTC_ARCHIVE_INDEX,
         "archive_count": len(public_summaries),
+        "schema_variant_count": len(schema_variants),
+        "schema_variants": {k: sorted(v) for k, v in sorted(schema_variants.items())},
         "archive_catalog": {
             "formats": ["futures_only", "futures_and_options_combined"],
             "aggregate_period": "2006-2016",

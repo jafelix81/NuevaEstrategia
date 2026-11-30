@@ -33,11 +33,29 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         self.assertEqual(parse_date("07/20/10"), "2010-07-20")
         self.assertEqual(parse_date("bad"), "")
 
-    def test_legacy_as_of_date_header_is_supported(self):
+    def test_legacy_report_date_header_is_preferred_over_as_of_date(self):
+        self.assertEqual(
+            locate_key_columns(["as_of_date_in_form_yymmdd", "report_date_as_mm_dd_yyyy", "cftc_contract_market_code", "market_and_exchange_names"])["report_date"],
+            "report_date_as_mm_dd_yyyy",
+        )
+
+    def test_as_of_date_is_used_when_report_date_is_absent(self):
         self.assertEqual(
             locate_key_columns(["as_of_date_in_form_yymmdd", "cftc_contract_market_code", "market_and_exchange_names"])["report_date"],
             "as_of_date_in_form_yymmdd",
         )
+
+    def test_date_crosscheck_detects_conflict(self):
+        headers = ["market_and_exchange_names", "as_of_date_in_form_yymmdd", "report_date_as_mm_dd_yyyy", "cftc_contract_market_code"]
+        rows = [{
+            "market_and_exchange_names": "TEST MARKET",
+            "as_of_date_in_form_yymmdd": "160105",
+            "report_date_as_mm_dd_yyyy": "01/12/2016",
+            "cftc_contract_market_code": "001602",
+        }]
+        summary = audit_rows("sample", {"url": "x", "format": "futures_only", "period": "2016"}, headers, rows)
+        self.assertEqual(summary["date_crosscheck_rows"], 1)
+        self.assertEqual(summary["date_crosscheck_mismatches"], 1)
 
     def test_required_key_columns(self):
         with self.assertRaisesRegex(ValueError, "Missing required"):
