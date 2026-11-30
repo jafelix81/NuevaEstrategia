@@ -101,7 +101,7 @@ def parse_date(value: str) -> str:
     try:
         return date.fromisoformat(candidate).isoformat()
     except ValueError:
-        for fmt in ("%m/%d/%Y", "%m/%d/%y", "%Y%m%d", "%y%m%d"):
+        for fmt in ("%m/%d/%Y", "%m/%d/%y", "%y%m%d", "%Y%m%d"):
             try:
                 from datetime import datetime
                 return datetime.strptime(candidate, fmt).date().isoformat()

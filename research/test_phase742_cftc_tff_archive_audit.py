@@ -29,6 +29,7 @@ class Phase742ArchiveAuditTests(unittest.TestCase):
         self.assertEqual(parse_date("12/27/2016 12:00:00 AM"), "2016-12-27")
         self.assertEqual(parse_date("20160105"), "2016-01-05")
         self.assertEqual(parse_date("101221"), "2010-12-21")
+        self.assertEqual(parse_date("060613"), "2006-06-13")
         self.assertEqual(parse_date("07/20/10"), "2010-07-20")
         self.assertEqual(parse_date("bad"), "")
 
