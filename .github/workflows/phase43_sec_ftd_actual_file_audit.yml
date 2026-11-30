@@ -1,87 +1,75 @@
 name: Phase 43 - SEC FTD actual-file audit
 
 on:
-  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - ".github/workflows/phase43_sec_ftd_actual_file_audit.yml"
+      - "research/phase728_sec_ftd_actual_file_audit.py"
+      - "research/test_phase728_sec_ftd_actual_file_audit.py"
+      - "research/PHASE43_SEC_FTD_ACTUAL_FILE_AUDIT_2026-10-27.md"
+      - "research/PHASE728_SEC_FTD_CURRENT_FILE_ACTUAL_AUDIT_2026-11-30.md"
+      - "research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE728.md"
   push:
     branches: [main]
     paths:
-      - 'research/PHASE43_SEC_FTD_ACTUAL_FILE_AUDIT_2026-10-27.md'
+      - "research/PHASE43_SEC_FTD_ACTUAL_FILE_AUDIT_2026-10-27.md"
+  workflow_dispatch:
+    inputs:
+      run_live_audit:
+        description: "Run the bounded 2018A / 2026-10B SEC FTD file sample"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: phase43-sec-ftd-actual-file-audit
+  cancel-in-progress: false
+
 jobs:
-  audit:
+  offline-regression:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Download representative SEC FTD files
+          python-version: "3.11"
+      - name: Compile and run offline parser regressions
         run: |
-          set -euo pipefail
-          mkdir -p /tmp/ftd
-          python - <<'PY'
-          import urllib.request
-          urls = {
-              '2018a': 'https://www.sec.gov/files/data/fails-deliver-data/cnsfails201801a.zip',
-              '202609b': 'https://www.sec.gov/files/data/fails-deliver-data/cnsfails202609b.zip',
-          }
-          headers = {'User-Agent': 'NuevaEstrategia research contact'}
-          for name, url in urls.items():
-              req = urllib.request.Request(url, headers=headers)
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  data = r.read()
-              open(f'/tmp/ftd/{name}.zip', 'wb').write(data)
-              print(name, len(data), url)
-          PY
-      - name: Parse and validate representative files
+          python -m py_compile research/phase728_sec_ftd_actual_file_audit.py research/test_phase728_sec_ftd_actual_file_audit.py research/phase616_sec_13dg_global_index_discovery.py
+          python -m unittest -v research.test_phase728_sec_ftd_actual_file_audit research.test_phase616_sec_13dg_global_index_discovery
+
+  live-audit:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_live_audit == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run bounded SEC FTD actual-file audit
+        id: run_ftd_audit
+        continue-on-error: true
         run: |
-          python - <<'PY'
-          import csv, io, json, zipfile
-          from pathlib import Path
-          out = []
-          for path in sorted(Path('/tmp/ftd').glob('*.zip')):
-              with zipfile.ZipFile(path) as z:
-                  names = z.namelist()
-                  assert names, f'{path}: empty zip'
-                  raw = z.read(names[0])
-              text = raw.decode('latin-1')
-              rows = list(csv.reader(io.StringIO(text), delimiter='|'))
-              assert rows, f'{path}: empty text'
-              rows = [r for r in rows if any(x.strip() for x in r)]
-              header = [x.strip().upper() for x in rows[0]]
-              required = ['SETTLEMENT DATE','CUSIP','SYMBOL','QUANTITY (FAILS)','DESCRIPTION','PRICE']
-              assert header == required, f'{path}: unexpected header {header}'
-              records = rows[1:]
-              assert all(len(r) == 6 for r in records), f'{path}: malformed record length'
-              bad_date = bad_qty = 0
-              symbols, dates = set(), []
-              for r in records:
-                  d = r[0].strip()
-                  try:
-                      assert len(d) == 8 and d.isdigit()
-                      dates.append(d)
-                  except Exception:
-                      bad_date += 1
-                  try:
-                      int(r[3].strip().replace(',', ''))
-                  except Exception:
-                      bad_qty += 1
-                  if r[2].strip():
-                      symbols.add(r[2].strip().upper())
-              assert bad_date == 0, f'{path}: {bad_date} bad settlement dates'
-              assert bad_qty == 0, f'{path}: {bad_qty} bad fail quantities'
-              out.append({'file': path.name, 'zip_members': names, 'records': len(records),
-                          'unique_symbols': len(symbols), 'min_settlement_date': min(dates),
-                          'max_settlement_date': max(dates), 'bad_date': bad_date,
-                          'bad_quantity': bad_qty})
-          Path('ftd_audit_summary.json').write_text(json.dumps(out, indent=2))
-          print(json.dumps(out, indent=2))
-          PY
-      - name: Upload parser audit
+          python -m py_compile research/phase728_sec_ftd_actual_file_audit.py
+          python -m research.phase728_sec_ftd_actual_file_audit --live --output-dir phase728_sec_ftd_actual_file_audit
+      - name: Upload raw files and audit summary
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase43-sec-ftd-actual-file-audit
-          path: ftd_audit_summary.json
+          name: phase728-sec-ftd-two-file-actual-audit
+          path: phase728_sec_ftd_actual_file_audit/
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Fail if actual-file gate did not pass
+        if: steps.run_ftd_audit.outcome != 'success'
+        run: |
+          echo "SEC FTD bounded actual-file audit failed or was quarantined; inspect the uploaded summary before any retry." >&2
+          exit 1
