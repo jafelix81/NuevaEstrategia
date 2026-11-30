@@ -1,3 +1,37 @@
+# Current research snapshot — Phase 729 (2026-11-30)
+
+**Latest completed phase:** [Phase 729 — SEC FTD trailer and missing-price semantics correction](research/PHASE729_SEC_FTD_TRAILER_AND_MISSING_PRICE_SEMANTICS_2026-11-30.md)  
+**Phase 728 source audit:** [SEC FTD current-file actual audit](research/PHASE728_SEC_FTD_CURRENT_FILE_ACTUAL_AUDIT_2026-11-30.md)  
+**Phase 727 Form 144 reconciliation:** [Report](research/PHASE727_FORM144_ACCEPTANCE_RECONCILIATION_GAP_AUDIT_2026-11-30.md)  
+**Live FTD result:** [Run 46338820516](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516) · [Raw ZIPs + summary artifact 15340808939](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338820516/artifacts/15340808939)  
+**Offline validation:** [Run 46338769806](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338769806), 38 tests passed.  
+**Integrations:** [PR #294](https://github.com/jafelix81/NuevaEstrategia/pull/294) and [PR #295](https://github.com/jafelix81/NuevaEstrategia/pull/295) merged.
+
+## SEC FTD actual-file result
+
+The bounded two-file sample now passes the actual-file parser, type, duplicate-grain and trailer-reconciliation gate:
+
+- 2018A: 43,567 rows; 9,820 unique CUSIPs; 9,824 symbols; 650 `PRICE='.'` missing markers; zero invalid non-placeholder prices, malformed rows, missing CUSIPs, missing tickers, exact duplicates or duplicate settlement-date/CUSIP keys.
+- 2026-10B: 63,157 rows; 13,097 unique CUSIPs; 13,089 symbols; 412 missing-price markers; zero invalid non-placeholder prices, malformed rows, missing CUSIPs, exact duplicates or duplicate settlement-date/CUSIP keys; one missing ticker.
+- Both files have two official trailer records. Trailer row counts and total quantity sums match exactly. All nonblank CUSIPs are nine characters; settlement dates are ordered ascending.
+- The SEC dot marker is missing, never zero. No raw rows were deduplicated.
+
+This is **only a parser/source-integrity pass**. FTD is an aggregate unsettled balance, not daily short-sale flow or participant-level positioning. The source's approximate twice-monthly release cadence does not supply exact historical public-availability timestamps. Effective-dated CUSIP identity, historical active-universe coverage and historical F80 membership remain unverified.
+
+## Other source status
+
+- SEC Form 144 acceptance reconciliation (Phase 727): 1,104 event/reconciliation accessions; 350 missing event-ledger acceptance values recovered from the sidecar; 754 populated values matched; zero clock conflicts. Phase 525 crosswalk has 18 proposed-sale matches and zero unresolved acceptance clocks. Form 144 remains a proposed-sale notice, not execution confirmation; zero signal-eligible matches.
+- CFTC TFF latest prospective capture [Run 46105422375](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46105422375): no new report or revision; latest as-of date remained 2026-11-17. Archive coverage remains 3,043 rows; no new prospective outcome observation.
+- FINRA rights hold remains unchanged. Options/OPRA and other paid feeds remain blocked pending explicit data-rights and cost approval. SEC 13F/N-PORT identity adjudication and historical security master remain separate open lines.
+
+## Next gate
+
+Build an effective-dated CUSIP / issuer / security-class master and historical active-universe map before treating FTD as a model feature. Keep inactive, active-with-zero, active-with-observed-FTD and identity-unresolved distinct. Only after point-in-time availability and historical universe coverage pass should FTD be tested incrementally against frozen LTM/F80 under identical exposure, costs and chronological OOS discipline.
+
+No returns or price data inspected; no alpha, OOS, bootstrap, LOO or holdout result. No signal promoted; no production, universe, parameter, exposure, cost, capital or holding-period changes. No vendor contact or data purchase; spend USD 0. **F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.**
+
+---
+
 # Current research snapshot — Phase 727 (2026-11-30)
 
 **Latest completed major phase:** [Phase 727 — Form 144 acceptance-clock reconciliation sidecar audit](research/PHASE727_FORM144_ACCEPTANCE_RECONCILIATION_GAP_AUDIT_2026-11-30.md)  
