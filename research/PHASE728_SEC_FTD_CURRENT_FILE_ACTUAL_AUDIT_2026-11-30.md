@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-30  
 **Base:** `main` at `18d352b5826fe84a909f5c7b40f8fbc5f8e7ccfd`  
-**Disposition:** bounded public-source parser gate; live sample pending merge-triggered execution.
+**Disposition:** bounded two-file download completed; initial parser quarantined valid SEC source-format conventions; Phase 729 correction pending offline validation.
 
 ## 1. Actions and research preflight
 
@@ -70,7 +70,21 @@ The canonical `.github/workflows/phase43_sec_ftd_actual_file_audit.yml` is updat
 - Manual dispatch: requires explicit `run_live_audit=true`.
 - Raw files and summary are uploaded even if the live parser gate fails, so failures remain inspectable.
 
-CI validation is pending. After merge, the live run must be reviewed before the source can pass even the parser gate.
+## 8. Initial live result and parser correction
+
+After merge, [Run 46338375246](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338375246) successfully downloaded both SEC ZIPs with HTTP 200 and uploaded [artifact 15341142298](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46338375246/artifacts/15341142298). The parser correctly found no duplicate settlement-date/CUSIP keys or exact duplicate rows, but quarantined the files because it incorrectly treated the SEC literal `.` in PRICE as an invalid number and the two official trailer lines as malformed rows.
+
+Raw-file inspection established the actual format:
+
+| File | Data rows | Missing PRICE marker `.` | Trailer count | Trailer total quantity |
+|---|---:|---:|---:|---:|
+| 2018A | 43,567 | 650 | 43,567 | 1,225,418,614 |
+| 2026-10B | 63,157 | 412 | 63,157 | 2,664,792,363 |
+
+Both trailer counts and total quantities match the raw data exactly. Both files have zero exact duplicate rows and zero duplicate settlement-date/CUSIP keys. All nonblank CUSIPs are nine characters; 2026-10B has one missing ticker and no missing CUSIP.
+
+Phase 729 updates the parser to preserve `PRICE='.'` as missing (never zero), parse both trailer records, and reconcile the trailer count and total quantity. The same two files will be retried only after the offline regression passes. No additional source files or history are being downloaded.
+
 
 ## 6. What a pass would and would not establish
 
