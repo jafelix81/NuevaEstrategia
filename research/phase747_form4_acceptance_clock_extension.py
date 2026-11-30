@@ -69,12 +69,15 @@ def parse_header(text,r,cal):
     form=p715._field(text,"CONFORMED SUBMISSION TYPE")
     filed=p715.normalize_date(p715._field(text,"FILED AS OF DATE") or "")
     change_raw=p715._field(text,"DATE AS OF CHANGE")
+    if not change_raw:
+        change_raw=p715._field(text,"DATE-OF-FILING-DATE-CHANGE")
     change=p715.normalize_date(change_raw or "")
     raw=p715._field(text,"ACCEPTANCE-DATETIME")
     acc_ok=bool(acc and re.sub(r"\D","",acc)==re.sub(r"\D","",r["accession"]))
     form_ok=form=="4"
     filed_ok=filed==r["filing_date"]
     change_matches=bool(change and filed and change==filed)
+    change_status=("MATCH" if change_matches else "INVALID" if change_raw and not change else "DIFFERS" if change else "NOT_REPORTED_OPTIONAL_FIELD")
     dt=None; utc=None; bucket=None; rule="UNRESOLVED"; status="HEADER_MISMATCH_OR_INVALID"
     if raw and re.fullmatch(r"\d{14}",raw):
         try:
@@ -95,14 +98,15 @@ def parse_header(text,r,cal):
             elif t>dtime(22,0):
                 status="ACCEPTANCE_OUTSIDE_EDGAR_HOURS"
                 rule="ACCEPTANCE_AFTER_2200_ET"
-            elif not change_raw or not change:
+            elif change_raw and not change:
                 status="MISSING_OR_INVALID_DATE_AS_OF_CHANGE"
-                rule="DATE_AS_OF_CHANGE_UNVERIFIED"
-            elif not change_matches:
+                rule="DATE_AS_OF_CHANGE_INVALID"
+            elif change and not change_matches:
                 status="DATE_AS_OF_CHANGE_MISMATCH"
                 rule="POST_ACCEPTANCE_CHANGE_REQUIRES_PAC_AUDIT"
             else:
-                status="PASS_SAME_DATE"; rule="ACCEPTANCE_FILED_AND_DATE_AS_OF_CHANGE_MATCH"
+                status="PASS_SAME_DATE"
+                rule="ACCEPTANCE_FILED_DATE_MATCH; DATE_AS_OF_CHANGE_MATCH_OR_OPTIONAL_ABSENCE"
         except (ValueError,OverflowError):
             dt=None; utc=None
     if not acc_ok or not form_ok or not filed_ok:
@@ -112,7 +116,7 @@ def parse_header(text,r,cal):
     return {"header_accession":acc,"header_form_type":form,"header_filed_as_of_date":filed,
             "date_as_of_change_raw":change_raw,"date_as_of_change":change,
             "date_as_of_change_matches_filed_date":change_matches,
-            "date_as_of_change_status":"MATCH" if change_matches else "MISSING_OR_INVALID" if not change else "DIFFERS",
+            "date_as_of_change_status":change_status,
             "acceptance_datetime_raw":raw,"acceptance_datetime_et":dt.isoformat() if dt else None,
             "acceptance_datetime_utc":utc,"acceptance_clock_bucket":bucket,
             "accession_match":acc_ok,"form_type_match":form_ok,"filed_date_match":filed_ok,
