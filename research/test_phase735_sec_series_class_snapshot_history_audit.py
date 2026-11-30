@@ -70,8 +70,8 @@ class CsvParsingTests(unittest.TestCase):
     def test_accepts_legacy_2010_sec_header_aliases(self):
         legacy = (
             "Reporting File Number,CIK Number,Entity Name,Entity Org Type,"
-            "Series ID,Series Name,Class ID,Class Name,Class Ticker,EDGAR\\n"
-            "811-00001,1234,Example Fund,30,S000000001,Series,C000000001,Class,ABC,1\\n"
+            "Series ID,Series Name,Class ID,Class Name,Class Ticker,EDGAR\n"
+            "811-00001,1234,Example Fund,30,S000000001,Series,C000000001,Class,ABC,1\n"
         ).encode("utf-8")
         parsed = parse_csv_snapshot(legacy, 2010)
         self.assertEqual(parsed["valid_identity_row_count"], 1)
