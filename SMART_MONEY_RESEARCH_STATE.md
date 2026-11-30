@@ -3108,4 +3108,23 @@ Next: expand a high-specificity, issuer-clustered insider cohort. Require explic
 - No prices/returns, event study, OOS, bootstrap/LOO or holdout. No signal promoted, no identifiers repaired, no production change, no paid data. Spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 
-- Additional Phase 738 source lead: public accession index-headers include an as-submitted SEC-HEADER with acceptance time and Series/Class metadata. Verified: XLRE C000161049 ticker XLRE on 2015-10-07; ARK C000133119–122 with ARKG/ARKQ/ARKK/ARKW on 2025-12-02; BITO C000231184 present on 2022-06-22 but ticker tag absent even though the prospectus body explicitly says BITO. Therefore parse header and body separately; missing ticker is UNKNOWN, and acceptance is not first-seen. See Phase737 report section 9.
+- Phase 738/739 primary-source correction: ARK accession 0001144204-14-059945 was accepted on the SEC clock 20141007165911; its header maps C000133119–122 to S000042975–978 and the filed R1.htm XBRL identifies ARKG/ARKQ/ARKK/ARKW. The prior note dated ARK to 2025-12-02 conflated a later snapshot with this 2014 filing; use the Phase 739 evidence report and versioned crosswalk overlay.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 738/739 final result (2026-11-30)
+
+- Phase 738 header-schema correction: SEC headers use OWNER-CIK and CLASS-CONTRACT-TICKER-SYMBOL; older accession headers can require the .hdr.sgml fallback. The corrected live run 46390628185 succeeded after the first attempt 46390141443 returned HTTP 404. Phase 738 report now records the correction and points to Phase 739 for exact submitted-document evidence.
+- Phase 739 PR #305 merged (merge commit c5eec342f94e311e86078e5a868c19e1f85fcac6). Live run 46391422808 succeeded; artifact 15365070202. Artifact ZIP SHA-256 e381477d69aeb6eeb12bafec3fd32d6f3ab46e19c03be17a1ac9f53b1; manifest SHA-256 ff3cd3de232204224c82940f2b2c2b0634ab9dfdfc682d1c066d5373d11525c6. 12/12 accession headers matched; 2 SGML fallbacks, 10 HTML index headers; 13 exact submitted-document entries, 12 fetched and one 32,416,319-byte 2024 N-CSRS primary document skipped by the 8 MB cap. No index page is included in submitted-document text matches.
+- Corrected IEFA/IXUS mapping: IEFA C000119715 → S000038930; IXUS C000119716 → S000038931. The 2024 N-CSRS header shows both pairs, the 2025 NPORT-P independently confirms IEFA, and a separate 2025 Form 497 accession 0001193125-25-237066 confirms both. Phase 735's prior expected IEFA Series ID S000038931 was the IXUS Series ID. Correction is a versioned overlay; Phase735's original artifact remains immutable. No effective-dated interval is inferred.
+- IGW/SOXX: same Class C000012084 / Series S000004354; 2007 header and primary 485BPOS show IGW, 2010 Form 497 header and primary document show SOXX. The 2010 prospectus states the fund name changed on 2010-10-15; exact ticker-effective time is not inferred.
+- ARK 2014: Class/Series pairs C000133119–122 / S000042975–978; SEC header ticker fields blank, but filed supplemental XBRL R1.htm explicitly identifies ARKG/ARKQ/ARKK/ARKW. Its DocumentEffectiveDate field is not treated as ticker effective date.
+- XLRE 2015: July 24 485APOS prospectus disclosed XLRE while subject to completion and states 75 days after filing under Rule 485(a)(2); October 6 485BPOS and October 7 497 provide Class C000161049 / Series S000051152 / ticker XLRE. The 2015-09-25 annual snapshot predates the later definitive/effectiveness records; its blank ticker is not automatically an error.
+- BITO: 2021 initial 485BPOS and 2021/2022 497K submitted documents explicitly identify BITO while SEC header ticker fields remain blank; 2023 497K header shows BITO. Missing header ticker is not evidence that the market did not know the symbol.
+- Timing discipline: SEC acceptance is an offset-free submission clock, not first-seen/public dissemination. Prospectus disclosure, document effectiveness, exchange listing and first trade remain separate. No exact first-seen clock or historical F80 membership was created.
+- Latest routine feeds: Form 4 first-seen run 46382919343 found zero new accessions; SEC 13F first-seen run 46386478706 found zero new accessions (14 and 17 feed candidates were already in the ledger). CFTC TFF's latest positions remain 2026-11-17; no new report was found in this run. PR #280 remains draft.
+- New signals promoted: 0. Incremental alpha: none demonstrated. New OOS, bootstrap or LOO tests: 0. Holdout untouched. Paid data spend USD 0. No production or portfolio changes.
+- Next: apply the IEFA/IXUS overlay to the historical security-master pilot, then audit effective-dated ticker/class/series identity and historical F80 membership without substituting SEC acceptance for first-seen or prospectus disclosure for trading-effective dates.
+
+F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
