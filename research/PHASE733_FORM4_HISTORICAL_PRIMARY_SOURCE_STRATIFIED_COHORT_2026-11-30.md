@@ -64,7 +64,21 @@ The static 335-symbol comparison file is used only by the existing archive integ
 - No raw footnote text or owner names are written to the artifact.
 - Offline regression tests cover polarity, venue ambiguity, plan context, XML parsing, deterministic sampling and guardrails.
 
-## 7. Research disposition
+## 7. First live sample — preliminary result
+
+The first live sample completed on [GitHub Actions run 46361910482](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46361910482). Its metadata-only artifact is [15350213945](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46361910482/artifacts/15350213945), ZIP SHA-256 `93fc7b39e0c8f8025404664ae39a6921809850da477ac0215b0c238776bf33ab`.
+
+- All 12 selected archives matched Phase 714 SHA-256 and passed core archive integrity (with auxiliary warnings).
+- The 12 archives contained 58,075 original Form 4 P/A accessions and 114,704 P/A rows in total.
+- The deterministic stratified sample selected 75 filings across 70 issuer CIKs.
+- All 75 original submissions were retrieved and parsed.
+- 73/75 (97.3%) matched the bulk data exactly on issuer, accession, P/A row count, transaction-date set, transaction-field/footnote-ID pairs and normalized footnote-text hashes.
+- The two remaining cases matched all source fields and text hashes but differed in semantic bucket only. Inspection of the audit logic showed that the bulk side classified and aggregated footnotes per transaction row, while the primary XML side initially classified all P/A-row footnotes together at accession level. This was an aggregation mismatch in our classifier, not evidence of a bulk/XML source discrepancy.
+- Twelve sampled filings contained explicit buy/open-market wording and reconciled exactly; they represent 14 distinct issuer/transaction-date bucket events because some filings contain more than one P/A transaction date. This is a stratified sample, not a prevalence estimate.
+
+The implementation has now been corrected to classify primary XML footnotes per P/A transaction row and compare the row-bucket counts as well as the filing-level bucket. A second live pass will verify whether the two semantic-only quarantines disappear. No return data was accessed.
+
+## 8. Research disposition
 
 No prices or forward returns are accessed. No event study, alpha, chronological OOS, bootstrap/LOO or holdout test is performed. No signal is promoted. No production, universe, exposure, cost, parameter, capital or holding-period change is permitted.
 
