@@ -1,0 +1,146 @@
+# Phase 748 — Cboe options data feasibility audit
+Date: 2026-11-30
+Repository: `jafelix81/NuevaEstrategia`
+Baseline: `F80_TOP20_PARTIAL50_BASELINE_C20` unchanged
+Budget constraint: USD 0; no purchase, provider quote request, subscription inquiry, or credit-card trial.
+
+## Objective
+
+Evaluate whether historical options data can support a reproducible, point-in-time hypothesis about informed or institutional activity. The audit distinguishes:
+- exchange-level volume from full OPRA coverage;
+- participant identity/capacity from trade-side inference;
+- opening/closing activity from raw volume;
+- historical observation date from actual availability time;
+- historical data availability from permission to acquire and use it.
+
+No signal or trading hypothesis is promoted by this feasibility audit.
+
+## Executive decision
+
+| Dataset | History / coverage | Information content | Feasibility under USD 0 |
+|---|---|---|---|
+| Free Cboe historical volume/P-C data | Public Cboe exchange aggregates; selected series 2006–2019 plus current pages | Volume and put/call ratios; no participant or open/close identity | Conditional, low-priority market-regime proxy only |
+| Cboe Open-Close Summary | C1 EOD from 2005; other Cboe venues from 2018; selected intraday history | Participant type, buy/sell, open/close, size buckets | NO-GO: proprietary paid product; venue coverage incomplete |
+| OPRA Option Trades | Jan 2012–present, all listed U.S. options | Every print, price/size, exchange, NBBO; optional point-in-time IV/Greeks | NO-GO: paid |
+| OPRA Option Quotes | Jan 2012–present, listed U.S. options | NBBO, volume, OHLC; optional IV/Greeks and OI | NO-GO: paid and very large |
+| Option EOD Summary | Jan 2012–present | 3:45 p.m. and EOD quotes/volume, optional IV/Greeks/OI | NO-GO: paid; potentially the most manageable future daily panel |
+
+## 1. Free Cboe historical options volume
+
+Cboe's public historical-data page says historical options volume can be downloaded by one symbol, product type, or all symbols for a month or year across Cboe exchanges. It also exposes historical Cboe total, index, equity, ETP and VIX volume/put-call-ratio series:
+- Total, index, equity and ETP series: 2006-11-01 through 2019-10-04.
+- VIX series: 2006-02-24 through 2019-10-04.
+- The monthly equity-option volume archive runs through August 2019; Cboe says the download form is used from September 2019 onward.
+- 2006 and 2007 equity-option volume files are sorted by total average daily volume (ADV).
+
+Limitations:
+1. These are Cboe exchange observations, not consolidated OPRA market-wide volume.
+2. The free aggregate put/call series has no participant capacity, no opening/closing classification, no trade direction, no per-contract IV/skew surface, and no reliable open-interest history.
+3. The page explicitly disclaims a guarantee of accuracy.
+4. The 2006–2007 ADV sorting must not be mistaken for a contemporaneous investable universe or used to reconstruct historical eligibility. It can create selection/survivorship bias if top rows are treated as the historical universe.
+5. The published historical aggregates stop in 2019-10-04; a current page or recent 30-day download does not by itself establish a continuous 2019–2026 history.
+
+Decision: not a Smart Money signal source. Retain only as a possible low-priority broad-market options-risk proxy after a separate completeness and vintage audit. Do not merge it with OPRA-wide totals.
+
+Source: https://www.cboe.com/us/options/market_statistics/historical_data/
+
+## 2. Cboe Open-Close Volume Summary
+
+This is the most directly relevant Cboe dataset for a participant-behavior hypothesis. It categorizes options volume by:
+- customer, professional customer, broker-dealer and market maker;
+- buy versus sell;
+- opening versus closing;
+- customer/pro-customer size buckets: below 100, 100–199, and 200+ contracts.
+
+It is available as EOD summaries and intraday 10-minute/1-minute snapshots, but captures only options with volume on the selected Cboe exchanges (BZX, C1, C2 and EDGX), not the full OPRA universe.
+
+Published historical starts:
+- C1 EOD: 2005-01-03.
+- C1 10-minute: 2011-01-03.
+- C1 1-minute: 2019-10-07.
+- BZX/C2/EDGX EOD: 2018-01-02.
+- BZX/C2/EDGX interval data: 2019-03-01.
+
+Important historical conventions that must be normalized before any test:
+- C1 open interest / previous open interest values are shifted one day ahead through 2019-10-04.
+- C2 open interest / previous open interest values are shifted one day ahead through 2018-05-11.
+- C2 Total Industry Volume is doubled through 2018-05-11.
+- C1 Total Exchange Volume used (buy + sell) / 2 through 2019-10-04; the current convention is buy + sell.
+- EOD files are delivered overnight after midnight Eastern; intraday snapshots arrive minutes after each interval closes.
+
+These are material point-in-time and comparability hazards. A naive join to same-date stock returns or open interest could leak future information or create false structural breaks.
+
+The product is proprietary to Cboe, licensed for internal use, and paid. The published C2 fee schedule lists EOD Open-Close subscription at USD 500/month and intraday 10-minute at USD 1,000/month; historical ad-hoc charges also apply. No purchase or quote request was made.
+
+Decision: high research value but NO-GO under the current zero-dollar authorization. Even if later authorized, start with a small EOD sample and C1-only or exchange-stratified design; do not assume full-market coverage. Preserve the historical OI/volume convention breaks as explicit versioned transforms.
+
+Sources:
+- https://datashop.cboe.com/cboe-options-open-close-volume-summary
+- https://www.cboe.com/us/options/membership/fee_schedule/c2/
+- https://cdn.cboe.com/resources/regulation/rule_filings/approved/2023/SR-CBOE-2023-040.pdf
+- https://cdn.cboe.com/resources/regulation/rule_filings/approved/2022/SR-CBOE-2022-023.pdf
+
+## 3. OPRA Option Trades
+
+Cboe's Option Trades product describes a trade-by-trade record across the entire OPRA universe: every listed U.S. option print, including execution price/size, executing exchange and prevailing NBBO. Optional calculations add point-in-time implied volatility and Greeks at execution. Published history starts January 2012.
+
+Strengths:
+- Broad market coverage rather than a single Cboe venue.
+- Actual prints plus contemporaneous NBBO support quote-based aggressor-side inference.
+- Optional trade-time IV/Greeks are more useful for testing volatility demand than daily end-of-day IV.
+
+Limitations:
+- Paid historical product.
+- No disclosed participant identity/capacity or explicit opening/closing flag in the described base fields; these must not be inferred as fact from trade direction or size.
+- Trade-side classification remains an estimate and needs quote-condition, complex-order, auction, and correction filters.
+
+Decision: NO-GO under USD 0. If budget is ever authorized, this is a stronger full-market flow candidate than single-venue Open-Close, but the resulting “informed flow” label would still be a hypothesis.
+
+Source: https://datashop.cboe.com/option-trades
+
+## 4. OPRA Option Quotes / intervals
+
+Cboe Option Quotes provides 1-minute or custom N-minute snapshots for listed U.S. options, including NBBO quote/size, OHLC and interval trade volume. Optional fields include IV/Greeks and open interest. Published history starts January 2012. Intraday snapshots are delayed 15 minutes; daily files arrive overnight or early the next morning.
+
+The full-market data burden is substantial:
+- All symbols, 1-minute with calculations: about 2,300 GB compressed per year.
+- All symbols, 15-minute with calculations: about 155 GB compressed per year.
+- All symbols, 60-minute with calculations: about 40 GB compressed per year.
+- Selected index/ETF symbols are materially smaller, but no F80-specific storage estimate has been validated.
+
+Additional PIT issues:
+- The vendor documents a quote-size convention change effective 2026-06-22; pre-change sizes represent the latest price/size in the interval, while post-change sizes are captured at the time of the most recent price change.
+- Index underlying bid/ask and active underlying values have licensing restrictions.
+- EOD OI is not the same as intraday open interest and must be treated as a separate timestamped field.
+
+Decision: NO-GO under USD 0 and current storage constraints. A selected-symbol 15- or 60-minute panel could be reconsidered only after an authorized cost and storage review. No all-market download.
+
+Source: https://datashop.cboe.com/option-quote-intervals
+
+## 5. Option EOD Summary
+
+Cboe describes an EOD product with 3:45 p.m. ET and end-of-day quote/volume snapshots, with optional IV/Greeks and open interest. Historical data is listed from January 2012. Underlying bid/ask is included for stocks and ETFs by default; index fields may require an additional Cboe Global Indices license.
+
+This daily panel is operationally more manageable than intraday full OPRA data and may be sufficient for daily skew/IV/OI hypotheses. It remains a paid product, and the 3:45 p.m. snapshot, EOD snapshot and OI timestamps must be separated before use.
+
+Decision: NO-GO under USD 0; highest-priority daily options dataset to re-evaluate if the user later authorizes a data budget.
+
+Source: https://datashop.cboe.com/option-eod-summary
+
+## 6. API trial
+
+Cboe All Access advertises a 14-day free trial with 500 points/day, but requires credit-card authorization; licensed data-provider access is optional and not included in the base API fee. No trial was started and no payment details were entered.
+
+Source: https://datashop.cboe.com/cboe-all-access-api
+
+## Research disposition
+
+- No Cboe data were downloaded or purchased.
+- No provider quote or subscription inquiry was initiated.
+- No signal, feature, or strategy change was created.
+- No historical coverage claim is made for the user's F80 universe.
+- No backtest, OOS test, bootstrap, or LOO was run.
+
+If a data budget is later authorized, the first low-cost decision point should be a Cboe Open-Close EOD sample to quantify actual F80 ticker overlap, C1 versus other-exchange coverage, historical convention breaks, and daily file availability. If the goal is full-market options flow rather than Cboe-specific participant behavior, OPRA Option Trades/Option EOD Summary is conceptually preferable but requires a separate cost/storage decision.
+
+Until then, the free Cboe aggregate series remains only a possible market-regime proxy. It must not be described as institutional flow or “smart money.”
