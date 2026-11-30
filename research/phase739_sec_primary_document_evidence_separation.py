@@ -151,10 +151,9 @@ def build_manifest(live:bool,run_id:str,rows:list[dict[str,Any]])->dict[str,Any]
  for row in rows:
   for obs in row.get("header",{}).get("target_class_observations",[]):
    header_rows.append({**obs,"accession":row.get("accession")})
-  # target_header_observations may contain duplicate source rows in older headers;
-  # accession-level adjudication below is deduplicated regardless.
-  header_rows=list({(x.get("accession"),x.get("ticker_target"),x.get("series_id"),x.get("class_id")):x for x in header_rows}.values())
-  iefa=p738.adjudicate_iefa_crosswalk(header_rows)
+ # Deduplicate across repeated SEC header entries before accession-level adjudication.
+ header_rows=list({(x.get("accession"),x.get("ticker_target"),x.get("series_id"),x.get("class_id")):x for x in header_rows}.values())
+ iefa=p738.adjudicate_iefa_crosswalk(header_rows)
  bito={
   "initial_2021_485BPOS_body_explicit":any(x.get("role")=="BITO_initial_2021_485BPOS" and x.get("submitted_document_matches",{}).get("BITO",{}).get("same_context_match") for x in rows),
   "2021_497K_body_explicit":any(x.get("role")=="BITO_2021_497K_supplement" and x.get("submitted_document_matches",{}).get("BITO",{}).get("same_context_match") for x in rows),
