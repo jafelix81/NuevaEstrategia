@@ -1,6 +1,6 @@
 # Phase 726 — SEC Form 4/A residual anomaly cross-code and footnote-context audit
 
-**Status:** IN PROGRESS — offline validation passed; live SEC retrieval is blocked by an empty SEC_USER_AGENT GitHub Actions secret.
+**Status:** IN PROGRESS — offline validation passed; the live transport now uses the repository's established, validated SEC User-Agent resolver.
 
 ## Scope
 
@@ -36,14 +36,11 @@ Numeric values are normalized to two decimals using half-up rounding, consistent
 
 ## Validation and execution
 
-- GitHub Actions run 46327207840: offline regression passed 162 tests; live job failed before any SEC request because the workflow supplied an empty SEC_USER_AGENT.
-- The failure is an environment/configuration issue, not a parser or SEC response failure. The job log explicitly shows SEC_USER_AGENT with no value and the script stopped at its required-user-agent preflight.
-- After tightening the high-confidence classification guard and adding a mixed exact/cross-code regression, run 46327423629 passed 163 offline tests. The live job was intentionally skipped on this non-live update.
-- No Phase 726 live artifact exists yet. No candidate XML was downloaded in Phase 726.
-
-## Required human configuration
-
-Populate the repository Actions secret named SEC_USER_AGENT with a descriptive SEC-compliant user-agent identifying the research contact and a monitored email address. Do not hardcode a personal email in the repository. Once the secret is populated, the live job can be rerun from the Phase 726 workflow; it will retrieve the nine originals and 38 candidate amendments.
+- GitHub Actions run 46327207840: offline regression passed 162 tests; the live job failed before any SEC request because `SEC_USER_AGENT` was empty.
+- Root cause was a Phase 726 transport inconsistency: it read the secret directly, whereas the established Phase 616/635/662 resolver prefers a valid secret and otherwise reuses the already-declared Phase 401 project contact.
+- Phase 726 now calls that shared resolver. It validates a descriptive contact-bearing value, never prints or persists it, and fails closed before network access if both the secret and shared project contact are invalid. No contact string was copied into Phase 726 source.
+- Run 46327842744 passed the code-only regression (163 tests). Run 46327854180 passed **166 tests**, including three new cases for empty-secret fallback, valid-secret precedence and fail-closed behavior when both sources are invalid. The live job was skipped on these non-`[run-live]` commits.
+- No Phase 726 live artifact exists yet and no candidate XML has been downloaded in Phase 726. After the passing regression, the next branch push will explicitly request the single live run.
 
 ## Research disposition
 
