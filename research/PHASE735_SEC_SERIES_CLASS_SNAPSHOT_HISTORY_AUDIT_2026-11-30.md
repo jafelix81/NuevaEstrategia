@@ -6,7 +6,8 @@
 
 - Initial live attempt [46376601433](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46376601433) passed offline tests and frozen-input verification but stopped before any SEC request because the repository secret was empty. The script now reuses the validated shared SEC User-Agent resolver from Phase 616 / Phase 401; no new contact value or secret was introduced.
 - The first authenticated source read exposed a legacy 2010 header vocabulary (`CIK Number`, `Entity Org Type`). The parser now explicitly supports those documented schema aliases and has an offline regression fixture; this is a schema compatibility correction, not a data repair.
-- The first legacy-header fixture had literal escaped newlines and failed its own regression; the fixture was corrected and the 19-test offline suite now passes before the next live attempt.
+- The first legacy-header fixture had literal escaped newlines and failed its own regression; the fixture was corrected and the offline suite passed before the next live attempt.
+- The 2012 CSV URL returned a request-form response rather than a table. The request now includes the SEC page as Referer; if the endpoint still returns the form, the audit records a hashed, metadata-only source gap and continues with the other years instead of treating the form as an empty dataset.
 
 ## 1. Research question
 
@@ -32,7 +33,7 @@ The SEC page gives no publication date for the 2010, 2011, 2012 and 2022 CSV ent
 
 ## 4. Frozen audit design
 
-The live workflow will retrieve all 17 annual CSV snapshots, 2010–2026, sequentially with the established SEC User-Agent secret and bounded retries. Each raw file is hashed in memory and parsed, then discarded.
+The live workflow will attempt all 17 annual CSV snapshots, 2010–2026, sequentially with the established SEC User-Agent resolver and bounded retries. Each response is hashed in memory; valid CSVs are parsed and discarded. A recognized 2012 request-form response is retained only as a hashed retrieval anomaly, not counted as an empty dataset.
 
 For every annual file, the audit will record only:
 - URL, published update date if displayed, retrieval timestamp, HTTP metadata, byte count and SHA-256;
