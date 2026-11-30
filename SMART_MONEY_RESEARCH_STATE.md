@@ -3282,3 +3282,36 @@ Next: expand a high-specificity, issuer-clustered insider cohort. Require explic
 - Next: apply the IEFA/IXUS overlay to the historical security-master pilot, then audit effective-dated ticker/class/series identity and historical F80 membership without substituting SEC acceptance for first-seen or prospectus disclosure for trading-effective dates.
 
 F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 746/746B final result (2026-11-30)
+
+## SEC Form 4 full-history probability sample
+
+- PR #313 merged to MAIN at commit `a02e5c51b87b31dc5cce24b754a7db0484106380`.
+- Live run [46478165613](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46478165613), artifact [15407438094](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46478165613/artifacts/15407438094). Artifact ZIP SHA-256: `4f0cc01e5e5e67f1c44f422815a793d84c46d6f03bac7b18dbdb7658e1a7a0ea`; manifest SHA-256: `722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52`.
+- 83/83 SEC Form 4 quarterly archives (2006Q1–2026Q3) matched the immutable Phase 714 hash catalog. Frame: 393,127 accession groups and 809,273 original Form 4 P/A rows.
+- Frozen accession-level stratified probability sample: 620 filings (300 positive lexical, 120 buy-without-venue, 100 private-purchase, 100 mixed/ambiguous), four fixed time strata, committed seed hash `84902fd636bd025069d964f7ef9de14655bfef82b76268e5d2378b7be5afa2c9`.
+- 620/620 original SEC submissions retrieved and parsed; 620/620 exact bulk/XML reconciliations; zero quarantines and zero fetch/parse failures. 437 distinct issuer CIKs; 183 repeated accession observations beyond the first occurrence of each issuer. Sampling unit remains accession; issuer repeats are intentionally retained.
+- Positive lexical cohort: 277/300 sampled accessions have at least one P/A transaction row with a transaction-field-linked same-sentence purchase/open-market statement. Design-weighted population estimate 92.4324%; preregistered normal-approximation 95% interval 89.5253%–95.3395%. The filing-level context-label count is 275 because two MYOV accessions also contain separate conditional/future rows; both correctly count positive for the preregistered “any positive P/A row” accession-level outcome.
+- Mixed/ambiguous controls: 5/100 positive; design-weighted estimate 5.1895%, normal-approximation interval 0.8368%–9.5422%. Buy-without-venue: 0/120. Private-purchase: 0/100. These are separate candidate buckets, not matched issuer-level controls or causal comparisons.
+- Plan-context mentions: 28/300 positive lexical filings and 17/120 buy-without-venue controls; compensation-context mention: 1/300 positive lexical filings. These filing-level context flags are not transaction-owner attribution or evidence of discretion.
+
+## Phase 746B — zero-event finite-population interval correction
+
+- The preregistered plug-in normal interval degenerates to [0,0] when a complete binary sample has zero observed positives. That degenerate interval is not interpreted as evidence of zero population prevalence.
+- A separate post-preregistration exact one-sided 95% stratified-hypergeometric sensitivity bound maximizes the zero-observation probability over all feasible positive allocations across strata:
+  - Buy-without-venue: upper population count 1,806 / 68,404 = 2.6402%; probability at 1,806 = 0.0500289 and at 1,807 = 0.0499441.
+  - Private-purchase: upper population count 38 / 1,199 = 3.1693%; probability at 38 = 0.0541086 and at 39 = 0.0499464.
+- Code: [Phase 746B exact bound](research/phase746b_zero_event_exact_finite_population_bound.py); tests: [Phase 746B tests](research/test_phase746b_zero_event_exact_finite_population_bound.py); report: [Phase 746B report](research/PHASE746B_ZERO_EVENT_EXACT_FINITE_POPULATION_BOUND_2026-11-30.md); output: [Phase 746B JSON](research/phase746b_zero_event_exact_finite_population_bound_2026-11-30.json).
+- Final-head offline regression [46488896752](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46488896752) and PR regression [46488907396](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46488907396) passed 100 tests. Phase 734 [46488907374](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46488907374) and Phase 717 [46488907405](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46488907405) regressions also passed.
+
+## Interpretation and next gate
+
+This is a source-semantic validation result only. It does not prove actual exchange execution, discretionary intent, informed status, or investment alpha. SEC acceptance/filing date is not treated as exact first-public-receipt; historical F80 membership and effective-dated security-class identity are not certified. No prices/returns, event study, incremental alpha, chronological OOS, bootstrap, LOO or holdout tests were run.
+
+Next: reconcile the 277 high-specificity candidate accessions with conservative public-availability/first-seen clocks; resolve reporting-owner attribution and footnote semantics; complete effective-dated security identity and historical F80 membership. Only then consider a preregistered return test against frozen LTM/F80 with identical exposure and costs.
+
+No signal promoted; no production or portfolio change; no paid data (USD 0). `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
