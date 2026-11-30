@@ -69,3 +69,6 @@ The static 335-symbol comparison file is used only by the existing archive integ
 No prices or forward returns are accessed. No event study, alpha, chronological OOS, bootstrap/LOO or holdout test is performed. No signal is promoted. No production, universe, exposure, cost, parameter, capital or holding-period change is permitted.
 
 \`F80_TOP20_PARTIAL50_BASELINE_C20\` remains frozen. Data spend is USD 0.
+
+
+**Pre-live validation:** [GitHub Actions run 46361852628](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46361852628) passed the complete offline regression suite after correcting the pinned Phase 714 census filename. The live job is now being launched against the same frozen inputs; no duplicate live job is active.
