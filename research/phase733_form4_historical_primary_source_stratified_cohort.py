@@ -495,6 +495,8 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
     referenced_ids: set[str] = set()
     field_pairs: set[tuple[str, str]] = set()
     transaction_dates: set[str] = set()
+    row_buckets: list[str] = []
+    plan_context = False
     for tx in root.iter():
         if local_name(tx.tag) != "nonDerivativeTransaction":
             continue
@@ -510,7 +512,24 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
                 transaction_dates.add(date_value)
             pairs = transaction_field_reference_pairs(tx)
             field_pairs.update(pairs)
-            referenced_ids.update(ref_id for _field, ref_id in pairs)
+            row_ids = {ref_id for _field, ref_id in pairs}
+            referenced_ids.update(row_ids)
+            row_texts = [
+                footnote_map[ref_id]
+                for ref_id in sorted(row_ids)
+                if ref_id in footnote_map and footnote_map[ref_id]
+            ]
+            row_unresolved = any(
+                ref_id in ambiguous_footnotes
+                or ref_id not in footnote_map
+                or not footnote_map.get(ref_id)
+                for ref_id in row_ids
+            )
+            row_bucket, has_plan = classify_footnote_texts(
+                row_texts, bool(row_ids), row_unresolved,
+            )
+            row_buckets.append(row_bucket)
+            plan_context = plan_context or has_plan
 
     text_hashes = {
         ref_id: sha256_text(footnote_map[ref_id])
@@ -521,8 +540,8 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
         ref_id for ref_id in referenced_ids
         if ref_id in ambiguous_footnotes or ref_id not in footnote_map or not footnote_map.get(ref_id)
     )
-    texts = [footnote_map[x] for x in sorted(referenced_ids) if x in footnote_map and footnote_map[x]]
-    bucket, plan_context = classify_footnote_texts(texts, bool(referenced_ids), bool(unresolved))
+    bucket = aggregate_filing_bucket(row_buckets)
+    row_bucket_counts = dict(sorted(Counter(row_buckets).items()))
     return {
         "header_accession": header_accession,
         "document_type": document_type,
@@ -538,6 +557,7 @@ def extract_primary_xml(raw: bytes, expected_accession: str, expected_issuer_cik
         "footnote_text_sha256_by_id": dict(sorted(text_hashes.items())),
         "unresolved_footnote_ids": unresolved,
         "bucket": bucket,
+        "row_bucket_counts": row_bucket_counts,
         "plan_context_mention": plan_context,
     }
 
@@ -591,6 +611,7 @@ def adjudicate_primary_document(
         "issuer_symbol_as_reported": filing["issuer_symbol"],
         "filing_date": filing["filing_date"],
         "bulk_bucket": filing["bucket"],
+        "bulk_row_bucket_counts": filing["row_bucket_counts"],
         "bulk_p_a_row_count": filing["p_a_row_count"],
         "bulk_transaction_dates": filing["transaction_dates"],
         "bulk_transaction_footnote_ids": filing["transaction_footnote_ids"],
@@ -630,6 +651,7 @@ def adjudicate_primary_document(
             or primary["header_accession"] == filing["accession"]
         )
         bucket_match = filing["bucket"] == primary["bucket"]
+        row_bucket_counts_match = filing["row_bucket_counts"] == primary["row_bucket_counts"]
         if not issuer_match:
             status = "QUARANTINE_ISSUER_CIK_MISMATCH"
         elif not header_match:
@@ -644,6 +666,8 @@ def adjudicate_primary_document(
             status = "QUARANTINE_TRANSACTION_FOOTNOTE_ID_SET_MISMATCH"
         elif not hashes_match:
             status = "QUARANTINE_FOOTNOTE_TEXT_HASH_MISMATCH"
+        elif not row_bucket_counts_match:
+            status = "QUARANTINE_ROW_BUCKET_COUNTS_MISMATCH"
         elif not bucket_match:
             status = "QUARANTINE_SEMANTIC_BUCKET_MISMATCH"
         else:
@@ -662,6 +686,7 @@ def adjudicate_primary_document(
             "primary_footnote_text_sha256_by_id": primary_hashes,
             "primary_unresolved_footnote_ids": primary["unresolved_footnote_ids"],
             "primary_bucket": primary["bucket"],
+            "primary_row_bucket_counts": primary["row_bucket_counts"],
             "primary_plan_context_mention": primary["plan_context_mention"],
             "issuer_cik_match": issuer_match,
             "accession_header_match_or_absent": header_match,
@@ -670,6 +695,7 @@ def adjudicate_primary_document(
             "transaction_field_reference_pair_set_match": field_pairs_match,
             "transaction_footnote_id_set_match": ids_match,
             "footnote_text_hashes_match": hashes_match,
+            "row_bucket_counts_match": row_bucket_counts_match,
             "semantic_bucket_match": bucket_match,
         })
     except Exception as exc:
