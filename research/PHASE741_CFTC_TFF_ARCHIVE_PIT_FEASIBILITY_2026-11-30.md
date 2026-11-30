@@ -86,3 +86,10 @@ Phase 742 should:
 7. retain TFF only as a broad risk-regime hypothesis, then test incrementally against frozen LTM/F80 with identical exposure/costs and chronological OOS only if the source gates pass.
 
 No CFTC files were downloaded in Phase 741; no source hashes or row counts are claimed. No prices/returns, event study, backtest, OOS, bootstrap, LOO or holdout test. No signal promoted. No vendor contact or paid data; spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+
+## Integration and repository validation
+
+- PR [#308](https://github.com/jafelix81/NuevaEstrategia/pull/308) merged on 2026-11-30 10:51:31 UTC; merge commit c249235cf53bd7c0e376c51c6df124ed386ae804.
+- Phase 460 regression [Run 46403870408](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870408) and Phase 461 regression [Run 46403870348](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403870348) both succeeded. No Phase 741 code or external-data workflow was added because this phase is a source-feasibility document only.
+- Post-merge check found no active or queued Actions runs.
