@@ -14,6 +14,12 @@
 - Phase 735 source artifact remains immutable. Phase 740 uses a compact aggregate-only input pinned to manifest SHA-256 b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2 and artifact ZIP SHA-256 579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f. Phase 736's 2022 page-date correction (2022-06-27) is retained.
 - The Phase 740 offline script applies the overlay only when the prior tuple matches exactly and fails closed on altered hashes, tuple mismatches or missing snapshot years. Thirteen offline tests are included; the workflow performs no network requests.
 
+## Validation and integration
+
+- PR [#307](https://github.com/jafelix81/NuevaEstrategia/pull/307) merged at 2026-11-30 10:47:48 UTC; merge commit e4fabb12b367decf2126edf783f5c26e0eb7c6f2.
+- Phase 740 branch [Run 46403214837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403214837), PR [Run 46403237200](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237200), Phase 460 [Run 46403237177](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237177), Phase 461 [Run 46403237179](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403237179), and post-merge MAIN [Run 46403329324](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403329324) all succeeded. Phase 740 passed 13/13 offline tests.
+- MAIN artifact [15370602461](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46403329324/artifacts/15370602461); summary JSON SHA-256 493c45fd0d046da30dce7c30f9a2a2f369970935c7c8697ecdb1b6e6435ac1bb; artifact ZIP SHA-256 5fe5715b64aa657c57ec03615d6c4a0f40760860bbca1be95912e83625410ea9.
+
 ## Concurrent source status
 
 - Form 4 first-seen [Run 46382919343](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46382919343): two feeds successful; zero candidates and zero new events.
