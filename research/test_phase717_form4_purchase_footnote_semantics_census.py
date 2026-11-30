@@ -156,6 +156,19 @@ class Phase717Tests(unittest.TestCase):
         self.assertEqual(date_relation("06-JAN-2026", "06-JAN-2026"), "SAME_FILING_DATE")
         self.assertEqual(date_relation("07-JAN-2026", "06-JAN-2026"), "AFTER_FILING_DATE")
 
+    def test_xsd_date_timezone_offsets_preserve_the_calendar_date(self):
+        for token, expected in (
+            ("2022-05-31-05:00", "2022-05-31"),
+            ("2022-06-01-05:00", "2022-06-01"),
+            ("2023-04-07-05:00", "2023-04-07"),
+            ("2013-03-28-04:00", "2013-03-28"),
+            ("2026-01-04Z", "2026-01-04"),
+            ("2026-01-04+00:00", "2026-01-04"),
+        ):
+            self.assertEqual(parse_sec_date(token).isoformat(), expected)
+        self.assertIsNone(parse_sec_date("2026-01-04-15:00"))
+        self.assertIsNone(parse_sec_date("2026-01-04-05:60"))
+
     def test_phase713_url_map_is_expanded_to_full_archive_listing(self):
         original = p713.SAMPLE_URLS.copy()
         try:
