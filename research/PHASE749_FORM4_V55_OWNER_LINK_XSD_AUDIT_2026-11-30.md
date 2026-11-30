@@ -71,3 +71,6 @@ The corrected suffix detector and fail-closed empty-XSD rule passed **8/8 offlin
 ## Second live transport diagnostic — nested schema ZIP
 
 The second corrected run [46518291743](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46518291743) recognized compound .xsd.xml files in the v5.6 draft, but the final v5.5 package stores its XSDs inside a nested file named 'EDGAR Reduced Content XML Schema Files.zip'. The top-level v5.5 package itself contains a PDF plus two nested ZIPs. Therefore v5.5 still had zero scanned XSDs and the run correctly failed closed with INCOMPLETE_V55_SCHEMA_AUDIT. The draft-only no-link result is not used as a final-schema conclusion. The scanner now recursively inspects nested ZIPs (maximum depth 3), verifies their CRCs, and records nested paths and hashes. An additional offline test covers this package structure.
+
+
+Recursive nested-ZIP traversal passed **9/9 offline tests** on [run 46518497161](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46518497161). The nested archive fixture proves the schema files are discovered under the SEC package's inner ZIP. The live job was skipped on this diagnostic commit; the next exact-gated push runs the corrected official audit.
