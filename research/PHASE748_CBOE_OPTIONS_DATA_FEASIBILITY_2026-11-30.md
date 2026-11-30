@@ -222,6 +222,16 @@ Decision: NO-GO under USD 0; revisit only for a narrowly scoped microstructure e
 
 Source: https://datashop.cboe.com/cboe-us-options-multicast-pitch
 
+## Historical-coverage conflict requiring sample verification
+
+The current Cboe product pages list January 2012 as the start date for Option Trades, Option Quotes and Option EOD Summary, while the general DataShop FAQ coverage table lists January 2010 for those same three products. This is an unresolved vendor-documentation conflict. The audit uses the more conservative product-page start date (January 2012) and will not backfill 2010–2011 unless a sample or actual order manifest proves the data exist and the field schema is comparable. No quote request or sample order was made.
+
+Sources:
+- https://datashop.cboe.com/faqs
+- https://datashop.cboe.com/option-trades
+- https://datashop.cboe.com/option-quote-intervals
+- https://datashop.cboe.com/option-eod-summary
+
 ## Research disposition
 
 - No Cboe data were downloaded or purchased.
