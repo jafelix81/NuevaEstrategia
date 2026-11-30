@@ -3073,3 +3073,13 @@ Next: expand a high-specificity, issuer-clustered insider cohort. Require explic
 - Live run [46378837778](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778) passed both jobs; PR regression [46378847450](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378847450) passed 23/23 tests; aggregate artifact [15357069104](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778/artifacts/15357069104). Artifact ZIP SHA-256 579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f; manifest SHA-256 b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2.
 - Decision: retain as dated fund-class identity observations only. No historical F80 membership, effective-date intervals, full CUSIP/ISIN continuity or exact public-availability clock is certified. No identifier repairs, prices/returns, event study, OOS, bootstrap/LOO, holdout or signal promotion. Data spend USD 0.
 - Next: use primary SEC filings and independent issuer/exchange evidence to adjudicate the seven ticker-version histories and IEFA Series ID discrepancy; then continue effective-dated security identity and historical universe work before any Form 4/13F event test.
+
+
+---
+
+# Smart Money Research Snapshot — Phase 736 (2026-11-30)
+
+- Corrected Phase 735's SEC 2022 Series/Class snapshot page date: official SEC page lists Updated 6/27/22 (lines 62–63). Only 2010, 2011 and 2012 dates remain undisplayed. The original Phase735 artifact is immutable; no CSV was re-downloaded and no source hashes or counts changed. Code now records 2022-06-27; two offline regression tests added.
+- New source lead: SEC says Series/Class name, ticker and status updates are transmitted as SCUPDAT and filer notifications summarize changes. Public visibility is unproven. The public Submissions API is no-key, CIK-based and exposes recent plus older history files. Phase 737 will test SCUPDAT visibility for CIKs 0001100663, 0001579982, 0001064641 and 0001174610.
+- No SCUPDAT queries, filing downloads, prices, returns, event studies, OOS, bootstrap/LOO or holdout tests were run in Phase736. No signal promoted; no identifiers repaired; no paid data. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+- Phase 736 report: research/PHASE736_SEC_SERIES_CLASS_METADATA_AND_SCUPDAT_FEASIBILITY_2026-11-30.md; correction record: research/phase736_sec_series_class_snapshot_metadata_correction_2026-11-30.json.
