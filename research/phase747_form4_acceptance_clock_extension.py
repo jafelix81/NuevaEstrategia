@@ -69,12 +69,12 @@ def normalize_sample_filing_date(value):
     s=str(value or "").strip()
     if not s:
         return None
-    if re.fullmatch(r"\\d{8}",s):
+    if re.fullmatch(r"\d{8}",s):
         try:
             return datetime.strptime(s,"%Y%m%d").date().isoformat()
         except ValueError:
             return None
-    if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",s):
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}",s):
         try:
             return date.fromisoformat(s).isoformat()
         except ValueError:
