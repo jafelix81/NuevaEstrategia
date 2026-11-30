@@ -77,3 +77,10 @@ The corrected redaction tests passed. The targeted live packet run is triggered 
 - Added tests for issuer/entity-name exclusion, amount/quantity exclusion, reversed owner-name candidates, sentence-scoped context, and rejection of any unexpected free-text field.
 - The structured output is not an owner assignment. A candidate label in the same sentence as a role phrase remains a screening cue only; multi-owner lines remain quarantined pending independent primary-source review.
 - Next gate: run offline tests on the final branch head, then create a fresh structured-only packet. Inspect the artifact schema and scan it for any unexpected fields before considering manual adjudication.
+
+
+## Phase 752A final offline gate
+
+- Structured-only replacement passed 7/7 offline tests on the final code/test head: push run [46532375458](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532375458); PR regression [46532384002](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532384002) also passed.
+- The report-only final-head regression [46532546666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46532546666) passed; the live job was intentionally skipped because its commit message was not the explicit live trigger.
+- The PR remains draft. The next live packet run is explicitly triggered from this reviewed code and will be inspected for schema-only output before any semantic review.
