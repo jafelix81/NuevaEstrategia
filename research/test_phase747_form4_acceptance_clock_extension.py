@@ -39,6 +39,12 @@ class HeaderTests(unittest.TestCase):
     def test_friday_to_monday(self):
         x=parse_header(hdr("20260831","20260828221500"),rec("2026-08-31"),CAL)
         self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")
+    def test_same_date_good_friday_is_sec_business_day(self):
+        x=parse_header(hdr("20260403","20260403150000"),rec("2026-04-03"),CAL)
+        self.assertEqual(x["header_status"],"PASS_SAME_DATE")
+    def test_weekend_same_date_is_rejected(self):
+        x=parse_header(hdr("20260829","20260829150000"),rec("2026-08-29"),CAL)
+        self.assertEqual(x["header_status"],"HEADER_MISMATCH_OR_INVALID")
     def test_good_friday_is_sec_but_not_xnys(self):
         x=parse_header(hdr("20260403","20260402221500"),rec("2026-04-03"),CAL)
         self.assertEqual(x["header_status"],"PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE")

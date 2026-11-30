@@ -77,11 +77,13 @@ def parse_header(text,r,cal):
             t=dt.time()
             bucket="PREMARKET" if t<dtime(9,30) else "REGULAR_HOURS" if t<dtime(16) else "AFTER_HOURS"
             fd=date.fromisoformat(r["filing_date"])
-            if dt.date()==fd:
+            h=federal_holidays()
+            if not is_sec_business_day(dt.date(),h):
+                status="HEADER_MISMATCH_OR_INVALID"; rule="ACCEPTANCE_ON_NON_SEC_BUSINESS_DAY"
+            elif dt.date()==fd:
                 status="PASS_SAME_DATE"; rule="SAME_CALENDAR_DATE"
             elif dt.date()<fd and t>dtime(22):
-                h=federal_holidays()
-                if is_sec_business_day(dt.date(),h) and next_sec_business_day(dt.date(),h)==fd:
+                if next_sec_business_day(dt.date(),h)==fd:
                     status="PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE"
                     rule="NEXT_SEC_BUSINESS_DAY; SUBMISSION_COMMENCEMENT_TIME_UNOBSERVED"
         except (ValueError,OverflowError):
