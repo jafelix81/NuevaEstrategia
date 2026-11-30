@@ -3060,3 +3060,16 @@ The immutable source vintage is main commit `7a1bd51ce4690f75c22c26917e9124a6d36
 No prices or forward returns were read. No event study, alpha, chronological OOS, bootstrap/LOO or holdout test was performed. No signal promoted, no production or baseline change, no paid data; spend USD 0. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 
 Next: expand a high-specificity, issuer-clustered insider cohort. Require explicit venue semantics, conservative availability, effective-dated security identity, historical universe eligibility, and sufficient independent issuers before any return test.
+
+
+---
+
+# Current Smart Money Research Snapshot — 2026-11-30 (Phase 735)
+
+- Phase 735 SEC Investment Company Series/Class annual snapshot audit completed: 17/17 snapshots (2010–2026) retrieved, hashed and parsed; 133,564,515 bytes; 713,470 rows; 713,299 valid identity rows; 171 invalid rows excluded; zero unavailable years.
+- The 28 current fund-class targets have all 28 Class IDs present in the 2026 snapshot; 27/28 full CIK/Series/Class/ticker tuples match. IEFA Class ID C000119715 has a persistent Series ID discrepancy (SEC annual snapshots S000038930 vs expected S000038931) from 2013–2026 and remains quarantined.
+- Seven Class IDs have multiple ticker versions across snapshots (IGW→SOXX; four ARK blank-to-ticker observations; XLRE blank-to-ticker; BITO [NULL]-to-ticker). Annual snapshots are not row-level effective dates. Ticker-to-Class-ID multiplicity ranges 101–414 per snapshot.
+- 2010, 2011, 2012 and 2022 publication dates are not displayed by SEC and remain unknown. The static 335-symbol file is not historical F80 membership; absence from this fund-class registry is UNKNOWN and does not imply inactivity or non-membership.
+- Live run [46378837778](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778) passed both jobs; PR regression [46378847450](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378847450) passed 23/23 tests; aggregate artifact [15357069104](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46378837778/artifacts/15357069104). Artifact ZIP SHA-256 579d83c9ca85926b0118e39ce8101cf6618695e2bb5959fd6a09abf28f91355f; manifest SHA-256 b7b015710227c9cb9970ed7a468dd1451f816197dc49e178ee35de49207709b2.
+- Decision: retain as dated fund-class identity observations only. No historical F80 membership, effective-date intervals, full CUSIP/ISIN continuity or exact public-availability clock is certified. No identifier repairs, prices/returns, event study, OOS, bootstrap/LOO, holdout or signal promotion. Data spend USD 0.
+- Next: use primary SEC filings and independent issuer/exchange evidence to adjudicate the seven ticker-version histories and IEFA Series ID discrepancy; then continue effective-dated security identity and historical universe work before any Form 4/13F event test.
