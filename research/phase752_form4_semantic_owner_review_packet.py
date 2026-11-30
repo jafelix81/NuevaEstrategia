@@ -79,11 +79,23 @@ def parse_raw_reporting_owners(root: ET.Element) -> list[dict]:
     return owners
 
 def owner_labels_in_text(text: str, owners: list[dict]) -> list[str]:
+    """Match only a full contiguous owner name (forward/reversed) or exact CIK.
+
+    The broader order-invariant token-set matcher is intentionally excluded:
+    it can match a shared surname plus an unrelated token elsewhere in a
+    sentence and is not strong enough for transaction-actor candidate review.
+    """
     labels = []
     for idx, owner in enumerate(owners, start=1):
-        name_match = (
-            p751.exact_sequence_match(text, owner["name_norm"])
-            or p751.order_invariant_name_match(text, owner["name_norm"])
+        tokens = p751.name_tokens(owner["name_norm"])
+        variants = []
+        if owner.get("name_norm"):
+            variants.append(owner["name_norm"])
+        if len(tokens) > 1:
+            variants.append(" ".join(reversed(tokens)))
+        name_match = any(
+            p751.exact_sequence_match(text, variant)
+            for variant in variants if variant
         )
         cik_match = p751.cik_match(text, owner["cik"])
         if name_match or cik_match:
