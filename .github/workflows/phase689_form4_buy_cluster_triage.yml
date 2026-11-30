@@ -1,4 +1,5 @@
-name: Phase 689 - Form 4 purchase overlap correction and cluster triage
+name: Phase 689/732 - Form 4 purchase cluster audit and primary-source adjudication
+# Phase 732 extends the existing offline audit; no live SEC requests.
 
 on:
   pull_request:
