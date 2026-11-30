@@ -20,6 +20,7 @@ No signal or trading hypothesis is promoted by this feasibility audit.
 | Dataset | History / coverage | Information content | Feasibility under USD 0 |
 |---|---|---|---|
 | Option Sentiment | Jan 2012–present; daily historical panel with multi-exchange volume fields | Model-classified initiating side, premium/delta, customer/firm/MM volume, OI, IV30/IV90, 25-delta skew, DTE/size buckets | NO-GO: paid; highest-priority daily options candidate if budget is later authorized |
+| Volatility Surfaces | Aug 2011–present; daily 9:40 and EOD snapshots | Full delta-relative and price-relative IV surfaces at constant maturities and listed expiries | NO-GO: paid; highest-priority skew/term-structure complement if budget is later authorized |
 | Free Cboe historical volume/P-C data | Public Cboe exchange aggregates; selected series 2006–2019 plus current pages | Volume and put/call ratios; no participant or open/close identity | Conditional, low-priority market-regime proxy only |
 | Cboe Open-Close Summary | C1 EOD from 2005; other Cboe venues from 2018; selected intraday history | Participant type, buy/sell, open/close, size buckets | NO-GO: proprietary paid product; venue coverage incomplete |
 | OPRA Option Trades | Jan 2012–present, all listed U.S. options | Every print, price/size, exchange, NBBO; optional point-in-time IV/Greeks | NO-GO: paid |
@@ -117,7 +118,32 @@ Sources:
 - https://datashop.cboe.com/Documents/Cboe_OptionSentiment_Specs.pdf
 - https://datashop.cboe.com/faqs
 
-## 4. OPRA Option Trades
+## 4. Volatility Surfaces — highest-priority skew/term-structure complement
+
+Cboe's Volatility Surfaces product provides start-of-day (9:40 ET) and end-of-day snapshots (15:45, 16:00 and, for eligible indices, 16:15 ET). It offers four surface families:
+- constant-maturity delta-relative;
+- constant-maturity price-relative;
+- expiration-specific delta-relative;
+- expiration-specific price-relative.
+
+The surface engine is Cboe Hanweck Volera, a proprietary model that produces model-derived, arbitrage-free theoretical volatilities. Historical data is listed from August 2011. Each trading day is delivered as one zipped CSV containing four files.
+
+Why it matters:
+- It provides a richer skew/term-structure panel than a single 25-delta skew and ATM IV30/IV90 observation.
+- It can support tests of skew steepening/flattening, term-structure dislocations, wing demand and surface changes around earnings or corporate events.
+- It complements Option Sentiment's directional-flow and participant-class features.
+
+Point-in-time limitations:
+1. The product is historical/EOD delivery; a 9:40 snapshot inside an EOD file must not be treated as available at 9:40 for a same-day trade. Without a real-time subscription and contemporaneous receipt logs, use the file only after its verified delivery time.
+2. The surface is model-derived, not raw exchange IV. Model version, input quality, sparse quotes, corporate actions and changes in the Volera engine need versioned controls.
+3. The public page does not establish complete historical F80 symbol coverage or missing-date behavior. A sample must be checked before any acquisition.
+4. The 16:15 snapshot is available only for indices that trade through 16:15 ET; do not assume it exists for every underlying.
+
+Decision: **high-priority daily skew/term-structure candidate if a data budget is later authorized**, but NO-GO under USD 0. No sample, quote, trial or purchase was initiated.
+
+Source: https://datashop.cboe.com/volatility-surfaces
+
+## 5. OPRA Option Trades
 
 Cboe's Option Trades product describes a trade-by-trade record across the entire OPRA universe: every listed U.S. option print, including execution price/size, executing exchange and prevailing NBBO. Optional calculations add point-in-time implied volatility and Greeks at execution. Published history starts January 2012.
 
@@ -135,7 +161,7 @@ Decision: NO-GO under USD 0. If budget is ever authorized, this is a stronger fu
 
 Source: https://datashop.cboe.com/option-trades
 
-## 5. OPRA Option Quotes / intervals
+## 6. OPRA Option Quotes / intervals
 
 Cboe Option Quotes provides 1-minute or custom N-minute snapshots for listed U.S. options, including NBBO quote/size, OHLC and interval trade volume. Optional fields include IV/Greeks and open interest. Published history starts January 2012. Intraday snapshots are delayed 15 minutes; daily files arrive overnight or early the next morning.
 
@@ -154,7 +180,7 @@ Decision: NO-GO under USD 0 and current storage constraints. A selected-symbol 1
 
 Source: https://datashop.cboe.com/option-quote-intervals
 
-## 6. Option EOD Summary
+## 7. Option EOD Summary
 
 Cboe describes two daily snapshots:
 - 15:45 ET: NBBO bid/ask and size for each option series; optional IV and Greeks are calculated at this snapshot.
@@ -168,7 +194,7 @@ Decision: NO-GO under USD 0; highest-priority daily options dataset to re-evalua
 
 Source: https://datashop.cboe.com/option-eod-summary
 
-## 7. API trial
+## 8. API trial
 
 Cboe All Access advertises a 14-day free trial with 500 points/day, but requires credit-card authorization; licensed data-provider access is optional and not included in the base API fee. No trial was started and no payment details were entered.
 
