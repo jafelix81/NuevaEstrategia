@@ -763,8 +763,9 @@ def run_live() -> dict[str, Any]:
         and x.get("primary_bucket") == "BUY_OPEN_MARKET_EXPLICIT"
     ]
     issuer_date_events = {
-        (x["issuer_cik"], x["filing_date"], x["primary_bucket"])
+        (x["issuer_cik"], trade_date)
         for x in explicit
+        for trade_date in x["bulk_transaction_dates"]
     }
 
     return {
@@ -798,8 +799,8 @@ def run_live() -> dict[str, Any]:
             "primary_documents_quarantined_for_discrepancy": quarantined,
             "primary_status_counts": dict(sorted(status_counts.items())),
             "primary_bucket_counts": dict(sorted(primary_bucket_counts.items())),
-            "explicit_public_market_purchase_filings_exactly_reconciled": len(explicit),
-            "explicit_public_market_issuer_date_bucket_events": len(issuer_date_events),
+            "explicit_open_market_phrase_filings_exactly_reconciled": len(explicit),
+            "explicit_open_market_phrase_issuer_date_events": len(issuer_date_events),
         },
         "archives": archive_results,
         "primary_results": primary_results,
