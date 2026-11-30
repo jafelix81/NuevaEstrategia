@@ -81,7 +81,7 @@ class SampleSelectionTests(unittest.TestCase):
                 filings.append({
                     "quarter": quarter,
                     "bucket": bucket,
-                    "accession": f"0000000000-{index:02d}-000001",
+                    "accession": f"0000000000-{quarter[:4][-2:]}-{index + 1:06d}",
                     "issuer_cik": f"{1000 + index}",
                 })
         first, plan1 = phase.select_stratified_sample(filings)
@@ -145,6 +145,7 @@ ACCESSION NUMBER: 0000000000-26-000001
         self.assertEqual(result["p_a_row_count"], 1)
         self.assertEqual(result["transaction_footnote_ids"], ["F1"])
         self.assertEqual(result["bucket"], "BUY_OPEN_MARKET_EXPLICIT")
+        self.assertEqual(result["transaction_field_reference_pairs"], [{"field": "TRANS_SHARES_FN", "footnote_id": "F1"}])
         self.assertEqual(len(result["footnote_text_sha256_by_id"]["F1"]), 64)
         self.assertNotIn("footnote_text", result)
 
@@ -171,7 +172,7 @@ class GuardrailTests(unittest.TestCase):
             "phase": 733,
             "archives": [{} for _ in phase.SAMPLE_QUARTERS],
             "source": {"all_selected_archive_hashes_match_phase714": True},
-            "coverage": {"primary_documents_requested": 1},
+            "coverage": {"primary_documents_requested": 1, "primary_documents_retrieved_and_parsed": 1},
             "controls": {
                 "transaction_code_p_treated_as_open_market_proof": False,
                 "footnote_keyword_treated_as_truth_or_intent": False,
