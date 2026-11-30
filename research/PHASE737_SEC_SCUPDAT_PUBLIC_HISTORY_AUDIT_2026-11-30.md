@@ -66,3 +66,6 @@ After the offline PR checks pass, merge the audit code and explicitly dispatch t
 ## Live execution
 
 The bounded public Submissions API audit was explicitly dispatched from MAIN on 2026-11-30 after offline validation. The run ID and artifact digest will be recorded in a follow-up audit entry after inspection.
+
+
+The first live dispatch (run 46381439320) failed at preflight because the workflow referenced the Phase 736 correction JSON under an incorrect filename. The job stopped before making any SEC API request. The workflow path was corrected and offline validation passed in run 46381551691; this commit deliberately re-dispatches the live audit.
