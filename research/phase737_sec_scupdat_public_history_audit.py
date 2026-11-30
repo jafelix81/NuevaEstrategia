@@ -295,10 +295,16 @@ def run_live(output: Path) -> dict[str, Any]:
                 })
                 fetched_count += 1
             except Exception as exc:
+                detail = str(exc)[:240]
                 history_errors.append({
                     "file": name,
                     "error": type(exc).__name__,
+                    "detail": detail,
                 })
+                print(
+                    "PHASE737_HISTORY_ERROR "
+                    f"cik={cik} file={name} error={type(exc).__name__} detail={detail}"
+                )
         summary = summarize_cik(
             cik,
             rows,
