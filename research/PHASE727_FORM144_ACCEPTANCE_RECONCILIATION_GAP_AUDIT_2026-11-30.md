@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-30  
 **Base:** `main` at `90570c11c471d2da0159331c1dbfd2a3c09c90e9`  
-**Disposition:** data-integrity repair only; no signal admitted. CI validation pending.
+**Disposition:** completed and CI-validated data-integrity repair; no signal admitted.
 
 ## 1. Preflight and no-duplication check
 
@@ -73,7 +73,7 @@ Both missing Form 144 acceptance values already existed in the sidecar:
 
 Phase 525 now accepts the reconciliation sidecar as a separate input, validates duplicate/conflicting accession clocks, and fills missing derived acceptance fields without modifying either source ledger. The crosswalk output preserves the acceptance source, reconciliation run ID, whether the value was recovered from the sidecar, and the public-availability certification flag.
 
-The intended result is zero unresolved acceptance clocks among the 18 matched proposed-sale rows, while preserving:
+The completed run confirms zero unresolved acceptance clocks among the 18 matched proposed-sale rows. Of the 3,786 Form 144 sale-detail rows processed by Phase 525, 1,031 acceptance values were recovered from the sidecar; the two previously unresolved matched proposed-sale rows are among those recovered. The crosswalk now records:
 
 - `public_availability_certified = false`
 - `signal_eligible = false`
@@ -97,9 +97,24 @@ Updated:
 
 The audit records SHA-256 hashes for both source ledgers, enforces one row per accession in the reconciliation sidecar, checks timezone-aware acceptance timestamps, reconciles feed-updated and first-seen fields, rejects conflicting clocks, and reports unreconciled new events without imputing them. It does not alter the append-only event ledger or the reconciliation sidecar.
 
-CI validation and the reproducible artifact will be recorded after the PR workflow completes.
+## 6. CI results and reproducible artifacts
 
-## 6. Research disposition
+- [Phase 403 PR validation — Run 46337634019](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337634019): success; 125 offline tests passed; offline crosswalk assertions passed; no live SEC capture ran on the PR event.
+- [Phase 476 PR regression — Run 46337633930](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337633930): success.
+- Phase 727 audit artifact: [15341181005](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337634019/artifacts/15341181005).
+- Updated Phase 525 crosswalk artifact: [15340851788](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46337634019/artifacts/15340851788).
+
+Phase 727 source SHA-256 values recorded by the artifact:
+
+- `events.csv`: `bf85616e964e81cda377c44e1c4211afdcc187461e9c09d6e4278765f23fc439`
+- `acceptance_reconciliation.csv`: `102d65a1e66cfcf55851db38c29ec4caaa36b15b890007f79698128120afafc8`
+
+The updated crosswalk reports 18 proposed-sale matches, zero missing Form 144 acceptance clocks, zero missing Form 4 acceptance clocks, zero unresolved acceptance-clock rows, and zero signal-eligible matches. The 1,031 recoveries are sale-detail rows, not unique accessions. Seven Form 4 sale accessions still lack a verified single-owner sidecar; three transaction-reuse groups remain quarantined.
+
+## 7. Research disposition
+
+
+## 7. Research disposition
 
 - New signals promoted: 0.
 - Incremental alpha demonstrated: none.
