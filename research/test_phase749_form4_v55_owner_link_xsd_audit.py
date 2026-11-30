@@ -1,5 +1,5 @@
 import unittest
-from research.phase749_form4_v55_owner_link_xsd_audit import analyze_xsd_documents, compare_xsd_versions, is_xsd_path
+from research.phase749_form4_v55_owner_link_xsd_audit import analyze_xsd_documents, compare_xsd_versions, is_xsd_path, extract_schema_inventory
 
 NS = "http://www.w3.org/2001/XMLSchema"
 
@@ -84,6 +84,19 @@ class SchemaAuditTests(unittest.TestCase):
         self.assertTrue(is_xsd_path("ownership4Document.xsd.xml"))
         self.assertTrue(is_xsd_path("nested/ownershipCommon.xsd.txt"))
         self.assertFalse(is_xsd_path("ownershipxmltechspec.pdf"))
+
+    def test_nested_schema_zip_is_recursively_inventoried(self):
+        import io, zipfile
+        inner=io.BytesIO()
+        with zipfile.ZipFile(inner,"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("ownership4Document.xsd.xml", f'<xs:schema xmlns:xs="{NS}"><xs:element name="nonDerivativeTransaction"/></xs:schema>')
+        outer=io.BytesIO()
+        with zipfile.ZipFile(outer,"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("EDGAR Reduced Content XML Schema Files.zip",inner.getvalue())
+        files,docs=extract_schema_inventory(outer.getvalue())
+        self.assertEqual(len(docs),1)
+        self.assertIn("!/",docs[0][0])
+        self.assertEqual(len(files),2)
 
     def test_parse_errors_are_retained(self):
         a=analyze_xsd_documents([("bad.xsd",b"<not-closed>")])

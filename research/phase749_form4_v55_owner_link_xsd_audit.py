@@ -163,6 +163,40 @@ def is_xsd_path(path: str) -> bool:
     return lower.endswith((".xsd", ".xsd.xml", ".xsd.txt"))
 
 
+def extract_schema_inventory(raw_zip: bytes):
+    files = []
+    xsd_docs = []
+
+    def walk_zip(payload: bytes, prefix: str = "", depth: int = 0):
+        if depth > 3:
+            raise RuntimeError("nested_zip_depth_exceeded")
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            bad = archive.testzip()
+            if bad:
+                raise RuntimeError(f"nested_zip_crc_failure_{bad}")
+            for info in archive.infolist():
+                if info.is_dir():
+                    continue
+                data = archive.read(info.filename)
+                path = f"{prefix}!/{info.filename}" if prefix else info.filename
+                is_xsd = is_xsd_path(info.filename)
+                files.append({
+                    "path": path,
+                    "size_bytes": info.file_size,
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                    "extension": Path(info.filename).suffix.lower(),
+                    "xsd_candidate": is_xsd,
+                    "nested_archive_depth": depth,
+                })
+                if is_xsd:
+                    xsd_docs.append((path, data))
+                elif info.filename.lower().endswith(".zip") and zipfile.is_zipfile(io.BytesIO(data)):
+                    walk_zip(data, path, depth + 1)
+
+    walk_zip(raw_zip)
+    return files, xsd_docs
+
+
 def download_zip(url: str, user_agent: str, max_attempts: int = 3) -> dict:
     last_error = None
     for attempt in range(1, max_attempts + 1):
@@ -184,26 +218,7 @@ def download_zip(url: str, user_agent: str, max_attempts: int = 3) -> dict:
                 raise RuntimeError(f"http_status_{status}")
             if not zipfile.is_zipfile(io.BytesIO(raw)):
                 raise RuntimeError(f"not_zip_content_type_{content_type}")
-            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-                bad = archive.testzip()
-                if bad:
-                    raise RuntimeError(f"zip_crc_failure_{bad}")
-                files = []
-                xsd_docs = []
-                for info in archive.infolist():
-                    if info.is_dir():
-                        continue
-                    data = archive.read(info.filename)
-                    is_xsd = is_xsd_path(info.filename)
-                    files.append({
-                        "path": info.filename,
-                        "size_bytes": info.file_size,
-                        "sha256": hashlib.sha256(data).hexdigest(),
-                        "extension": Path(info.filename).suffix.lower(),
-                        "xsd_candidate": is_xsd,
-                    })
-                    if is_xsd:
-                        xsd_docs.append((info.filename, data))
+            files, xsd_docs = extract_schema_inventory(raw)
             analysis = analyze_xsd_documents(xsd_docs)
             if not xsd_docs:
                 return {
