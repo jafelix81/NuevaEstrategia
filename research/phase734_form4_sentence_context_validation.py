@@ -150,7 +150,7 @@ def select_validation_sample(filings):
         "role_counts": dict(sorted(Counter(x["sample_role"] for x in selected).items())),
         "new_positive_per_quarter": 2,
         "controls_per_quarter": 2,
-        "issuer_unique_across_sample": True,
+        "issuer_unique_across_sample": len(set(ciks)) == len(ciks),
         "not_random_population_sample": True,
     }
 

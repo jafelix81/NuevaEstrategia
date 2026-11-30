@@ -121,6 +121,7 @@ class SampleSelectionTests(unittest.TestCase):
         self.assertEqual(len(selected), 60)
         self.assertEqual(plan["prior_distinct_issuer_ciks"], 11)
         self.assertEqual(plan["distinct_issuer_ciks"], 59)
+        self.assertFalse(plan["issuer_unique_across_sample"])
         self.assertTrue(plan["incremental_issuer_unique_and_disjoint_from_prior"])
 
     def test_sample_is_deterministic(self):
