@@ -160,6 +160,15 @@ class Phase751FieldSpecificTests(unittest.TestCase):
         self.assertEqual(KNOWN_DIRECT_HOLDER_ACCESSION, "0000899243-15-004270")
 
 class Phase751ArtifactTests(unittest.TestCase):
+    def test_extracted_artifact_json_is_accepted_by_manifest_hash(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            payload = b'{"phase": 750, "status": "PASS_PHASE750_SOURCE_AND_OWNER_AUDIT"}'
+            path.write_bytes(payload)
+            result = read_artifact_json(path, "0" * 64, hashlib.sha256(payload).hexdigest())
+            self.assertEqual(result["phase"], 750)
+
     def test_artifact_hash_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "x.zip"

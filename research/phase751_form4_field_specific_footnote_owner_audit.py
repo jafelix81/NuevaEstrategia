@@ -273,13 +273,18 @@ def analyze_document(root: ET.Element) -> dict:
 
 def read_artifact_json(path: Path, expected_zip_sha: str, expected_manifest_sha: str) -> dict:
     raw = path.read_bytes()
-    if sha256_bytes(raw) != expected_zip_sha:
-        raise ValueError("artifact_zip_sha256_mismatch")
-    with zipfile.ZipFile(path) as archive:
-        names = [x for x in archive.namelist() if x.endswith(".json")]
-        if len(names) != 1:
-            raise ValueError("artifact_json_member_count_mismatch")
-        payload = archive.read(names[0])
+    if zipfile.is_zipfile(path):
+        if sha256_bytes(raw) != expected_zip_sha:
+            raise ValueError("artifact_zip_sha256_mismatch")
+        with zipfile.ZipFile(path) as archive:
+            names = [x for x in archive.namelist() if x.endswith(".json")]
+            if len(names) != 1:
+                raise ValueError("artifact_json_member_count_mismatch")
+            payload = archive.read(names[0])
+    else:
+        # actions/download-artifact verifies the ZIP digest and extracts the single
+        # JSON member before this script runs. Verify the immutable member digest here.
+        payload = raw
     if sha256_bytes(payload) != expected_manifest_sha:
         raise ValueError("artifact_manifest_sha256_mismatch")
     return json.loads(payload.decode("utf-8"))
