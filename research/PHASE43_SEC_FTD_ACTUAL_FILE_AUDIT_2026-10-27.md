@@ -12,7 +12,7 @@ The SEC explicitly defines the quantity as an aggregate balance outstanding at a
 
 Representative official files selected for parser validation:
 - `https://www.sec.gov/files/data/fails-deliver-data/cnsfails201801a.zip`
-- `https://www.sec.gov/files/data/fails-deliver-data/cnsfails202609b.zip`
+- `https://www.sec.gov/files/data/fails-deliver-data/cnsfails202610b.zip`
 
 The 2018 file tests a mature historical period; the 2026 file tests the current format.
 
@@ -52,3 +52,15 @@ No feature will be interpreted as directional short pressure a priori.
 `ACTUAL_FILE_GATE_TRIGGERED_2026-10-30`
 
 The Phase 43 workflow is present on `main` and a fresh main-branch content commit has now been issued to trigger the actual-file audit. No alpha work is authorized until the workflow validates the representative files and universe/PIT coverage. No alpha conclusion. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+## Phase 728 update — 2026-11-30
+
+The canonical Phase 43 workflow is being hardened before the bounded two-file sample is rerun:
+
+- The generic placeholder User-Agent is replaced with the repository's validated secret-first / Phase 401 project-contact fallback from Phase 616. The contact is neither logged nor persisted; the workflow fails closed if both sources are invalid.
+- The current sample is `cnsfails201801a.zip` plus `cnsfails202610b.zip`, preserving the two-file limit while updating the late-history file to the October 2026 source identified in Phase 564.
+- The new parser records response metadata, ZIP and uncompressed SHA-256, exact schema, row types, CUSIP/ticker missingness, duplicate settlement-date/CUSIP grain and exact duplicate rows. It never deduplicates.
+- PR validation is offline-only. The existing push-to-main report trigger will run the bounded live sample only after the validated PR is merged.
+- Raw ZIP files and the anonymized audit summary will be retained in a 90-day Actions artifact.
+
+This remains a parser/source-integrity gate. It does not certify historical active-universe coverage, effective-dated CUSIP identity, exact historical publication time, or a directional/Smart Money signal. No returns or alpha test is authorized.
