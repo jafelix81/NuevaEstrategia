@@ -3315,3 +3315,18 @@ This is a source-semantic validation result only. It does not prove actual excha
 Next: reconcile the 277 high-specificity candidate accessions with conservative public-availability/first-seen clocks; resolve reporting-owner attribution and footnote semantics; complete effective-dated security identity and historical F80 membership. Only then consider a preregistered return test against frozen LTM/F80 with identical exposure and costs.
 
 No signal promoted; no production or portfolio change; no paid data (USD 0). `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## 2026-11-30 — Phase 748 Cboe options-data feasibility (merged)
+
+- Phase 748 merged as PR #315, squash commit `aab2e96ac8b1fb7fdfae92b28807d51557d8e966`.
+- Best daily options-flow candidate found: Cboe Option Sentiment (history listed from 2012) with midpoint-classified directional premium/delta, OCC customer/firm/MM volume, OI, IV30/IV90, 25-delta skew, size/DTE buckets and multi-exchange volume fields. These are vendor classifications/proxies, not ground-truth institutional identity.
+- Best skew/term-structure complement: Cboe Volatility Surfaces (history listed from Aug 2011), daily 9:40 and EOD model-derived delta-/price-relative surfaces.
+- Both are paid; zero-dollar budget remains in force. No quote, subscription inquiry, sample order, trial, or purchase was initiated.
+- Cboe Open-Close is venue-limited and has material historical OI/volume convention breaks. OPRA Trades/Quotes/EOD are paid; product pages say Jan 2012 while the general FAQ says Jan 2010, so Jan 2012 is the conservative coverage floor pending sample verification. CFE Futures Trades (2018+) and Options PITCH (2019+) are paid venue-specific secondary candidates. Free Cboe aggregate volume/P-C data are low-priority market-regime proxies, not Smart Money evidence.
+- No feature, signal, backtest, OOS result, bootstrap/LOO result, or production change was created. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+## Phase 747 — SEC Form 4 acceptance / XNYS clock extension (pending)
+
+- PR #314 remains draft. Strict parser now quarantines acceptance/filed-date mismatches because the Form 4 10 p.m. exception depends on transmission commencement, which is not present in the acceptance header. Optional `DATE-OF-FILING-DATE-CHANGE` is parsed; invalid or differing dates are quarantined, while an absent optional field means no PAC date is reported.
+- Offline regression passed 25/25 on run 46495214175. The live job is currently processing the frozen 620-document Phase 746 sample; it is the only active workflow. Do not duplicate it. No live artifact or final adjudication is available yet.
+- SEC first-public receipt is not timestamped in EDGAR; the XNYS clock is a conservative execution floor, not proof of exact first-public availability.
