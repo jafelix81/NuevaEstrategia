@@ -102,3 +102,12 @@ The corrected redaction tests passed. The targeted live packet run is triggered 
 - Fourteen sentence-level contexts carry the Phase 751 transaction-actor flag. Five have exactly one full-name (forward/reversed) or exact-CIK candidate; zero have multiple candidates; nine have no owner candidate. Those five candidate sentences span five transaction lines in three filings, with repeated footnote references across two of the filings.
 - This is a **candidate subset only**, not completed owner adjudication. The artifact intentionally omits source text and identity mappings; no final owner assignments were made, no multi-owner line was admitted to a signal, and no return data was accessed.
 - Final strict-match PR regression [46533120882](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533120882) succeeded; the live push run and offline tests succeeded. The PR remains draft pending a controlled primary-source confirmation step.
+
+
+## Phase 752C — transaction-actor slot gate
+
+- Added a second, stricter predicate distinct from same-sentence owner mention: a full owner name must occupy the explicit `by <owner>` actor slot within the transaction-verb clause (or exact CIK in that actor clause).
+- Generic owner mention elsewhere in the sentence does not qualify. Negated transaction clauses are quarantined.
+- Added positive and negative fixtures for explicit actor position, another entity as purchaser, and negated language.
+- Final offline suite: 9/9 passed on the current branch head; push [46533577743](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533577743) and PR [46533588348](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533588348) both succeeded.
+- The prior strict structured artifact (15432907812) predates this actor-slot predicate and is not an adjudication result. The next live packet is triggered from the new predicate and will be independently inspected.
