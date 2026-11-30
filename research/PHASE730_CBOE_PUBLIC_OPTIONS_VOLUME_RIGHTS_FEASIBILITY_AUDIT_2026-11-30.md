@@ -8,7 +8,7 @@
 
 **NO-GO for automated ingestion, persistence, feature construction, or model use of the Cboe public website's historical options-volume materials without prior written consent.**
 
-The public page advertises useful historical aggregates and an interactive historical-volume download form, but the page incorporates Cboe website terms that materially restrict copying, electronic storage, derivative works, and use of website materials absent prior written consent (subject to the terms' stated exceptions). The page also disclaims accuracy and timeliness. We therefore do not treat "publicly viewable/downloadable" as equivalent to an open data license.
+The public page advertises useful historical aggregates and an interactive historical-volume download form, but the page incorporates Cboe website terms that materially restrict copying, electronic storage, derivative works, and use of website materials absent prior written consent (subject to the terms' stated exceptions). The page expressly disclaims accuracy; the general website terms separately disclaim accuracy, timeliness, and completeness. We therefore do not treat "publicly viewable/downloadable" as equivalent to an open data license.
 
 No file was downloaded. No account was created, terms were accepted, vendor contacted, quote requested, or data purchased. No data or derived feature was added to the repository.
 
