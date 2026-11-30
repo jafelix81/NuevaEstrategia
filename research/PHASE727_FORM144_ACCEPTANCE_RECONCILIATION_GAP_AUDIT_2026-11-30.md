@@ -114,7 +114,6 @@ The updated crosswalk reports 18 proposed-sale matches, zero missing Form 144 ac
 ## 7. Research disposition
 
 
-## 7. Research disposition
 
 - New signals promoted: 0.
 - Incremental alpha demonstrated: none.
