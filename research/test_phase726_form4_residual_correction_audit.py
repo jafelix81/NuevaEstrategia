@@ -84,6 +84,28 @@ class Phase726Tests(unittest.TestCase):
             "POTENTIAL_CROSS_CODE_OR_OWNERSHIP_CORRECTION_REQUIRES_REVIEW",
         )
 
+    def test_mixed_exact_and_cross_code_rows_are_not_high_confidence(self):
+        original = [
+            row("2020-03-30", index=0),
+            row("2020-03-31", code="P", acquired="A", shares="200", index=1),
+        ]
+        candidate = [
+            row("2020-03-18", index=0),
+            row("2020-03-19", code="A", acquired="A", shares="200", index=1),
+        ]
+        m = p.compare_future_rows(original, candidate, "2020-03-20")
+        flags = {
+            "remarks_transaction_date_correction_language": False,
+            "matched_row_footnote_transaction_date_correction_language": False,
+            "any_footnote_date_correction_language_unlinked": False,
+        }
+        self.assertEqual(m["strict_nondate_matches"], 1)
+        self.assertEqual(m["relaxed_unique_matches"], 2)
+        self.assertEqual(
+            p.classify_candidate(m, 1, True, True, flags),
+            "POTENTIAL_CROSS_CODE_OR_OWNERSHIP_CORRECTION_REQUIRES_REVIEW",
+        )
+
     def test_ambiguous_relaxed_match_is_not_unique(self):
         m = p.compare_future_rows(
             [row("2020-03-30")],
