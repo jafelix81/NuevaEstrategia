@@ -72,3 +72,6 @@ The first live dispatch (run 46381439320) failed at preflight because the workfl
 
 
 The first successful live execution (run 46381618386) reached the SEC API and uploaded an artifact, but three CIK histories were incomplete because every listed historical JSON file failed strict validation. No SCUPDAT was found in the current recent-history windows; this is inconclusive for those CIKs. A diagnostic rerun will record bounded validation details to identify whether the issue is the SEC file schema or filingCount metadata. The fourth CIK (0001579982) had no additional history files and no SCUPDAT in its complete API-listed history.
+
+
+The diagnostic rerun (46381835526) confirmed the schema issue: SEC historical submissions JSON files expose top-level parallel arrays and do not wrap them in a filings object. The parser now accepts both current and historical shapes, and a regression test covers the top-level form. The prior zero-SCUPDAT counts for the three incomplete CIKs are not treated as evidence; a corrected full-history rerun follows.
