@@ -49,3 +49,10 @@ No owner-to-transaction attribution is performed in this phase. No raw SEC filin
 ## Live result
 
 Pending. The metadata-only artifact and exact XSD hashes will be recorded here after the official ZIP audit completes.
+
+
+## Pre-live validation history
+
+- Initial push run [46517711305](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517711305) found one fixture expectation error: the test expected one owner-related path but the synthetic schema correctly yielded both the `reportingOwner` element and nested `reportingOwnerId` element. The other six tests passed. The live SEC job was skipped because offline regression failed; no SEC request was made.
+- Corrected the fixture assertion without changing the schema-link detection rule. Push run [46517826751](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46517826751) passed **7/7 offline tests**. The live job was intentionally skipped because the commit did not use the explicit live trigger.
+- The next exact-gated push performs the official v5.4/v5.5/draft-v5.6 ZIP audit.
