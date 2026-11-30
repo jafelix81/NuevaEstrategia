@@ -20,7 +20,7 @@ ARTIFACT_ID=15407438094
 ARTIFACT_SHA="4f0cc01e5e5e67f1c44f422815a793d84c46d6f03bac7b18dbdb7658e1a7a0ea"
 MANIFEST_SHA="722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
 EXPECTED={"POSITIVE_OPEN_MARKET_LEXICAL":300,"CONTROL_BUY_WITHOUT_VENUE":120,"CONTROL_PRIVATE_PURCHASE":100,"CONTROL_MIXED_AMBIGUOUS":100}
-PASS={"PASS_SAME_DATE","PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE"}
+PASS={"PASS_SAME_DATE"}
 ET=ZoneInfo("America/New_York")
 UTC=ZoneInfo("UTC")
 
@@ -68,12 +68,15 @@ def parse_header(text,r,cal):
     acc=p715._field(text,"ACCESSION NUMBER")
     form=p715._field(text,"CONFORMED SUBMISSION TYPE")
     filed=p715.normalize_date(p715._field(text,"FILED AS OF DATE") or "")
+    change_raw=p715._field(text,"DATE AS OF CHANGE")
+    change=p715.normalize_date(change_raw or "")
     raw=p715._field(text,"ACCEPTANCE-DATETIME")
-    acc_ok=bool(acc and re.sub(r"\D","",acc)==re.sub(r"\D","",r["accession"]))
+    acc_ok=bool(acc and re.sub(r"\\D","",acc)==re.sub(r"\\D","",r["accession"]))
     form_ok=form=="4"
     filed_ok=filed==r["filing_date"]
+    change_matches=bool(change and filed and change==filed)
     dt=None; utc=None; bucket=None; rule="UNRESOLVED"; status="HEADER_MISMATCH_OR_INVALID"
-    if raw and re.fullmatch(r"\d{14}",raw):
+    if raw and re.fullmatch(r"\\d{14}",raw):
         try:
             dt=datetime.strptime(raw,"%Y%m%d%H%M%S").replace(tzinfo=ET)
             utc=dt.astimezone(UTC).isoformat().replace("+00:00","Z")
@@ -83,12 +86,23 @@ def parse_header(text,r,cal):
             h=federal_holidays()
             if not is_sec_business_day(dt.date(),h):
                 status="HEADER_MISMATCH_OR_INVALID"; rule="ACCEPTANCE_ON_NON_SEC_BUSINESS_DAY"
-            elif dt.date()==fd:
-                status="PASS_SAME_DATE"; rule="SAME_CALENDAR_DATE"
-            elif dt.date()<fd and t>dtime(22):
-                if next_sec_business_day(dt.date(),h)==fd:
-                    status="PASS_NEXT_SEC_BUSINESS_DAY_CONSISTENT_WITH_10PM_RULE"
-                    rule="NEXT_SEC_BUSINESS_DAY; SUBMISSION_COMMENCEMENT_TIME_UNOBSERVED"
+            elif dt.date()!=fd:
+                # Regulation S-T's Form 4 exception is based on transmission
+                # commencement, which is not present in the acceptance header.
+                # Do not infer commencement from acceptance time.
+                status="ACCEPTANCE_FILED_DATE_MISMATCH_UNRESOLVED"
+                rule="ACCEPTANCE_DATE_DIFFERS_FROM_FILED_DATE; TRANSMISSION_COMMENCEMENT_UNOBSERVED"
+            elif t>dtime(22,0):
+                status="ACCEPTANCE_OUTSIDE_EDGAR_HOURS"
+                rule="ACCEPTANCE_AFTER_2200_ET"
+            elif not change_raw or not change:
+                status="MISSING_OR_INVALID_DATE_AS_OF_CHANGE"
+                rule="DATE_AS_OF_CHANGE_UNVERIFIED"
+            elif not change_matches:
+                status="DATE_AS_OF_CHANGE_MISMATCH"
+                rule="POST_ACCEPTANCE_CHANGE_REQUIRES_PAC_AUDIT"
+            else:
+                status="PASS_SAME_DATE"; rule="ACCEPTANCE_FILED_AND_DATE_AS_OF_CHANGE_MATCH"
         except (ValueError,OverflowError):
             dt=None; utc=None
     if not acc_ok or not form_ok or not filed_ok:
@@ -96,6 +110,9 @@ def parse_header(text,r,cal):
     elif dt is None:
         status="MISSING_OR_INVALID_ACCEPTANCE_DATETIME"; rule="MISSING_OR_INVALID_ACCEPTANCE_DATETIME"
     return {"header_accession":acc,"header_form_type":form,"header_filed_as_of_date":filed,
+            "date_as_of_change_raw":change_raw,"date_as_of_change":change,
+            "date_as_of_change_matches_filed_date":change_matches,
+            "date_as_of_change_status":"MATCH" if change_matches else "MISSING_OR_INVALID" if not change else "DIFFERS",
             "acceptance_datetime_raw":raw,"acceptance_datetime_et":dt.isoformat() if dt else None,
             "acceptance_datetime_utc":utc,"acceptance_clock_bucket":bucket,
             "accession_match":acc_ok,"form_type_match":form_ok,"filed_date_match":filed_ok,
