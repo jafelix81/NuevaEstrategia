@@ -98,7 +98,8 @@ class Phase751FieldSpecificTests(unittest.TestCase):
         result = analyze_document(bkf_fixture())
         self.assertEqual(result["reporting_owner_count"], 2)
         self.assertEqual(result["transaction_actor_unique_candidate_fields"], 1)
-        self.assertEqual(result["beneficial_or_indirect_ambiguous_fields"], 1)
+        self.assertEqual(result["beneficial_or_indirect_ambiguous_fields"], 0)
+        self.assertEqual(result["transactions"][0]["beneficial_or_indirect_ambiguous_field_count"], 0)
         tx = result["transactions"][0]
         self.assertTrue(tx["row_level_order_sensitive_false_unique"])
         actor = next(x for x in tx["fields"] if "transactionShares" in x["field_path"])
