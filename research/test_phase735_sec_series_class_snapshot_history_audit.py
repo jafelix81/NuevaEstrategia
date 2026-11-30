@@ -232,7 +232,7 @@ class SnapshotPanelTests(unittest.TestCase):
 
     def test_unknown_publication_dates_remain_unknown(self):
         unknown = {x.year for x in SNAPSHOTS if x.published_date is None}
-        self.assertEqual(unknown, {2010, 2011, 2012, 2022})
+        self.assertEqual(unknown, {2010, 2011, 2012})
 
     def test_cross_snapshot_presence_does_not_create_effective_dates(self):
         one = {
