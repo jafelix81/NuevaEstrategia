@@ -41,6 +41,20 @@ class SchemaAuditTests(unittest.TestCase):
         self.assertTrue(a["schema_owner_link_found"])
         self.assertEqual(len(a["transaction_owner_link_candidates"]),1)
 
+    def test_ownership_nature_is_not_an_owner_identity_link(self):
+        doc=xsd("""
+          <xs:complexType name="NONDERIVATIVE_TRANSACTION"><xs:sequence>
+            <xs:element name="ownershipNature" type="tns:OWNERSHIP_NATURE"/>
+          </xs:sequence></xs:complexType>
+          <xs:complexType name="OWNERSHIP_NATURE"><xs:sequence>
+            <xs:element name="directOrIndirectOwnership" type="xs:string"/>
+          </xs:sequence></xs:complexType>
+          <xs:element name="nonDerivativeTransaction" type="tns:NONDERIVATIVE_TRANSACTION"/>
+        """)
+        a=analyze_xsd_documents([("fixture.xsd",doc)])
+        self.assertFalse(a["schema_owner_link_found"])
+        self.assertEqual(a["transaction_owner_link_candidates"],[])
+
     def test_reporting_owner_object_nested_under_transaction_is_detected(self):
         doc=xsd("""
           <xs:complexType name="NONDERIVATIVE_TRANSACTION"><xs:sequence>

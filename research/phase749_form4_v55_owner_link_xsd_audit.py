@@ -28,7 +28,7 @@ VERSIONS = {
 }
 XSD_NS = "{http://www.w3.org/2001/XMLSchema}"
 OWNER_LINK_PATTERNS = (
-    "owner", "rptowner", "reportingowner", "ownerref", "ownerreference", "ownerid", "ownercik", "ownerkey",
+    "ownerref", "ownerreference", "ownerid", "ownercik", "ownerkey",
     "reportingownerref", "reportingownerid", "reportingownercik",
     "rptownerref", "rptownerid", "rptownercik",
     "beneficialownerref", "beneficialownerid", "beneficialownercik",
@@ -41,8 +41,12 @@ def local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 def _candidate_owner_link(name: str | None, ref: str | None, typ: str | None) -> bool:
-    joined = " ".join(x or "" for x in (name, ref, typ)).lower().replace("_", "")
-    return any(p in joined for p in OWNER_LINK_PATTERNS)
+    values = (name or "", ref or "", (typ or "").rsplit(":", 1)[-1])
+    normalized = [re.sub(r"[^a-z0-9]", "", value.lower()) for value in values]
+    if any(value in {"owner", "rptowner", "reportingowner", "beneficialowner"} for value in normalized):
+        return True
+    joined = " ".join(normalized)
+    return any(pattern in joined for pattern in OWNER_LINK_PATTERNS)
 
 def analyze_xsd_documents(xsd_documents: list[tuple[str, bytes]]) -> dict:
     owner_declarations = []
