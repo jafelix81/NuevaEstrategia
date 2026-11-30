@@ -111,3 +111,13 @@ The corrected redaction tests passed. The targeted live packet run is triggered 
 - Added positive and negative fixtures for explicit actor position, another entity as purchaser, and negated language.
 - Final offline suite: 9/9 passed on the current branch head; push [46533577743](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533577743) and PR [46533588348](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533588348) both succeeded.
 - The prior strict structured artifact (15432907812) predates this actor-slot predicate and is not an adjudication result. The next live packet is triggered from the new predicate and will be independently inspected.
+
+
+## Phase 752D — explicit actor-slot result
+
+- Live run [46533684510](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533684510) completed successfully. Artifact 15433208134 was generated from the strict actor-slot predicate.
+- 18/18 source submissions hash-matched and parsed; 32 transaction lines; 86 field-specific footnote groups; zero unresolved footnote references.
+- The independent artifact scan again found no accession pattern, 10-digit CIK, filing date, source hash, raw text field or sampled residual entity-name strings.
+- Fourteen sentence-level contexts carry a transaction-actor flag. Exactly four transaction lines have one full owner name/exact CIK in the explicit `by <owner>` actor slot; these four lines arise from two footnote contexts repeated across two filings. Ten actor contexts have no exact owner in that slot; zero have multiple candidates.
+- This is stronger than a same-sentence mention but remains a candidate, not a final attribution. The packet reports `manual_adjudication_completed=false` and `owner_assignment_performed=false`; no multi-owner line is admitted to a signal.
+- Final strict-code PR check [46533704875](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46533704875) succeeded. The PR remains draft until a controlled primary-source confirmation step is complete.
