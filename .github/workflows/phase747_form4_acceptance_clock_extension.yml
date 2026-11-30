@@ -104,7 +104,7 @@ jobs:
       - name: Verify immutable inputs and retry only the one 502 accession
         run: |
           mkdir -p phase747a_output
-          test "$(sha256sum phase746_input/phase746_probability_sample_manifest.json | cut -d' ' -f1)" = "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
+          test "$(sha256sum phase747_input/phase746_probability_sample_manifest.json | cut -d' ' -f1)" = "722b7241aca21eb53f7ec4987318c31372955e40b6701a3d91e6e5134e92cb52"
           test "$(sha256sum phase747_prior/phase747_form4_acceptance_clock_extension.json | cut -d' ' -f1)" = "117a6149be601bf5d40db52f6cd9e048578349a3c293b0e671c7c07a92eac49a"
           python -m research.phase747a_single_accession_recovery --live --input phase747_input/phase746_probability_sample_manifest.json --prior phase747_prior/phase747_form4_acceptance_clock_extension.json --output phase747a_output/phase747a_form4_single_accession_recovery.json
       - name: Upload metadata-only recovery artifact
