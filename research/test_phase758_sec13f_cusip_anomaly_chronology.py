@@ -11,7 +11,7 @@ def make_line(cusip, issuer, description="COM", status=""):
 
 class Phase758Tests(unittest.TestCase):
     def test_status_classification(self):
-        self.assertEqual(status_for_records([]), "ABSENT")
+        self.assertEqual(status_for_records([]), "NOT_LISTED_AS_FILED")
         self.assertEqual(status_for_records([{"status": ""}]), "LISTED_CURRENT")
         self.assertEqual(status_for_records([{"status": "*A*"}]), "LISTED_CURRENT")
         self.assertEqual(status_for_records([{"status": "*D*"}]), "DELETED_ONLY")
@@ -23,7 +23,7 @@ class Phase758Tests(unittest.TestCase):
             + make_line("30231G102", "EXXON MOBIL CORP", "COM", "*D*") + "\n"
             + make_line("30233Q108", "EXXONMOBIL HOLDINGS CORP", "COM SHS", "*A*") + "\n"
         ).encode("utf-8")
-        parsed, meta = parse_list_with_line_numbers(raw, quarter="2026Q3", source_url="https://example.invalid/list.txt")
+        parsed, meta = parse_list_with_line_numbers(raw, quarter="2026Q3", source_url="https://example.invalid/list.txt", min_lines=0)
         self.assertEqual(parsed["040413205"][0]["line_number"], 1)
         self.assertEqual(parsed["30231G102"][0]["status"], "*D*")
         self.assertEqual(parsed["30233Q108"][0]["status"], "*A*")
