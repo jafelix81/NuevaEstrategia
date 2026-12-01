@@ -54,17 +54,34 @@ The older research history contains earlier work not reducible to the latest 13F
 6. Keep unresolved identity, PIT, licensing and coverage issues quarantined/pending; do not infer missing data as zero.
 7. No paid data, vendor contact, purchase, subscription, production or portfolio change without explicit user authorization.
 
-## Unified progress rubric — proposed, not yet scored
-Do not publish a single percentage until the underlying gate inventory is scored with evidence. Proposed weights:
-- Data and infrastructure reliability: 15%
-- Source feasibility, identity and PIT integrity: 20%
-- Demonstrated incremental statistical edge: 25%
-- Net economic edge after costs and risk: 20%
-- Independent chronological OOS / bootstrap / LOO / holdout: 15%
-- Integration and operability: 5%
+## Unified progress rubric — scored baseline (2026-12-01)
 
-Scoring rule: each gate receives 0–5 based on explicit evidence (0 absent/failed, 1 exploratory, 2 partial, 3 passed bounded pilot, 4 replicated across cohorts, 5 independent robust validation). Weighted progress = sum(weight × score/5). Statistical/economic edge and independent OOS are separate gates; source/engineering progress cannot substitute for them. Do not assign scores from chat assertions alone. Before publishing a percentage, build a phase-to-gate evidence inventory and resolve overlap/double-counting. The score is project maturity, not probability of eventual success.
+The first evidence-backed baseline is **15.0% project maturity**, calculated from the gate inventory in [SMART_MONEY_RESEARCH_EVIDENCE_INVENTORY_2026-12-01.md](SMART_MONEY_RESEARCH_EVIDENCE_INVENTORY_2026-12-01.md) and recorded in the canonical Control Center.
 
+| Gate | Weight | Score / 5 | Contribution |
+|---|---:|---:|---:|
+| Data/infrastructure reliability | 15% | 3 | 9.0 pp |
+| Source feasibility, identity and PIT integrity | 20% | 1 | 4.0 pp |
+| Demonstrated incremental statistical edge | 25% | 0 | 0.0 pp |
+| Net economic edge after costs/risk | 20% | 0 | 0.0 pp |
+| Independent chronological OOS/holdout | 15% | 0 | 0.0 pp |
+| Integration and operability | 5% | 2 | 2.0 pp |
+| **Total** | **100%** |  | **15.0%** |
+
+Scores are 0–5: 0 absent/failed; 1 exploratory; 2 partial; 3 passed bounded pilot; 4 replicated across cohorts; 5 independent robust validation. The result is project maturity, not probability of success, work-completion percentage, or evidence of alpha.
+
+Rationale:
+- Data/infrastructure = 3: bounded SEC Form 4/Form 144/13F and CFTC captures/parsers passed live runs; this does not supply a complete price/terminal-return panel.
+- Source/PIT = 1: partial identity, filing and first-seen clocks exist, but public availability certified remains zero for Form 4, Form 144 and 13F; CFTC row-level availability is uncertified; no lawful PIT/delisted price source is admitted; Short Flow remains under rights hold.
+- Statistical edge = 0: no candidate passed a valid incremental test; Short Flow is weak/NO-GO and MOM120 remains rejected.
+- Net economic edge = 0: no robust net strategy result; Phase 499 MOM120 excess is small, statistically inconclusive and failed strict PIT.
+- Independent OOS = 0: no untouched independent holdout result; Phase 499 has only eight rebalance dates and Phase 426 is not fresh.
+- Integration/operability = 2: scheduled capture, append-only ledgers and CI work in bounded form, but no signal is eligible and no strategy is integrated into production.
+
+Anti-double-counting: sequential SEC 13F phases are one source/lineage evidence cluster; Phase 775–777 are one deterministic lab-correction cluster, not three strategy experiments; Short Flow is subordinate and contributes no independent global percentage. The full evidence mapping and run references are in the inventory file.
+
+Re-score only for material changes to a gate. Repeated test-only runs, parser refinements, or documentation do not by themselves raise maturity.
+ 
 ## Remaining audit limitations
 - Conversation-history retrieval exposes selected summaries and prior outputs, not a complete export of every message, file, code artifact or task from both chats. The repository audit is therefore authoritative for reproducible project artifacts, while exact attribution of every phase to a specific chat remains incomplete.
 - This initial reconciliation does not claim that every branch, PR, historical workflow artifact, or unmerged chat-only code fragment has been inspected. The next pass must enumerate all historical PRs/branches/workflows and identify chat-only work before closing the audit.
