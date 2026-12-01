@@ -128,3 +128,16 @@ The final harness now also requires a bitemporal sector map for residual-low-vol
 The Phase 775 draft had corrected bitemporal universe and sector membership but still allowed date-indexed latest-value market/asset/sector return panels into the residual-low-volatility and volatility-target feature builders. Those inputs did not prove when each historical value was first seen or when a later correction superseded it. Phase 776 closes this gap with long-form return vintages carrying observation date, first-seen timestamp, supersession timestamp, source ID and immutable source SHA-256. The feature builders reconstruct each series as known at the signal and fail closed on date-only clocks, overlapping active versions, missing provenance and non-finite values.
 
 The regression suite now passes 30/30 in [run 46719913666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46719913666). [PR #340](https://github.com/jafelix81/NuevaEstrategia/pull/340) is draft and stacked on #339. This is implementation validation only: no market data, backtest, alpha, or OOS result. Phase 475 still admits no price source; no paid data or vendor contact was used. The 2024-01-01–2026-12-01 embargo remains; 2026-12-02 is only a future holdout boundary. Phase 499 remains the MOM120 rejection and Phase 426 is not reused.
+
+
+## Phase 777 — strict PIT clock and active-universe correction (2026-12-01)
+
+The independent-alpha code review found that Phase 775/776 still accepted naive/date-only values in several knowledge/signal clocks because pandas `to_datetime(..., utc=True)` localizes them to UTC. This could manufacture a timestamp rather than reject an unproven clock. The residual-low-volatility builder also iterated all series IDs in the return-vintage file instead of only securities active in the PIT sector/universe map, causing future-only/out-of-universe rows to fail the whole feature.
+
+Draft PR #341 corrects these gaps:
+- Explicit timezone required for membership/sector known_at and superseded_at, signal/feature/entry, terminal-return/label-cutoff and insider first-public clocks.
+- Naive signal timestamps are rejected rather than assumed UTC.
+- Residual-volatility scores are built only for active PIT security IDs; missing history for an active member remains fail-closed.
+- Seven regression tests added; [run 46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) passed **37/37** deterministic offline tests.
+
+PR #341 remains draft and stacked on #340; no market data, backtest, alpha or OOS result. Phase 475 still admits no price source under USD 0/no-vendor-contact authorization, and Phase 649's FRED/Cboe rights restriction remains in force. Do not continue adding harness-only phases unless a lawful source enables a concrete economic test. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused as holdout. Global progress remains pending re-baseline.
