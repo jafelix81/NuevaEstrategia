@@ -16,6 +16,7 @@ class Phase767Tests(unittest.TestCase):
     def test_value_unit_relation_detects_thousands_without_rescaling(self):
         self.assertEqual(value_relation([{"value":"100"},{"value":"200"}],300),(300,"MATCH_1X"))
         self.assertEqual(value_relation([{"value":"100"},{"value":"200"}],300000),(300,"MATCH_X1000"))
+        self.assertEqual(value_relation([{"value":"100"},{"value":"200"}],301),(300,"MATCH_1X_ROUNDING_1"))
     def test_restatement_exact_unchanged_row(self):
         s,d=compare_rows([row()],[row()],"RESTATEMENT","A","P")
         self.assertEqual(s["unchanged_keys"],1);self.assertEqual(d[0]["classification"],"RESTATEMENT_UNCHANGED_KEY")
