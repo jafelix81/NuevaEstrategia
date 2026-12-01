@@ -6,6 +6,8 @@ on:
       - "research/test_phase768_sec13f_quarter_state_reconstruction.py"
       - "research/phase771_sec13f_row_content_hash_audit.py"
       - "research/test_phase771_sec13f_row_content_hash_audit.py"
+      - "research/phase772_sec13f_sole_discretion_aggregate_audit.py"
+      - "research/test_phase772_sec13f_sole_discretion_aggregate_audit.py"
       - ".github/workflows/phase768_sec13f_quarter_state_reconstruction.yml"
   workflow_dispatch:
 permissions:
@@ -24,7 +26,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install --disable-pip-version-check pypdf==7.2.0 exchange-calendars==4.13.1
-      - run: python -m unittest -v research.test_phase768_sec13f_quarter_state_reconstruction research.test_phase771_sec13f_row_content_hash_audit
+      - run: python -m unittest -v research.test_phase768_sec13f_quarter_state_reconstruction research.test_phase771_sec13f_row_content_hash_audit research.test_phase772_sec13f_sole_discretion_aggregate_audit
   live-quarter-state-reconstruction:
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[run-sec-live]')
     needs: offline-regression
@@ -108,5 +110,44 @@ jobs:
           git add research/phase771_sec13f_row_content_hash_overlay_2026-12-01.csv.gz research/phase771_sec13f_quarantine_duplicate_review_2026-12-01.csv research/phase771_sec13f_row_content_hash_audit_2026-12-01.json research/PHASE771_SEC13F_ROW_CONTENT_HASH_AND_QUARANTINE_AUDIT_2026-12-01.md
           if ! git diff --cached --quiet; then
             git commit -m "Phase 771: add canonical SEC 13F row-content hash overlay"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
+
+  sole-discretion-aggregate-audit:
+    needs: [offline-regression, row-content-hash-audit]
+    if: needs.offline-regression.result == 'success' && needs.row-content-hash-audit.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build sole-discretion aggregate and exact-duplicate sensitivity views
+        run: python -m research.phase772_sec13f_sole_discretion_aggregate_audit
+      - name: Upload Phase 772 aggregate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase772-sec13f-sole-discretion-aggregate-audit
+          path: |
+            research/phase772_sec13f_sole_discretion_key_aggregate_2026-12-01.csv.gz
+            research/phase772_sec13f_sole_discretion_exact_duplicate_sensitivity_2026-12-01.csv.gz
+            research/phase772_sec13f_sole_discretion_aggregate_audit_2026-12-01.json
+            research/PHASE772_SEC13F_SOLE_DISCRETION_KEY_AGGREGATION_AUDIT_2026-12-01.md
+          if-no-files-found: error
+      - name: Commit Phase 772 aggregate evidence to PR branch
+        if: success() && github.event_name == 'pull_request'
+        env:
+          BRANCH_NAME: \${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/phase772_sec13f_sole_discretion_key_aggregate_2026-12-01.csv.gz research/phase772_sec13f_sole_discretion_exact_duplicate_sensitivity_2026-12-01.csv.gz research/phase772_sec13f_sole_discretion_aggregate_audit_2026-12-01.json research/PHASE772_SEC13F_SOLE_DISCRETION_KEY_AGGREGATION_AUDIT_2026-12-01.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Phase 772: add sole-discretion SEC 13F aggregate views"
             git push origin "HEAD:$BRANCH_NAME"
           fi
