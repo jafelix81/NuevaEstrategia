@@ -2,6 +2,7 @@ import unittest
 from datetime import datetime, timezone
 
 from research.phase763_sec13f_acceptance_clock_filer_identity import (
+    acceptance_date_matches_filing_date_utc,
     compute_knowledge_interval,
     extract_path_cik,
     normalize_accession,
@@ -22,6 +23,12 @@ class Phase763AcceptanceClockFilerIdentityTests(unittest.TestCase):
         url = "https://www.sec.gov/Archives/edgar/data/1318055/000106299326006287/0001062993-26-006287-index.htm"
         self.assertEqual(extract_path_cik(url), "0001318055")
         self.assertNotEqual(extract_path_cik(url), "0001062993")
+
+    def test_acceptance_filing_date_uses_sec_utc_date_not_et_date(self):
+        acceptance = datetime(2026, 11, 25, 2, 1, 7, tzinfo=timezone.utc)
+        self.assertEqual(acceptance.date().isoformat(), "2026-11-25")
+        self.assertTrue(acceptance_date_matches_filing_date_utc(acceptance, "2026-11-25"))
+        self.assertFalse(acceptance_date_matches_filing_date_utc(acceptance, "2026-11-24"))
 
     def test_recent_submissions_index_preserves_acceptance_clock(self):
         payload = {
