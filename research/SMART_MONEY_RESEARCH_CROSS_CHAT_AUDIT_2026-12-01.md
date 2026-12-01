@@ -109,3 +109,10 @@ Do not spend the next research cycle merely extending SEC 13F engineering. In pa
 8. no strategy promotion unless the net incremental edge is robust and independent OOS.
 
 The Phase 29 protocol is a useful starting scaffold, but its present cost omission and universe limitations must be fixed before its results are treated as economic evidence.
+
+
+## Follow-up — Phase 775 independent-alpha lab correction (2026-12-01)
+
+The cross-chat priority has been executed in draft PR #339. The new offline-only harness applies costs to absolute turnover, enforces bitemporal universe/identity and feature availability, requires delisted terminal returns, matches candidate/baseline exposures and rebalance calendars, and provides paired net-return LOO/block-bootstrap inference. It also implements fixed feature builders for residual low-volatility, volatility-targeted market beta and first-public-time-gated insider clusters. 23/23 deterministic tests pass (run 46703523757). No market data was fetched and no strategy performance was tested.
+
+The holdout period 2024-01-01–2026-12-01 is embargoed; earliest fresh boundary is 2026-12-02. Phase 499 remains the MOM120 rejection and Phase 426 is not reused. Phase 475 still has no admitted price/PIT source, so no stock-universe economic test is yet valid. PR #339 remains draft, F80/production unchanged, and paid-data spend is USD 0. See the [Phase 775 addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE775.md).
