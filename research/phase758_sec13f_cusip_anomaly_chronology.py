@@ -116,7 +116,7 @@ def parse_list_with_line_numbers(raw: bytes, *, quarter: str, source_url: str, m
 
 
 def parse_pdf_extracted_text(
-    page_texts: list[str], *, quarter: str, source_url: str
+    page_texts: list[str], *, quarter: str, source_url: str, min_unique_cusips: int = 8_000
 ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
     records: dict[str, list[dict[str, Any]]] = defaultdict(list)
     full_text = "\n".join(page_texts)
@@ -159,7 +159,7 @@ def parse_pdf_extracted_text(
                 "source_type": "PDF",
             })
             parsed_rows += 1
-    if len(records) < 8_000:
+    if len(records) < min_unique_cusips:
         raise ValueError("q3_2025_pdf_base_security_count_too_low:" + str(len(records)))
     current_match = re.search(
         r"This list is current as of\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})",
