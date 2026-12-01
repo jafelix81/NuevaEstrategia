@@ -335,6 +335,11 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
     write_gzip_csv(FINAL_OUT,final_positions,FINAL_FIELDS)
     write_csv(EVENT_OUT,events,EVENT_FIELDS)
     write_csv(QUAR_OUT,quarantines,QUAR_FIELDS)
+    all_version_rows=[r for v in versions.values() for r in v["rows"]]
+    filing_date_status_counts=Counter(r.get("filing_date_list_status","") for r in all_version_rows)
+    filing_date_quarter_counts=Counter(r.get("filing_date_list_quarter","") for r in all_version_rows)
+    report_quarter_status_counts=Counter(r.get("official_list_status","") for r in all_version_rows)
+    state_asof_status_counts=Counter(r.get("state_asof_filing_date_list_status","") for r in final_positions)
     summary={"cohort_filings":len(filings_csv),"cohort_raw_rows":len(rows_csv),
       "amendments":len(amendments),"amendment_parent_links":len(amendments),
       "parent_comparison_pairs":len(comparison["pairs"]),
@@ -350,6 +355,13 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
       "quarantine_rows":len(quarantines),
       "all_parent_cover_hashes_verified":True,"all_parent_table_hash_sets_verified":True,
       "report_quarter_official_list_hashes_reverified":len(lists_meta),
+      "all_as_filed_version_rows":len(all_version_rows),
+      "report_quarter_list_status_counts":dict(report_quarter_status_counts),
+      "filing_date_snapshot_status_counts":dict(filing_date_status_counts),
+      "filing_date_snapshot_quarter_counts":dict(filing_date_quarter_counts),
+      "state_asof_filing_date_snapshot_status_counts":dict(state_asof_status_counts),
+      "filing_date_snapshot_publication_timestamp_certified":False,
+      "filing_date_snapshot_selection_rule":"latest current_as_of snapshot on or before filing_date",
       "public_availability_certified_count":0,"signal_eligible_count":0,
       "production_changed":False,"paid_data_spend_usd":0}
     manifest={"phase":768,"status":"PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE",
@@ -358,8 +370,13 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
         "phase765_holdings_csv":sha(P765_ROWS.read_bytes()),"phase766_parent_overlay":sha(P766_JSON.read_bytes()),
         "phase767_comparison":sha(P767_JSON.read_bytes())},
       "summary":summary,"official_list_versions":lists_meta,"parent_manifest":parent_manifest,
+      "filing_date_list_clock":{"selection_rule":"latest Official List current_as_of date <= filing_date",
+        "report_quarter_list_remains_primary":True,"filing_date_list_is_secondary_snapshot":True,
+        "membership_exact_within_selected_snapshot":True,"list_publication_timestamp_certified":False,
+        "signal_clock_authorized":False},
       "state_groups":group_summaries,
       "guardrails":{"raw_as_filed_vintages_immutable":True,"external_parent_tables_persisted_separately":True,
+        "filing_date_list_snapshot_stored_separately":True,"state_asof_filing_date_list_snapshot_stored":True,
         "restatement_replaces_full_state":True,"new_holdings_additive_only_after_cumulative_overlap_check":True,
         "duplicate_rows_never_deduplicated":True,"off_list_rows_not_deleted":True,
         "public_availability_certified":False,"signal_eligible":False,"production_changed":False,"paid_data_spend_usd":0},
@@ -368,6 +385,7 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
         "A NEW HOLDINGS vintage is a delta; without a known clean base it cannot create a full state.",
         "RESTATEMENT replaces the complete prior state; ambiguous duplicate keys and entry-total mismatches remain quarantined.",
         "No CUSIP repair, corporate-action normalization, row deletion or deduplication is applied.",
+        "Filing-date list membership uses the latest current_as_of snapshot on or before filing_date; the snapshot's actual publication timestamp is not certified.",
         "No prices, returns, alpha, event study, chronological OOS, bootstrap, LOO or holdout test is performed."]}
     for path in (PARENT_OUT,FINAL_OUT,EVENT_OUT,QUAR_OUT):
         manifest.setdefault("output_hashes",{})[path.name]=sha(path.read_bytes())
@@ -381,13 +399,17 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
       f"- State groups: {summary['state_groups']}; clean final states: {summary['clean_final_groups']}; quarantined/unknown: {summary['quarantined_or_unknown_final_groups']}.",
       f"- Final clean-state positions: {len(final_positions):,}; event ledger rows: {len(events)}; quarantine records: {len(quarantines)}.",
       f"- Official List versions re-fetched and SHA-256 matched to Phase 765: {len(lists_meta)}.",
+      f"- Secondary filing-date snapshot screen: {len(all_version_rows):,} as-filed rows; selected latest current_as_of snapshot on/before filing date; status counts {json.dumps(dict(filing_date_status_counts),sort_keys=True)}.",
+      f"- Final clean-state rows also carry a separate list-membership snapshot as of the state-final filing date; publication timestamps remain uncertified.",
       "","## Reconstruction rules","",
       "- Parent tables outside Phase 765 are stored in a separate compressed as-filed vintage file; their SEC cover and table hashes are retained.",
       "- Original 13F-HR tables establish the initial state only when the Summary Page entry count matches and duplicate position keys are absent.",
       "- RESTATEMENT replaces the entire prior state; it can reset an earlier unknown/quarantined state only when the replacement table itself is structurally clean.",
       "- NEW HOLDINGS adds rows only when the cumulative state is clean, the amendment pair is a verified additive candidate, and the child has no duplicate or cumulative-key overlap.",
       "- No rows are deduplicated, repaired or deleted. Quarantined raw vintages remain in the immutable source files.",
-      "- Report-quarter Official List membership and CUSIP check-digit status are attached to parent rows; off-list rows are retained, not filtered.",
+      "- Report-quarter Official List membership remains primary; report-quarter status and CUSIP check-digit status are preserved on parent rows.",
+      "- A separate filing-date snapshot is attached to each as-filed version using the latest current_as_of date on/before filing_date; final positions also carry a state-as-of filing-date snapshot.",
+      "- Filing-date snapshot membership is exact within the selected list file, but list publication timestamps are not certified; this is not a proof of ex-ante availability or signal eligibility.
       "","## Point-in-time and strategy limitations","",
       "- This is an accession-order reconstruction, not an exact first-public-availability panel. Parent first-public availability is not certified.",
       "- All outputs have public_availability_certified=false and signal_eligible=false.",
