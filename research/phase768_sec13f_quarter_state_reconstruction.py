@@ -430,7 +430,7 @@ def run_live():
     for acc,m in filing_meta.items():
         rr=rows_by.get(acc,[])
         if len(rr)!=int(m["table_rows"]):raise ValueError("cohort_row_count_mismatch:"+acc)
-        v={**m,"accession":acc,"source":"PHASE765_COHORT","rows":[cohort_row(r,acc) for r in rr],
+        v={**m,"accession":acc,"source":"PHASE765_COHORT","rows":[cohort_row(r,acc,m["filing_date"],lists,lists_meta) for r in rr],
           "entry_total":None,"entry_total_match":None,"parent_accession":""}
         versions[acc]=v
     parent_context={}
@@ -454,7 +454,7 @@ def run_live():
               "report_period":pd["period"],"acceptance_utc":pd["acceptance_utc"],
               "amendment_no":pd["amendment_no"],"amendment_type":pd["amendment_type"],
               "cover_sha256":pd["cover_sha256"],"table_xml_sha256s":";".join(pd["table_xml_sha256s"]),
-              "index_sha256":pd.get("index_sha256",""),"rows":[external_row(r,pd["accession"],i,ctx["report_period"],lists)
+              "index_sha256":pd.get("index_sha256",""),"rows":[external_row(r,pd["accession"],i,ctx["report_period"],pd["filing_date"],lists,lists_meta)
                 for i,r in enumerate(pd["rows"],1)],"entry_total":pd["entry_total"],
               "entry_total_match":pd["entry_total_match"],"parent_accession":""}
             versions[pd["accession"]]=pm
@@ -474,7 +474,7 @@ def run_live():
           "source_urls":[p765.base_url(pd["cik"],pd["accession"])+"/"+x["filename"] for x in table_sources]})
         if pd["source"]=="SEC_ARCHIVE_LIVE":
             for i,raw_row in enumerate(pd["rows"],1):
-                er=external_row(raw_row,pd["accession"],i,ctx["report_period"],lists)
+                er=external_row(raw_row,pd["accession"],i,ctx["report_period"],pd["filing_date"],lists,lists_meta)
                 external_parent_rows.append({"accession":pd["accession"],"source":pd["source"],
                   "cik":pd["cik"],"manager":ctx["manager"],"file_number":pd["file_number"],
                   "form":pd["form"],"filing_date":pd["filing_date"],"report_period":pd["period"],
