@@ -201,7 +201,10 @@ def compare_rows(parent_raw,child_raw,amend_type,amend_acc,parent_acc):
         duplicate=len(p)>1 or len(c)>1
         changed=";".join(k for k in SIG_FIELDS if p[0].get(k,"")!=c[0].get(k,"")) if len(p)==1 and len(c)==1 and exact==0 else ""
         if amend_type=="NEW HOLDINGS":
-            status="NEW_HOLDINGS_KEY_OVERLAP" if p else "NEW_HOLDINGS_DUPLICATE_NEW_KEY" if len(c)>1 else "NEW_HOLDINGS_ADDITIVE_CANDIDATE"
+            if p and c:status="NEW_HOLDINGS_KEY_OVERLAP"
+            elif p:status="NEW_HOLDINGS_PARENT_ONLY"
+            elif len(c)>1:status="NEW_HOLDINGS_DUPLICATE_NEW_KEY"
+            else:status="NEW_HOLDINGS_ADDITIVE_CANDIDATE"
         elif not p:status="RESTATEMENT_ADDED_KEY"
         elif not c:status="RESTATEMENT_REMOVED_KEY"
         elif duplicate and exact<len(p)+len(c)-1:status="RESTATEMENT_DUPLICATE_KEY_AMBIGUOUS"
@@ -247,6 +250,10 @@ def write_csv(path,rows,fields):
 def entry_match(total,rows):
     try:return int(total)==len(rows)
     except (TypeError,ValueError):return None
+
+def final_pair_disposition(base_disposition,integrity_status):
+    if integrity_status!="PASS":return "PAIR_ENTRY_TOTAL_MISMATCH_QUARANTINE"
+    return base_disposition
 
 def parent_data(a,filings,rows_by_acc,cache):
     parent=a["parent_accession"];candidate=a["candidates"][0];cik=a["cik"];expected=candidate["primary_doc_sha256"]
@@ -315,6 +322,7 @@ def run_live():
         pv,pr=value_relation(parent["rows"],parent["value_total"])
         cv,crl=value_relation(cr,child_summary["value_total"])
         s,one=compare_rows(parent["rows"],cr,a["amendment_type"],acc,parent["accession"])
+        pair_integrity_status="PASS" if parent["entry_total_match"] is True and cm is True else "QUARANTINE_ENTRY_TOTAL_MISMATCH"
         pair={"amendment_accession":acc,"parent_accession":parent["accession"],"manager":a["manager"],"cik":a["cik"],
           "report_period":a["report_period"],"amendment_no":a["amendment_no"],"amendment_type":a["amendment_type"],
           "parent_form":parent["form"],"parent_filing_date":parent["filing_date"],"parent_acceptance_utc":parent["acceptance_utc"],
@@ -328,7 +336,8 @@ def run_live():
           "parent_exact_cover_sha256":a["candidates"][0]["primary_doc_sha256"],"parent_actual_cover_sha256":parent["cover_sha256"],
           "parent_table_xml_sha256s":";".join(parent["table_xml_sha256s"]),"parent_table_sources_json":json.dumps(parent.get("table_sources",[]),sort_keys=True),
           "child_cover_sha256":child_summary["cover_sha256"],"child_table_xml_sha256s":child.get("table_xml_sha256s",""),**s,
-          "pair_complete":True,"pair_integrity_status":"PASS" if parent["entry_total_match"] is True and cm is True else "QUARANTINE_ENTRY_TOTAL_MISMATCH",
+          "pair_complete":True,"pair_integrity_status":pair_integrity_status,
+          "pair_disposition":final_pair_disposition(s["pair_disposition"],pair_integrity_status),
           "public_availability_certified":False,"signal_eligible":False}
         pairs.append(pair);diffs.extend(one)
     parser_audit_pairs=0
