@@ -132,3 +132,13 @@ Monitors new Short Flow evidence and evaluates incremental information versus re
 
 ---
 *Control-center file created 2026-11-30; evidence re-audited through Phase 774 (6/6 source hashes and ordered row sets reproduced; no value-weight promotions), Phase 773 (7/7 offline tests; live run 46677719727 passed, 61/61 Summary Pages parsed), Phase 772 aggregation follow-up, and 2026-12-01 SEC capture refresh. Six cover/table value mismatches remain quarantined for value-weight features after Phase 774 source adjudication; three exceed the independent-rounding diagnostic bound and three are within it but not cleared. Global progress remains pending re-baseline; infrastructure, holdings parsing, and lineage correction have not demonstrated alpha or independent OOS. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
+
+
+## Cross-chat audit update — independent alpha and MOM120 (2026-12-01)
+
+- The cross-chat audit is documented in [SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md](SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md).
+- Phase 29 Independent Alpha Lab (PR #1) is a useful discovery framework, but source inspection found that `COST_BPS=10.0` is recorded but never applied to forward returns; its Yahoo static universe also lacks effective-dated membership and survivorship-free delisted outcomes. Keep the framework, correct these gates before a new run, and do not promote its old output.
+- Phase 499 / PR #155 is the controlling MOM120 standalone adjudication: only eight OOS trade/rebalance dates; +0.70 to +0.73 bps/day mean excess vs LTM across 10/20/50 bps per-side costs; block-bootstrap intervals include zero at every cost; C20 sign-test p=0.214 and paired daily t-test p=0.750; strict PIT universe gate failed. MOM120 standalone replacement is rejected for promotion; broader momentum research remains open.
+- Phase 426's positive +5.169 bps/day common-gross diagnostic is not a fresh holdout (2024+ already examined in Phase 29/30), uses a non-PIT 335-name universe and only nine OOS refreshes. Preserve as historical diagnostic; Phase 499 controls the promotion decision.
+- Research sequencing changes: in parallel with bounded 13F lineage work, prioritize a corrected independent-alpha lab with explicit net costs, matched exposure, point-in-time universe/delistings, sufficient independent rebalance dates, and a genuinely untouched future holdout. F80 is optional; do not let it constrain the search.
+- No signal, production, portfolio, universe or paid-data change is authorized by this audit. Global progress remains pending scored evidence inventory.
