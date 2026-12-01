@@ -88,6 +88,23 @@ def acceptance_date_matches_filing_date_utc(acceptance_utc: datetime | None, fil
     """SEC submissions filingDate is compared with the UTC date of acceptanceDateTime."""
     return bool(acceptance_utc is not None and str(filing_date or "") == acceptance_utc.date().isoformat())
 
+def acceptance_filing_date_relation(
+    acceptance_utc: datetime | None,
+    acceptance_et: datetime | None,
+    filing_date: str,
+) -> str:
+    if acceptance_utc is None or acceptance_et is None:
+        return "MISSING_ACCEPTANCE"
+    utc_match = acceptance_date_matches_filing_date_utc(acceptance_utc, filing_date)
+    et_match = str(filing_date or "") == acceptance_et.date().isoformat()
+    if utc_match and et_match:
+        return "UTC_AND_ET_DATES_MATCH"
+    if utc_match:
+        return "UTC_MATCH_ET_PREVIOUS_DATE"
+    if et_match:
+        return "ET_MATCH_UTC_PREVIOUS_DATE"
+    return "NEITHER_DATE_MATCHES_REVIEW"
+
 
 def csv_rows(path: Path) -> list[dict]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -312,13 +329,18 @@ def build_event_record(event: dict, observations: list[dict], submissions_by_cik
 
     form_match = str(record.get("form") or "").upper() == str(event.get("form") or "").upper()
     filing_date_match = str(record.get("filingDate") or "") == str(event.get("filing_date") or "")
-    acceptance_date_match = acceptance_date_matches_filing_date_utc(
+    acceptance_utc_date_match = acceptance_date_matches_filing_date_utc(
         acceptance_utc, str(event.get("filing_date") or "")
     )
-    manager_verified = bool(match.get("verified_cik") and match.get("company_name"))
-    acceptance_verified = bool(
-        acceptance_utc is not None and acceptance_date_match and form_match and filing_date_match
+    acceptance_et_date_match = bool(
+        acceptance_et is not None and str(event.get("filing_date") or "") == acceptance_et.date().isoformat()
     )
+    filing_date_relation = acceptance_filing_date_relation(
+        acceptance_utc, acceptance_et, str(event.get("filing_date") or "")
+    )
+    manager_verified = bool(match.get("verified_cik") and match.get("company_name"))
+    # SEC filingDate and acceptanceDateTime are separate official fields; their calendar dates need not match.
+    acceptance_verified = bool(acceptance_utc is not None and form_match and filing_date_match)
     interval_bounded = interval["status"].startswith("BOUNDED_")
     metadata_eligible = bool(
         manager_verified and acceptance_verified and interval_bounded and provenance.get("verified")
@@ -397,7 +419,10 @@ def build_event_record(event: dict, observations: list[dict], submissions_by_cik
         "manager_identity_verified": manager_verified,
         "form_matches_sec_submissions": form_match,
         "filing_date_matches_sec_submissions": filing_date_match,
-        "acceptance_date_matches_filing_date_utc": acceptance_date_match,
+        "acceptance_utc_date_matches_filing_date": acceptance_utc_date_match,
+        "acceptance_et_date_matches_filing_date": acceptance_et_date_match,
+        "acceptance_filing_date_relation": filing_date_relation,
+        "timing_review_flags": ["FILING_DATE_DIFFERS_FROM_ACCEPTANCE_UTC_AND_ET_DATES"] if filing_date_relation == "NEITHER_DATE_MATCHES_REVIEW" else [],
         "acceptance_clock_verified": acceptance_verified,
         "security_identity_verified": False,
         "amendment_semantics_status": amendment_status,
@@ -433,9 +458,10 @@ def build_report(result: dict) -> str:
         f"- {summary['manager_identity_verified_count']}/{summary['event_count']} filer identities verified against the SEC submissions record.",
         f"- {summary['acceptance_clock_verified_count']}/{summary['event_count']} acceptance timestamps verified against form and filing date.",
         f"- {summary['knowledge_interval_bounded_count']}/{summary['event_count']} events now have a conservative acceptance-to-first-seen or prior-poll/acceptance-to-first-seen interval.",
+        f"- Acceptance timestamps verified: {summary['acceptance_clock_verified_count']}/{summary['event_count']}; filingDate/acceptance calendar relation: {summary['acceptance_filing_date_relation_counts']}; relation-review flags: {summary['acceptance_filing_date_relation_review_count']}.",
         f"- {summary['metadata_observation_eligible_count']}/{summary['event_count']} are metadata-observation eligible; **0 are research-observation or signal eligible**.",
         "",
-        "SEC submissions filingDate is checked against the UTC calendar date of acceptanceDateTime; the ET conversion is retained separately for market-session mapping.",
+        "SEC submissions filingDate and acceptanceDateTime are separate official fields; their calendar dates are not required to match. UTC and ET date relationships are reported separately, and the ET clock is retained for market-session mapping.",
         "Acceptance is a legal lower bound, not exact public receipt. The first Atom page receipt is a conservative knowledge upper bound, not exact first-public availability.",
         "",
         "## CIK path reconciliation",
@@ -554,6 +580,8 @@ def run_live() -> dict:
         "path_prefix_mismatch_unique_verified_count": sum(1 for row in mismatch_rows if row["manager_identity_verified"]),
         "filer_identity_status_counts": identity_counts,
         "acceptance_clock_status_counts": clock_counts,
+        "acceptance_filing_date_relation_counts": dict(Counter(row["acceptance_filing_date_relation"] for row in records)),
+        "acceptance_filing_date_relation_review_count": sum(1 for row in records if row["timing_review_flags"]),
         "knowledge_interval_status_counts": interval_counts,
         "acceptance_to_first_seen_lag_seconds": lag_stats(acceptance_lags),
         "knowledge_interval_width_seconds": lag_stats(interval_widths),
