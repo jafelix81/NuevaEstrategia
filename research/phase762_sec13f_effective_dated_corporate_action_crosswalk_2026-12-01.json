@@ -1,0 +1,512 @@
+{
+  "phase": 762,
+  "audit_date": "2026-12-01",
+  "status": "PASS_DETERMINISTIC_EFFECTIVE_DATED_CROSSWALK_NO_RAW_REPAIR",
+  "purpose": "Separate raw 13F reportability from effective-dated economic identity and share-basis relationships.",
+  "source_manifests": [
+    "research/phase760_sec13f_residual_identity_and_eligibility_clock_reconciliation_2026-12-01.json",
+    "research/phase761_sec13f_effective_dated_cusip_corporate_action_adjudication_2026-12-01.json"
+  ],
+  "sample": {
+    "report_period": "2026-09-30",
+    "filing_date": "2026-11-30",
+    "phase761_form13f_filings": 15,
+    "crosswalk_rows": 6
+  },
+  "summary": {
+    "crosswalk_rows": 6,
+    "same_security_identifier_or_split_relationships": 5,
+    "legal_entity_successor_relationships": 1,
+    "share_split_rows": 4,
+    "identifier_replacement_rows": 1,
+    "excluded_candidate_or_unresolved_rows": 5,
+    "raw_rows_signal_eligible": 0,
+    "public_clock_certified_rows": 0
+  },
+  "crosswalk_rows": [
+    {
+      "issuer": "INVESCO QQQ TRUST SERIES 1",
+      "raw_as_filed_cusip": "73935A104",
+      "successor_cusip": "46090E103",
+      "source_phase": 760,
+      "source_accession": null,
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "IDENTIFIER_REPLACEMENT_SAME_TRUST",
+      "corporate_action_type": "CUSIP_REPLACEMENT",
+      "same_security_continuity": true,
+      "legal_entity_change": false,
+      "effective_at": "2018-06-04",
+      "effective_precision": "DATE_ONLY",
+      "effective_timezone": null,
+      "split_adjusted_trading_date": null,
+      "new_shares_per_old_share": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "share_basis_factor_status": "NO_SHARE_BASIS_CHANGE",
+      "issuer_explicitly_published_old_new_cusip_pair": true,
+      "identity_link_status": "PRIMARY_SOURCE_EXPLICIT",
+      "raw_as_filed_2026q3_official_list_status": "OFF_LIST",
+      "successor_2026q3_official_list_status": "LISTED",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "4",
+        "observed_check_digit": "4",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "3",
+        "observed_check_digit": "3",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": false,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "SEC_PROSPECTUS_SUPPLEMENT_EXPLICIT_SUCCESSOR_CUSIP",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1067839/000119312518179684/d593862d497.htm",
+        "https://www.sec.gov/files/investment/13flist2026q3.pdf",
+        "https://www.sec.gov/Archives/edgar/data/1050743/000105074320000007/infotable.xml"
+      ],
+      "source_evidence": [
+        {
+          "type": "PRIMARY_SOURCE_REFERENCE",
+          "url": "https://www.sec.gov/Archives/edgar/data/1067839/000119312518179684/d593862d497.htm"
+        },
+        {
+          "type": "PRIMARY_SOURCE_REFERENCE",
+          "url": "https://www.sec.gov/files/investment/13flist2026q3.pdf"
+        },
+        {
+          "type": "PRIMARY_SOURCE_REFERENCE",
+          "url": "https://www.sec.gov/Archives/edgar/data/1050743/000105074320000007/infotable.xml"
+        }
+      ],
+      "notes": "Same trust; CUSIP replacement only. Preserve the 2026 as-filed legacy value and do not use the alias to bypass Official List eligibility."
+    },
+    {
+      "issuer": "Perspective Therapeutics Inc",
+      "raw_as_filed_cusip": "46489V104",
+      "successor_cusip": "46489V302",
+      "source_phase": 761,
+      "source_accession": "0001132699-26-000008",
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "SAME_ISSUER_CORPORATE_ACTION",
+      "corporate_action_type": "REVERSE_STOCK_SPLIT",
+      "same_security_continuity": true,
+      "legal_entity_change": false,
+      "effective_at": "2024-06-14T16:01:00",
+      "effective_precision": "ET_LOCAL_TIMESTAMP",
+      "effective_timezone": "America/New_York",
+      "split_adjusted_trading_date": "2024-06-17",
+      "new_shares_per_old_share": {
+        "numerator": 1,
+        "denominator": 10
+      },
+      "share_basis_factor_status": "ISSUER_CONFIRMED_SPLIT_FACTOR",
+      "issuer_explicitly_published_old_new_cusip_pair": true,
+      "identity_link_status": "PRIMARY_SOURCE_EXPLICIT",
+      "raw_as_filed_2026q3_official_list_status": "OFF_LIST_OR_DELETED",
+      "successor_2026q3_official_list_status": "LISTED",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "4",
+        "observed_check_digit": "4",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "2",
+        "observed_check_digit": "2",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": true,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "ISSUER_SEC_8K_EXPLICIT_NEW_CUSIP",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/728387/000095017024073631/catx-20240611.htm",
+        "https://www.sec.gov/Archives/edgar/data/728387/000110465926096145/xslSCHEDULE_13G_X02/primary_doc.xml"
+      ],
+      "source_evidence": [
+        {
+          "type": "SEC Form 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/728387/000095017024073631/catx-20240611.htm",
+          "finding": "Issuer confirms 1-for-10 reverse split effective 2024-06-14 at 16:01 ET and explicitly names new CUSIP 46489V302."
+        },
+        {
+          "type": "SEC Schedule 13G",
+          "url": "https://www.sec.gov/Archives/edgar/data/728387/000110465926096145/xslSCHEDULE_13G_X02/primary_doc.xml",
+          "finding": "2026 common-stock filing uses CUSIP 46489V302."
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "issuer": "Lam Research Corp",
+      "raw_as_filed_cusip": "512807108",
+      "successor_cusip": "512807306",
+      "source_phase": 761,
+      "source_accession": "0001132699-26-000008",
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "SAME_ISSUER_CORPORATE_ACTION",
+      "corporate_action_type": "FORWARD_STOCK_SPLIT",
+      "same_security_continuity": true,
+      "legal_entity_change": false,
+      "effective_at": "2024-10-02T17:00:00",
+      "effective_precision": "ET_LOCAL_TIMESTAMP",
+      "effective_timezone": "America/New_York",
+      "split_adjusted_trading_date": "2024-10-03",
+      "new_shares_per_old_share": {
+        "numerator": 10,
+        "denominator": 1
+      },
+      "share_basis_factor_status": "ISSUER_CONFIRMED_SPLIT_FACTOR",
+      "issuer_explicitly_published_old_new_cusip_pair": true,
+      "identity_link_status": "PRIMARY_SOURCE_EXPLICIT",
+      "raw_as_filed_2026q3_official_list_status": "OFF_LIST_OR_DELETED",
+      "successor_2026q3_official_list_status": "LISTED",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "8",
+        "observed_check_digit": "8",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "6",
+        "observed_check_digit": "6",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": true,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "ISSUER_SEC_8K_EXPLICIT_NEW_CUSIP",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/707549/000070754924000123/lrcx-20241002.htm",
+        "https://www.sec.gov/Archives/edgar/data/102909/000010290926001646/xslSCHEDULE_13G_X02/primary_doc.xml"
+      ],
+      "source_evidence": [
+        {
+          "type": "SEC Form 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/707549/000070754924000123/lrcx-20241002.htm",
+          "finding": "Issuer confirms 10-for-1 split, effective 2024-10-02 at 17:00 ET, split-adjusted trading 2024-10-03, and explicitly names new CUSIP 512807306."
+        },
+        {
+          "type": "SEC Schedule 13G",
+          "url": "https://www.sec.gov/Archives/edgar/data/102909/000010290926001646/xslSCHEDULE_13G_X02/primary_doc.xml",
+          "finding": "2026 common-stock filing uses CUSIP 512807306."
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "issuer": "Arista Networks Inc",
+      "raw_as_filed_cusip": "040413106",
+      "successor_cusip": "040413205",
+      "source_phase": 761,
+      "source_accession": "0001132699-26-000008",
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "SAME_ISSUER_CORPORATE_ACTION",
+      "corporate_action_type": "FORWARD_STOCK_SPLIT",
+      "same_security_continuity": true,
+      "legal_entity_change": false,
+      "effective_at": "2024-12-03T16:30:00",
+      "effective_precision": "ET_LOCAL_TIMESTAMP",
+      "effective_timezone": "America/New_York",
+      "split_adjusted_trading_date": "2024-12-04",
+      "new_shares_per_old_share": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "share_basis_factor_status": "ISSUER_CONFIRMED_SPLIT_FACTOR",
+      "issuer_explicitly_published_old_new_cusip_pair": false,
+      "identity_link_status": "CORROBORATED_NOT_ISSUER_EXPLICIT_PAIR",
+      "raw_as_filed_2026q3_official_list_status": "OFF_LIST_OR_DELETED",
+      "successor_2026q3_official_list_status": "LISTED",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "6",
+        "observed_check_digit": "6",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "5",
+        "observed_check_digit": "5",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": true,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "ISSUER_CONFIRMED_SPLIT_PLUS_SEC_EFFECTIVE_DATED_CUSIP_REPORTING",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1596532/000159653224000402/anet-20241203.htm",
+        "https://s21.q4cdn.com/861911615/files/doc_downloads/2024/Form-8937-Arista_Signed-Dec-4-2024.pdf",
+        "https://www.sec.gov/Archives/edgar/data/1596532/000210011926000141/primary_doc.xml",
+        "https://www.sec.gov/files/investment/13flist2026q3.pdf",
+        "https://www.sec.gov/Archives/edgar/data/102909/000010290926000644/xslSCHEDULE_13G_X02/primary_doc.xml"
+      ],
+      "source_evidence": [
+        {
+          "type": "SEC Form 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653224000402/anet-20241203.htm",
+          "finding": "Issuer confirms a 4-for-1 forward split effective 2024-12-03 at 16:30 ET."
+        },
+        {
+          "type": "Issuer Form 8937",
+          "url": "https://s21.q4cdn.com/861911615/files/doc_downloads/2024/Form-8937-Arista_Signed-Dec-4-2024.pdf",
+          "finding": "Issuer identifies pre-split CUSIP 040413106 and states each old share became four new shares."
+        },
+        {
+          "type": "SEC Schedule 13G",
+          "url": "https://www.sec.gov/Archives/edgar/data/1596532/000210011926000141/primary_doc.xml",
+          "finding": "Post-split common stock is reported with CUSIP 040413205."
+        },
+        {
+          "type": "SEC Official List 2026Q3",
+          "url": "https://www.sec.gov/files/investment/13flist2026q3.pdf",
+          "finding": "Candidate CUSIP 040413205 appears in the current quarter list."
+        },
+        {
+          "type": "Conflicting SEC Schedule 13G",
+          "url": "https://www.sec.gov/Archives/edgar/data/102909/000010290926000644/xslSCHEDULE_13G_X02/primary_doc.xml",
+          "finding": "A 2026 filing still uses pre-split CUSIP 040413106; treated as a stale-identifier warning, not a reason to reverse the issuer-confirmed corporate action."
+        }
+      ],
+      "notes": "Issuer confirms the 4-for-1 split and old CUSIP, while the successor CUSIP is corroborated by post-split SEC filings and the Official List rather than an issuer-published old/new pair. A 2026 SEC filing still uses the old CUSIP."
+    },
+    {
+      "issuer": "Exxon Mobil Corporation / ExxonMobil Holdings Corporation",
+      "raw_as_filed_cusip": "30231G102",
+      "successor_cusip": "30233Q108",
+      "source_phase": 761,
+      "source_accession": "0001781919-26-000007",
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "LEGAL_ENTITY_SUCCESSOR_SHARE_EXCHANGE",
+      "corporate_action_type": "REDOMICILIATION_MERGER_SHARE_EXCHANGE",
+      "same_security_continuity": false,
+      "legal_entity_change": true,
+      "effective_at": "2026-07-01",
+      "effective_precision": "DATE_ONLY",
+      "effective_timezone": null,
+      "split_adjusted_trading_date": null,
+      "new_shares_per_old_share": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "share_basis_factor_status": "ISSUER_CONFIRMED_EXCHANGE_BUT_ENTITY_BOUNDARY",
+      "issuer_explicitly_published_old_new_cusip_pair": true,
+      "identity_link_status": "PRIMARY_SOURCE_EXPLICIT",
+      "raw_as_filed_2026q3_official_list_status": "DELETED_AS_OF_LIST",
+      "successor_2026q3_official_list_status": "ADDED_AS_OF_LIST",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "2",
+        "observed_check_digit": "2",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "8",
+        "observed_check_digit": "8",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": false,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "SEC_8K_AND_FORM25_EXPLICIT_CUSIP_AND_1_TO_1_EXCHANGE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/34088/000119312526291986/d70995d8k.htm",
+        "https://www.sec.gov/Archives/edgar/data/876661/000087666126000593/ruleprovisionnotice.htm"
+      ],
+      "source_evidence": [
+        {
+          "type": "SEC Form 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/34088/000119312526291986/d70995d8k.htm",
+          "finding": "Each outstanding old ExxonMobil common share was exchanged for one ExxonMobil Holdings common share; Holdings replaced the old public parent."
+        },
+        {
+          "type": "NYSE Form 25 exhibit filed with SEC",
+          "url": "https://www.sec.gov/Archives/edgar/data/876661/000087666126000593/ruleprovisionnotice.htm",
+          "finding": "Identifies old CUSIP 30231G102 and new CUSIP 30233Q108; old class removed from listing at opening 2026-07-13."
+        }
+      ],
+      "notes": "One-for-one exchange creates a legal-entity successor, not an unchanged issuer/security. Do not merge issuer identity across the boundary."
+    },
+    {
+      "issuer": "Jupiter Neurosciences Inc",
+      "raw_as_filed_cusip": "48208B203",
+      "successor_cusip": "48208B302",
+      "source_phase": 761,
+      "source_accession": "0001132699-26-000008",
+      "report_period": "2026-09-30",
+      "filing_date": "2026-11-30",
+      "relationship_type": "SAME_ISSUER_CORPORATE_ACTION",
+      "corporate_action_type": "REVERSE_STOCK_SPLIT",
+      "same_security_continuity": true,
+      "legal_entity_change": false,
+      "effective_at": "2026-08-06T16:01:00",
+      "effective_precision": "ET_LOCAL_TIMESTAMP",
+      "effective_timezone": "America/New_York",
+      "split_adjusted_trading_date": "2026-08-07",
+      "new_shares_per_old_share": {
+        "numerator": 1,
+        "denominator": 75
+      },
+      "share_basis_factor_status": "ISSUER_CONFIRMED_SPLIT_FACTOR",
+      "issuer_explicitly_published_old_new_cusip_pair": true,
+      "identity_link_status": "PRIMARY_SOURCE_EXPLICIT",
+      "raw_as_filed_2026q3_official_list_status": "DELETED_AS_OF_LIST",
+      "successor_2026q3_official_list_status": "ADDED_AS_OF_LIST",
+      "raw_cusip_check_digit": {
+        "expected_check_digit": "3",
+        "observed_check_digit": "3",
+        "status": "MATCH"
+      },
+      "successor_cusip_check_digit": {
+        "expected_check_digit": "2",
+        "observed_check_digit": "2",
+        "status": "MATCH"
+      },
+      "share_basis_preview_only": true,
+      "source_public_availability_certified": false,
+      "source_public_clock_limitation": "The corporate-action event effective time is recorded, but exact first-public dissemination/acceptance availability was not reconstructed in Phase 762.",
+      "raw_as_filed_preserved": true,
+      "mapping_applied": false,
+      "automatic_mapping_allowed": false,
+      "signal_eligible": false,
+      "row_dropped": false,
+      "source_evidence_level": "ISSUER_SEC_8K_EXPLICIT_NEW_CUSIP_AND_RATIO",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1679628/000149315226036279/form8-k.htm"
+      ],
+      "source_evidence": [
+        {
+          "type": "SEC Form 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1679628/000149315226036279/form8-k.htm",
+          "finding": "Issuer confirms 1-for-75 reverse split effective 2026-08-06 at 16:01 ET, split-adjusted trading 2026-08-07, and explicitly names new CUSIP 48208B302."
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "excluded_candidate_rows": [
+    {
+      "issuer": "Cencora Inc",
+      "raw_as_filed_cusip": "003073108",
+      "comparison_cusip": "03073E105",
+      "disposition": "CANDIDATE_ONLY_NOT_A_CORPORATE_ACTION_CROSSWALK",
+      "reason": "Malformed as-filed check digit; corroborating candidate identifiers are not an authorization to repair the source row.",
+      "mapping_applied": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/102909/000010290926000928/primary_doc.xml",
+        "https://www.sec.gov/Archives/edgar/data/1506213/000100472626009406/primary_doc.xml"
+      ]
+    },
+    {
+      "issuer": "RTX Corp",
+      "raw_as_filed_cusip": "075513105",
+      "comparison_cusip": "75513E101",
+      "disposition": "CANDIDATE_ONLY_NOT_A_CORPORATE_ACTION_CROSSWALK",
+      "reason": "Malformed as-filed check digit; corroborating candidate identifiers are not an authorization to repair the source row.",
+      "mapping_applied": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/101829/000210011926001059/primary_doc.xml",
+        "https://www.sec.gov/Archives/edgar/data/101829/000010290926002301/primary_doc.xml"
+      ]
+    },
+    {
+      "issuer": "The Travelers Companies, Inc.",
+      "raw_as_filed_cusip": "089417113",
+      "comparison_cusip": "89417E109",
+      "disposition": "CANDIDATE_ONLY_NOT_A_CORPORATE_ACTION_CROSSWALK",
+      "reason": "Malformed as-filed check digit; corroborating candidate identifiers are not an authorization to repair the source row.",
+      "mapping_applied": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/86312/000010290926000496/primary_doc.xml",
+        "https://www.sec.gov/Archives/edgar/data/86312/000210011926001106/primary_doc.xml"
+      ]
+    },
+    {
+      "issuer": "Cornerstone Bancorp Inc/IL",
+      "raw_as_filed_cusip": "21925H100",
+      "comparison_cusip": null,
+      "disposition": "QUARANTINE_OFF_LIST; DO_NOT_PROMOTE_TO_13F_SIGNAL",
+      "reason": "ISSUER_AND_TICKER_CONFIRMED_CUSIP_CROSSWALK_CORROBORATED_NOT_ISSUER_PRIMARY",
+      "mapping_applied": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://www.cnbtc.bank/investor-relations/",
+        "https://www.otcmarkets.com/stock/CNBP/profile",
+        "https://www.ffiec.gov/npw/Institution/Profile/2929383",
+        "https://www.roic.ai/quote/OTC-CNBP",
+        "https://www.sec.gov/Archives/edgar/data/1694886/000169488626000008/siena13f.xml",
+        "https://www.sec.gov/Archives/edgar/data/1694886/000169488624000003/xslForm13F_X02/siena13f.xml"
+      ]
+    },
+    {
+      "issuer": "Vanguard Small-Cap ETF 529F",
+      "raw_as_filed_cusip": "108913831",
+      "comparison_cusip": "922908751",
+      "disposition": "NO_MAPPING; PRESERVE_RAW_AND_QUARANTINE",
+      "reason": "UNRESOLVED_AS_FILED_CUSIP_DOES_NOT_MATCH_OFFICIAL_VB_CUSIP",
+      "mapping_applied": false,
+      "signal_eligible": false,
+      "source_urls": [
+        "https://advisors.vanguard.com/investments/products/vb/vanguard-morningstar-small-cap-etf"
+      ]
+    }
+  ],
+  "controls": {
+    "raw_as_filed_cusips_preserved": true,
+    "cusip_repairs_applied": false,
+    "alias_mappings_applied": false,
+    "share_basis_normalization_applied_to_holdings": false,
+    "ticker_inference_applied": false,
+    "rows_dropped": 0,
+    "positions_deduplicated": false,
+    "public_availability_certified": false,
+    "holdings_features_created": false,
+    "signal_eligible_rows": 0,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos": false,
+    "bootstrap_loo": false,
+    "strategy_or_production_changed": false,
+    "f80_strategy_constraint": false,
+    "data_spend_usd": 0
+  },
+  "interpretation": [
+    "CUSIP identity, legal-entity continuity, share-basis conversion, and 13F reportability are separate fields.",
+    "A successor CUSIP being on the Official List does not make the raw as-filed predecessor eligible.",
+    "ExxonMobil's one-for-one exchange is a legal-entity successor relation, not same-issuer security continuity.",
+    "Arista's split factor is issuer-confirmed, but the old/new CUSIP pair is not explicitly issuer-published; alias use remains manual-review only.",
+    "The split arithmetic is a synthetic invariant test, not empirical price or return validation.",
+    "Exact public dissemination clocks for the corporate-action sources are not certified; this crosswalk is not an ex-ante trading signal."
+  ]
+}
