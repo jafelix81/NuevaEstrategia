@@ -162,7 +162,7 @@ PR #341 remains draft and stacked on #340; no market data, backtest, alpha or OO
 
 ## Phase 779 — ETFIQ public computed-data pilot (2026-12-01)
 
-A no-account/no-key public source candidate was tested in [PR #342](https://github.com/jafelix81/NuevaEstrategia/pull/342). ETFIQ's licence permits ETFIQ-computed fields with attribution. The pilot persists only ETFIQ-computed daily flow arithmetic and the ETFIQ-computed TRI field; Tiingo vendor close and issuer-published AUM/NAV fields are excluded from the final output. No purchase, account, API key, vendor contact or paid data was used.
+A no-account/no-key public source candidate was tested in [PR #342](https://github.com/jafelix81/NuevaEstrategia/pull/342) and documented in the [Phase 779 report](https://github.com/jafelix81/NuevaEstrategia/blob/phase779-etfiq-public-etf-flow-pit-pilot/research/PHASE779_ETFIQ_OPEN_DATA_PIT_PILOT_2026-12-01.md). ETFIQ's licence permits ETFIQ-computed fields with attribution. The pilot persists only ETFIQ-computed daily flow arithmetic and the ETFIQ-computed TRI field; Tiingo vendor close and issuer-published AUM/NAV fields are excluded from the final output. No purchase, account, API key, vendor contact or paid data was used.
 
 [Final live run 46762297832](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762297832) passed offline tests and live capture. The 24-ETF TRI basket validated 24/24 endpoints and 153,918 observations with matching declared counts. The daily flow file covered 22/24 frozen symbols (VOO and VNQ missing) but was stale: as-of 2026-11-27 versus last completed XNYS session 2026-12-01. TRI files were as-of 2026-11-30, one session stale. No signals were eligible.
 
