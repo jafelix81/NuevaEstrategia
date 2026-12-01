@@ -86,7 +86,9 @@ class Phase779Tests(unittest.TestCase):
         row = result["rows"][0]
         self.assertTrue(row["data_eligible_for_prospective_feature"])
         self.assertFalse(row["signal_eligible"])
-        self.assertAlmostEqual(row["flow_pct_of_start_aum_exact"], 2.0)
+        self.assertAlmostEqual(row["flow_pct_of_start_aum_published"], 2.0)
+        self.assertTrue(row["nav_anchor_valid"])
+        self.assertNotIn("start_net_assets_usd", row)
         self.assertAlmostEqual(row["flow_ex_round_trip_usd"], 150.0)
         self.assertAlmostEqual(row["flow_ex_round_trip_pct_of_start_aum"], 1.5)
 
