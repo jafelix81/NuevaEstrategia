@@ -28,7 +28,7 @@ The new deterministic module and regression suite enforce:
 | Volatility-targeted market beta | Scaling broad-market exposure by lagged realized volatility may improve return per unit of risk versus buy-and-hold at matched exposure/costs | Reproducible total-return index, immutable source snapshots, lagged features and next-session execution |
 | Insider-cluster buying | Multiple distinct insiders' verified open-market purchases may contain incremental event information | Form 4 semantics plus first-public availability, owner/issuer identity, and PIT security/return linkage |
 
-These are hypotheses only. They are not ranked by performance, and no parameter search has occurred. Residual low-volatility was not a selected Phase 29 candidate; volume/price momentum variants and MOM120 are not being recycled as new alpha.
+Deterministic feature builders now implement the fixed 60-session residual-volatility score, 20-session realized-volatility target weight, and 20-calendar-day distinct-owner insider-cluster count. Synthetic tests verify no post-signal data enters these features. These are feature implementations only: the hypotheses are not ranked by performance, no market data was loaded, and no parameter search has occurred. Residual low-volatility was not a selected Phase 29 candidate; volume/price momentum variants and MOM120 are not being recycled as new alpha.
 
 ## Source feasibility and current blockers
 
@@ -48,7 +48,7 @@ No free source currently documented in the repository passes all required securi
 
 ## Validation
 
-The offline tests cover turnover-based costs, invalid cost inputs, bitemporal membership, future-known membership exclusion, unresolved identities, overlapping vintages, feature-known timestamps, next-session execution, delisting terminal returns, matched exposure/rebalance calendars and untouched holdout boundaries.
+The offline tests cover turnover-based costs, invalid cost inputs, bitemporal membership, future-known membership exclusion, unresolved identities, overlapping vintages, feature-known timestamps, next-session execution, delisting terminal returns, matched exposure/rebalance calendars, untouched holdout boundaries, and deterministic feature builders for residual low-volatility, volatility targeting and first-public-time-gated insider clusters. Synthetic tests explicitly perturb post-signal observations and verify that the scores do not change.
 
 The workflow performs no network requests and downloads no market data. Passing these tests validates the gate implementation only; it does not validate a data source, strategy, statistical edge or economic return.
 

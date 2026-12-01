@@ -213,6 +213,145 @@ def assert_untouched_holdout(
         raise ValueError("holdout_overlaps_previously_inspected_period")
 
 
+
+def residual_low_volatility_scores(
+    asset_returns: pd.DataFrame,
+    market_returns: pd.Series,
+    sector_returns: pd.DataFrame,
+    sector_by_security: dict[str, str],
+    signal_at: str | pd.Timestamp,
+    window: int = 60,
+    min_observations: int = 50,
+) -> pd.Series:
+    """Cross-sectional negative residual volatility using only data <= signal_at.
+
+    Each security is regressed on the market and its point-in-time sector return.
+    The sector map must itself be effective-dated and known at signal time.
+    Missing history or sector identity fails closed rather than shrinking the
+    cross-section silently.
+    """
+    if window < 2 or min_observations < 3 or min_observations > window:
+        raise ValueError("invalid_residual_volatility_window")
+    asof = pd.Timestamp(signal_at)
+    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    assets = asset_returns.copy()
+    market = market_returns.copy()
+    sectors = sector_returns.copy()
+    for label, frame in (("assets", assets), ("market", market.to_frame("market")), ("sectors", sectors)):
+        idx = pd.to_datetime(frame.index, utc=True, errors="coerce")
+        if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
+            raise ValueError(f"invalid_{label}_date_index")
+        frame.index = idx
+    if assets.columns.duplicated().any():
+        raise ValueError("duplicate_asset_columns")
+    eligible_index = assets.index[assets.index <= asof]
+    if len(eligible_index) < min_observations:
+        raise ValueError("insufficient_cross_section_history")
+    rows = eligible_index[-window:]
+    market_window = market.loc[market.index <= asof].reindex(rows)
+    if market_window["market"].isna().any():
+        raise ValueError("market_control_history_incomplete")
+    scores = {}
+    for security_id in assets.columns.astype(str):
+        sector = sector_by_security.get(security_id)
+        if not sector or sector not in sectors.columns:
+            raise ValueError(f"missing_pit_sector_mapping:{security_id}")
+        aligned = pd.concat(
+            [
+                assets[security_id].rename("asset"),
+                market_window["market"],
+                sectors.loc[sectors.index <= asof, sector].reindex(rows).rename("sector"),
+            ],
+            axis=1,
+        ).dropna().tail(window)
+        if len(aligned) < min_observations:
+            raise ValueError(f"insufficient_asset_history:{security_id}")
+        y = aligned["asset"].to_numpy(float)
+        x = np.column_stack([
+            np.ones(len(aligned)),
+            aligned["market"].to_numpy(float),
+            aligned["sector"].to_numpy(float),
+        ])
+        if not np.isfinite(y).all() or not np.isfinite(x).all():
+            raise ValueError(f"non_finite_residual_inputs:{security_id}")
+        residual = y - x @ np.linalg.lstsq(x, y, rcond=None)[0]
+        scores[security_id] = -float(np.std(residual, ddof=1))
+    return pd.Series(scores, name="residual_low_vol_score").sort_index()
+
+
+def volatility_target_weight(
+    daily_returns: pd.Series,
+    signal_at: str | pd.Timestamp,
+    window: int = 20,
+    target_annual_volatility: float = 0.10,
+    max_weight: float = 1.0,
+) -> float:
+    """Long-only broad-market weight from lagged realized volatility."""
+    if window < 2 or target_annual_volatility <= 0 or max_weight < 0:
+        raise ValueError("invalid_volatility_target_parameters")
+    asof = pd.Timestamp(signal_at)
+    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    returns = daily_returns.copy()
+    idx = pd.to_datetime(returns.index, utc=True, errors="coerce")
+    if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
+        raise ValueError("invalid_market_return_date_index")
+    returns.index = idx
+    sample = pd.to_numeric(returns.loc[returns.index <= asof], errors="coerce").dropna().tail(window)
+    if len(sample) < window:
+        raise ValueError("insufficient_realized_volatility_history")
+    values = sample.to_numpy(float)
+    if not np.isfinite(values).all():
+        raise ValueError("non_finite_market_returns")
+    annualized_vol = float(np.std(values, ddof=1) * np.sqrt(252.0))
+    if annualized_vol <= 0:
+        return float(max_weight)
+    return float(min(max_weight, target_annual_volatility / annualized_vol))
+
+
+def insider_cluster_scores(
+    events: pd.DataFrame,
+    signal_at: str | pd.Timestamp,
+    lookback_days: int = 20,
+    minimum_distinct_owners: int = 2,
+) -> pd.Series:
+    """Count distinct verified insiders with public-known open-market purchases.
+
+    Unknown first-public timestamps, derivative transactions, unverified owner
+    identity, and events first observed after the signal are never counted.
+    """
+    required = {
+        "security_id", "owner_id", "transaction_date", "first_public_at",
+        "is_open_market_purchase", "is_derivative", "identity_status",
+    }
+    missing = required - set(events.columns)
+    if missing:
+        raise ValueError(f"missing_insider_event_columns:{sorted(missing)}")
+    if lookback_days < 1 or minimum_distinct_owners < 1:
+        raise ValueError("invalid_insider_cluster_parameters")
+    asof = pd.Timestamp(signal_at)
+    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    data = events.copy()
+    for column in ("transaction_date", "first_public_at"):
+        data[column] = pd.to_datetime(data[column], utc=True, errors="coerce")
+    data = data.loc[
+        data["transaction_date"].notna()
+        & data["first_public_at"].notna()
+        & (data["transaction_date"] <= asof)
+        & (data["transaction_date"] >= asof - pd.Timedelta(days=lookback_days))
+        & (data["first_public_at"] <= asof)
+        & (data["is_open_market_purchase"] == True)
+        & (data["is_derivative"] == False)
+        & (data["identity_status"] == "VERIFIED")
+        & data["security_id"].notna()
+        & data["owner_id"].notna()
+        & (data["owner_id"].astype(str).str.strip() != "")
+    ]
+    counts = data.groupby("security_id")["owner_id"].nunique()
+    counts = counts.loc[counts >= minimum_distinct_owners]
+    counts.name = "insider_cluster_distinct_owners"
+    return counts.sort_index()
+
+
 CANDIDATE_HYPOTHESES = {
     "RESIDUAL_LOW_VOL": {
         "family": "cross_sectional",

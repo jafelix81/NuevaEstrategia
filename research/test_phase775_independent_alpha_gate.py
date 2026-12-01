@@ -15,6 +15,68 @@ from research.phase775_independent_alpha_gate import (
 
 
 class Phase775IndependentAlphaGateTests(unittest.TestCase):
+
+    def test_residual_low_volatility_uses_only_signal_time_history(self):
+        rng = np.random.default_rng(775)
+        index = pd.date_range("2025-01-01", periods=62, freq="B", tz="UTC")
+        market = pd.Series(rng.normal(0, 0.01, 62), index=index)
+        sector = pd.DataFrame({"TECH": rng.normal(0, 0.008, 62)}, index=index)
+        low_noise = rng.normal(0, 0.002, 62)
+        high_noise = rng.normal(0, 0.03, 62)
+        assets = pd.DataFrame({
+            "LOW": 0.7 * market.to_numpy() + 0.5 * sector["TECH"].to_numpy() + low_noise,
+            "HIGH": 0.7 * market.to_numpy() + 0.5 * sector["TECH"].to_numpy() + high_noise,
+        }, index=index)
+        signal_at = index[59]
+        scores_a = residual_low_volatility_scores(
+            assets, market, sector, {"LOW": "TECH", "HIGH": "TECH"}, signal_at,
+        )
+        assets.loc[index[60]:, :] = 0.50
+        market.loc[index[60]:] = 0.50
+        sector.loc[index[60]:, "TECH"] = 0.50
+        scores_b = residual_low_volatility_scores(
+            assets, market, sector, {"LOW": "TECH", "HIGH": "TECH"}, signal_at,
+        )
+        pd.testing.assert_series_equal(scores_a, scores_b)
+        self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
+
+    def test_residual_low_volatility_fails_closed_without_pit_sector_map(self):
+        index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
+        market = pd.Series(np.zeros(60), index=index)
+        sectors = pd.DataFrame({"TECH": np.zeros(60)}, index=index)
+        assets = pd.DataFrame({"A": np.ones(60) * 0.01}, index=index)
+        with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
+            residual_low_volatility_scores(assets, market, sectors, {}, index[-1])
+
+    def test_volatility_target_ignores_future_returns(self):
+        index = pd.date_range("2025-01-01", periods=22, freq="B", tz="UTC")
+        values = np.array([0.01, -0.01] * 10 + [0.005, -0.005])
+        returns = pd.Series(values, index=index)
+        signal_at = index[19]
+        weight_a = volatility_target_weight(returns, signal_at)
+        returns.loc[index[20]:] = 0.90
+        weight_b = volatility_target_weight(returns, signal_at)
+        self.assertAlmostEqual(weight_a, weight_b)
+
+    def test_volatility_target_requires_full_lagged_window(self):
+        index = pd.date_range("2025-01-01", periods=10, freq="B", tz="UTC")
+        returns = pd.Series(np.zeros(10), index=index)
+        with self.assertRaisesRegex(ValueError, "insufficient_realized_volatility_history"):
+            volatility_target_weight(returns, index[-1])
+
+    def test_insider_cluster_counts_only_public_known_verified_cash_purchases(self):
+        signal_at = pd.Timestamp("2026-12-01T16:00:00Z")
+        events = pd.DataFrame([
+            {"security_id":"A","owner_id":"O1","transaction_date":"2026-11-20T00:00:00Z","first_public_at":"2026-11-21T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O2","transaction_date":"2026-11-22T00:00:00Z","first_public_at":"2026-11-23T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O3","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-12-02T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O4","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":False,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O5","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"is_derivative":True,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O6","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"UNRESOLVED"},
+        ])
+        scores = insider_cluster_scores(events, signal_at)
+        self.assertEqual(scores.to_dict(), {"A": 2})
+
     def test_turnover_counts_buys_and_sells(self):
         self.assertAlmostEqual(turnover_from_weights({}, {"A": 1.0}), 1.0)
         self.assertAlmostEqual(turnover_from_weights({"A": 1.0}, {}), 1.0)
