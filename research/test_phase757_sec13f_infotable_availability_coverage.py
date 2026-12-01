@@ -27,13 +27,16 @@ def info_xml(cusip="037833100", issuer="Apple Inc.", title="COM", value="100", s
 
 class Phase757Tests(unittest.TestCase):
     def test_official_list_fixed_width_parser(self):
-        raw = (official_line() + "\n" + official_line("594918104", "MICROSOFT CORP", "COM", "", "*A*")).encode()
-        records, meta = p.parse_official_list(raw, min_lines=2)
+        raw = (official_line() + "\n" + official_line("037833100", "APPLE OLD LABEL", "COM", "", "*D*") + "\n" + official_line("594918104", "MICROSOFT CORP", "COM", "", "*A*")).encode()
+        records, meta = p.parse_official_list(raw, min_lines=3)
         self.assertEqual(set(records), {"037833100", "594918104"})
-        self.assertEqual(records["037833100"]["issuer"], "APPLE INC")
-        self.assertEqual(records["037833100"]["option_indicator"], "*")
-        self.assertEqual(records["594918104"]["status"], "*A*")
-        self.assertEqual(meta["lines"], 2)
+        self.assertEqual(records["037833100"][0]["issuer"], "APPLE INC")
+        self.assertEqual(records["037833100"][0]["option_indicator"], "*")
+        self.assertEqual(records["037833100"][1]["status"], "*D*")
+        self.assertEqual(records["594918104"][0]["status"], "*A*")
+        self.assertEqual(meta["lines"], 3)
+        self.assertEqual(meta["duplicate_cusip_lines"], 1)
+        self.assertEqual(meta["mixed_deleted_and_active_cusips"], 1)
 
     def test_official_list_rejects_truncated_input(self):
         with self.assertRaisesRegex(ValueError, "appears_incomplete"):
@@ -65,10 +68,25 @@ class Phase757Tests(unittest.TestCase):
             "next_xnys_session_open_after_upper_bound_utc": "2026-12-01T14:30:00Z",
         }
         row = p.build_row_audit(filing, {"cusip": "037833100", "issuer": "Apple Inc.", "title": "COM", "figi": "BBG000B9XRY4"}, 1, "infotable.xml", "a"*64, official)
-        self.assertEqual(row["official_list_status"], "LISTED_AS_FILED")
+        self.assertEqual(row["official_list_status"], "LISTED_CURRENT")
         self.assertEqual(row["cusip_check_digit_status"], "CHECK_DIGIT_MATCH")
         self.assertTrue(row["issuer_exact_match"])
         self.assertTrue(row["figi_present"])
+
+    def test_deleted_official_list_cusip_is_not_current(self):
+        official = {"037833100": [{"issuer": "APPLE INC", "description": "COM", "status": "*D*"}]}
+        row = p.build_row_audit({"accession": "x"}, {"cusip": "037833100", "issuer": "Apple Inc.", "title": "COM"}, 1, "x.xml", "d"*64, official)
+        self.assertEqual(row["official_list_status"], "DELETED_AS_OF_LIST")
+        self.assertFalse(row["issuer_exact_match"])
+
+    def test_mixed_active_and_deleted_cusip_status_is_conflict(self):
+        official = {"037833100": [
+            {"issuer": "APPLE INC", "description": "COM", "status": ""},
+            {"issuer": "APPLE OLD", "description": "COM", "status": "*D*"},
+        ]}
+        row = p.build_row_audit({"accession": "x"}, {"cusip": "037833100", "issuer": "Apple Inc.", "title": "COM"}, 1, "x.xml", "e"*64, official)
+        self.assertEqual(row["official_list_status"], "LIST_STATUS_CONFLICT")
+        self.assertTrue(row["issuer_exact_match"])
 
     def test_nonlisted_cusip_is_not_repaired(self):
         official = {"037833100": {"issuer": "APPLE INC", "description": "COM"}}
@@ -118,7 +136,7 @@ class Phase757Tests(unittest.TestCase):
         self.assertEqual(summary["status"], "PASS_INFORMATION_TABLE_FOUND")
         self.assertEqual(summary["information_table_rows"], 1)
         self.assertEqual(summary["xml_filename"], "infotable.xml")
-        self.assertEqual(rows[0]["official_list_status"], "LISTED_AS_FILED")
+        self.assertEqual(rows[0]["official_list_status"], "LISTED_CURRENT")
 
     def test_export_fields_exclude_position_sizes_and_values(self):
         fields = set(p.ROW_FIELDS)
