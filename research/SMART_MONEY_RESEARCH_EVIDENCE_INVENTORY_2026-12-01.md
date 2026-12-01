@@ -48,3 +48,15 @@ Re-score only when a gate changes materially: an admitted lawful PIT price/ident
 ## Explicit non-claims
 
 No strategy is promoted. No new market-data test or backtest was run. F80 is optional and unchanged. No portfolio/production change. Paid-data spend remains USD 0; no vendor contact or purchase occurred.
+
+
+## Phase 779 — ETFIQ public ETF-flow/TRI source evidence (2026-12-01)
+
+- [PR #342](https://github.com/jafelix81/NuevaEstrategia/pull/342); [final live workflow 46762297832](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762297832); [artifact 15548033662](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762297832/artifacts/15548033662).
+- 24/24 frozen ETF TRI endpoints validated; 153,918 TRI observations; all declared counts matched. Series as-of 2026-11-30, one session stale at capture.
+- 22/24 flow rows valid; VOO and VNQ absent. Flow file as-of 2026-11-27, two sessions stale relative to the 2026-12-01 last completed XNYS session. No feature eligibility and zero signals.
+- Daily-flow coverage index: 2,952 funds, 57.7% of assets. Snapshot array 2,855 rows; aggregate total 2,845; published 4,826; not-read 1,971. Published minus not-read matches the array (2,855); index exceeds array by 97 and aggregate total by 107. Count differences unresolved.
+- Final output persists ETFIQ-computed flow fields and TRI only; Tiingo vendor close and issuer-published starting-AUM/NAV fields are excluded. No account, key, vendor contact or purchase; USD 0 spend.
+- Conditional prospective ETF-only source candidate. Not admitted for signals until flow freshness and count reconciliation pass; not a replacement for the 335-stock/delisted PIT panel. No backtest, alpha, OOS or production change.
+- Superseded artifact 15546194075 from pre-licence-boundary run 46762170229 remains until 2027-03-01; repository commit failed, and final run uses corrected output. Manual deletion from Actions UI is prudent if applying the conservative issuer-field licence boundary.
+- No score change: global maturity remains 15.0%; edge and independent OOS remain unproven.
