@@ -142,3 +142,15 @@ Monitors new Short Flow evidence and evaluates incremental information versus re
 - Phase 426's positive +5.169 bps/day common-gross diagnostic is not a fresh holdout (2024+ already examined in Phase 29/30), uses a non-PIT 335-name universe and only nine OOS refreshes. Preserve as historical diagnostic; Phase 499 controls the promotion decision.
 - Research sequencing changes: in parallel with bounded 13F lineage work, prioritize a corrected independent-alpha lab with explicit net costs, matched exposure, point-in-time universe/delistings, sufficient independent rebalance dates, and a genuinely untouched future holdout. F80 is optional; do not let it constrain the search.
 - No signal, production, portfolio, universe or paid-data change is authorized by this audit. Global progress remains pending scored evidence inventory.
+
+
+## Phase 775 — corrected independent-alpha lab gates (2026-12-01)
+
+- **Completed, offline-only; PR #339 remains draft.** The Phase 29 defect is corrected in a separate harness: per-side costs are deducted from realized absolute weight turnover; bitemporal effective/known membership and verified identities are required; feature-known timestamps must not exceed signal time; entry must be after signal; held delisted securities require a finite terminal return; candidate/baseline dates, rebalance calendars, gross exposure and net exposure must match.
+- Added fixed feature builders for 60-session market/sector-residual low volatility, 20-session lagged volatility targeting, and a 20-calendar-day distinct-owner insider-cluster feature that requires verified owner/security identity and first-public time. These are hypotheses/features only, not tested strategy results.
+- Paired net-return inference includes leave-one-rebalance-out and circular block bootstrap; it withholds bootstrap intervals below 30 independent rebalance observations. Phase 499's eight OOS rebalance dates therefore remain inadequate and its rejection is unchanged.
+- The interval 2024-01-01 through 2026-12-01 is embargoed for new candidate selection/holdout claims; earliest new untouched holdout boundary is 2026-12-02, which has no observations yet. Phase 426 is not reused.
+- 23/23 deterministic offline tests passed in [run 46703523757](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46703523757). The test run validates accounting/clock/gate code only; no market data was fetched and no alpha/OOS claim is made.
+- Three distinct hypotheses are registered but not tested: residual low-volatility, volatility-targeted broad-market beta, and first-public-time-gated insider-cluster buying.
+- Phase 475 still admits no PIT/delisted price source; seven inactive names lack certified terminal outcomes. No paid source was sampled or purchased. No F80, portfolio, universe, production or signal change. Paid-data spend USD 0.
+- [Phase 775 report/PR #339](https://github.com/jafelix81/NuevaEstrategia/pull/339) · [main addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE775.md).
