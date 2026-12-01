@@ -1,6 +1,6 @@
 import unittest
 from research.phase768_sec13f_quarter_state_reconstruction import (
-    transition_state,duplicate_key_count,version_integrity,key_for
+    transition_state,duplicate_key_count,version_integrity,key_for,select_list_quarter,list_membership
 )
 
 def row(cusip,value="100",shares="10",issuer="ACME"):
@@ -76,5 +76,27 @@ class Phase768Tests(unittest.TestCase):
         self.assertEqual(len(rows),2)
         self.assertEqual(duplicate_key_count(rows),1)
         self.assertEqual(key_for(rows[0]),key_for(rows[1]))
+
+
+    def test_filing_date_snapshot_uses_latest_current_as_of_not_after_filing(self):
+        meta={"2025Q2":{"current_as_of":"2025-06-30"},"2025Q3":{"current_as_of":"2025-09-30"},
+              "2025Q4":{"current_as_of":"2025-12-31"}}
+        q,clock=select_list_quarter("2025-11-05",meta)
+        self.assertEqual(q,"2025Q3")
+        self.assertEqual(clock,"CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED")
+
+    def test_filing_date_before_first_snapshot_is_not_backfilled(self):
+        meta={"2023Q1":{"current_as_of":"2023-03-31"}}
+        q,clock=select_list_quarter("2023-02-01",meta)
+        self.assertEqual(q,"")
+        self.assertEqual(clock,"NO_PRIOR_CURRENT_AS_OF_SNAPSHOT")
+
+    def test_snapshot_membership_is_exact_within_selected_list(self):
+        lists={"2025Q3":{"111111111":[{"status":"","issuer":"ACME CORP","description":"COM"}]}}
+        result=list_membership("111111111","2025Q3",lists)
+        self.assertEqual(result["filing_date_list_quarter"],"2025Q3")
+        self.assertEqual(result["filing_date_list_issuer"],"ACME CORP")
+        self.assertEqual(result["filing_date_list_clock_status"],
+            "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED")
 
 if __name__=="__main__":unittest.main()
