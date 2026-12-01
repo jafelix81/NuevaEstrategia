@@ -397,7 +397,7 @@ def render_report(result: dict[str, Any]) -> str:
         "## Material source-integrity finding",
         "",
         f"- The SEC 2025Q3 TXT endpoint returned the same SHA-256 as the 2025Q1 TXT endpoint: **{result['source']['q3_text_identical_to_q1']}**.",
-        f"- The Q3 TXT and official Q3 PDF CUSIP sets differ by **{result['source']['q3_text_pdf_symmetric_difference']}** CUSIPs (symmetric difference). The Q3 TXT file is quarantined and is not used for chronology.",
+        f"- The Q3 PDF contains **{q3['unique_cusips']:,}** base-security CUSIPs versus **{q3['text_file_unique_cusips']:,}** in the TXT file: **{q3['pdf_only_cusips_vs_text_file']:,}** appear only in the PDF and **{q3['text_file_only_cusips_vs_pdf']:,}** only in the TXT (symmetric difference **{result['source']['q3_text_pdf_symmetric_difference']:,}**). The Q3 TXT file is quarantined and is not used for chronology.",
         f"- The replacement source is the SEC Q3 2025 PDF, {q3['pages']} pages, current as of **{q3['current_as_of']}**, generated **{q3['run_date']} {q3['run_time']}**. Run time is not a public-availability timestamp.",
         "- Only a bounded set of row-level identifiers, source line/page references, and hashes is persisted; the PDF and full extracted list are not committed.",
         "",
@@ -448,7 +448,7 @@ def render_report(result: dict[str, Any]) -> str:
         "",
         "## SEC Official List versions used",
         "",
-        "| Quarter | Source type | Lines / pages | Unique CUSIPs | Deleted-only | SHA-256 prefix |",
+        "| Quarter | Source type | Extracted lines / pages | Unique CUSIPs | Deleted-only | SHA-256 prefix |",
         "|---|---|---:|---:|---:|---|",
     ]
     for quarter, meta in sorted(result["official_lists"].items()):
@@ -695,7 +695,7 @@ def main() -> int:
         }, indent=2))
         return 1
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if result["status"] == "PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY" else 1
+    return 0 if result["status"] == "PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY_SOURCE_CORRECTED" else 1
 
 
 if __name__ == "__main__":
