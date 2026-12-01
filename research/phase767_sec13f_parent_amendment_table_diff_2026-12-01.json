@@ -1,0 +1,167 @@
+{
+  "errors": [
+    {
+      "accession": "0002058426-26-000008",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0002058426-26-000006"
+    },
+    {
+      "accession": "0002058426-26-000007",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0002058426-26-000005"
+    },
+    {
+      "accession": "0000902219-26-000399",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0000902219-26-000323"
+    },
+    {
+      "accession": "0001577774-26-000011",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001577774-26-000008"
+    },
+    {
+      "accession": "0000895421-26-000360",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0000895421-26-000309"
+    },
+    {
+      "accession": "0001172661-26-005478",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001172661-26-005461"
+    },
+    {
+      "accession": "0001085146-26-000955",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001085146-26-000952"
+    },
+    {
+      "accession": "0000949853-26-000016",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0000949853-26-000015"
+    },
+    {
+      "accession": "0000949853-26-000015",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0000949853-26-000004"
+    },
+    {
+      "accession": "0001046192-26-000018",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001046192-26-000015"
+    },
+    {
+      "accession": "0001778131-26-000023",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-26-000008"
+    },
+    {
+      "accession": "0001778131-26-000022",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-26-000007"
+    },
+    {
+      "accession": "0001778131-26-000021",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-26-000003"
+    },
+    {
+      "accession": "0001778131-26-000020",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-25-000008"
+    },
+    {
+      "accession": "0001778131-26-000019",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-25-000005"
+    },
+    {
+      "accession": "0001778131-26-000018",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-25-000002"
+    },
+    {
+      "accession": "0001778131-26-000017",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-25-000001"
+    },
+    {
+      "accession": "0001778131-26-000016",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-24-000008"
+    },
+    {
+      "accession": "0001778131-26-000015",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-24-000005"
+    },
+    {
+      "accession": "0001778131-26-000014",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-24-000003"
+    },
+    {
+      "accession": "0001778131-26-000013",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-24-000001"
+    },
+    {
+      "accession": "0001778131-26-000012",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-23-000004"
+    },
+    {
+      "accession": "0001778131-26-000011",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-23-000002"
+    },
+    {
+      "accession": "0001778131-26-000010",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-23-000001"
+    },
+    {
+      "accession": "0001132699-26-000008",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001132699-26-000007"
+    },
+    {
+      "accession": "0001778131-26-000024",
+      "error": "ValueError:parent_entry_total_mismatch_or_missing:0001778131-26-000004"
+    }
+  ],
+  "guardrails": {
+    "new_holdings_overlap_quarantined": true,
+    "paid_data_spend_usd": 0,
+    "parent_cover_hashes_checked": true,
+    "phase765_vintages_immutable": true,
+    "production_changed": false,
+    "public_availability_certified": false,
+    "raw_as_filed_values_preserved": true,
+    "restatement_replaces_parent": true,
+    "signal_eligible": false,
+    "table_entry_totals_checked": true
+  },
+  "limitations": [
+    "Parent/amendment comparison is structural and uses raw as-filed values; it does not infer transaction dates or intent.",
+    "RESTATEMENT tables replace the prior report vintage; NEW HOLDINGS tables are treated as additive only when no parent-key overlap or child duplicate key exists.",
+    "A clean additive classification is a structural candidate, not signal eligibility.",
+    "Exact first-public availability for parent filings is not certified; all pairs remain signal-ineligible.",
+    "No CUSIP repairs, ticker inference, corporate-action normalization, row deletion or deduplication is performed.",
+    "No prices, returns, alpha, chronological OOS, bootstrap, LOO or holdout test is performed."
+  ],
+  "pairs": [],
+  "phase": 767,
+  "source": {
+    "phase765_filings": 61,
+    "phase765_filings_csv_sha256": "2bc2d0abf0dbb881ff7ea70671231886c5ea71d79cb9b5935abc4615a051bf3d",
+    "phase765_holdings_csv_sha256": "b9e0641886ef33aeb9bd469e9940bb05aab12b2db0f09e4c8d4fd6cde1004cf2",
+    "phase765_holdings_rows": 84292,
+    "phase765_json_sha256": "e30c2a4153634a52e083a3f58b3cf1ed58faf3b87039cb8263229e28faea1c90",
+    "phase766_amendments": 26,
+    "phase766_parent_overlay_sha256": "11d37ada7b118e4c2afd290ffbe0b7ac4f762ddb296aa07c99f720b3ad6f9d63"
+  },
+  "status": "PARTIAL_PARENT_AMENDMENT_TABLE_COMPARISON",
+  "summary": {
+    "all_parent_and_child_entry_totals_match": false,
+    "all_parent_cover_hashes_verified": false,
+    "amendment_pairs_compared": 0,
+    "amendment_pairs_expected": 26,
+    "amendment_table_rows_compared": 0,
+    "amendment_type_counts": {},
+    "comparison_errors": 26,
+    "distinct_external_parent_documents_fetched": 25,
+    "external_parent_documents_fetched": 0,
+    "new_holdings_additive_candidate_pairs": 0,
+    "new_holdings_pairs": 0,
+    "new_holdings_quarantined_pairs": 0,
+    "paid_data_spend_usd": 0,
+    "pair_disposition_counts": {},
+    "parent_documents_reused_from_phase765_cohort": 0,
+    "parent_table_rows_compared": 0,
+    "production_changed": false,
+    "public_availability_certified_count": 0,
+    "restatement_added_keys": 0,
+    "restatement_ambiguous_duplicate_keys": 0,
+    "restatement_changed_keys": 0,
+    "restatement_pairs": 0,
+    "restatement_removed_keys": 0,
+    "row_diff_records": 0,
+    "signal_eligible_count": 0
+  }
+}
