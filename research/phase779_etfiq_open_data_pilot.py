@@ -235,10 +235,7 @@ def build_flow_snapshot(
             "flow_usd": flow_usd,
             "round_trip_usd": round_trip,
             "flow_ex_round_trip_usd": ex_round_trip_usd,
-            "start_net_assets_usd": start_aum,
-            "start_net_assets_date": start_aum_date.isoformat(),
-            "nav_date": nav_date.isoformat(),
-            "flow_pct_of_start_aum_exact": raw_flow_pct,
+            "nav_anchor_valid": True,
             "flow_pct_of_start_aum_published": finite_number(
                 row.get("flowPctOfStartNetAssets"), "flowPctOfStartNetAssets", required=False
             ),
@@ -264,7 +261,6 @@ def build_flow_snapshot(
         "funds_published": payload.get("fundsPublished"),
         "funds_not_read": payload.get("fundsNotRead"),
         "total_flow_usd": total.get("flowUsd"),
-        "total_start_net_assets_usd": total.get("startNetAssetsUsd"),
         "held_funds": total.get("heldFunds"),
         "target_universe_count": len(target_tickers),
         "target_rows_valid": len(selected),
