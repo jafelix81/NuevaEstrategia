@@ -1117,13 +1117,34 @@
     "amendments_reaudited": 26,
     "candidate_primary_doc_fetch_errors": 0,
     "expanded_history_unique_parent_links": 26,
+    "expanded_raw_vintage_structural_rows": 84155,
+    "expanded_raw_vintage_structural_rows_are_final_quarter_state": false,
     "paid_data_spend_usd": 0,
     "parent_table_comparison_performed": false,
+    "phase765_holdings_csv_sha256": "b9e0641886ef33aeb9bd469e9940bb05aab12b2db0f09e4c8d4fd6cde1004cf2",
+    "phase765_initial_panel_eligible_rows": 19660,
     "phase765_unique_parent_links": 5,
     "previous_parent_mismatches": 0,
     "previously_unresolved_recovered": 21,
     "production_changed": false,
     "public_availability_certified_count": 0,
+    "recovered_amendment_row_count": 64501,
+    "recovered_amendment_rows_by_cusip_check": {
+      "CHECK_DIGIT_MATCH": 64501
+    },
+    "recovered_amendment_rows_by_official_list_status": {
+      "DELETED_AS_OF_LIST": 6,
+      "LISTED_CURRENT": 64495
+    },
+    "recovered_amendment_rows_by_type": {
+      "NEW HOLDINGS": 808,
+      "RESTATEMENT": 63693
+    },
+    "recovered_amendment_rows_passing_by_type": {
+      "NEW HOLDINGS": 808,
+      "RESTATEMENT": 63687
+    },
+    "recovered_amendment_rows_passing_non_parent_gates": 64495,
     "recovered_parent_covers_with_is_amendment_absent": 21,
     "recovered_parent_covers_with_is_amendment_false": 0,
     "signal_eligible_count": 0,
