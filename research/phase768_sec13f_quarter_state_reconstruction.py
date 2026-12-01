@@ -409,7 +409,7 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
       "- No rows are deduplicated, repaired or deleted. Quarantined raw vintages remain in the immutable source files.",
       "- Report-quarter Official List membership remains primary; report-quarter status and CUSIP check-digit status are preserved on parent rows.",
       "- A separate filing-date snapshot is attached to each as-filed version using the latest current_as_of date on/before filing_date; final positions also carry a state-as-of filing-date snapshot.",
-      "- Filing-date snapshot membership is exact within the selected list file, but list publication timestamps are not certified; this is not a proof of ex-ante availability or signal eligibility.
+      "- Filing-date snapshot membership is exact within the selected list file, but list publication timestamps are not certified; this is not a proof of ex-ante availability or signal eligibility.",
       "","## Point-in-time and strategy limitations","",
       "- This is an accession-order reconstruction, not an exact first-public-availability panel. Parent first-public availability is not certified.",
       "- All outputs have public_availability_certified=false and signal_eligible=false.",
