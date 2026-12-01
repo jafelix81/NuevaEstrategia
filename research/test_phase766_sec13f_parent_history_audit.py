@@ -35,6 +35,9 @@ class Phase766Tests(unittest.TestCase):
         self.assertTrue(sequence_compatible("1",original,"13F-HR"))
         self.assertTrue(sequence_compatible("1",absent_flag,"13F-HR"))
         self.assertFalse(sequence_compatible("1",amend,"13F-HR/A"))
+    def test_original_form_without_is_amendment_flag_is_accepted(self):
+        absent_flag={"is_amendment":None,"amendment_no":None}
+        self.assertTrue(sequence_compatible("1",absent_flag,"13F-HR"))
     def test_amendment_three_requires_amendment_two(self):
         prior={"is_amendment":True,"amendment_no":2}
         wrong={"is_amendment":True,"amendment_no":1}
