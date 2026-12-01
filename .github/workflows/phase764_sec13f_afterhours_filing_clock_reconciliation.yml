@@ -1,0 +1,29 @@
+name: Phase 764 SEC 13F after-hours filing clock reconciliation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase764_sec13f_afterhours_filing_clock_reconciliation.yml"
+      - "research/phase764_sec13f_afterhours_filing_clock_reconciliation.py"
+      - "research/phase764_sec13f_afterhours_filing_clock_reconciliation_2026-12-01.json"
+      - "research/test_phase764_sec13f_afterhours_filing_clock_reconciliation.py"
+      - "research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Phase 764
+        run: python -m py_compile research/phase764_sec13f_afterhours_filing_clock_reconciliation.py research/test_phase764_sec13f_afterhours_filing_clock_reconciliation.py
+      - name: Run offline tests
+        run: python -m unittest -v research.test_phase764_sec13f_afterhours_filing_clock_reconciliation
+      - name: Rebuild committed audit JSON
+        run: python -m research.phase764_sec13f_afterhours_filing_clock_reconciliation --check
