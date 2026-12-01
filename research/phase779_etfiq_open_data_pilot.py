@@ -345,6 +345,10 @@ def build_series_snapshot(
         "first_seen_at_utc": response_meta["first_seen_at_utc"],
         "response_sha256": response_meta["response_sha256"],
         "response_bytes": response_meta["response_bytes"],
+        "http_status": response_meta.get("http_status"),
+        "etag": response_meta.get("etag"),
+        "last_modified": response_meta.get("last_modified"),
+        "content_type": response_meta.get("content_type"),
         "tri_point_count": len(points),
         "first_point_date": points[0]["date"],
         "last_point_date": points[-1]["date"],
@@ -425,9 +429,13 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
     flow_count = int(flow_snapshot["total_funds_reported"] or 0)
     index_count = int(index_summary["daily_funds_index"] or 0)
     coverage_gap = index_count - flow_count
+    rows_array_count = int(flow_snapshot["total_rows_in_snapshot"])
     published_count = int(flow_snapshot["funds_published"] or 0)
     not_read_count = int(flow_snapshot["funds_not_read"] or 0)
     published_minus_not_read_minus_snapshot = published_count - not_read_count - flow_count
+    rows_array_minus_declared_total = rows_array_count - flow_count
+    published_minus_not_read_minus_rows_array = published_count - not_read_count - rows_array_count
+    index_minus_rows_array = index_count - rows_array_count
 
     capture_completed = utc_now()
     capture_id = capture_completed.strftime("%Y%m%dT%H%M%SZ")
@@ -493,9 +501,13 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
             "response_sha256": index_meta["response_sha256"],
             "response_bytes": index_meta["response_bytes"],
             "daily_funds_index": index_count,
-            "latest_snapshot_funds": flow_count,
-            "index_minus_snapshot_funds": coverage_gap,
-            "published_minus_not_read_minus_snapshot": published_minus_not_read_minus_snapshot,
+            "latest_snapshot_declared_total_funds": flow_count,
+            "latest_snapshot_array_rows": rows_array_count,
+            "index_minus_declared_total_funds": coverage_gap,
+            "index_minus_array_rows": index_minus_rows_array,
+            "array_rows_minus_declared_total": rows_array_minus_declared_total,
+            "published_minus_not_read_minus_declared_total": published_minus_not_read_minus_snapshot,
+            "published_minus_not_read_minus_array_rows": published_minus_not_read_minus_rows_array,
             "daily_assets_pct_index": index_summary["daily_assets_pct_index"],
         },
         "tri_series": series_summaries,
@@ -522,9 +534,13 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
         "missing_target_flows": len(flow_snapshot["target_rows_missing"]),
         "quarantined_target_flows": len(flow_snapshot["target_rows_quarantined"]),
         "flow_index_funds": index_count,
-        "latest_snapshot_funds": flow_count,
-        "index_snapshot_count_gap": coverage_gap,
-        "published_minus_not_read_minus_snapshot": published_minus_not_read_minus_snapshot,
+        "latest_snapshot_declared_total_funds": flow_count,
+        "latest_snapshot_array_rows": rows_array_count,
+        "index_minus_declared_total_funds": coverage_gap,
+        "index_minus_array_rows": index_minus_rows_array,
+        "array_rows_minus_declared_total": rows_array_minus_declared_total,
+        "published_minus_not_read_minus_declared_total": published_minus_not_read_minus_snapshot,
+        "published_minus_not_read_minus_array_rows": published_minus_not_read_minus_rows_array,
         "tri_series_validated": len(series_summaries),
         "tri_series_failed": len(series_errors),
         "tri_vintage_rows": len(tri_rows),
