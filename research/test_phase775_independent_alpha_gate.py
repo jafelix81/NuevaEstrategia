@@ -12,6 +12,7 @@ from research.phase775_independent_alpha_gate import (
     residual_low_volatility_scores,
     assert_untouched_holdout,
     point_in_time_sector_map,
+    point_in_time_return_series,
     point_in_time_universe,
     turnover_from_weights,
     validate_signal_timestamps,
@@ -25,50 +26,128 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_residual_low_volatility_uses_only_signal_time_history(self):
         rng = np.random.default_rng(775)
         index = pd.date_range("2025-01-01", periods=62, freq="B", tz="UTC")
-        market = pd.Series(rng.normal(0, 0.01, 62), index=index)
-        sector = pd.DataFrame({"TECH": rng.normal(0, 0.008, 62)}, index=index)
+        market_values = rng.normal(0, 0.01, 62)
+        sector_values = rng.normal(0, 0.008, 62)
         low_noise = rng.normal(0, 0.002, 62)
         high_noise = rng.normal(0, 0.03, 62)
-        assets = pd.DataFrame({
-            "LOW": 0.7 * market.to_numpy() + 0.5 * sector["TECH"].to_numpy() + low_noise,
-            "HIGH": 0.7 * market.to_numpy() + 0.5 * sector["TECH"].to_numpy() + high_noise,
-        }, index=index)
-        signal_at = index[59]
+        low_values = 0.7 * market_values + 0.5 * sector_values + low_noise
+        high_values = 0.7 * market_values + 0.5 * sector_values + high_noise
+        assets = pd.concat([
+            self.return_vintages("LOW", index, low_values),
+            self.return_vintages("HIGH", index, high_values),
+        ], ignore_index=True)
+        market = self.return_vintages("MARKET", index, market_values)
+        sectors = self.return_vintages("TECH", index, sector_values)
+        signal_at = index[59] + pd.Timedelta(hours=22)
         scores_a = residual_low_volatility_scores(
-            assets, market, sector, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
         )
-        assets.loc[index[60]:, :] = 0.50
-        market.loc[index[60]:] = 0.50
-        sector.loc[index[60]:, "TECH"] = 0.50
+        future_mask = pd.to_datetime(assets["observation_date"], utc=True) > index[59]
+        assets.loc[future_mask, "value"] = 0.50
+        future_mask = pd.to_datetime(market["observation_date"], utc=True) > index[59]
+        market.loc[future_mask, "value"] = 0.50
+        future_mask = pd.to_datetime(sectors["observation_date"], utc=True) > index[59]
+        sectors.loc[future_mask, "value"] = 0.50
         scores_b = residual_low_volatility_scores(
-            assets, market, sector, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
         )
         pd.testing.assert_series_equal(scores_a, scores_b)
         self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
 
     def test_residual_low_volatility_fails_closed_without_pit_sector_map(self):
         index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
-        market = pd.Series(np.zeros(60), index=index)
-        sectors = pd.DataFrame({"TECH": np.zeros(60)}, index=index)
-        assets = pd.DataFrame({"A": np.ones(60) * 0.01}, index=index)
+        assets = self.return_vintages("A", index, np.ones(60) * 0.01)
+        market = self.return_vintages("MARKET", index, np.zeros(60))
+        sectors = self.return_vintages("TECH", index, np.zeros(60))
         with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
-            residual_low_volatility_scores(assets, market, sectors, self.sector_vintages([]), index[-1])
+            residual_low_volatility_scores(
+                assets, market, sectors, self.sector_vintages([]),
+                index[-1] + pd.Timedelta(hours=22),
+            )
 
-    def test_volatility_target_ignores_future_returns(self):
+    def test_volatility_target_ignores_future_and_late_revised_returns(self):
         index = pd.date_range("2025-01-01", periods=22, freq="B", tz="UTC")
         values = np.array([0.01, -0.01] * 10 + [0.005, -0.005])
-        returns = pd.Series(values, index=index)
-        signal_at = index[19]
+        returns = self.return_vintages("MARKET", index, values)
+        signal_at = index[19] + pd.Timedelta(hours=22)
         weight_a = volatility_target_weight(returns, signal_at)
-        returns.loc[index[20]:] = 0.90
+        future_mask = pd.to_datetime(returns["observation_date"], utc=True) > index[19]
+        returns.loc[future_mask, "value"] = 0.90
         weight_b = volatility_target_weight(returns, signal_at)
         self.assertAlmostEqual(weight_a, weight_b)
 
     def test_volatility_target_requires_full_lagged_window(self):
         index = pd.date_range("2025-01-01", periods=10, freq="B", tz="UTC")
-        returns = pd.Series(np.zeros(10), index=index)
+        returns = self.return_vintages("MARKET", index, np.zeros(10))
         with self.assertRaisesRegex(ValueError, "insufficient_realized_volatility_history"):
-            volatility_target_weight(returns, index[-1])
+            volatility_target_weight(returns, index[-1] + pd.Timedelta(hours=22))
+
+    def test_point_in_time_return_series_selects_only_known_vintage(self):
+        vintages = pd.DataFrame([
+            {
+                "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "known_at": "2025-01-02T21:00:00Z", "superseded_at": "2025-01-04T21:00:00Z",
+                "source_id": "fixture", "source_sha256": "a" * 64,
+            },
+            {
+                "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "known_at": "2025-01-04T21:00:00Z", "superseded_at": None,
+                "source_id": "fixture", "source_sha256": "b" * 64,
+            },
+            {
+                "series_id": "MARKET", "observation_date": "2025-01-03", "value": 0.03,
+                "known_at": "2025-01-03T21:00:00Z", "superseded_at": None,
+                "source_id": "fixture", "source_sha256": "c" * 64,
+            },
+        ])
+        early = point_in_time_return_series(vintages, "MARKET", "2025-01-03T22:00:00Z")
+        late = point_in_time_return_series(vintages, "MARKET", "2025-01-04T22:00:00Z")
+        self.assertAlmostEqual(early.loc[pd.Timestamp("2025-01-02", tz="UTC")], 0.01)
+        self.assertAlmostEqual(late.loc[pd.Timestamp("2025-01-02", tz="UTC")], 0.02)
+
+    def test_point_in_time_return_series_rejects_overlapping_vintages(self):
+        vintages = pd.DataFrame([
+            {
+                "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
+                "source_id": "fixture", "source_sha256": "a" * 64,
+            },
+            {
+                "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "known_at": "2025-01-02T22:00:00Z", "superseded_at": None,
+                "source_id": "fixture", "source_sha256": "b" * 64,
+            },
+        ])
+        with self.assertRaisesRegex(ValueError, "multiple_active_return_vintages"):
+            point_in_time_return_series(vintages, "MARKET", "2025-01-03T00:00:00Z")
+
+    def test_point_in_time_return_series_rejects_date_only_first_seen(self):
+        vintages = pd.DataFrame([{
+            "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "known_at": "2025-01-02", "superseded_at": None,
+            "source_id": "fixture", "source_sha256": "a" * 64,
+        }])
+        with self.assertRaisesRegex(ValueError, "explicit_timezone"):
+            point_in_time_return_series(vintages, "MARKET", "2025-01-03T00:00:00Z")
+
+    def test_point_in_time_return_series_requires_source_hash(self):
+        vintages = pd.DataFrame([{
+            "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
+            "source_id": "fixture", "source_sha256": "unknown",
+        }])
+        with self.assertRaisesRegex(ValueError, "invalid_return_source_sha256"):
+            point_in_time_return_series(vintages, "MARKET", "2025-01-03T00:00:00Z")
+
+    def test_point_in_time_return_series_excludes_not_yet_seen_same_day_value(self):
+        vintages = pd.DataFrame([{
+            "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
+            "source_id": "fixture", "source_sha256": "a" * 64,
+        }])
+        with self.assertRaisesRegex(ValueError, "no_return_vintage_known_at_signal"):
+            point_in_time_return_series(vintages, "MARKET", "2025-01-02T20:00:00Z")
+
 
     def test_insider_cluster_counts_only_public_known_verified_cash_purchases(self):
         signal_at = pd.Timestamp("2026-12-01T16:00:00Z")
@@ -144,6 +223,25 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             apply_transaction_costs(pd.DataFrame({"gross_return": [0.1], "turnover": [-1.0]}), 10.0)
         with self.assertRaises(ValueError):
             apply_transaction_costs(pd.DataFrame({"gross_return": [0.1], "turnover": [1.0]}), -1.0)
+
+    def return_vintages(self, series_id, index, values):
+        rows = []
+        for date, value in zip(index, values):
+            observation_date = pd.Timestamp(date).tz_convert("UTC").normalize()
+            known_at = observation_date + pd.Timedelta(hours=21)
+            rows.append({
+                "series_id": str(series_id),
+                "observation_date": observation_date.strftime("%Y-%m-%d"),
+                "value": float(value),
+                "known_at": known_at.isoformat().replace("+00:00", "Z"),
+                "superseded_at": None,
+                "source_id": "synthetic-fixture",
+                "source_sha256": "a" * 64,
+            })
+        return pd.DataFrame(rows, columns=[
+            "series_id", "observation_date", "value", "known_at",
+            "superseded_at", "source_id", "source_sha256",
+        ])
 
     def sector_vintages(self, security_ids):
         rows = [{
