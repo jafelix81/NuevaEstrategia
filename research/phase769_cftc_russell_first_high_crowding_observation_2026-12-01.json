@@ -16,11 +16,12 @@
     "scheduled_release_utc": "2026-11-30T20:30:00Z",
     "collector_first_seen_utc": "2026-12-01T10:59:29Z",
     "first_seen_after_scheduled_release_seconds": 52169,
-    "first_seen_after_configured_poll_slot_seconds": 45255,
+    "first_seen_after_configured_poll_slot_seconds": 45269,
     "configured_poll_slot_utc": "2026-11-30T22:25:00Z",
     "earliest_research_use_session": "2026-12-01",
     "exact_publication_timestamp_certified": false,
-    "datahub_timestamp_is_row_level_publication_time": false
+    "datahub_timestamp_is_row_level_publication_time": false,
+    "first_seen_after_datahub_update_seconds": 52139
   },
   "current_report": {
     "report_date": "2026-11-24",
@@ -136,9 +137,12 @@
   "operational_note": {
     "configured_weekday_poll_slot_utc": "22:25",
     "observed_schedule_run_created_utc": "2026-12-01T10:59:15Z",
-    "delay_from_2026_11_30_22_25_utc_seconds": 45255,
     "cause": "unresolved; do not infer exact publication time from the Actions schedule event",
-    "impact": "first receipt remained before the 2026-12-01 regular equity open, so the conservative earliest-use session remains 2026-12-01"
+    "impact": "first receipt remained before the 2026-12-01 regular equity open, so the conservative earliest-use session remains 2026-12-01",
+    "run_created_after_configured_poll_slot_seconds": 45255,
+    "first_seen_after_configured_poll_slot_seconds": 45269,
+    "run_created_delay_from_configured_slot_seconds": 45255,
+    "first_seen_delay_from_configured_slot_seconds": 45269
   },
   "official_sources": [
     "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
