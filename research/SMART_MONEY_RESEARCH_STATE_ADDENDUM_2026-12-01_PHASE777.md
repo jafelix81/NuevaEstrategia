@@ -27,3 +27,10 @@ The residual-low-volatility builder also enumerated every series_id in the retur
 - F80, portfolio and production unchanged; paid-data spend USD 0.
 
 **Decision:** this closes the identified code-level timestamp/universe-scope gap only. Do not add further harness engineering unless a lawful, reproducible source is available for a concrete economic test. Global progress remains pending re-baseline; no alpha or independent OOS evidence is claimed.
+
+
+## Final-head verification — 2026-12-01 19:57 UTC
+
+- After the Phase 777 validation record was committed, the latest PR check [46726063952](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46726063952) ran against final head `45e2030fd20e2f9e8fe3282396ef29cc2c8b5237` and passed the same **37/37** deterministic tests. One `offline-gates` job completed; no artifact was expected.
+- The immediately preceding run [46725631142](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725631142) failed only because one test still expected the old `missing_pit_sector_mapping` error after the implementation correctly returned `empty_pit_security_universe`; the assertion was updated. Runs [46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) and 46726063952 passed 37/37.
+- This confirms the deterministic code gate on the final branch head only. No market data, backtest, strategy performance, alpha or OOS result was produced.
