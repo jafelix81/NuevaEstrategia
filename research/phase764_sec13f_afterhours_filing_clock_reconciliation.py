@@ -7,6 +7,7 @@ It does not retrieve filings, infer exact public release, parse holdings, or emi
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from datetime import date, datetime, time, timedelta, timezone
@@ -239,7 +240,13 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    source = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    source_bytes = Path(args.input).read_bytes()
+    git_blob = hashlib.sha1(
+        b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+    ).hexdigest()
+    if git_blob != PHASE763_SOURCE_GIT_BLOB_SHA:
+        raise SystemExit(f"Phase 763 source blob changed: {git_blob}")
+    source = json.loads(source_bytes.decode("utf-8"))
     expected = build_audit(source)
     output_path = Path(args.output)
     if args.check:
