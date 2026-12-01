@@ -4,6 +4,8 @@ Status: PASS_COHORT_PARSED_WITH_PARENT_QUARANTINE
 
 - Filings parsed: 61/61; covers passed: 61/61; Information Tables: 61/61.
 - As-filed rows: 84,292; distinct CUSIPs: 8,460; Official List versions: 15.
+- Summary Pages present: 61/61; cover entry totals: 61/61; cover value totals: 61/61.
+- Cover value/table-sum diagnostics: {"MATCH_1X": 55, "NO_EXACT_MATCH": 6}; no unit scaling is applied.
 - Amendments: 26; unique parent candidates: 5; unresolved: 21.
 - Bounded panel-eligible rows: 19,660; signal-eligible rows: 0; public-availability-certified rows: 0.
 

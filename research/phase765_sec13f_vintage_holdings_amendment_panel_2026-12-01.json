@@ -848,11 +848,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 120,
+      "table_entry_total_raw": "120",
       "table_rows": 120,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 74853784,
+      "table_value_total": 74853784,
+      "table_value_total_raw": "74853784",
       "table_xml_sha256s": "0818c242ee55a555a6ea2940c9847afcd9939e29cf7cf6d4ad767605d05af03a",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T19:47:11Z",
@@ -883,11 +888,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 570,
+      "table_entry_total_raw": "570",
       "table_rows": 571,
-      "table_total_match": null,
+      "table_total_match": false,
+      "table_value_sum": 344662538,
+      "table_value_total": 344662528,
+      "table_value_total_raw": "344662528",
       "table_xml_sha256s": "ae38e78e93e0ee9206f8d854cbce0954ae8d3f507a61d9f3d1654bf8bb5541d6",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-25T19:44:57Z",
@@ -918,11 +928,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 210,
+      "table_entry_total_raw": "210",
       "table_rows": 210,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 685875196,
+      "table_value_total": 685875196,
+      "table_value_total_raw": "685875196",
       "table_xml_sha256s": "f10de908299b62a1a6168f285929ddb6bc99c3b022b50346372b677cfdbf1445",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T19:40:12Z",
@@ -953,11 +968,16 @@
       "report_period": "2025-12-31",
       "report_quarter": "2025Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 138,
+      "table_entry_total_raw": "138",
       "table_rows": 138,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 90305745,
+      "table_value_total": 90305745,
+      "table_value_total_raw": "90305745",
       "table_xml_sha256s": "807f78e2d9223852a3a5d3977af7e6c612de6300ac72514d18f969e8e636dd56",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T19:39:13Z",
@@ -988,11 +1008,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 208,
+      "table_entry_total_raw": "208",
       "table_rows": 208,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 679179883,
+      "table_value_total": 679179883,
+      "table_value_total_raw": "679179883",
       "table_xml_sha256s": "f6c0628dfb451cca5af0e5c53bcaf4e745fd10d3be40831dbe80bdb46f758efb",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T18:44:07Z",
@@ -1023,11 +1048,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 227,
+      "table_entry_total_raw": "227",
       "table_rows": 227,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 544508331,
+      "table_value_total": 544508331,
+      "table_value_total_raw": "544508331",
       "table_xml_sha256s": "38e54b8bcab0feac42b81bdc07b1c1ddc4ef116ed66c5b5da280e9749e29fc86",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T16:27:37Z",
@@ -1058,11 +1088,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 967,
+      "table_entry_total_raw": "967",
       "table_rows": 967,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 162602502,
+      "table_value_total": 162602502,
+      "table_value_total_raw": "162602502",
       "table_xml_sha256s": "a9648fea7b34577659f612be6c22871423e54cd43a6b10ee2de3aaf5f440163c",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T16:27:26Z",
@@ -1093,11 +1128,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 483,
+      "table_entry_total_raw": "483",
       "table_rows": 483,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 2677302289,
+      "table_value_total": 2672522886,
+      "table_value_total_raw": "2672522886",
       "table_xml_sha256s": "b713f1de34e77aedba01c8fce5c133e8f1c7a8960b765c208503d2168076b629",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-25T16:18:47Z",
@@ -1128,11 +1168,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 344,
+      "table_entry_total_raw": "344",
       "table_rows": 344,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 322681203,
+      "table_value_total": 322681203,
+      "table_value_total_raw": "322681203",
       "table_xml_sha256s": "b633618a0f0920580ffdda428bbdfcb5d5dc2fd59ebf3a44ac4c52348465d8fb",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T16:09:31Z",
@@ -1163,11 +1208,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 2031,
+      "table_entry_total_raw": "2031",
       "table_rows": 2031,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 288288757,
+      "table_value_total": 288288757,
+      "table_value_total_raw": "288288757",
       "table_xml_sha256s": "8ee878eba0ab953e6c1d89322ce7a0a7ed72ef8e997ecc375b19e55c27f1cc38",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T11:23:03Z",
@@ -1198,11 +1248,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 425,
+      "table_entry_total_raw": "425",
       "table_rows": 425,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1324434931,
+      "table_value_total": 1324434931,
+      "table_value_total_raw": "1324434931",
       "table_xml_sha256s": "847fc8a7e3c5a28a799d4556fbe7494c5a3e1ecf98d1fef138c89aecf47cbdba",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T21:57:28Z",
@@ -1233,11 +1288,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 147,
+      "table_entry_total_raw": "147",
       "table_rows": 147,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 99975788,
+      "table_value_total": 99975788,
+      "table_value_total_raw": "99975788",
       "table_xml_sha256s": "5ee5fd2c1788ff0d0525b82adaf22a8acd592c43c583de9907efb073a69cfd7f",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T21:24:29Z",
@@ -1268,11 +1328,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 92,
+      "table_entry_total_raw": "92",
       "table_rows": 92,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 252979680,
+      "table_value_total": 252979680,
+      "table_value_total_raw": "252979680",
       "table_xml_sha256s": "a8fbfcdb05bc3a0303909b85251280bb0f8c5f9d037530335218b0a88c5d544b",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T18:19:02Z",
@@ -1303,11 +1368,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 42,
+      "table_entry_total_raw": "42",
       "table_rows": 42,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 331579638,
+      "table_value_total": 331079388,
+      "table_value_total_raw": "331079388",
       "table_xml_sha256s": "09fc4bb310d08bd9281cef6a43050d2d1865d108514c16bf682f212eb02a3bb1",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-24T18:14:24Z",
@@ -1338,11 +1408,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 145,
+      "table_entry_total_raw": "145",
       "table_rows": 145,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 278129946,
+      "table_value_total": 278129946,
+      "table_value_total_raw": "278129946",
       "table_xml_sha256s": "a6c9e28d6490659637242e854a830cf8bba83154139d6f2be7c6b00e8cceed44",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T17:47:13Z",
@@ -1373,11 +1448,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 1079,
+      "table_entry_total_raw": "1079",
       "table_rows": 1079,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 2648700104,
+      "table_value_total": 2648700104,
+      "table_value_total_raw": "2648700104",
       "table_xml_sha256s": "1e6991b3a3ba2c72f8e6ab68789becf47478adf49ece09747fd2505342be7f02",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T16:29:24Z",
@@ -1408,11 +1488,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 3075,
+      "table_entry_total_raw": "3075",
       "table_rows": 3075,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1771034628,
+      "table_value_total": 1771034628,
+      "table_value_total_raw": "1771034628",
       "table_xml_sha256s": "04593e1c93799db33a29de7810897daa6edef4682220d023573df4a8739b0c33",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T14:14:03Z",
@@ -1443,11 +1528,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 241,
+      "table_entry_total_raw": "241",
       "table_rows": 241,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 146084566,
+      "table_value_total": 146084566,
+      "table_value_total_raw": "146084566",
       "table_xml_sha256s": "68e6fd083b1489db89b04e1a979fb04b7645f7dcfb03f54661612ae91be7b1c1",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T16:29:42Z",
@@ -1478,11 +1568,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 1,
+      "table_entry_total_raw": "1",
       "table_rows": 1,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 13896168,
+      "table_value_total": 13896168,
+      "table_value_total_raw": "13896168",
       "table_xml_sha256s": "abaf4bad21b6abefcd973c84f840978af7f81868a5974a9848801f603f28f48b",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T16:28:46Z",
@@ -1513,11 +1608,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 1,
+      "table_entry_total_raw": "1",
       "table_rows": 1,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 97636196,
+      "table_value_total": 97636196,
+      "table_value_total_raw": "97636196",
       "table_xml_sha256s": "b6860175b6f829cde0ecb6aa2f6fb41a75e7d57719436729d13a133225263be7",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-25T13:13:53Z",
@@ -1548,11 +1648,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 7574,
+      "table_entry_total_raw": "7574",
       "table_rows": 7574,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 564206148899,
+      "table_value_total": 564206148900,
+      "table_value_total_raw": "564206148900",
       "table_xml_sha256s": "0144b2776b43bc838c621cdf49108ac716dfaf1da1cda666216cfc5479abfe62",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-25T02:01:07Z",
@@ -1583,11 +1688,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 175,
+      "table_entry_total_raw": "175",
       "table_rows": 175,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1811326350,
+      "table_value_total": 1811326350,
+      "table_value_total_raw": "1811326350",
       "table_xml_sha256s": "a0abbace96eb12596e5b9f737ad67d5b89deb51e7ef8318c2e327835885cd665",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T23:10:27Z",
@@ -1618,11 +1728,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 45240,
+      "table_entry_total_raw": "45240",
       "table_rows": 45240,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1946292192940,
+      "table_value_total": 1946292192940,
+      "table_value_total_raw": "1946292192940",
       "table_xml_sha256s": "93eadab73b3754246a991e8a8aa13a588dad0e3f3ba559a1164c7f7ed979d799",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T18:59:46Z",
@@ -1653,11 +1768,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 768,
+      "table_entry_total_raw": "768",
       "table_rows": 768,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1330898928,
+      "table_value_total": 1330898928,
+      "table_value_total_raw": "1330898928",
       "table_xml_sha256s": "b1e5a2d3c702e482ef25fc68e4c58d1fa0b9234b8670de539cbbc149b06e25f4",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T18:24:34Z",
@@ -1688,11 +1808,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 4535,
+      "table_entry_total_raw": "4535",
       "table_rows": 4535,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 236266603553,
+      "table_value_total": 236266603553,
+      "table_value_total_raw": "236266603553",
       "table_xml_sha256s": "2b50222af44d37ec199b4092a0567cd78178ae6a615a7482e56687b2fdaf3e9e",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T17:26:56Z",
@@ -1723,11 +1848,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 27,
+      "table_entry_total_raw": "27",
       "table_rows": 27,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 34042024,
+      "table_value_total": 34042024,
+      "table_value_total_raw": "34042024",
       "table_xml_sha256s": "81d086baf6cf0f3c8675badf4ad59855d94bc37260427e21b6b4417c46bee2c4",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-24T17:08:02Z",
@@ -1758,11 +1888,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 64,
+      "table_entry_total_raw": "64",
       "table_rows": 64,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 331997356,
+      "table_value_total": 331997356,
+      "table_value_total_raw": "331997356",
       "table_xml_sha256s": "22b71b34998b145e8c143f68bd872afd33c3882b6d7f73732a6b930b97428e61",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T15:10:56Z",
@@ -1793,11 +1928,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 806,
+      "table_entry_total_raw": "806",
       "table_rows": 806,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 8531520,
+      "table_value_total": 8531520,
+      "table_value_total_raw": "8531520",
       "table_xml_sha256s": "4ed9c38f6a929e32b54b7378ae1a80b947b2109ac11aaaadc0a1b3062e11263f",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:47:23Z",
@@ -1828,11 +1968,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 746,
+      "table_entry_total_raw": "746",
       "table_rows": 746,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 13148604808,
+      "table_value_total": 13148604808,
+      "table_value_total_raw": "13148604808",
       "table_xml_sha256s": "b7c23f325d375b0b006518de2c4fceb340c5d1d004f63868d8ab5d8d6ed5cee1",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:38:00Z",
@@ -1863,11 +2008,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 706,
+      "table_entry_total_raw": "706",
       "table_rows": 706,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 12608161670,
+      "table_value_total": 12608161670,
+      "table_value_total_raw": "12608161670",
       "table_xml_sha256s": "dc5cbf5e37ac1b70054b372ff9394f4877afb5c18ac4092fac52b13b0d71ccde",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:29:28Z",
@@ -1898,11 +2048,16 @@
       "report_period": "2025-12-31",
       "report_quarter": "2025Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 654,
+      "table_entry_total_raw": "654",
       "table_rows": 654,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 11329049373,
+      "table_value_total": 11329049373,
+      "table_value_total_raw": "11329049373",
       "table_xml_sha256s": "2d7fd6e3351a089133cd34f6b779b921f49ea5ebc79799d9d7c235b9af408232",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:22:50Z",
@@ -1933,11 +2088,16 @@
       "report_period": "2025-09-30",
       "report_quarter": "2025Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 700,
+      "table_entry_total_raw": "700",
       "table_rows": 700,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 11074662650,
+      "table_value_total": 11074662650,
+      "table_value_total_raw": "11074662650",
       "table_xml_sha256s": "e94d99871af36f2066c5ce0aae32db657834019c54b445556e43604f51c7f703",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:20:57Z",
@@ -1968,11 +2128,16 @@
       "report_period": "2025-06-30",
       "report_quarter": "2025Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 739,
+      "table_entry_total_raw": "739",
       "table_rows": 739,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 10159030009,
+      "table_value_total": 10159030009,
+      "table_value_total_raw": "10159030009",
       "table_xml_sha256s": "d777fe5ede8b1031fa8a0fea48f843fdac8e343456a81b171b8ea37279f2f98f",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:19:02Z",
@@ -2003,11 +2168,16 @@
       "report_period": "2025-03-31",
       "report_quarter": "2025Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 909,
+      "table_entry_total_raw": "909",
       "table_rows": 909,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 8880262178,
+      "table_value_total": 8880262178,
+      "table_value_total_raw": "8880262178",
       "table_xml_sha256s": "49b6a56bb18a332a6785c6f38882838946805c6f918e287a17426cdc40d2d728",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:11:05Z",
@@ -2038,11 +2208,16 @@
       "report_period": "2024-12-31",
       "report_quarter": "2024Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 747,
+      "table_entry_total_raw": "747",
       "table_rows": 747,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 9482619629,
+      "table_value_total": 9482619629,
+      "table_value_total_raw": "9482619629",
       "table_xml_sha256s": "94074185c9217c618dc1cd5cb19754e4bbf9dceb4a2f28dd466c416665f8860e",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:08:52Z",
@@ -2073,11 +2248,16 @@
       "report_period": "2024-09-30",
       "report_quarter": "2024Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 571,
+      "table_entry_total_raw": "571",
       "table_rows": 571,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 5771551978,
+      "table_value_total": 5771551978,
+      "table_value_total_raw": "5771551978",
       "table_xml_sha256s": "bfb7e630f6839f4a5f0f96dbb700f47d9539085f5d7ac15557676212c31e8eb0",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:06:11Z",
@@ -2108,11 +2288,16 @@
       "report_period": "2024-06-30",
       "report_quarter": "2024Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 632,
+      "table_entry_total_raw": "632",
       "table_rows": 632,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 6110977672,
+      "table_value_total": 6110977672,
+      "table_value_total_raw": "6110977672",
       "table_xml_sha256s": "dc4e8903e749434b55379de3b39fb3e712d0539d7b462dc629a6ea41fb25eb54",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:03:47Z",
@@ -2143,11 +2328,16 @@
       "report_period": "2024-03-31",
       "report_quarter": "2024Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 720,
+      "table_entry_total_raw": "720",
       "table_rows": 720,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 5304192255,
+      "table_value_total": 5304192255,
+      "table_value_total_raw": "5304192255",
       "table_xml_sha256s": "aa3f6e6538958df8a3ebd61bfe69377c2a87edc2a6440afd9dd036dc9a3004d3",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T12:01:53Z",
@@ -2178,11 +2368,16 @@
       "report_period": "2023-12-31",
       "report_quarter": "2023Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 735,
+      "table_entry_total_raw": "735",
       "table_rows": 735,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 4706321653,
+      "table_value_total": 4706321653,
+      "table_value_total_raw": "4706321653",
       "table_xml_sha256s": "04b15eb68e70286cd5477d0f9fa56fef7fe1861edccb8d6b175866e3f5d625a9",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T11:59:37Z",
@@ -2213,11 +2408,16 @@
       "report_period": "2023-09-30",
       "report_quarter": "2023Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 742,
+      "table_entry_total_raw": "742",
       "table_rows": 742,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 4302204316,
+      "table_value_total": 4302204316,
+      "table_value_total_raw": "4302204316",
       "table_xml_sha256s": "572d192117468ab8087ba18d59d954c022aff9ba4df076b82dbbffe3f723f73b",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T11:56:47Z",
@@ -2248,11 +2448,16 @@
       "report_period": "2023-06-30",
       "report_quarter": "2023Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 738,
+      "table_entry_total_raw": "738",
       "table_rows": 738,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 4219933838,
+      "table_value_total": 4219933838,
+      "table_value_total_raw": "4219933838",
       "table_xml_sha256s": "4c6f55a923b537716a983bdeb99e04e211ffe4bf6d84cb32cd5a37dde7029672",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T11:51:20Z",
@@ -2283,11 +2488,16 @@
       "report_period": "2023-03-31",
       "report_quarter": "2023Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 753,
+      "table_entry_total_raw": "753",
       "table_rows": 753,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 3770446713,
+      "table_value_total": 3770446713,
+      "table_value_total_raw": "3770446713",
       "table_xml_sha256s": "4f6979f73035890e2f23c07afb97d306a7e123013fe6d853ede81d850a3d093d",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T19:32:31Z",
@@ -2318,11 +2528,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 15,
+      "table_entry_total_raw": "15",
       "table_rows": 15,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 289276,
+      "table_value_total": 289276,
+      "table_value_total_raw": "289276",
       "table_xml_sha256s": "af639086206aab11680ed11482a8581a1a5dfd1801ff0f662c62bb843971e7b9",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T18:35:54Z",
@@ -2353,11 +2568,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 53,
+      "table_entry_total_raw": "53",
       "table_rows": 53,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 94619200,
+      "table_value_total": 94619200,
+      "table_value_total_raw": "94619200",
       "table_xml_sha256s": "4c3fd59c1dcf9a8d8c9d07a67b1aff83b4fa5c8fc00a612c8dbb4248b38d784e",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T18:29:56Z",
@@ -2388,11 +2608,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 84,
+      "table_entry_total_raw": "84",
       "table_rows": 84,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 127075616,
+      "table_value_total": 127075616,
+      "table_value_total_raw": "127075616",
       "table_xml_sha256s": "b157f58ee4cbc8a1e31b26ba94363116c581ecfda11edce83155b0e516b5dd81",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-27T17:37:43Z",
@@ -2423,11 +2648,16 @@
       "report_period": "2025-12-31",
       "report_quarter": "2025Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 69,
+      "table_entry_total_raw": "69",
       "table_rows": 69,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 131819414,
+      "table_value_total": 131819414,
+      "table_value_total_raw": "131819414",
       "table_xml_sha256s": "8033c8dc1e96ca7053ddaf8fb1f76df2650b1b88763aa8bbd2c4e682e2c41f67",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:20:19Z",
@@ -2458,11 +2688,16 @@
       "report_period": "2026-06-30",
       "report_quarter": "2026Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 38,
+      "table_entry_total_raw": "38",
       "table_rows": 38,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 137259781,
+      "table_value_total": 137259781,
+      "table_value_total_raw": "137259781",
       "table_xml_sha256s": "babb17ffbf6a0dfc809feec38fb036c546b1db60565bf6ff360c3659c1912cf2",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:20:06Z",
@@ -2493,11 +2728,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 39,
+      "table_entry_total_raw": "39",
       "table_rows": 39,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 124604412,
+      "table_value_total": 124604412,
+      "table_value_total_raw": "124604412",
       "table_xml_sha256s": "633a0b6a287655183a3b52914abb204330ade507c903debee2577341d682aeae",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:19:53Z",
@@ -2528,11 +2768,16 @@
       "report_period": "2025-12-31",
       "report_quarter": "2025Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 40,
+      "table_entry_total_raw": "40",
       "table_rows": 40,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 123222850,
+      "table_value_total": 123222850,
+      "table_value_total_raw": "123222850",
       "table_xml_sha256s": "3db0ccb0fddcf6cfb362e8430fe4e1365d205f712cd2a4c6aca76e814dd997c5",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:19:41Z",
@@ -2563,11 +2808,16 @@
       "report_period": "2025-09-30",
       "report_quarter": "2025Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 37,
+      "table_entry_total_raw": "37",
       "table_rows": 37,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 117959906,
+      "table_value_total": 117959906,
+      "table_value_total_raw": "117959906",
       "table_xml_sha256s": "8721c8dc8e52cf1e3b84f9ee3b882d344ce5a83015c0a3d6aba853eb94c9d7d2",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:19:29Z",
@@ -2598,11 +2848,16 @@
       "report_period": "2025-06-30",
       "report_quarter": "2025Q2",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 38,
+      "table_entry_total_raw": "38",
       "table_rows": 38,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 110120352,
+      "table_value_total": 110120352,
+      "table_value_total_raw": "110120352",
       "table_xml_sha256s": "4c42c99ea2bd0ee4f17fdaef005e302d6a281df1dc186d655b311c362538a30f",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:19:17Z",
@@ -2633,11 +2888,16 @@
       "report_period": "2025-03-31",
       "report_quarter": "2025Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 35,
+      "table_entry_total_raw": "35",
       "table_rows": 35,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 99970779,
+      "table_value_total": 99970779,
+      "table_value_total_raw": "99970779",
       "table_xml_sha256s": "3b95619f393247ca7dce880111cefb9ac99bfd2b826a91469e801099efcafeb0",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:19:01Z",
@@ -2668,11 +2928,16 @@
       "report_period": "2024-12-31",
       "report_quarter": "2024Q4",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 38,
+      "table_entry_total_raw": "38",
       "table_rows": 38,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 98364232,
+      "table_value_total": 98364232,
+      "table_value_total_raw": "98364232",
       "table_xml_sha256s": "95ce8e63db332d2de4223c3043982665893d268a64367838f9087dff8dcecca6",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T19:58:59Z",
@@ -2703,11 +2968,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 658,
+      "table_entry_total_raw": "658",
       "table_rows": 658,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 1658276277,
+      "table_value_total": 1658276277,
+      "table_value_total_raw": "1658276277",
       "table_xml_sha256s": "eebca0ecaac1096cce9a82d3f9d03cf1e39acd1cc6fc5316bf8587406f4a908d",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T17:14:31Z",
@@ -2738,11 +3008,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 207,
+      "table_entry_total_raw": "207",
       "table_rows": 207,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 175139771,
+      "table_value_total": 175139776,
+      "table_value_total_raw": "175139776",
       "table_xml_sha256s": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-30T17:12:50Z",
@@ -2773,11 +3048,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 52,
+      "table_entry_total_raw": "52",
       "table_rows": 52,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 365069479,
+      "table_value_total": 365069479,
+      "table_value_total_raw": "365069479",
       "table_xml_sha256s": "acc35f075a8edc9ecde2fbcf33b0e98d0e5a99dfe7227556c45bba6f798bef02",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T16:42:16Z",
@@ -2808,11 +3088,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 261,
+      "table_entry_total_raw": "261",
       "table_rows": 261,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 670568511,
+      "table_value_total": 670568511,
+      "table_value_total_raw": "670568511",
       "table_xml_sha256s": "41c2e70e699ace0fc381ba019d1d8c9441fc17c6235c5cf53bba4af7ba304d6b",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T16:11:59Z",
@@ -2843,11 +3128,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 530,
+      "table_entry_total_raw": "530",
       "table_rows": 530,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 125067032,
+      "table_value_total": 125067032,
+      "table_value_total_raw": "125067032",
       "table_xml_sha256s": "faaeaea6d58f919ee2c6133bfbb11d1ceebdcfa42bc2f2d31ea8e7c7892acc9b",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T15:00:30Z",
@@ -2878,11 +3168,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 1464,
+      "table_entry_total_raw": "1464",
       "table_rows": 1464,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 10835279141,
+      "table_value_total": 10835279141,
+      "table_value_total_raw": "10835279141",
       "table_xml_sha256s": "811d7022ad372b598abf733708e70efc6004cf6dbc0f59b5917a8e60f995c77e",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     },
     {
       "acceptance_utc": "2026-11-30T21:58:15Z",
@@ -2913,11 +3208,16 @@
       "report_period": "2026-09-30",
       "report_quarter": "2026Q3",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 198,
+      "table_entry_total_raw": "198",
       "table_rows": 194,
-      "table_total_match": null,
+      "table_total_match": false,
+      "table_value_sum": 1618417,
+      "table_value_total": 1618757,
+      "table_value_total_raw": "1618757",
       "table_xml_sha256s": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "NO_EXACT_MATCH"
     },
     {
       "acceptance_utc": "2026-11-30T13:31:54Z",
@@ -2948,11 +3248,16 @@
       "report_period": "2026-03-31",
       "report_quarter": "2026Q1",
       "signal_rows": 0,
-      "table_entry_total": null,
+      "summary_page_present": true,
+      "table_entry_total": 612,
+      "table_entry_total_raw": "612",
       "table_rows": 612,
-      "table_total_match": null,
+      "table_total_match": true,
+      "table_value_sum": 10613974419,
+      "table_value_total": 10613974419,
+      "table_value_total_raw": "10613974419",
       "table_xml_sha256s": "f65c4212a2771340fa33e26b168fa6b10207739a7421d45f3d1cd675df58f72f",
-      "value_unit_check": "MISSING_COVER_TOTAL"
+      "value_unit_check": "MATCH_1X"
     }
   ],
   "guardrails": {
@@ -2984,7 +3289,9 @@
       "NEW HOLDINGS": 4,
       "RESTATEMENT": 22
     },
+    "cover_entry_total_present_count": 61,
     "cover_pass_count": 61,
+    "cover_value_total_present_count": 61,
     "cusip_check_digit_counts": {
       "CHECK_DIGIT_MATCH": 84281,
       "CHECK_DIGIT_MISMATCH": 11
@@ -3160,9 +3467,17 @@
     "public_availability_certified_count": 0,
     "row_panel_eligible_count": 19660,
     "signal_eligible_count": 0,
-    "table_entry_total_mismatch_count": 0,
+    "summary_page_present_count": 61,
+    "table_entry_total_mismatch_count": 2,
     "unique_as_filed_cusips": 8460,
     "unique_parent_candidate_count": 5,
-    "unresolved_parent_count": 21
+    "unresolved_parent_count": 21,
+    "value_total_missing_count": 0,
+    "value_total_no_exact_match_count": 6,
+    "value_total_noninteger_count": 0,
+    "value_unit_check_counts": {
+      "MATCH_1X": 55,
+      "NO_EXACT_MATCH": 6
+    }
   }
 }
