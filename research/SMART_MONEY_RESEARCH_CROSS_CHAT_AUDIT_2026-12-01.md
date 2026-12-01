@@ -75,3 +75,37 @@ Scoring rule: each gate receives 0–5 based on explicit evidence (0 absent/fail
 2. Inspect historical research reports for each candidate line (especially Phase 20C/372, Form 4/144, CFTC, MIDAS, FTD, ATS, options, 13D/G and 13F) and map each artifact to the gate rubric.
 3. Recover any chat-only code/decisions not represented in GitHub and add them only after reproducibility review.
 4. Build a scored evidence inventory with explicit weights and no double-counting; only then publish a defensible global progress percentage.
+
+
+## High-priority independent-alpha and MOM120 reconciliation (2026-12-01)
+This is the most consequential cross-chat reconciliation found so far.
+
+### Phase 29 — Independent Alpha Lab (PR #1, still open)
+The protocol is valuable in intent: fixed factor families, discovery-only selection (2017–2020), hard validation gate (2021–2023), final period from 2024, monthly-ish 21-session spacing, next-open entry, 20/60-session horizons, block bootstrap, and explicit warning that Yahoo's static universe is not point-in-time/survivorship-free. It explicitly does not assume Smart Money or F80 is the source of alpha.
+
+However, source-code inspection found a material implementation issue: `COST_BPS=10.0` is recorded in the protocol/report but is not applied to forward returns or portfolio returns in the Phase 29 code. Therefore Phase 29 cross-sectional return spreads are gross, not net-of-cost. The script's Yahoo adjusted-price panel also does not establish a point-in-time historical universe or survivorship-free delisted-security outcomes. The workflow artifact for run 40105752275 is no longer listed by GitHub, although the later Phase 499 adjudication records its artifact hash as verified at the time. **Disposition: KEEP as an independent discovery framework, CORRECT cost accounting and PIT universe gates before any new run; do not merge/promote the old branch result as investable alpha.** PR #1 remains open and must not be confused with a completed strategy.
+
+### MOM120 — corrected economic adjudication (Phase 499 / PR #155)
+The later audit is decisive for the standalone MOM120 replacement question:
+- Phase 30 OOS covered 2024-01-02 to 2026-10-23, 706 daily observations, but only eight observed OOS trade/rebalance dates.
+- Six ledgers passed accounting and exposure constraints.
+- MOM120 minus LTM mean daily excess was only about +0.70 to +0.73 bps across 10/20/50 bps per-side cost cases.
+- 20/80/160-session block-bootstrap 95% intervals included zero at all cost levels; C20 sign-test p=0.214 and paired daily t-test p=0.750.
+- Strict PIT was not passed: static 335-name universe, no effective-dated historical membership or certified delisted returns.
+- Phase 499 explicitly rejected MOM120 standalone promotion; the broader momentum hypothesis remains open because LTM already contains overlapping long-term momentum information.
+
+### Phase 426 — positive historical diagnostic is not an independent holdout
+Phase 426 reported a positive exposure-matched common-gross diagnostic for MOM120 vs LTM: C20 paired excess 5.169 bps/day, block-80 interval 2.463 to 7.922, HAC lag-80 t=3.79. But the same report states that 2024+ had already been examined in Phases 29/30, the current 335-name universe is not PIT/survivorship-free, and only nine OOS 80-session refreshes existed. It is therefore not a fresh holdout. The later Phase 499 artifact adjudication explicitly rejects standalone MOM120 promotion after the corrected bounded Top-20 ledger comparison. Preserve Phase 426 as a historical diagnostic, but use Phase 499 as the controlling economic disposition.
+
+### Strategic consequence
+Do not spend the next research cycle merely extending SEC 13F engineering. In parallel, prioritize a corrected independent-alpha/momentum lab using:
+1. a frozen, reproducible universe with effective-dated membership and delisted securities, or an explicitly limited current-universe research question;
+2. ex-ante signal timestamps and next-session execution;
+3. gross and net returns with explicit commissions, spread/slippage and turnover assumptions;
+4. matched exposure, leverage, rebalance calendar and portfolio constraints;
+5. discovery/validation/final holdout with no reuse of 2024–2026 as a "fresh" holdout;
+6. enough independent rebalance observations for block bootstrap/HAC and leave-one-out;
+7. comparison against LTM, F80, broad-market and simple momentum/quality/liquidity controls;
+8. no strategy promotion unless the net incremental edge is robust and independent OOS.
+
+The Phase 29 protocol is a useful starting scaffold, but its present cost omission and universe limitations must be fixed before its results are treated as economic evidence.
