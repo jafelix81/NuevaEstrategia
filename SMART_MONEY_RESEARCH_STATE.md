@@ -1,4 +1,32 @@
-# Current research snapshot — Phase 755 (2026-11-30)
+# Current research snapshot — Phase 756 (2026-12-01)
+
+**Latest completed 13F feasibility/PIT phases:** [Phase 755 — primary-document identity and amendment chains](research/PHASE755_SEC13F_PRIMARY_DOCUMENT_IDENTITY_CENSUS_2026-11-30.md) · [Phase 756 — EDGAR acceptance header and conservative PIT clock](research/PHASE756_SEC13F_ACCEPTANCE_CLOCK_PIT_AUDIT_2026-11-30.md)  
+**Phase 756 state addendum:** [Smart Money Research Phase 756 addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE756.md)  
+**Machine-readable result:** [Phase 756 JSON](research/phase756_sec13f_acceptance_clock_pit_audit_2026-11-30.json)  
+**Live validation:** [Run 46544818293](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46544818293) — 18/18 SEC acceptance headers and PIT clocks passed; artifact [15439205025](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46544818293/artifacts/15439205025).  
+**Implementation:** [PR #323 — draft, stacked on Phase 755](https://github.com/jafelix81/NuevaEstrategia/pull/323)
+
+## Phase 756 result
+
+- 18/18 complete-submission headers passed: 15 canonical feed observations plus 3 linked amendment-chain documents.
+- 15/15 feed observations were first seen at or after EDGAR acceptance. The page-level collector receipt was 2026-11-30 22:54:21 UTC (17:54:21 ET).
+- Collector latency: min 56m06s; median 1h35m20s; p90 7h53m51s; max 9h22m27s.
+- 8 of 15 acceptances were after-hours, 6 during regular hours, and 1 premarket.
+- The conservative daily PIT rule is next XNYS open strictly after max(EDGAR acceptance, Phase 614 page-received upper bound). It was computed for all 18 documents; all 15 feed observations become eligible at 2026-12-01 9:30 a.m. ET.
+- Filing lag from report period to filing date across the 15 observations: min 61 days; median 153; p90 609; max 699. White Sand's seven quarter snapshots span 153–699 days and were accepted within a 78-second window on 2026-11-30. They are one filer-level disclosure batch, not seven independent manager events.
+- Exact first-public web receipt is not certified. Quarter-end is never substituted for availability time.
+
+**Disposition:** SEC 13F is technically feasible for primary filer identity, amendment chains and a conservative daily PIT clock. It remains a delayed quarterly holdings/ownership hypothesis, not flow. No holdings rows, CUSIP/class mapping, Official List eligibility, historical F80 membership, universe coverage, return test, OOS, bootstrap/LOO or holdout test has been run. No signal is eligible.
+
+## Next research gate
+
+Phase 757: information-table availability and coverage; effective-dated CUSIP/issuer/class mapping; filing-date Official List eligibility; historical F80 membership; universe coverage and survivorship/mapping failures. Only after those audits should a point-in-time manager-quarter panel be built and tested for incremental information versus frozen LTM/F80.
+
+No signal promoted; no incremental alpha; no OOS/bootstrap/LOO result; holdout untouched. No production or strategy changes; paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+---
+
+# Historical research snapshot — Phase 755 (2026-11-30)
 
 **Latest completed 13F integrity phase:** [Phase 755 — SEC 13F primary-document identity and amendment-parent census](research/PHASE755_SEC13F_PRIMARY_DOCUMENT_IDENTITY_CENSUS_2026-11-30.md)  
 **State addendum:** [Phase 755 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE755.md)  
@@ -24,6 +52,7 @@ Phase 756: recover EDGAR ACCEPTANCE-DATETIME from the complete submission text f
 No signal promoted; no incremental alpha; no OOS/bootstrap/LOO result; holdout untouched. No production or strategy changes; paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
 
 ---
+
 
 # Historical snapshot — Phase 754 (2026-11-30)
 
