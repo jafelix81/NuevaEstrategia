@@ -47,14 +47,14 @@ def flow_row(ticker="SPY", **overrides):
 
 class Phase779Tests(unittest.TestCase):
     def test_asof_requires_exact_last_completed_session(self):
-        self.assertEqual(classify_asof("2026-11-25", "2026-11-30"), "STALE_AS_OF")
+        self.assertEqual(classify_asof("2026-11-27", "2026-11-30"), "STALE_AS_OF")
         self.assertEqual(classify_asof("2026-11-30", "2026-11-30"), "AS_OF_CURRENT")
         self.assertEqual(classify_asof("2026-12-01", "2026-11-30"), "FUTURE_AS_OF")
 
     def test_stale_flow_rows_are_recorded_but_not_feature_eligible(self):
         payload = {
-            "cite": citation(as_of="2026-11-25"),
-            "asOf": "2026-11-25",
+            "cite": citation(as_of="2026-11-27"),
+            "asOf": "2026-11-27",
             "funds": [flow_row("SPY")],
             "total": {"funds": 1, "flowUsd": 200},
         }
