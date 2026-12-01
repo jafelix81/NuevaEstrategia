@@ -9,7 +9,7 @@ Phase 768 completed with successful offline regression and SEC live reconstructi
 - Phase 766/767 lineage: 26/26 amendment-parent links and 26/26 parent/amendment comparisons.
 - Phase 768 re-fetched and verified 26 unique parent documents: 25 external SEC parent filings (23 13F-HR, 2 13F-HR/A) and one parent already present in the Phase 765 cohort.
 - All parent cover SHA-256 values and Information Table XML hash sets matched the Phase 767 comparison.
-- Persisted 70,641 rows from the 25 external parent tables in a separate compressed as-filed vintage file. The source accession, filing metadata, table filename/hash, row values, CUSIP check-digit status, report-quarter Official List membership, and filing-date snapshot membership are preserved.
+- Persisted 70,641 rows from the 25 external parent tables in a separate compressed as-filed vintage file. The source accession, CIK, Form 13F file number, report period, filing date, form, table filename/hash, row values, CUSIP check-digit status, report-quarter Official List membership, and filing-date snapshot membership are preserved. External-parent display names are carried from the linked amendment context; verified CIK + file number are the identity keys.
 - The Phase 765 raw vintages were not overwritten. The 86-event ledger combines the 61 cohort filings and 25 external parent filings.
 
 ## Reconstructed filing-order states
