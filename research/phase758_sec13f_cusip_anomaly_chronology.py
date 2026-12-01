@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
 import sys
@@ -32,6 +33,7 @@ AS_OF = "2026-12-01"
 PHASE757_CSV = Path("research/phase757_sec13f_infotable_identity_rows_2026-11-30.csv")
 PHASE757_JSON = Path("research/phase757_sec13f_infotable_availability_coverage_2026-11-30.json")
 EXPECTED_PHASE757_CSV_SHA256 = "af095b1fdbfda986b92e5811d9742f13a37ecfa0c536709ec21c09c974e93aee"
+PDF_LIST_URLS = {"2025Q3": "https://www.sec.gov/files/investment/13flist2025q3.pdf"}
 
 # Candidate alternates are manually specified review hypotheses, not corrections.
 CANDIDATE_ALTERNATES = {
@@ -113,6 +115,126 @@ def parse_list_with_line_numbers(raw: bytes, *, quarter: str, source_url: str, m
     return dict(by_cusip), meta
 
 
+def parse_pdf_extracted_text(
+    page_texts: list[str], *, quarter: str, source_url: str
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    records: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    full_text = "\n".join(page_texts)
+    source_line_number = 0
+    option_rows_excluded = 0
+    parsed_rows = 0
+    for page_number, page_text in enumerate(page_texts, start=1):
+        for line in page_text.splitlines():
+            source_line_number += 1
+            clean = " ".join(line.split())
+            match = re.match(r"^([A-Z0-9]{6})\s*([A-Z0-9]{2})\s*([A-Z0-9])\s+(.*)$", clean)
+            if not match:
+                continue
+            cusip = (match.group(1) + match.group(2) + match.group(3)).upper()
+            rest = match.group(4).strip()
+            option_indicator = ""
+            if rest.startswith("*"):
+                option_indicator = "*"
+                rest = rest[1:].strip()
+            status = ""
+            status_match = re.search(r"\s+(ADDED|DELETED)\s*$", rest, flags=re.I)
+            if status_match:
+                status = "*A*" if status_match.group(1).upper() == "ADDED" else "*D*"
+                rest = rest[:status_match.start()].strip()
+            # The PDF lists option CUSIPs as CALL/PUT rows; the TXT file is the base-security list.
+            if re.search(r"\b(CALL|PUT)\s*$", rest, flags=re.I):
+                option_rows_excluded += 1
+                continue
+            if not rest:
+                continue
+            records[cusip].append({
+                "cusip": cusip,
+                "option_indicator": option_indicator,
+                "issuer": rest,
+                "description": "",
+                "status": status,
+                "line_number": source_line_number,
+                "page_number": page_number,
+                "raw_line": clean,
+                "source_type": "PDF",
+            })
+            parsed_rows += 1
+    if len(records) < 8_000:
+        raise ValueError("q3_2025_pdf_base_security_count_too_low:" + str(len(records)))
+    current_match = re.search(
+        r"This list is current as of\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        full_text, flags=re.I,
+    )
+    run_date_match = re.search(r"Run Date:\s*(\d{1,2}/\d{1,2}/\d{4})", full_text, flags=re.I)
+    run_time_match = re.search(r"Run Time:\s*(\d{1,2}:\d{2})", full_text, flags=re.I)
+    year_qtr_match = re.search(r"Year:\s*(\d{4})\s+Qtr:\s*(\d+)", full_text, flags=re.I)
+    current_as_of = None
+    if current_match:
+        current_as_of = datetime.strptime(current_match.group(1), "%B %d, %Y").date().isoformat()
+    run_date = None
+    if run_date_match:
+        run_date = datetime.strptime(run_date_match.group(1), "%m/%d/%Y").date().isoformat()
+    run_time = run_time_match.group(1) if run_time_match else None
+    if not year_qtr_match or year_qtr_match.group(1) != "2025" or year_qtr_match.group(2) != "3":
+        raise ValueError("q3_2025_pdf_cover_period_mismatch")
+    if current_as_of != "2025-09-30" or run_date != "2025-10-01" or run_time != "10:03":
+        raise ValueError("q3_2025_pdf_cover_date_mismatch")
+    deleted_only = sum(all(x["status"] == "*D*" for x in items) for items in records.values())
+    active = sum(any(x["status"] != "*D*" for x in items) for items in records.values())
+    return dict(records), {
+        "quarter": quarter,
+        "url": source_url,
+        "source_type": "PDF_BASE_SECURITIES_ONLY",
+        "pages": len(page_texts),
+        "lines": source_line_number,
+        "base_security_rows": parsed_rows,
+        "option_rows_excluded": option_rows_excluded,
+        "unique_cusips": len(records),
+        "duplicate_cusip_lines": sum(max(0, len(items) - 1) for items in records.values()),
+        "deleted_only_cusips": deleted_only,
+        "active_cusips": active,
+        "current_as_of": current_as_of,
+        "run_date": run_date,
+        "run_time": run_time,
+        "year": int(year_qtr_match.group(1)),
+        "qtr": int(year_qtr_match.group(2)),
+    }
+
+
+def parse_official_list_pdf(raw: bytes, *, quarter: str, source_url: str):
+    try:
+        from pypdf import PdfReader
+    except ImportError as error:
+        raise RuntimeError("pypdf_7_2_0_required_for_2025Q3_official_pdf") from error
+    reader = PdfReader(io.BytesIO(raw))
+    page_texts = []
+    for page in reader.pages:
+        try:
+            page_texts.append(page.extract_text(extraction_mode="layout") or "")
+        except TypeError:
+            page_texts.append(page.extract_text() or "")
+    records, meta = parse_pdf_extracted_text(
+        page_texts, quarter=quarter, source_url=source_url
+    )
+    meta["bytes"] = len(raw)
+    meta["sha256"] = hashlib.sha256(raw).hexdigest()
+    return records, meta
+
+
+def recompute_phase757_membership(rows, lists_by_quarter):
+    corrected = []
+    for source_row in rows:
+        row = dict(source_row)
+        quarter = row["official_list_quarter"]
+        cusip = row["cusip_as_filed"]
+        status = status_for_records(lists_by_quarter[quarter].get(cusip, []))
+        row["phase757_original_status"] = row["official_list_status"]
+        row["corrected_official_list_status"] = status
+        row["membership_status_changed"] = status != row["official_list_status"]
+        corrected.append(row)
+    return corrected
+
+
 def read_phase757_inputs(csv_path: Path, json_path: Path, expected_hash: str | None = EXPECTED_PHASE757_CSV_SHA256):
     raw_csv = csv_path.read_bytes()
     digest = hashlib.sha256(raw_csv).hexdigest()
@@ -171,7 +293,9 @@ def candidate_review(cusip: str, q3_records: dict[str, list[dict[str, Any]]]) ->
     candidate_rows = q3_records.get(candidate, [])
     active = [x for x in candidate_rows if x.get("status") != "*D*"]
     issuer_ok = any(
-        normalize_label(x.get("issuer")) == normalize_label(spec["expected_issuer"])
+        normalize_label(x.get("issuer") or x.get("issuer_and_description") or "").startswith(
+            normalize_label(spec["expected_issuer"])
+        )
         for x in active
     )
     old_rows = q3_records.get(cusip, [])
