@@ -41,7 +41,7 @@ class Phase758Tests(unittest.TestCase):
             "C00948 30 4 AGRIFORCE GROWING SYSTEMS LT COM ADDED",
         ])
         records, meta = parse_pdf_extracted_text(
-            [page], quarter="2025Q3", source_url="https://example.invalid/13flist2025q3.pdf"
+            [page], quarter="2025Q3", source_url="https://example.invalid/13flist2025q3.pdf", min_unique_cusips=0
         )
         self.assertEqual(meta["current_as_of"], "2025-09-30")
         self.assertEqual(meta["run_date"], "2025-10-01")
