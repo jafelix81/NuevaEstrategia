@@ -1,0 +1,69 @@
+name: Phase 765 SEC 13F vintage holdings and amendment panel
+on:
+  pull_request:
+    paths:
+      - "research/phase765_sec13f_vintage_holdings_amendment_panel.py"
+      - "research/test_phase765_sec13f_vintage_holdings_amendment_panel.py"
+      - ".github/workflows/phase765_sec13f_vintage_panel_audit.yml"
+permissions:
+  contents: read
+concurrency:
+  group: phase765-sec13f-vintage-panel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check pypdf==7.2.0 exchange-calendars==4.13.1
+      - run: python -m unittest -v research.test_phase765_sec13f_vintage_holdings_amendment_panel
+  live-vintage-panel:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check pypdf==7.2.0 exchange-calendars==4.13.1
+      - name: Fetch and parse frozen 61-filing cohort
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m research.phase765_sec13f_vintage_holdings_amendment_panel --live
+      - name: Upload audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase765-sec13f-vintage-holdings-amendment-panel
+          path: |
+            research/phase765_sec13f_vintage_holdings_amendment_panel_2026-12-01.json
+            research/phase765_sec13f_vintage_filings_2026-12-01.csv
+            research/phase765_sec13f_vintage_holdings_2026-12-01.csv
+            research/phase765_sec13f_amendment_chains_2026-12-01.json
+            research/PHASE765_SEC13F_VINTAGE_HOLDINGS_AND_AMENDMENT_PANEL_AUDIT_2026-12-01.md
+          if-no-files-found: warn
+      - name: Commit generated evidence to PR branch
+        if: always()
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -f research/phase765_sec13f_vintage_holdings_amendment_panel_2026-12-01.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add research/phase765_sec13f_vintage_holdings_amendment_panel_2026-12-01.json research/phase765_sec13f_vintage_filings_2026-12-01.csv research/phase765_sec13f_vintage_holdings_2026-12-01.csv research/phase765_sec13f_amendment_chains_2026-12-01.json research/PHASE765_SEC13F_VINTAGE_HOLDINGS_AND_AMENDMENT_PANEL_AUDIT_2026-12-01.md
+            if ! git diff --cached --quiet; then
+              git commit -m "Phase 765: persist SEC 13F vintage holdings and amendment audit"
+              git push origin "HEAD:$BRANCH_NAME"
+            fi
+          fi
