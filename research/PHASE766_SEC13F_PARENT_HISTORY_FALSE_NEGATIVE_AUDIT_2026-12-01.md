@@ -7,6 +7,7 @@ Status: PASS_EXPANDED_HISTORY_PARENT_AUDIT_WITH_QUARANTINE
 - Previously unresolved links recovered: 21.
 - Expanded-history unique parent links: 26.
 - Of the recovered parents, isAmendment absent: 21; explicit false: 0.
+- Root cause: the Phase 765 resolver required original 13F-HR parent covers to contain explicit isAmendment=false; all 21 recovered original covers omitted that optional element (parsed null).
 - Still unresolved: 0; ambiguous: 0.
 - Candidate primary-document fetch errors: 0; submission-history fetch errors: 0.
 - reportDate is only a prefilter when populated; blank values are adjudicated from SEC primary cover XML.
