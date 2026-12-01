@@ -269,6 +269,25 @@ class Phase779Tests(unittest.TestCase):
                 last_completed_session="2026-11-30",
             )
 
+    def test_flow_array_count_is_preserved_separately_from_declared_total(self):
+        payload = {
+            "cite": citation(as_of="2026-11-30"),
+            "asOf": "2026-11-30",
+            "funds": [flow_row("SPY"), flow_row("QQQ")],
+            "fundsPublished": 4,
+            "fundsNotRead": 2,
+            "total": {"funds": 1},
+        }
+        result = build_flow_snapshot(
+            payload,
+            last_completed_session="2026-11-30",
+            first_seen_at_utc="2026-12-01T22:00:00Z",
+            target_tickers=("SPY", "QQQ"),
+        )
+        self.assertEqual(result["total_rows_in_snapshot"], 2)
+        self.assertEqual(result["total_funds_reported"], 1)
+        self.assertEqual(result["funds_published"] - result["funds_not_read"], 2)
+
     def test_flow_index_coverage_is_preserved(self):
         payload = {
             "cite": citation(as_of="2026-11-25"),
