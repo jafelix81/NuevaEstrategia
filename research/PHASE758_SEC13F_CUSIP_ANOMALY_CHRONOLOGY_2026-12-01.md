@@ -6,7 +6,7 @@ Status: **PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY_SOURCE_CORRECTED**
 ## Material source-integrity finding
 
 - The SEC 2025Q3 TXT endpoint returned the same SHA-256 as the 2025Q1 TXT endpoint: **True**.
-- The Q3 TXT and official Q3 PDF CUSIP sets differ by **2253** CUSIPs (symmetric difference). The Q3 TXT file is quarantined and is not used for chronology.
+- The Q3 PDF contains **11,937** base-security CUSIPs versus **11,418** in the TXT file: **1,386** appear only in the PDF and **867** only in the TXT (symmetric difference **2,253**). The Q3 TXT file is quarantined and is not used for chronology.
 - The replacement source is the SEC Q3 2025 PDF, 701 pages, current as of **2025-09-30**, generated **2025-10-01 10:03**. Run time is not a public-availability timestamp.
 - Only a bounded set of row-level identifiers, source line/page references, and hashes is persisted; the PDF and full extracted list are not committed.
 
@@ -62,7 +62,7 @@ Status: **PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY_SOURCE_CORRECTED**
 
 ## SEC Official List versions used
 
-| Quarter | Source type | Lines / pages | Unique CUSIPs | Deleted-only | SHA-256 prefix |
+| Quarter | Source type | Extracted lines / pages | Unique CUSIPs | Deleted-only | SHA-256 prefix |
 |---|---|---:|---:|---:|---|
 | 2024Q4 | TXT_FIXED_WIDTH | 11,419 | 11,419 | 585 | 082a2eada48a065c… |
 | 2025Q1 | TXT_FIXED_WIDTH | 11,418 | 11,418 | 424 | 7393a3557aff878c… |
