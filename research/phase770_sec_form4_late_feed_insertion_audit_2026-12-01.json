@@ -1,0 +1,107 @@
+{
+  "phase": 770,
+  "audit_date": "2026-12-01",
+  "status": "PASS_LATE_FEED_INSERTION_CONFIRMED_UNBOUNDED",
+  "target_accession": "0001628280-26-076297",
+  "prior_poll": {
+    "run_id": "46529394489",
+    "started_utc": "2026-11-30T22:40:35Z",
+    "ended_utc": "2026-11-30T22:41:07Z",
+    "feed": "4",
+    "poll_success": true,
+    "poll_interval_status": "POLL_WATERMARK_BOUNDED",
+    "prior_watermark": "0001214659-26-014836",
+    "watermark_found": true,
+    "raw_page_count": 21,
+    "accession_observation_rows": 847,
+    "target_present": false,
+    "page_500": {
+      "raw_entry_count": 100,
+      "parsed_accession_count": 53,
+      "received_at_utc": "2026-11-30T22:40:39Z",
+      "sha256": "41368cbbbfcfa832b535ade30bbf23229968de959d4df61a9a9571e64200a9f2"
+    }
+  },
+  "current_poll": {
+    "run_id": "46640917600",
+    "started_utc": "2026-12-01T11:54:36Z",
+    "ended_utc": "2026-12-01T11:54:46Z",
+    "feed": "4",
+    "poll_success": true,
+    "poll_interval_status": "POLL_WATERMARK_BOUNDED",
+    "prior_watermark": "0000730708-26-000158",
+    "watermark_found": true,
+    "raw_page_count": 6,
+    "new_accession_count": 175,
+    "bounded_metadata_count": 174,
+    "unbounded_metadata_count": 1,
+    "target_present": true,
+    "target_observation_count": 2,
+    "target_page_offset": 500,
+    "target_first_seen_utc": "2026-12-01T11:54:39Z",
+    "page_500": {
+      "raw_entry_count": 100,
+      "parsed_accession_count": 47,
+      "received_at_utc": "2026-12-01T11:54:39Z",
+      "sha256": "904d965b1cdbb1810c9f9945b69dabad43bd5a51ed779682f405092eea51bb48"
+    }
+  },
+  "target": {
+    "feed_updated_utc": "2026-11-30T22:40:32Z",
+    "prior_successful_poll_end_utc": "2026-11-30T22:41:07Z",
+    "feed_updated_precedes_prior_poll_end_seconds": 35,
+    "feed_updated_to_first_seen_seconds": 47647,
+    "prior_poll_end_to_first_seen_seconds": 47612,
+    "first_seen_interval_lower_bound_utc": null,
+    "first_seen_interval_upper_bound_utc": "2026-12-01T11:54:39Z",
+    "first_seen_interval_status": "FEED_TIMESTAMP_NOT_AFTER_PREVIOUS_POLL",
+    "entity_observations": [
+      {
+        "role": "REPORTING",
+        "cik": "0002062727"
+      },
+      {
+        "role": "ISSUER",
+        "cik": "0001831097"
+      }
+    ],
+    "filing_xml_or_transaction_details_downloaded": false,
+    "public_availability_certified": false,
+    "research_observation_eligible": false,
+    "signal_eligible": false
+  },
+  "event_ledger_audit": {
+    "canonical_event_rows": 4396,
+    "interval_status_counts": {
+      "BOUNDED_METADATA_ONLY": 4360,
+      "INITIAL_BASELINE_NO_LOWER_BOUND": 35,
+      "FEED_TIMESTAMP_NOT_AFTER_PREVIOUS_POLL": 1
+    },
+    "target_is_only_late_feed_timestamp_anomaly": true
+  },
+  "conclusion": "Prior successful watermark-bounded feed poll did not observe the accession; the next successful poll did, despite the Atom updated timestamp preceding the prior poll end. This establishes a late feed-observation anomaly, not exact public-availability time. The fail-closed unbounded disposition is retained.",
+  "limitations": [
+    "Atom page hashes and accession-level page observations are retained, but raw Atom page bodies are not.",
+    "The prior poll was watermark-bounded and does not prove the direct EDGAR index page was unavailable.",
+    "The exact cause and time of feed insertion are unknown.",
+    "No Form 4 XML or transaction detail was downloaded in this audit."
+  ],
+  "guardrails": {
+    "preserve_as_filed_and_append_only": true,
+    "do_not_backdate": true,
+    "public_availability_certified": false,
+    "research_observation_eligible": false,
+    "signal_eligible": false,
+    "production_changed": false,
+    "paid_data_spend_usd": 0,
+    "alpha_test_authorized": false
+  },
+  "sources": {
+    "prior_run": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46529394489",
+    "current_run": "https://github.com/jafelix81/NuevaEstrategia/actions/runs/46640917600",
+    "event_ledger": "research/data/sec_form4_first_seen/events.csv",
+    "accession_observations": "research/data/sec_form4_first_seen/accession_observations.csv",
+    "feed_observations": "research/data/sec_form4_first_seen/feed_observations.csv",
+    "entity_observations": "research/data/sec_form4_first_seen/entity_observations.csv"
+  }
+}
