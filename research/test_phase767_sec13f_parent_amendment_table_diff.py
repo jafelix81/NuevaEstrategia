@@ -1,5 +1,5 @@
 import unittest
-from research.phase767_sec13f_parent_amendment_table_diff import compare_rows,parse_summary_page,value_relation
+from research.phase767_sec13f_parent_amendment_table_diff import compare_rows,parse_summary_page,value_relation,audit_info_table_xml
 
 def row(cusip="123456789",value="100",shares="10",issuer="ACME",title="COM",put_call="",share_type="SH",discretion="SOLE",other="",sole="10",shared="0",none="0",figi=""):
     return {"cusip":cusip,"value":value,"shares":shares,"issuer":issuer,"title":title,"put_call":put_call,
@@ -42,6 +42,13 @@ class Phase767Tests(unittest.TestCase):
         s,d=compare_rows([row(),row(value="101")],[row(),row(value="102")],"RESTATEMENT","A","P")
         self.assertEqual(s["ambiguous_duplicate_keys"],1)
         self.assertEqual(d[0]["classification"],"RESTATEMENT_DUPLICATE_KEY_AMBIGUOUS")
+    def test_info_table_nodes_without_identity_are_quarantined_not_counted_as_rows(self):
+        xml=b"<informationTable><infoTable><nameOfIssuer>ACME</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>123456789</cusip><value>100</value><sshPrnamt>10</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></infoTable><infoTable><value>340</value><sshPrnamt>5</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></infoTable></informationTable>"
+        audit=audit_info_table_xml(xml)
+        self.assertEqual(audit["raw_info_table_nodes"],2)
+        self.assertEqual(audit["parser_rows"],1)
+        self.assertEqual(audit["omitted_nodes"],1)
+        self.assertEqual(audit["omitted_value_sum"],340)
     def test_raw_cusip_is_not_auto_mapped(self):
         s,d=compare_rows([row(cusip="123456789")],[row(cusip="123456780")],"RESTATEMENT","A","P")
         self.assertEqual(s["parent_only_keys"],1);self.assertEqual(s["child_only_keys"],1)
