@@ -123,7 +123,8 @@ def verify_parent(current,history,cover_cache):
             "accession":accession,"form":row["form"],"filing_date":row["filingDate"],
             "acceptance_utc":row.get("acceptanceDateTime",""),"report_date_submission":row.get("reportDate",""),
             "source_history_file":row.get("source_history_file",""),"cover_period":c.get("period"),
-            "cover_file_number":c.get("file_number"),"cover_amendment_no":c.get("amendment_no"),
+            "cover_file_number":c.get("file_number"),"cover_is_amendment":c.get("is_amendment"),
+            "cover_amendment_no":c.get("amendment_no"),
             "cover_amendment_type":c.get("amendment_type"),"primary_doc_url":got["url"],
             "primary_doc_sha256":got["sha256"]})
     candidates.sort(key=lambda x:(x["filing_date"],x["acceptance_utc"],x["accession"]))
@@ -172,6 +173,14 @@ def run_live():
         "still_unresolved":sum(x["status"]=="NO_VERIFIED_PARENT_AFTER_EXPANDED_HISTORY" for x in results),
         "ambiguous":sum(x["status"]=="AMBIGUOUS_MULTIPLE_PREVIOUS_CANDIDATES" for x in results),
         "previous_parent_mismatches":len(mismatches),
+        "recovered_parent_covers_with_is_amendment_absent":sum(
+            x["phase765_parent_status"]!="UNIQUE_PREVIOUS_FILING_CANDIDATE" and
+            x["status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE" and x["candidates"][0]["cover_is_amendment"] is None
+            for x in results),
+        "recovered_parent_covers_with_is_amendment_false":sum(
+            x["phase765_parent_status"]!="UNIQUE_PREVIOUS_FILING_CANDIDATE" and
+            x["status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE" and x["candidates"][0]["cover_is_amendment"] is False
+            for x in results),
         "candidate_primary_doc_fetch_errors":sum(len(x["candidate_fetch_errors"]) for x in results),
         "submission_history_fetch_errors":sum(len(x["history_fetch_errors"]) for x in results),
         "public_availability_certified_count":0,"signal_eligible_count":0,
@@ -196,6 +205,7 @@ def run_live():
       f"- Previously unique links retained: {summary['phase765_unique_parent_links']}.",
       f"- Previously unresolved links recovered: {summary['previously_unresolved_recovered']}.",
       f"- Expanded-history unique parent links: {summary['expanded_history_unique_parent_links']}.",
+      f"- Of the recovered parents, isAmendment absent: {summary['recovered_parent_covers_with_is_amendment_absent']}; explicit false: {summary['recovered_parent_covers_with_is_amendment_false']}.",
       f"- Still unresolved: {summary['still_unresolved']}; ambiguous: {summary['ambiguous']}.",
       f"- Candidate primary-document fetch errors: {summary['candidate_primary_doc_fetch_errors']}; submission-history fetch errors: {summary['submission_history_fetch_errors']}.",
       "- reportDate is only a prefilter when populated; blank values are adjudicated from SEC primary cover XML.",
