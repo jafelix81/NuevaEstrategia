@@ -27,7 +27,7 @@ LISTS={
 "2025Q3":"https://www.sec.gov/files/investment/13flist2025q3.pdf","2025Q4":"https://www.sec.gov/files/investment/13flist2025q4.txt",
 "2026Q1":"https://www.sec.gov/files/investment/13flist2026q1.txt","2026Q2":"https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
 "2026Q3":"https://www.sec.gov/files/investment/13flist2026q3.txt"}
-FF=["accession","form","cik","manager","file_number","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","cover_status","table_rows","table_entry_total","table_total_match","value_unit_check","table_xml_sha256s","list_status_counts","cusip_check_counts","parent_accession","parent_status","parent_candidate_count","chain_id","panel_rows","signal_rows","index_sha256","cover_sha256"]
+FF=["accession","form","cik","manager","file_number","cover_form","cover_cik","cover_period","cover_validation_reasons","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","cover_status","table_rows","table_entry_total","table_total_match","value_unit_check","table_xml_sha256s","list_status_counts","cusip_check_counts","parent_accession","parent_status","parent_candidate_count","chain_id","panel_rows","signal_rows","index_sha256","cover_sha256"]
 RF=["accession","cik","manager","file_number","form","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","parent_accession","parent_status","row_no","table_filename","table_sha256","cusip_as_filed","issuer_as_filed","title_as_filed","put_call","value_raw","shares_raw","share_type","investment_discretion","other_manager","voting_sole","voting_shared","voting_none","figi","cusip_check_digit","official_list_status","official_list_issuer","official_list_description","row_sha256","safe_after_upper_bound","panel_eligible","signal_eligible"]
 
 def clean(v):return " ".join(str(v or "").split())
@@ -55,6 +55,14 @@ def pint(v):
 def pbool(v):
     s=clean(v).lower()
     return True if s in {"true","1","yes"} else False if s in {"false","0","no"} else None
+def norm_date(v):
+    raw=clean(v)
+    if not raw:return None
+    for fmt in ("%Y-%m-%d","%m-%d-%Y","%m/%d/%Y"):
+        try:return datetime.strptime(raw,fmt).date().isoformat()
+        except ValueError:pass
+    return None
+def norm_form(v):return re.sub(r"\\s+","",clean(v).upper())
 def fetch(url):return transport.fetch_bytes(url,sec=True,timeout=60,retries=4)
 def parse_cover(raw):
     root=ET.fromstring(raw)
@@ -65,9 +73,9 @@ def parse_cover(raw):
     cover=node(root,"coverPage")
     manager=node(cover,"filingManager")
     period=val(filer_info,"periodOfReport") or val(cover,"reportCalendarOrQuarter")
-    return {"form":val(header,"submissionType").upper(),"cik":cik_norm(val(credentials,"cik")),
+    return {"form":norm_form(val(header,"submissionType")),"cik":cik_norm(val(credentials,"cik")),
       "manager":val(manager,"name"),"file_number":val(cover,"form13FFileNumber"),
-      "period":period[:10],"is_amendment":pbool(val(cover,"isAmendment")),
+      "period":norm_date(period),"is_amendment":pbool(val(cover,"isAmendment")),
       "amendment_no":pint(val(cover,"amendmentNo")),"amendment_type":val(cover,"amendmentType").upper(),
       "entry_total":pint(val(cover,"tableEntryTotal")),"value_total":pint(val(cover,"tableValueTotal"))}
 def parse_table(raw):
@@ -227,13 +235,18 @@ def run_live():
     for e in events:
         c,rs,srcs,errs,ih,ch=fetch_docs(e);q=qtr(e["report_period"])
         amend=c["is_amendment"];ano=c["amendment_no"];atype=c["amendment_type"]
-        cov=(c["cik"]==cik_norm(e["verified_filer_cik"]) and c["form"]==e["form"] and c["period"]==e["report_period"] and bool(c["file_number"]))
-        if e["form"]=="13F-HR/A" and amend is not True:cov=False
-        if e["form"]=="13F-HR" and amend is True:cov=False
+        reasons=[]
+        if c["cik"]!=cik_norm(e["verified_filer_cik"]):reasons.append("CIK_MISMATCH")
+        if c["form"]!=norm_form(e["form"]):reasons.append("FORM_MISMATCH")
+        if c["period"]!=e["report_period"]:reasons.append("REPORT_PERIOD_MISMATCH")
+        if not c["file_number"]:reasons.append("MISSING_FORM13F_FILE_NUMBER")
+        if e["form"]=="13F-HR/A" and amend is not True:reasons.append("AMENDMENT_FLAG_MISMATCH")
+        if e["form"]=="13F-HR" and amend is True:reasons.append("ORIGINAL_FLAG_MISMATCH")
+        cov=not reasons
         safe=next_open(e["knowledge_interval_upper_bound_utc"],cal)
         vs,vu=value_check(rs,c["value_total"])
         parsed.append({"event":e,"cover":c,"rows":rs,"sources":srcs,"errors":errs,"index_hash":ih,"cover_hash":ch,
-          "quarter":q,"cover_ok":cov,"is_amendment":bool(amend),"amendment_no":ano,"amendment_type":atype,
+          "quarter":q,"cover_ok":cov,"cover_reasons":reasons,"is_amendment":bool(amend),"amendment_no":ano,"amendment_type":atype,
           "safe":safe,"value_sum":vs,"value_unit":vu,"entry_match":c["entry_total"]==len(rs) if c["entry_total"] is not None else None})
     cohort={acc_norm(x["event"]["accession"]):x for x in parsed};hist={};cover_cache={}
     for x in parsed:
@@ -272,7 +285,7 @@ def run_live():
           "file_number":c["file_number"],"filing_date":e["filing_date"],"report_period":e["report_period"],"report_quarter":x["quarter"],
           "acceptance_utc":e["acceptance_datetime_utc"],"first_seen_upper_utc":e["knowledge_interval_upper_bound_utc"],
           "next_xnys_open_utc":x["safe"],"amendment_no":x["amendment_no"],"amendment_type":x["amendment_type"],
-          "cover_status":"PASS" if x["cover_ok"] else "FAIL","table_rows":len(x["rows"]),
+          "cover_status":"PASS" if x["cover_ok"] else "FAIL","cover_form":c["form"],"cover_cik":c["cik"],"cover_period":c["period"],"cover_validation_reasons":";".join(x["cover_reasons"]),"table_rows":len(x["rows"]),
           "table_entry_total":c["entry_total"],"table_total_match":x["entry_match"],"value_unit_check":x["value_unit"],
           "table_xml_sha256s":";".join(z["sha256"] for z in x["sources"]),
           "list_status_counts":json.dumps(dict(lc),sort_keys=True),"cusip_check_counts":json.dumps(dict(cc),sort_keys=True),
