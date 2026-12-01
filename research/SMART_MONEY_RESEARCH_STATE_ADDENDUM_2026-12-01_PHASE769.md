@@ -3,7 +3,7 @@
 **Date:** 2026-12-01  
 **Disposition:** prospective CFTC feature observation reproduced; no signal or outcome test  
 **Capture:** [Phase 384 run 46632006978](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46632006978)  
-**Feature regression:** [Phase 648 workflow run 46639168841](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46639168841), 11/11 tests passed; artifact [15484466260](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46639168841/artifacts/15484466260).  
+**Feature regression:** [Phase 648 workflow run 46639212514](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46639212514), 11/11 tests passed; artifact [15484595199](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46639212514/artifacts/15484595199).  
 **Review:** [Draft PR #336](https://github.com/jafelix81/NuevaEstrategia/pull/336).
 
 ## Verified observation
