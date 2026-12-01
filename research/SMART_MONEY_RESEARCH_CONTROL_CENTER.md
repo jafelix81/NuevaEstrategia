@@ -13,9 +13,9 @@
 
 ## Single progress measure
 
-**Last communicated global estimate: 69% (provisional; not yet re-audited against the live repository at the time this control center was created).**
+**Current global progress estimate: pending re-baseline.** The earlier 69% was explicitly provisional and is withdrawn after this repository-wide evidence audit. A numeric estimate will be restored only after a documented gate-weighting rubric is defined; infrastructure readiness alone cannot substitute for demonstrated edge or independent OOS.
 
-This is a project-maturity estimate, not a probability of success and not evidence that alpha exists. Do not average it with other chat estimates or increase it for infrastructure work alone. Recalculate only after reviewing the complete current evidence and explain separately:
+This is a project-maturity estimate, not a probability of success and not evidence that alpha exists. Do not average it with other chat estimates or increase it for infrastructure work alone. When a numeric estimate is reintroduced, derive it from a documented gate-weighting rubric and explain separately:
 1. data/infrastructure readiness;
 2. source feasibility and point-in-time integrity;
 3. demonstrated incremental statistical/economic edge;
@@ -52,11 +52,11 @@ Monitors new Short Flow evidence and evaluates incremental information versus fr
 
 ## Current coordination checklist
 
-- [ ] Re-audit current default-branch state, Actions, active jobs, branches, open PRs, and latest research artifacts.
-- [ ] Verify the final Phase 746 disposition and whether all quarantined records remain appropriately handled.
-- [ ] Review Short Flow monitor output and integrate any material evidence here.
-- [ ] Reconcile one evidence-based global progress estimate after the audit.
-- [ ] Evaluate F80 objectively as one candidate baseline; change or abandon it whenever a better-supported alternative emerges.
+- [x] Re-audit current default-branch state, Actions, active jobs, branches, open PRs, and latest research artifacts (2026-12-01).
+- [x] Verify Phase 746 final disposition: 615/620 exact; 3 quarantined; 2 retrieval/parse failures; no signal eligibility.
+- [x] Review Short Flow monitor output against the canonical poll ledger; no new observation after 2026-11-27 and no new signal.
+- [x] Reconcile the global progress measure: pending re-baseline; no defensible numeric estimate is asserted.
+- [x] Evaluate F80 as an optional benchmark only; it is not a constraint and may be abandoned if a better method wins.
 
 ---
 *Control-center file created 2026-11-30; strategic flexibility clarified 2026-11-30. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
