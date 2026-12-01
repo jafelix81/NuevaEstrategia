@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Phase 766: audit false-negative SEC 13F amendment-parent links using complete submission history."""
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse, csv, hashlib, json, sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from research import phase765_sec13f_vintage_holdings_amendment_panel as p765
 from research.phase614_sec_13f_first_seen_capture import configure_sec_user_agent
 
 SOURCE=ROOT/"research/phase765_sec13f_vintage_holdings_amendment_panel_2026-12-01.json"
+ROWS_SOURCE=ROOT/"research/phase765_sec13f_vintage_holdings_2026-12-01.csv"
 OUT=ROOT/"research/phase766_sec13f_parent_history_audit_2026-12-01.json"
 REPORT=ROOT/"research/PHASE766_SEC13F_PARENT_HISTORY_FALSE_NEGATIVE_AUDIT_2026-12-01.md"
 SUB="https://data.sec.gov/submissions"
@@ -51,6 +53,11 @@ def candidate_prefilter(row,current):
     # from the SEC primary cover, not treated as a negative match.
     if row.get("reportDate") and row["reportDate"]!=current["report_period"]: return False
     return True
+
+def row_non_parent_gate(row):
+    return (row.get("safe_after_upper_bound","").lower()=="true" and
+            row.get("official_list_status")=="LISTED_CURRENT" and
+            row.get("cusip_check_digit")=="CHECK_DIGIT_MATCH")
 
 def sequence_compatible(current_no,candidate_cover,candidate_form):
     try: n=int(current_no)
@@ -165,8 +172,40 @@ def run_live():
     recovered=[x for x in prev_unresolved if x["status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE"]
     mismatches=[x for x in results if x["phase765_parent_accession"] and x["status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE" and
                 p765.acc_norm(x["phase765_parent_accession"])!=p765.acc_norm(x["parent_accession"])]
+    with ROWS_SOURCE.open("r",encoding="utf-8",newline="") as fh:
+        raw_rows=list(csv.DictReader(fh))
+    initial_panel=sum(x.get("panel_eligible","").lower()=="true" for x in raw_rows)
+    if initial_panel!=base.get("summary",{}).get("row_panel_eligible_count"):
+        raise ValueError("phase765_initial_panel_count_mismatch")
+    recovered_accessions={x["accession"] for x in recovered}
+    recovered_rows=[x for x in raw_rows if x["accession"] in recovered_accessions]
+    filing_by_acc={x["accession"]:x for x in base["filings"]}
+    if len(recovered_rows)!=sum(int(filing_by_acc[a]["table_rows"]) for a in recovered_accessions):
+        raise ValueError("recovered_amendment_row_count_mismatch")
+    if any(x.get("panel_eligible","").lower()=="true" for x in recovered_rows):
+        raise ValueError("recovered_rows_already_counted_in_phase765_panel")
+    if any(filing_by_acc[a]["cover_status"]!="PASS" for a in recovered_accessions):
+        raise ValueError("recovered_amendment_cover_not_pass")
+    recovered_pass=[x for x in recovered_rows if row_non_parent_gate(x)]
+    recovered_status=Counter(x["official_list_status"] for x in recovered_rows)
+    recovered_cusip=Counter(x["cusip_check_digit"] for x in recovered_rows)
+    recovered_types=Counter()
+    recovered_type_pass=Counter()
+    for x in recovered_rows:
+        recovered_types[x["amendment_type"]]+=1
+        if row_non_parent_gate(x): recovered_type_pass[x["amendment_type"]]+=1
     summary={
         "amendments_reaudited":len(results),
+        "phase765_initial_panel_eligible_rows":initial_panel,
+        "recovered_amendment_row_count":len(recovered_rows),
+        "recovered_amendment_rows_passing_non_parent_gates":len(recovered_pass),
+        "recovered_amendment_rows_by_official_list_status":dict(recovered_status),
+        "recovered_amendment_rows_by_cusip_check":dict(recovered_cusip),
+        "recovered_amendment_rows_by_type":dict(recovered_types),
+        "recovered_amendment_rows_passing_by_type":dict(recovered_type_pass),
+        "expanded_raw_vintage_structural_rows":initial_panel+len(recovered_pass),
+        "expanded_raw_vintage_structural_rows_are_final_quarter_state":False,
+        "phase765_holdings_csv_sha256":hashlib.sha256(ROWS_SOURCE.read_bytes()).hexdigest(),
         "phase765_unique_parent_links":sum(x["phase765_parent_status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE" for x in results),
         "expanded_history_unique_parent_links":sum(x["status"]=="UNIQUE_PREVIOUS_FILING_CANDIDATE" for x in results),
         "previously_unresolved_recovered":len(recovered),
@@ -206,6 +245,8 @@ def run_live():
       f"- Previously unresolved links recovered: {summary['previously_unresolved_recovered']}.",
       f"- Expanded-history unique parent links: {summary['expanded_history_unique_parent_links']}.",
       f"- Of the recovered parents, isAmendment absent: {summary['recovered_parent_covers_with_is_amendment_absent']}; explicit false: {summary['recovered_parent_covers_with_is_amendment_false']}.",
+      f"- Phase 765's initial structural row gate: {summary['phase765_initial_panel_eligible_rows']:,}; recovered amendment rows: {summary['recovered_amendment_row_count']:,}; recovered rows passing the other (clock/list/CUSIP) gates: {summary['recovered_amendment_rows_passing_non_parent_gates']:,}.",
+      f"- Recomputed raw-vintage structural rows across all as-filed versions: {summary['expanded_raw_vintage_structural_rows']:,}; this is not a final quarter-level holdings state and includes superseded/restatement vintages.",
       "- Root cause: the Phase 765 resolver required original 13F-HR parent covers to contain explicit isAmendment=false; all 21 recovered original covers omitted that optional element (parsed null).",
       f"- Still unresolved: {summary['still_unresolved']}; ambiguous: {summary['ambiguous']}.",
       f"- Candidate primary-document fetch errors: {summary['candidate_primary_doc_fetch_errors']}; submission-history fetch errors: {summary['submission_history_fetch_errors']}.",
