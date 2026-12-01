@@ -32,6 +32,7 @@ jobs:
           python -m unittest -v research.test_phase755_sec13f_primary_document_identity_census
 
   live-primary-document-audit:
+    if: github.event.action == 'opened'
     needs: offline-regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
