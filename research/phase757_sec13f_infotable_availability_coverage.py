@@ -306,8 +306,8 @@ def render_report(result):
         f"- Repeated selected-field position fingerprints (not deduplicated): **{s['repeated_position_fingerprint_rows']:,}**.",
         f"- Official List structure: **{list_meta['lines']:,} lines, {list_meta['unique_cusips']:,} unique CUSIPs, {list_meta['duplicate_cusip_lines']:,} repeated CUSIP lines, {list_meta['deleted_only_cusips']:,} deleted-only CUSIPs**.", "",
         "### By filing", "",
-        "| Accession | Form | Report period | Rows | Unique CUSIPs | Current | Deleted | Absent | Amendment |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Accession | Form | Report period | Rows | Unique CUSIPs | Current | Deleted | Absent | Conflict | Amendment |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for item in result["filings"]:
         m = item["official_list_membership"]
@@ -315,7 +315,7 @@ def render_report(result):
             f"| {item['accession']} | {item['form']} | {item['report_period']} | "
             f"{item['information_table_rows']:,} | {item['unique_cusips']:,} | "
             f"{m.get('LISTED_CURRENT', 0):,} | {m.get('DELETED_AS_OF_LIST', 0):,} | "
-            f"{m.get('NOT_LISTED_AS_FILED', 0):,} | {item.get('amendment_type') or '—'} |"
+            f"{m.get('NOT_LISTED_AS_FILED', 0):,} | {m.get('LIST_STATUS_CONFLICT', 0):,} | {item.get('amendment_type') or '—'} |"
         )
     lines += [
         "", "## Interpretation and limits", "",
