@@ -79,7 +79,7 @@
       "signal_eligible": false,
       "status_counts": {
         "NEW_HOLDINGS_ADDITIVE_CANDIDATE": 1,
-        "NEW_HOLDINGS_KEY_OVERLAP": 65
+        "NEW_HOLDINGS_PARENT_ONLY": 65
       },
       "unchanged_keys": 0,
       "unique_amendment_keys": 1,
@@ -141,7 +141,7 @@
       "signal_eligible": false,
       "status_counts": {
         "NEW_HOLDINGS_ADDITIVE_CANDIDATE": 1,
-        "NEW_HOLDINGS_KEY_OVERLAP": 249
+        "NEW_HOLDINGS_PARENT_ONLY": 249
       },
       "unchanged_keys": 0,
       "unique_amendment_keys": 1,
@@ -522,7 +522,7 @@
       "signal_eligible": false,
       "status_counts": {
         "NEW_HOLDINGS_ADDITIVE_CANDIDATE": 27,
-        "NEW_HOLDINGS_KEY_OVERLAP": 64
+        "NEW_HOLDINGS_PARENT_ONLY": 64
       },
       "unchanged_keys": 0,
       "unique_amendment_keys": 27,
@@ -647,7 +647,7 @@
       "signal_eligible": false,
       "status_counts": {
         "NEW_HOLDINGS_ADDITIVE_CANDIDATE": 806,
-        "NEW_HOLDINGS_KEY_OVERLAP": 1785
+        "NEW_HOLDINGS_PARENT_ONLY": 1785
       },
       "unchanged_keys": 0,
       "unique_amendment_keys": 806,
@@ -1536,7 +1536,7 @@
       "new_holdings_overlap_keys": 0,
       "overlap_keys": 194,
       "pair_complete": true,
-      "pair_disposition": "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE",
+      "pair_disposition": "PAIR_ENTRY_TOTAL_MISMATCH_QUARANTINE",
       "pair_integrity_status": "QUARANTINE_ENTRY_TOTAL_MISMATCH",
       "parent_acceptance_utc": "2026-11-04T16:08:20.000Z",
       "parent_accession": "0001132699-26-000007",
@@ -1875,7 +1875,8 @@
     "paid_data_spend_usd": 0,
     "pair_disposition_counts": {
       "NEW_HOLDINGS_ADDITIVE_CANDIDATE": 4,
-      "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 19,
+      "PAIR_ENTRY_TOTAL_MISMATCH_QUARANTINE": 1,
+      "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 18,
       "RESTATEMENT_REPLACEMENT_WITH_DUPLICATE_KEY_QUARANTINE": 3
     },
     "pair_integrity_status_counts": {

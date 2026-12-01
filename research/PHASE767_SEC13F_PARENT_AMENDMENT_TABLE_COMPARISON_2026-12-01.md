@@ -6,7 +6,7 @@ Status: PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS_WITH_QUARANTINE
 - Parent table rows: 70,705; amendment table rows: 70,089.
 - Parent sources: 1 reused from the frozen cohort; 25 retrieved from SEC Archives (25 distinct external parents).
 - Amendment types compared: {"NEW HOLDINGS": 4, "RESTATEMENT": 22}.
-- Pair dispositions: {"NEW_HOLDINGS_ADDITIVE_CANDIDATE": 4, "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 19, "RESTATEMENT_REPLACEMENT_WITH_DUPLICATE_KEY_QUARANTINE": 3}.
+- Pair dispositions: {"NEW_HOLDINGS_ADDITIVE_CANDIDATE": 4, "PAIR_ENTRY_TOTAL_MISMATCH_QUARANTINE": 1, "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 18, "RESTATEMENT_REPLACEMENT_WITH_DUPLICATE_KEY_QUARANTINE": 3}.
 - Value-unit relation pairs (parent, amendment): {"('MATCH_1X', 'MATCH_1X')": 24, "('MATCH_1X_ROUNDING_1', 'MATCH_1X_ROUNDING_1')": 1, "('NO_EXACT_MATCH', 'NO_EXACT_MATCH')": 1}.
 - BI Asset Management: 14/15 restatements are value-only (median amendment/parent cover-total ratio 999.9998229246097194290687446x); 1 has non-value position changes.
 - Entry-total mismatch pairs: 1; parent-side accessions: ["0001132699-26-000007"]; child-side accessions: ["0001132699-26-000008"].
