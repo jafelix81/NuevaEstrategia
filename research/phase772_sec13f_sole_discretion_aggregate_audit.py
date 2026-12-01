@@ -59,6 +59,19 @@ def add(rows: list[dict[str, str]], key: str) -> Decimal:
 def file_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+def exact_content_sensitivity(rows: list[dict[str, str]]) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    seen = set()
+    included = []
+    excluded = []
+    for row in rows:
+        digest = row_content_hash(row)
+        if digest in seen:
+            excluded.append(row)
+        else:
+            seen.add(digest)
+            included.append(row)
+    return included, excluded
+
 def build() -> dict:
     required = [P765_ROWS, P765_FILINGS, P768_EVENTS, P768_QUAR, P771_OVERLAY, P771_JSON]
     missing = [str(p) for p in required if not p.exists()]
@@ -139,16 +152,7 @@ def build() -> dict:
             counts = Counter(hashes)
             distinct_full = len(counts)
             exact_extras = sum(n - 1 for n in counts.values() if n > 1)
-            included = []
-            seen = set()
-            for row in group:
-                h = row_content_hash(row)
-                if h not in seen:
-                    included.append(row)
-                    seen.add(h)
-            excluded = [r for r in group if row_content_hash(r) not in {
-                row_content_hash(x) for x in included
-            }]
+            included, excluded = exact_content_sensitivity(group)
             first = group[0]
             common = {
                 "state_id": state_id,
@@ -198,6 +202,7 @@ def build() -> dict:
         )
         vote_mismatch_rows = 0
         vote_delta_shares_minus_votes = Decimal("0")
+        vote_delta_abs_max = Decimal("0")
         for row in rows:
             shares = dec(field(row, "shares_raw"))
             votes = dec(field(row, "voting_sole")) + dec(field(row, "voting_shared")) + dec(field(row, "voting_none"))
@@ -205,6 +210,7 @@ def build() -> dict:
             if delta != 0:
                 vote_mismatch_rows += 1
                 vote_delta_shares_minus_votes += delta
+                vote_delta_abs_max = max(vote_delta_abs_max, abs(delta))
         raw_totals = {
             "value_sum": fmt(add(rows, "value_raw")),
             "shares_sum": fmt(add(rows, "shares_raw")),
@@ -230,6 +236,7 @@ def build() -> dict:
             "exact_duplicate_full_row_extras": exact_extra_total,
             "vote_mismatch_rows": vote_mismatch_rows,
             "shares_minus_voting_total": fmt(vote_delta_shares_minus_votes),
+            "vote_delta_abs_max": fmt(vote_delta_abs_max),
             "raw_totals": raw_totals,
             "all_lines_aggregate_rows": len(aggregate_rows),
             "exact_duplicate_sensitivity_rows": len(sensitivity_rows),
@@ -253,6 +260,14 @@ def build() -> dict:
     sensitivity_output.sort(key=lambda r: (r["manager"], r["cusip_as_filed"], r["put_call"], r["share_type"]))
     write_gzip_csv(ALL_OUT, all_output, AGG_FIELDS)
     write_gzip_csv(SENS_OUT, sensitivity_output, SENS_FIELDS)
+    all_value_total = sum((dec(r["value_sum"]) for r in all_output), Decimal("0"))
+    sensitivity_value_total = sum((dec(r["value_sum"]) for r in sensitivity_output), Decimal("0"))
+    all_shares_total = sum((dec(r["shares_sum"]) for r in all_output), Decimal("0"))
+    sensitivity_shares_total = sum((dec(r["shares_sum"]) for r in sensitivity_output), Decimal("0"))
+    value_sensitivity_reduction = all_value_total - sensitivity_value_total
+    shares_sensitivity_reduction = all_shares_total - sensitivity_shares_total
+    if value_sensitivity_reduction != Decimal("3478497") or shares_sensitivity_reduction != Decimal("15200"):
+        raise ValueError("exact_duplicate_sensitivity_delta_changed")
 
     summary = {
         "phase": 772,
@@ -263,6 +278,8 @@ def build() -> dict:
         "excess_line_rows_represented_within_aggregate_keys": sum(s["excess_rows_aggregated"] for s in state_summaries),
         "exact_duplicate_full_row_extras": sum(s["exact_duplicate_full_row_extras"] for s in state_summaries),
         "exact_duplicate_sensitivity_excluded_lines": sum(s["exact_duplicate_sensitivity_excluded_lines"] for s in state_summaries),
+        "exact_duplicate_sensitivity_value_reduction": fmt(value_sensitivity_reduction),
+        "exact_duplicate_sensitivity_shares_reduction": fmt(shares_sensitivity_reduction),
         "newedge_voting_mismatch_rows": next(s["vote_mismatch_rows"] for s in state_summaries if s["manager"] == "NewEdge Wealth, LLC"),
         "combined_shares_minus_voting_total": fmt(sum((dec(s["shares_minus_voting_total"]) for s in state_summaries), Decimal("0"))),
         "quarantines_promoted_or_removed": 0,
@@ -355,8 +372,9 @@ def build() -> dict:
         "NewEdge's 18 duplicate-key groups include 18 exact repeated full-row extras across 7 keys. The "
         "exact-content sensitivity view excludes those 18 occurrences only in a separate diagnostic file; "
         "it does not alter the all-lines view or raw source. The sensitivity exclusion reduces NewEdge's "
-        "reported value sum by $3,478,497 and shares by 15,200. These rows may be separate reported account "
-        "lines or filing-level duplicates; no preferred interpretation is imposed.",
+        "reported value sum by $" + f"{int(value_sensitivity_reduction):,}" + " and shares by " +
+        f"{int(shares_sensitivity_reduction):,}" + ". These rows may be separate reported account lines or "
+        "filing-level duplicates; no preferred interpretation is imposed.",
         "",
         "NewEdge also has 117 line rows where voting_sole + voting_shared + voting_none differs from shares "
         "by exactly plus or minus one; net shares minus voting totals is 7. Kilter has no such mismatch. "
