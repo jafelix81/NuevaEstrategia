@@ -22,10 +22,13 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
-
-from research.phase614_sec_13f_first_seen_capture import configure_sec_user_agent
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from research.phase614_sec_13f_first_seen_capture import configure_sec_user_agent
 DATA_DIR = ROOT / "research" / "data" / "sec_13f_first_seen"
 EVENTS_PATH = DATA_DIR / "events.csv"
 OBSERVATIONS_PATH = DATA_DIR / "accession_observations.csv"
