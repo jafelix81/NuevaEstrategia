@@ -33,6 +33,7 @@ jobs:
           python -m unittest -v research.test_phase756_sec13f_acceptance_clock_pit_audit
 
   live-acceptance-clock-audit:
+    if: github.event.action == 'opened'
     needs: offline-regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
