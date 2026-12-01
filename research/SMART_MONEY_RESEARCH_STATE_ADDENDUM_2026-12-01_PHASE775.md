@@ -8,10 +8,10 @@
 - Implemented actual per-side transaction costs as absolute weight turnover multiplied by bps/10,000; buys and sells both count.
 - Implemented bitemporal universe membership (effective_from/effective_to plus known_at/superseded_at), verified identity gating, feature-known-at-signal and next-session execution checks.
 - Added terminal delisting-return coverage checks, candidate/baseline date and rebalance-calendar alignment, and identical gross/net exposure checks.
-- Added candidate feature builders: 60-session market/sector-residual low-volatility, 20-session lagged volatility targeting, and 20-calendar-day distinct-owner insider-cluster buying gated by first-public timestamp and verified identity.
+- Added candidate feature builders: 60-session market/sector-residual low-volatility using a bitemporal sector map, 20-session lagged volatility targeting, and 20-calendar-day distinct-owner insider-cluster buying gated by first-public timestamp, verified transaction execution semantics and verified identity. Added a helper that applies the same per-side cost scenario to candidate and baseline while charging each book for its own turnover.
 - Added paired net-return inference with leave-one-rebalance-out sensitivity and circular block bootstrap. The harness withholds bootstrap intervals below 30 independent rebalance observations; this is a floor for screening, not proof of adequate power.
 - Embargoed 2024-01-01 through 2026-12-01 because that period was already inspected. Earliest new untouched holdout boundary is 2026-12-02; no observations from that future holdout exist yet.
-- Final offline validation passed 23/23 tests in [Actions run 46703523757](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46703523757).
+- Initial offline validation passed 23/23 tests in [run 46703523757](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46703523757); after adding bitemporal sector mapping, verified execution semantics and matched-cost helper coverage, the final suite passed 25/25 in [run 46704037424](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46704037424).
 
 ## Candidate hypotheses — not tested
 
