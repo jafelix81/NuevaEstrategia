@@ -3,7 +3,7 @@ from pathlib import Path
 
 from research.phase758_sec13f_cusip_anomaly_chronology import (
     CANDIDATE_ALTERNATES, DELETE_ADD_TRANSITIONS, EXPECTED_PHASE757_CSV_SHA256,
-    candidate_review, parse_list_with_line_numbers, read_phase757_inputs, status_for_records,
+    candidate_review, parse_list_with_line_numbers, parse_pdf_extracted_text, recompute_phase757_membership, read_phase757_inputs, status_for_records,
 )
 
 def make_line(cusip, issuer, description="COM", status=""):
@@ -28,6 +28,41 @@ class Phase758Tests(unittest.TestCase):
         self.assertEqual(parsed["30231G102"][0]["status"], "*D*")
         self.assertEqual(parsed["30233Q108"][0]["status"], "*A*")
         self.assertEqual(meta["unique_cusips"], 3)
+
+    def test_pdf_parser_uses_base_security_rows_and_status_transitions(self):
+        page = "\n".join([
+            "List of Section 13F Securities",
+            "This list is current as of September 30, 2025.",
+            "Run Date: 10/1/2025",
+            "Run Time: 10:03 Year: 2025 Qtr: 3",
+            "B38564 10 8 * CMB.TECH NV SHS",
+            "B38564 90 8 CMB.TECH NV CALL",
+            "C00948 20 5 AGRIFORCE GROWING SYSTEMS LT COM DELETED",
+            "C00948 30 4 AGRIFORCE GROWING SYSTEMS LT COM ADDED",
+        ])
+        records, meta = parse_pdf_extracted_text(
+            [page], quarter="2025Q3", source_url="https://example.invalid/13flist2025q3.pdf"
+        )
+        self.assertEqual(meta["current_as_of"], "2025-09-30")
+        self.assertEqual(meta["run_date"], "2025-10-01")
+        self.assertEqual(meta["run_time"], "10:03")
+        self.assertEqual(meta["unique_cusips"], 3)
+        self.assertEqual(meta["option_rows_excluded"], 1)
+        self.assertEqual(status_for_records(records["C00948205"]), "DELETED_AS_OF_LIST")
+        self.assertEqual(status_for_records(records["C00948304"]), "LISTED_CURRENT")
+        self.assertNotIn("B38564908", records)
+
+    def test_corrected_membership_overrides_stale_quarter_status(self):
+        row = {
+            "official_list_quarter": "2025Q3",
+            "cusip_as_filed": "123456789",
+            "official_list_status": "NOT_LISTED_AS_FILED",
+        }
+        corrected = recompute_phase757_membership(
+            [row], {"2025Q3": {"123456789": [{"status": ""}]}}
+        )
+        self.assertEqual(corrected[0]["corrected_official_list_status"], "LISTED_CURRENT")
+        self.assertTrue(corrected[0]["membership_status_changed"])
 
     def test_candidate_alternates_are_only_hypotheses(self):
         q3 = {"040413205": [{
