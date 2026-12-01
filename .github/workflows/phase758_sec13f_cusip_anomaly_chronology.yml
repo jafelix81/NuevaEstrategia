@@ -1,0 +1,79 @@
+name: Phase 758 - SEC 13F CUSIP anomaly chronology
+
+on:
+  pull_request:
+    branches:
+      - phase757-sec13f-infotable-availability-coverage
+    paths:
+      - ".github/workflows/phase758_sec13f_cusip_anomaly_chronology.yml"
+      - "research/phase758_sec13f_cusip_anomaly_chronology.py"
+      - "research/test_phase758_sec13f_cusip_anomaly_chronology.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase758-sec13f-cusip-anomaly-chronology
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run offline chronology regressions
+        run: |
+          python -m py_compile research/phase758_sec13f_cusip_anomaly_chronology.py research/test_phase758_sec13f_cusip_anomaly_chronology.py
+          python -m unittest -v research.test_phase758_sec13f_cusip_anomaly_chronology
+
+  live-cusip-chronology:
+    if: github.event.action == 'opened' || (github.event.action == 'synchronize' && github.actor != 'github-actions[bot]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run read-only SEC Official List cross-quarter chronology
+        id: audit
+        continue-on-error: true
+        run: python -u -m research.phase758_sec13f_cusip_anomaly_chronology --output-dir research
+      - name: Commit derived metadata-only chronology outputs to the PR branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/PHASE758_SEC13F_CUSIP_ANOMALY_CHRONOLOGY_*.md research/phase758_sec13f_cusip_anomaly_chronology_*.json research/phase758_sec13f_cusip_anomaly_chronology_*.csv 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Phase 758 SEC 13F CUSIP chronology result"
+            git push origin "HEAD:$HEAD_REF"
+          else
+            echo "No derived chronology outputs were created."
+          fi
+      - name: Upload chronology outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase758-sec13f-cusip-anomaly-chronology
+          path: |
+            research/PHASE758_SEC13F_CUSIP_ANOMALY_CHRONOLOGY_*.md
+            research/phase758_sec13f_cusip_anomaly_chronology_*.json
+            research/phase758_sec13f_cusip_anomaly_chronology_*.csv
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Fail if SEC chronology or candidate reconciliation was incomplete
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1
