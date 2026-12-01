@@ -50,9 +50,20 @@ No aggregation occurs across CUSIPs, classes, put/call status, share type, discr
   - all-lines aggregate: e5788b3f28fa6adb1ae8b691e41877771aa0ced074b66eec28517ac948152f4e
   - exact-duplicate sensitivity: 57a9c15728eeb93e7a3085487d03eb4efcf9955343dd57f5a4b98a570aa7db41
 
+### Follow-up: primary SEC Summary Page value-total reconciliation (2026-12-01)
+
+The Phase 772 manifest records raw value sums of $10,835,279,141 for NewEdge and $288,288,757 for Kilter. Both exactly match the Summary Page value totals in the original SEC primary cover documents:
+
+- [NewEdge primary cover XML](https://www.sec.gov/Archives/edgar/data/1861796/000158064226007949/xslForm13F_X02/primary_doc.xml): Summary Page tableValueTotal = 10,835,279,141.
+- [Kilter primary cover XML](https://www.sec.gov/Archives/edgar/data/2058915/000205891526000007/primary_doc.xml): Summary Page tableValueTotal = 288288757.
+
+The all-lines aggregates therefore conserve the filed value total exactly for both audited filings. The values are reported in dollars under the post-2023 nearest-dollar convention (SEC FAQ Q36). The exact-duplicate sensitivity view is a diagnostic alternative and intentionally removes value/share amounts, so it does not preserve the filed cover total.
+
+The source parser gap remains: Phase 765's filing ledger marks value_unit_check as MISSING_COVER_TOTAL for both rows because the Summary Page value total was not extracted into the machine-readable ledger. This is a parser/metadata gap, not a discrepancy in the underlying SEC filing or Phase 772 sum. A separate deterministic parser patch and regression test should populate the raw cover total and compare it with the summed Information Table values; retain raw source values and an explicit unit/rounding regime.
+
 ### Limitations and next gates
 
-1. Reconcile aggregated fair-value sums to each Summary Page value total under the applicable dollar and rounding convention before treating aggregate outputs as exposure totals. This audit validated row-count and value/share conservation across derived keys, but did not certify a Summary Page value-total reconciliation.
+1. The 2026-12-01 follow-up independently reconciled the all-lines aggregate value sums to the primary SEC Summary Pages: NewEdge $10,835,279,141 and Kilter $288,288,757, exact matches in dollars. The Phase 765 machine-readable filing ledger still says MISSING_COVER_TOTAL because the parser did not extract the cover value total; add deterministic Summary Page extraction and regression coverage in a separate source-integrity patch. Do not infer units from magnitudes. The exact-duplicate sensitivity view is diagnostic only and is not expected to preserve the cover total.
 2. Review exact repeated-line provenance without assuming they are errors. Preserve the all-lines and sensitivity views side by side.
 3. Do not extend this SOLE-only rule to DFND/OTHER or Column 7 manager relationships without a separate role-aware aggregation specification.
 4. Keep Vestor and Front Row quarantined.
