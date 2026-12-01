@@ -342,6 +342,7 @@ def run_live():
             except Exception as exc:
                 errors.append({"accession":pair["amendment_accession"],"error":"parser_omission_audit:"+type(exc).__name__+":"+str(exc)[:240]})
     types=Counter(x["amendment_type"] for x in pairs);disps=Counter(x["pair_disposition"] for x in pairs)
+    integrity_counts=Counter(x["pair_integrity_status"] for x in pairs)
     units=Counter((x["parent_value_unit_relation"],x["child_value_unit_relation"]) for x in pairs)
     diff_by_acc=defaultdict(list)
     for item in diffs:diff_by_acc[item["amendment_accession"]].append(item)
@@ -358,10 +359,12 @@ def run_live():
                 bi_ratios.append(Decimal(str(item["child_value_total"]))/Decimal(str(item["parent_value_total"])))
         else:
             bi_substantive.append(item["amendment_accession"])
-            for f in fields:bi_substantive_fields[f]+=1
+            for change in changes:
+                for f in change["changed_fields"].split(";"):
+                    if f:bi_substantive_fields[f]+=1
     bi_ratios_sorted=sorted(bi_ratios)
     bi_ratio_median=str(bi_ratios_sorted[len(bi_ratios_sorted)//2]) if bi_ratios_sorted else None
-    parent_count_mismatches=[x["amendment_accession"] for x in pairs if x["parent_entry_total_match"] is not True]
+    parent_count_mismatches=[x["parent_accession"] for x in pairs if x["parent_entry_total_match"] is not True]
     child_count_mismatches=[x["amendment_accession"] for x in pairs if x["child_entry_total_match"] is not True]
     parser_audits=[x.get("parser_omission_audit",{}) for x in pairs if x.get("parser_omission_audit")]
     summary={"amendment_pairs_expected":26,"amendment_pairs_compared":len(pairs),
@@ -371,6 +374,7 @@ def run_live():
       "parent_table_rows_compared":sum(x["parent_table_rows"] for x in pairs),
       "amendment_table_rows_compared":sum(x["child_table_rows"] for x in pairs),
       "amendment_type_counts":dict(types),"pair_disposition_counts":dict(disps),
+      "pair_integrity_status_counts":dict(integrity_counts),
       "value_unit_relation_pairs":{str(k):v for k,v in units.items()},
       "new_holdings_pairs":sum(x["amendment_type"]=="NEW HOLDINGS" for x in pairs),
       "new_holdings_additive_candidate_pairs":sum(x["pair_disposition"]=="NEW_HOLDINGS_ADDITIVE_CANDIDATE" for x in pairs),
@@ -386,7 +390,7 @@ def run_live():
       "bi_value_only_cover_total_ratio_median":bi_ratio_median,
       "parent_entry_total_mismatch_pairs":len(parent_count_mismatches),"parent_entry_total_mismatch_accessions":parent_count_mismatches,
       "child_entry_total_mismatch_pairs":len(child_count_mismatches),"child_entry_total_mismatch_accessions":child_count_mismatches,
-      "entry_total_mismatch_pairs":len(set(parent_count_mismatches+child_count_mismatches)),
+      "entry_total_mismatch_pairs":sum(1 for x in pairs if x["parent_entry_total_match"] is not True or x["child_entry_total_match"] is not True),
       "parser_omission_audit_pairs":parser_audit_pairs,
       "archive_index_audit_pairs":parser_audit_pairs,
       "archive_index_parent_raw_info_table_nodes":sum(x.get("PARENT",{}).get("recursive_raw_info_table_nodes",0) for x in parser_audits),
@@ -434,8 +438,9 @@ def run_live():
       f"- Pair dispositions: {json.dumps(dict(disps),sort_keys=True)}.",
       f"- Value-unit relation pairs (parent, amendment): {json.dumps({str(k):v for k,v in units.items()},sort_keys=True)}.",
       f"- BI Asset Management: {len(bi_value_only)}/{len(bi_pairs)} restatements are value-only (median amendment/parent cover-total ratio {bi_ratio_median}x); {len(bi_substantive)} has non-value position changes.",
-      f"- Entry-total mismatches: {len(set(parent_count_mismatches+child_count_mismatches))}; parent-side accessions: {json.dumps(parent_count_mismatches)}; child-side accessions: {json.dumps(child_count_mismatches)}.",
+      f"- Entry-total mismatch pairs: {summary['entry_total_mismatch_pairs']}; parent-side accessions: {json.dumps(parent_count_mismatches)}; child-side accessions: {json.dumps(child_count_mismatches)}.",
       f"- Recursive archive-index audits: {parser_audit_pairs}; nested table files beyond Phase 765's hash set: {summary['archive_index_extra_table_files']}; recursive entry-total mismatches: {summary['archive_index_recursive_entry_total_mismatch_pairs']}; raw nodes omitted: {summary['parser_omitted_parent_nodes']}/{summary['parser_omitted_amendment_nodes']}.",
+      *[f"- SEC cover/table mismatch {a['PARENT']['accession']} -> {a['AMENDMENT']['accession']}: {a['PARENT']['recursive_parsed_rows']} parent and {a['AMENDMENT']['recursive_parsed_rows']} amendment rows, while both Summary Pages report {a['PARENT']['summary_page_entry_total']}; row-value sum {a['PARENT']['recursive_parsed_value_sum']:,} vs tableValueTotal {a['PARENT']['summary_page_value_total']:,} (residual {a['PARENT']['value_total_residual']}); identical table XML hashes, no extra table files, no omitted infoTable nodes." for a in parser_audits],
       f"- NEW HOLDINGS pairs: {summary['new_holdings_pairs']}; structurally additive candidates: {summary['new_holdings_additive_candidate_pairs']}; overlap/duplicate quarantines: {summary['new_holdings_quarantined_pairs']}.",
       f"- RESTATEMENT pairs: {summary['restatement_pairs']}; changed keys: {summary['restatement_changed_keys']:,}; added keys: {summary['restatement_added_keys']:,}; removed keys: {summary['restatement_removed_keys']:,}; ambiguous duplicate keys: {summary['restatement_ambiguous_duplicate_keys']:,}.",
       f"- Key-level diff records: {len(diffs):,}. Primary-document hashes verified for all 26 parent and child filings; Summary Page entry totals match {26-summary['entry_total_mismatch_pairs']}/26 pairs.",
