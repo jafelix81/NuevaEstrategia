@@ -37,3 +37,6 @@ Status: PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE
 - Clean final states: phase768_sec13f_reconstructed_final_positions_2026-12-01.csv.gz
 - State events: phase768_sec13f_state_reconstruction_events_2026-12-01.csv
 - Quarantines: phase768_sec13f_state_reconstruction_quarantines_2026-12-01.csv
+
+
+**Identity-label note:** external-parent display names are carried from the linked amendment context; the verified CIK, Form 13F file number, report period, accession, and source hashes are the identity/lineage keys. The display name is not used to join or deduplicate positions.
