@@ -207,7 +207,7 @@ def version_integrity(v):
     if d:return "QUARANTINED_DUPLICATE_KEYS"
     return "CLEAN"
 
-def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external_parent_rows,parent_manifest,lists_meta):
+def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external_parent_rows,parent_manifest,lists,lists_meta):
     amendments={x["accession"]:x for x in overlay["amendments"]}
     pairs={x["amendment_accession"]:x for x in comparison["pairs"]}
     groups=defaultdict(list)
@@ -291,12 +291,15 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
                 ",".join(x["accession"] for x in unvisited),state_status,
                 "one or more amendments are not reachable through the verified immediate-parent chain"))
         if state_status=="CLEAN" and current is not None:
+            state_list_q,state_list_clock=select_list_quarter(current.get("filing_date",""),lists_meta)
             for r in state_rows:
+                state_snapshot=list_membership(r["cusip"],state_list_q,lists)
                 final_positions.append({"state_id":sid,"cik":cik,"manager":manager,"file_number":file_number,
                   "report_period":period,"report_quarter":p765.qtr(period),
                   "state_asof_accession":current["accession"],"state_asof_filing_date":current.get("filing_date",""),
                   "state_asof_acceptance_utc":current.get("acceptance_utc",""),
                   "position_source_accession":r["source_accession"],"position_source_row_no":r["row_no"],
+                  "position_source_filing_date":r.get("source_filing_date",""),
                   "table_filename":r["table_filename"],"table_sha256":r["table_sha256"],
                   "issuer_as_filed":r["issuer"],"title_as_filed":r["title"],"cusip_as_filed":r["cusip"],
                   "put_call":r["put_call"],"value_raw":r["value"],"shares_raw":r["shares"],
@@ -305,6 +308,16 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
                   "voting_shared":r["voting_shared"],"voting_none":r["voting_none"],"figi":r["figi"],
                   "official_list_status":r["official_list_status"],"official_list_issuer":r["official_list_issuer"],
                   "official_list_description":r["official_list_description"],"cusip_check_digit":r["cusip_check_digit"],
+                  "position_filing_date_list_quarter":r["filing_date_list_quarter"],
+                  "position_filing_date_list_status":r["filing_date_list_status"],
+                  "position_filing_date_list_issuer":r["filing_date_list_issuer"],
+                  "position_filing_date_list_description":r["filing_date_list_description"],
+                  "position_filing_date_list_clock_status":r["filing_date_list_clock_status"],
+                  "state_asof_filing_date_list_quarter":state_snapshot["filing_date_list_quarter"],
+                  "state_asof_filing_date_list_status":state_snapshot["filing_date_list_status"],
+                  "state_asof_filing_date_list_issuer":state_snapshot["filing_date_list_issuer"],
+                  "state_asof_filing_date_list_description":state_snapshot["filing_date_list_description"],
+                  "state_asof_filing_date_list_clock_status":state_list_clock,
                   "row_sha256":r["row_sha256"],"public_availability_certified":False,"signal_eligible":False})
         else:
             if not any(x["state_id"]==sid for x in quarantines):
@@ -314,6 +327,8 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
         group_summaries.append({"state_id":sid,"cik":cik,"manager":manager,"file_number":file_number,
           "report_period":period,"versions_in_scope":len(items),"events_reconstructed":event_order,
           "final_accession":current["accession"] if current else "",
+          "final_filing_date_list_quarter":current.get("filing_date_list_quarter","") if current else "",
+          "final_filing_date_list_clock_status":current.get("filing_date_list_clock_status","") if current else "",
           "final_state_status":state_status,"final_state_rows":len(state_rows) if state_status=="CLEAN" else 0,
           "raw_final_snapshot_rows":len(state_rows),"public_availability_certified":False,"signal_eligible":False})
     write_gzip_csv(PARENT_OUT,external_parent_rows,PARENT_FIELDS)
@@ -396,6 +411,8 @@ def event_row(sid,order,v,transition,status,rows,sources):
       "amendment_type":v.get("amendment_type",""),"parent_accession":v.get("parent_accession",""),
       "table_rows":len(v["rows"]),"summary_entry_total":v.get("entry_total",""),
       "entry_total_match":v.get("entry_total_match"),"duplicate_key_count":duplicate_key_count(v["rows"]),
+      "filing_date_list_quarter":v.get("filing_date_list_quarter",""),
+      "filing_date_list_clock_status":v.get("filing_date_list_clock_status",""),
       "transition":transition,"state_status_after":status,"state_rows_after":len(rows),
       "state_unique_keys_after":len(key_set(rows)),"state_source_accessions":";".join(sources),
       "public_availability_certified":False,"signal_eligible":False}
@@ -519,7 +536,7 @@ def run_live():
             raise ValueError("child_group_metadata_mismatch:"+acc)
         if child["amendment_type"]!=a["amendment_type"] or str(child["amendment_no"])!=str(a["amendment_no"]):
             raise ValueError("child_amendment_metadata_mismatch:"+acc)
-    manifest=write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external_parent_rows,parent_manifest,lists_meta)
+    manifest=write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external_parent_rows,parent_manifest,lists,lists_meta)
     print(json.dumps({"status":manifest["status"],"summary":manifest["summary"]},sort_keys=True))
     return manifest
 
