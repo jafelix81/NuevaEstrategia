@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse,csv,gzip,hashlib,json,sys
 from collections import Counter,defaultdict
-from datetime import datetime,timezone
+from datetime import date,datetime,timezone
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,20 +29,24 @@ PARENT_FIELDS=["accession","source","cik","manager","file_number","form","filing
  "acceptance_utc","cover_sha256","index_sha256","table_filename","table_sha256","row_no","issuer_as_filed","title_as_filed",
  "cusip_as_filed","put_call","value_raw","shares_raw","share_type","investment_discretion","other_manager","voting_sole",
  "voting_shared","voting_none","figi","official_list_status","official_list_issuer","official_list_description",
- "cusip_check_digit","row_sha256","signal_eligible"]
+ "cusip_check_digit","filing_date_list_quarter","filing_date_list_status","filing_date_list_issuer",
+ "filing_date_list_description","filing_date_list_clock_status","row_sha256","signal_eligible"]
 FINAL_FIELDS=["state_id","cik","manager","file_number","report_period","report_quarter","state_asof_accession",
  "state_asof_filing_date","state_asof_acceptance_utc","position_source_accession","position_source_row_no",
- "table_filename","table_sha256","issuer_as_filed","title_as_filed","cusip_as_filed","put_call","value_raw",
- "shares_raw","share_type","investment_discretion","other_manager","voting_sole","voting_shared","voting_none",
- "figi","official_list_status","official_list_issuer","official_list_description","cusip_check_digit","row_sha256",
- "public_availability_certified","signal_eligible"]
+ "position_source_filing_date","table_filename","table_sha256","issuer_as_filed","title_as_filed","cusip_as_filed",
+ "put_call","value_raw","shares_raw","share_type","investment_discretion","other_manager","voting_sole","voting_shared",
+ "voting_none","figi","official_list_status","official_list_issuer","official_list_description","cusip_check_digit",
+ "position_filing_date_list_quarter","position_filing_date_list_status","position_filing_date_list_issuer",
+ "position_filing_date_list_description","position_filing_date_list_clock_status",
+ "state_asof_filing_date_list_quarter","state_asof_filing_date_list_status","state_asof_filing_date_list_issuer",
+ "state_asof_filing_date_list_description","state_asof_filing_date_list_clock_status",
+ "row_sha256","public_availability_certified","signal_eligible"]
 EVENT_FIELDS=["state_id","event_order","accession","source","form","filing_date","acceptance_utc","report_period",
  "amendment_no","amendment_type","parent_accession","table_rows","summary_entry_total","entry_total_match",
- "duplicate_key_count","transition","state_status_after","state_rows_after","state_unique_keys_after",
- "state_source_accessions","public_availability_certified","signal_eligible"]
+ "duplicate_key_count","filing_date_list_quarter","filing_date_list_clock_status","transition","state_status_after",
+ "state_rows_after","state_unique_keys_after","state_source_accessions","public_availability_certified","signal_eligible"]
 QUAR_FIELDS=["state_id","cik","manager","file_number","report_period","last_accession","state_status",
  "reason","raw_versions_preserved","signal_eligible"]
-
 def sha(raw:bytes)->str:return hashlib.sha256(raw).hexdigest()
 def read_json(path:Path):return json.loads(path.read_text(encoding="utf-8"))
 def read_csv(path:Path):
@@ -60,6 +64,27 @@ def duplicate_key_count(rows):
     c=Counter(key_for(r) for r in rows)
     return sum(n>1 for n in c.values())
 def key_set(rows):return {key_for(r) for r in rows}
+def select_list_quarter(filing_date,lists_meta):
+    if not filing_date:return "","MISSING_FILING_DATE"
+    target=date.fromisoformat(str(filing_date)[:10])
+    candidates=[]
+    for q,meta in lists_meta.items():
+        current=meta.get("current_as_of")
+        if current and date.fromisoformat(str(current)[:10])<=target:
+            candidates.append((date.fromisoformat(str(current)[:10]),q))
+    if not candidates:return "","NO_PRIOR_CURRENT_AS_OF_SNAPSHOT"
+    return max(candidates)[1],"CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED"
+def list_membership(cusip,q,lists):
+    if not q:return {"filing_date_list_quarter":"","filing_date_list_status":"NO_PRIOR_SNAPSHOT",
+      "filing_date_list_issuer":"","filing_date_list_description":"",
+      "filing_date_list_clock_status":"NO_PRIOR_CURRENT_AS_OF_SNAPSHOT"}
+    records=lists.get(q,{}).get(str(cusip or "").upper(),[])
+    status=p765.list_status(records)
+    labels=[x for x in records if x.get("status")!="*D*"] or records
+    return {"filing_date_list_quarter":q,"filing_date_list_status":status,
+      "filing_date_list_issuer":" || ".join(sorted({x.get("issuer","") for x in labels if x.get("issuer")})),
+      "filing_date_list_description":" || ".join(sorted({x.get("description","") for x in labels if x.get("description")})),
+      "filing_date_list_clock_status":"CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED"}
 def row_hash(row):
     keys=("issuer","title","cusip","put_call","value","shares","share_type","investment_discretion",
           "other_manager","voting_sole","voting_shared","voting_none","figi")
