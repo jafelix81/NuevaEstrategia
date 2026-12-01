@@ -30,7 +30,7 @@ PARENT_FIELDS=["accession","source","cik","manager","file_number","form","filing
  "cusip_as_filed","put_call","value_raw","shares_raw","share_type","investment_discretion","other_manager","voting_sole",
  "voting_shared","voting_none","figi","official_list_status","official_list_issuer","official_list_description",
  "cusip_check_digit","filing_date_list_quarter","filing_date_list_status","filing_date_list_issuer",
- "filing_date_list_description","filing_date_list_clock_status","row_sha256","signal_eligible"]
+ "filing_date_list_description","filing_date_list_clock_status","row_sha256","row_content_sha256","signal_eligible"]
 FINAL_FIELDS=["state_id","cik","manager","file_number","report_period","report_quarter","state_asof_accession",
  "state_asof_filing_date","state_asof_acceptance_utc","position_source_accession","position_source_row_no",
  "position_source_filing_date","table_filename","table_sha256","issuer_as_filed","title_as_filed","cusip_as_filed",
@@ -40,7 +40,7 @@ FINAL_FIELDS=["state_id","cik","manager","file_number","report_period","report_q
  "position_filing_date_list_description","position_filing_date_list_clock_status",
  "state_asof_filing_date_list_quarter","state_asof_filing_date_list_status","state_asof_filing_date_list_issuer",
  "state_asof_filing_date_list_description","state_asof_filing_date_list_clock_status",
- "row_sha256","public_availability_certified","signal_eligible"]
+ "row_sha256","row_content_sha256","public_availability_certified","signal_eligible"]
 EVENT_FIELDS=["state_id","event_order","accession","source","form","filing_date","acceptance_utc","report_period",
  "amendment_no","amendment_type","parent_accession","table_rows","summary_entry_total","entry_total_match",
  "duplicate_key_count","filing_date_list_quarter","filing_date_list_clock_status","transition","state_status_after",
@@ -90,6 +90,27 @@ def row_hash(row):
           "other_manager","voting_sole","voting_shared","voting_none","figi")
     payload={k:str(row.get(k,"") or "") for k in keys}
     return sha(json.dumps(payload,sort_keys=True,separators=(",",":")).encode())
+def row_content_hash(row):
+    def pick(*names):
+        for name in names:
+            if name in row and row.get(name) is not None:
+                return str(row.get(name) or "")
+        return ""
+    payload={
+      "issuer":pick("issuer_as_filed","issuer"),
+      "title":pick("title_as_filed","title"),
+      "cusip":pick("cusip_as_filed","cusip").upper(),
+      "put_call":pick("put_call").upper(),
+      "value":pick("value_raw","value"),
+      "shares":pick("shares_raw","shares"),
+      "share_type":pick("share_type"),
+      "investment_discretion":pick("investment_discretion"),
+      "other_manager":pick("other_manager"),
+      "voting_sole":pick("voting_sole"),
+      "voting_shared":pick("voting_shared"),
+      "voting_none":pick("voting_none"),
+      "figi":pick("figi")}
+    return sha(json.dumps(payload,sort_keys=True,separators=(",",":")).encode())
 def state_id(cik,period,file_number):return "|".join([str(cik),str(period),str(file_number)])
 def standard_row(raw,accession,row_no,source,report_period,lists=None):
     if "cusip_as_filed" in raw:
@@ -122,6 +143,7 @@ def standard_row(raw,accession,row_no,source,report_period,lists=None):
       **vals,"official_list_status":official,"official_list_issuer":list_issuer,
       "official_list_description":list_desc,"cusip_check_digit":check}
     base["row_sha256"]=row_hash(base)
+    base["row_content_sha256"]=row_content_hash(base)
     return base
 
 def transition_state(state_rows,state_status,child_rows,amendment_type,pair_disposition,entry_match):
@@ -179,7 +201,7 @@ def cohort_row(raw,accession,filing_date,lists,lists_meta):
       "filing_date_list_issuer":snapshot["filing_date_list_issuer"],
       "filing_date_list_description":snapshot["filing_date_list_description"],
       "filing_date_list_clock_status":snapshot["filing_date_list_clock_status"],
-      "row_sha256":raw.get("row_sha256","")}
+      "row_sha256":raw.get("row_sha256",""),"row_content_sha256":row_content_hash(raw)}
 
 def external_row(raw,accession,row_no,report_period,filing_date,lists,lists_meta):
     r=standard_row(raw,accession,row_no,"SEC_ARCHIVE_LIVE",report_period,lists)
@@ -199,7 +221,7 @@ def external_row(raw,accession,row_no,report_period,filing_date,lists,lists_meta
       "filing_date_list_issuer":snapshot["filing_date_list_issuer"],
       "filing_date_list_description":snapshot["filing_date_list_description"],
       "filing_date_list_clock_status":snapshot["filing_date_list_clock_status"],
-      "row_sha256":r["row_sha256"]}
+      "row_sha256":r["row_sha256"],"row_content_sha256":r["row_content_sha256"]}
 
 def version_integrity(v):
     if v.get("entry_total_match") is not True:return "QUARANTINED_ENTRY_TOTAL_MISMATCH"
@@ -318,7 +340,8 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
                   "state_asof_filing_date_list_issuer":state_snapshot["filing_date_list_issuer"],
                   "state_asof_filing_date_list_description":state_snapshot["filing_date_list_description"],
                   "state_asof_filing_date_list_clock_status":state_list_clock,
-                  "row_sha256":r["row_sha256"],"public_availability_certified":False,"signal_eligible":False})
+                  "row_sha256":r["row_sha256"],"row_content_sha256":r["row_content_sha256"],
+                  "public_availability_certified":False,"signal_eligible":False})
         else:
             if not any(x["state_id"]==sid for x in quarantines):
                 quarantines.append(quarantine_row(sid,cik,manager,file_number,period,
@@ -356,6 +379,8 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
       "all_parent_cover_hashes_verified":True,"all_parent_table_hash_sets_verified":True,
       "report_quarter_official_list_hashes_reverified":len(lists_meta),
       "all_as_filed_version_rows":len(all_version_rows),
+      "row_content_hash_schema":"SEC13F_ROW_CONTENT_V1",
+      "row_content_hash_rows":len(all_version_rows),
       "report_quarter_list_status_counts":dict(report_quarter_status_counts),
       "filing_date_snapshot_status_counts":dict(filing_date_status_counts),
       "filing_date_snapshot_quarter_counts":dict(filing_date_quarter_counts),
@@ -537,7 +562,8 @@ def run_live():
                   "filing_date_list_issuer":er["filing_date_list_issuer"],
                   "filing_date_list_description":er["filing_date_list_description"],
                   "filing_date_list_clock_status":er["filing_date_list_clock_status"],
-                  "row_sha256":er["row_sha256"],"signal_eligible":False})
+                  "row_sha256":er["row_sha256"],"row_content_sha256":er["row_content_sha256"],
+                  "signal_eligible":False})
     for acc,v in versions.items():
         if v["source"]=="PHASE765_COHORT":
             pair_child=pairs.get(acc)
