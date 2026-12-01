@@ -28,6 +28,14 @@ class Phase766Tests(unittest.TestCase):
              "filingDate":"2026-11-27","acceptanceDateTime":"2026-11-27T12:10:00Z",
              "reportDate":"2026-09-30"}
         self.assertFalse(candidate_prefilter(row,self.current))
+    def test_row_non_parent_gate_requires_all_three_conditions(self):
+        from research.phase766_sec13f_parent_history_audit import row_non_parent_gate
+        good={"safe_after_upper_bound":"True","official_list_status":"LISTED_CURRENT","cusip_check_digit":"CHECK_DIGIT_MATCH"}
+        deleted={**good,"official_list_status":"DELETED_AS_OF_LIST"}
+        bad_cusip={**good,"cusip_check_digit":"CHECK_DIGIT_MISMATCH"}
+        self.assertTrue(row_non_parent_gate(good))
+        self.assertFalse(row_non_parent_gate(deleted))
+        self.assertFalse(row_non_parent_gate(bad_cusip))
     def test_amendment_one_requires_original(self):
         original={"is_amendment":False,"amendment_no":None}
         absent_flag={"is_amendment":None,"amendment_no":None}
