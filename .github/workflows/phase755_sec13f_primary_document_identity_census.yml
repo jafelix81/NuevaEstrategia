@@ -1,9 +1,9 @@
 name: Phase 755 - SEC 13F primary-document identity census
 
 on:
-  push:
+  pull_request:
     branches:
-      - phase755-sec13f-primary-document-identity-census
+      - phase754-sec13f-filer-identity-anomaly-audit
     paths:
       - ".github/workflows/phase755_sec13f_primary_document_identity_census.yml"
       - "research/phase755_sec13f_primary_document_identity_census.py"
@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 20
     env:
       SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+      HEAD_REF: \${{ github.head_ref }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +48,7 @@ jobs:
           python -u -m research.phase755_sec13f_primary_document_identity_census \
             --source-run-id 46531580233 \
             --output-dir research
-      - name: Commit derived metadata-only audit outputs
+      - name: Commit derived metadata-only audit outputs to the PR branch
         if: always()
         continue-on-error: true
         run: |
@@ -58,7 +59,7 @@ jobs:
                   research/phase755_sec13f_primary_document_identity_census_*.csv 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "[skip ci] Phase 755 SEC 13F primary-document audit result"
-            git push origin "HEAD:\${GITHUB_REF_NAME}"
+            git push origin "HEAD:\${HEAD_REF}"
           else
             echo "No derived audit outputs were created."
           fi
