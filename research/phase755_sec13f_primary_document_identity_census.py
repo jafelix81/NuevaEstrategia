@@ -199,7 +199,10 @@ def candidate_parent_rows(
     report_period: str,
     amendment_filing_date: str,
 ) -> list[dict[str, str]]:
-    keys = ("accessionNumber", "form", "filingDate", "reportDate", "primaryDocument")
+    # The SEC submissions API's primaryDocument may be a relative subpath.
+    # For Form 13F, use the stable primary_doc.xml archive document directly;
+    # never interpolate an unvalidated remote path into a URL.
+    keys = ("accessionNumber", "form", "filingDate", "reportDate")
     arrays = {key: recent.get(key, []) or [] for key in keys}
     count = min((len(values) for values in arrays.values()), default=0)
     candidates: list[dict[str, str]] = []
@@ -208,35 +211,38 @@ def candidate_parent_rows(
         filed = normalize_date(arrays["filingDate"][index])
         period = normalize_date(arrays["reportDate"][index])
         accession = str(arrays["accessionNumber"][index] or "").strip()
-        document = str(arrays["primaryDocument"][index] or "").strip()
-        # Same-day filings are excluded: filingDate alone cannot establish
-        # within-day order, so they cannot be used as point-in-time parents.
         if (
-            form == "13F-HR"
+            form in {"13F-HR", "13F-HR/A"}
             and period == report_period
             and filed
             and filed < amendment_filing_date
             and accession
-            and document
         ):
             candidates.append(
                 {
                     "accession": accession,
+                    "form": form,
                     "filing_date": filed,
                     "report_period": period,
-                    "primary_document": document,
+                    "primary_document": "primary_doc.xml",
                 }
             )
     return sorted(candidates, key=lambda item: (item["filing_date"], item["accession"]), reverse=True)
-
 
 def evaluate_parent_candidates(
     amendment: dict[str, Any],
     candidates: list[dict[str, str]],
     candidate_results: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    matches: list[dict[str, Any]] = []
+    original_matches: list[dict[str, Any]] = []
+    prior_amendment_matches: list[dict[str, Any]] = []
     fetch_errors = [item for item in candidate_results if item.get("fetch_status") != "OK"]
+    current_amendment_no = None
+    try:
+        current_amendment_no = int(str(amendment.get("amendment_no") or ""))
+    except ValueError:
+        pass
+
     for item in candidate_results:
         if item.get("fetch_status") != "OK":
             continue
@@ -251,27 +257,66 @@ def evaluate_parent_candidates(
         amendment_file = amendment.get("form13f_file_number")
         if parent_file and amendment_file and parent_file != amendment_file:
             continue
-        matches.append(
-            {
-                "accession": item["accession"],
-                "filing_date": item["filing_date"],
-                "form13f_file_number": parent_file,
-                "file_number_match": bool(parent_file and amendment_file and parent_file == amendment_file),
-            }
-        )
+
+        match = {
+            "accession": item["accession"],
+            "filing_date": item["filing_date"],
+            "form": normalize_form(item.get("form")),
+            "amendment_no": parent.get("amendment_no"),
+            "amendment_type": parent.get("amendment_type"),
+            "form13f_file_number": parent_file,
+            "file_number_match": bool(parent_file and amendment_file and parent_file == amendment_file),
+        }
+        if match["form"] == "13F-HR":
+            original_matches.append(match)
+        elif match["form"] == "13F-HR/A":
+            try:
+                prior_no = int(str(match.get("amendment_no") or ""))
+            except ValueError:
+                prior_no = None
+            if current_amendment_no is not None and prior_no is not None and prior_no < current_amendment_no:
+                prior_amendment_matches.append(match)
 
     if fetch_errors:
-        status = "PARENT_CANDIDATE_FETCH_INCOMPLETE"
-    elif len(matches) == 1 and matches[0]["file_number_match"]:
-        status = "UNIQUE_PARENT_MATCH"
-    elif len(matches) == 1:
-        status = "UNIQUE_PARENT_MATCH_FILE_NUMBER_UNVERIFIED"
-    elif len(matches) > 1:
-        status = "AMBIGUOUS_MULTIPLE_PARENT_MATCHES"
+        original_status = "PARENT_CANDIDATE_FETCH_INCOMPLETE"
+    elif len(original_matches) == 1 and original_matches[0]["file_number_match"]:
+        original_status = "UNIQUE_ORIGINAL_PARENT"
+    elif len(original_matches) == 1:
+        original_status = "UNIQUE_ORIGINAL_PARENT_FILE_NUMBER_UNVERIFIED"
+    elif len(original_matches) > 1:
+        original_status = "AMBIGUOUS_MULTIPLE_ORIGINAL_PARENTS"
     elif candidates:
-        status = "NO_PRIMARY_DOCUMENT_MATCH"
+        original_status = "NO_PRIMARY_DOCUMENT_MATCH"
     else:
-        status = "NO_PRIOR_13F_HR_CANDIDATE_IN_RECENT_SUBMISSIONS"
+        original_status = "NO_PRIOR_ORIGINAL_CANDIDATE"
+
+    previous_amendment = None
+    if current_amendment_no is None:
+        previous_amendment_status = "AMENDMENT_NUMBER_UNKNOWN"
+    elif current_amendment_no <= 1:
+        previous_amendment_status = "NO_PRIOR_AMENDMENT_EXPECTED"
+    elif not prior_amendment_matches:
+        previous_amendment_status = "PREVIOUS_AMENDMENT_NOT_FOUND"
+    else:
+        highest_prior_no = max(int(item["amendment_no"]) for item in prior_amendment_matches)
+        nearest = [item for item in prior_amendment_matches if int(item["amendment_no"]) == highest_prior_no]
+        if len(nearest) == 1:
+            previous_amendment = nearest[0]
+            previous_amendment_status = "UNIQUE_PREVIOUS_AMENDMENT"
+        else:
+            previous_amendment_status = "AMBIGUOUS_PREVIOUS_AMENDMENT"
+
+    if fetch_errors:
+        chain_status = "INCOMPLETE_RETRIEVAL"
+    elif original_status in {"UNIQUE_ORIGINAL_PARENT", "UNIQUE_ORIGINAL_PARENT_FILE_NUMBER_UNVERIFIED"}:
+        if current_amendment_no is not None and current_amendment_no <= 1:
+            chain_status = "ORIGINAL_PARENT_RESOLVED"
+        elif previous_amendment_status == "UNIQUE_PREVIOUS_AMENDMENT":
+            chain_status = "AMENDMENT_CHAIN_RESOLVED"
+        else:
+            chain_status = "ORIGINAL_FOUND_PRIOR_AMENDMENT_CHAIN_UNRESOLVED"
+    else:
+        chain_status = "ORIGINAL_PARENT_UNRESOLVED"
 
     return {
         "amendment_accession": amendment["accession"],
@@ -280,14 +325,18 @@ def evaluate_parent_candidates(
         "amendment_type": amendment.get("amendment_type"),
         "is_amendment_flag": amendment.get("is_amendment"),
         "candidate_count": len(candidates),
-        "matching_parent_count": len(matches),
         "candidate_accessions": [item["accession"] for item in candidates],
-        "matching_parents": matches,
+        "matching_original_parent_count": len(original_matches),
+        "matching_original_parents": original_matches,
+        "previous_amendment_candidate_count": len(prior_amendment_matches),
+        "previous_amendment": previous_amendment,
+        "previous_amendment_status": previous_amendment_status,
         "fetch_error_count": len(fetch_errors),
         "retrieval_complete": not fetch_errors,
-        "status": status,
+        "original_parent_status": original_status,
+        "chain_status": chain_status,
+        "status": original_status,
     }
-
 
 def audit_amendment_parent(
     amendment: dict[str, Any],
@@ -321,11 +370,11 @@ def audit_amendment_parent(
     candidate_results: list[dict[str, Any]] = []
     for candidate in candidates:
         try:
-            parent_url = archive_url(cik, candidate["accession"], candidate["primary_document"])
+            parent_url = archive_url(cik, candidate["accession"], "primary_doc.xml")
             raw = fetch_bytes(parent_url, sec=True, timeout=60, retries=4)
             observation = {
                 "accession": candidate["accession"],
-                "form": "13F-HR",
+                "form": candidate["form"],
                 "filing_date": candidate["filing_date"],
                 "feed_path_cik_unverified": cik,
             }
@@ -347,7 +396,6 @@ def audit_amendment_parent(
         if item.get("fetch_status") != "OK"
     ]
     return result
-
 
 def summarize_repeated_groups(filings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -545,11 +593,17 @@ def run_live_audit(
         lines.append("- No repeated same-day 13F-HR archive-path group was present in the downloaded records.")
     lines.extend(["", "## Amendment-parent reconciliation", ""])
     for item in parent_links:
-        matches = item.get("matching_parents", [])
+        matches = item.get("matching_original_parents", [])
         parent_text = ", ".join(f"{x['accession']} ({x['filing_date']})" for x in matches) or "none confirmed"
+        previous = item.get("previous_amendment") or {}
+        previous_text = (
+            f"{previous.get('accession')} (amendment {previous.get('amendment_no')})"
+            if previous else "none confirmed"
+        )
         lines.append(
-            f"- {item['amendment_accession']} — {item['status']}; "
-            f"report period {item.get('report_period') or 'unknown'}; candidate parent(s): {parent_text}."
+            f"- {item['amendment_accession']} — original parent: {item['original_parent_status']}; "
+            f"candidate original(s): {parent_text}; prior amendment: "
+            f"{item['previous_amendment_status']} ({previous_text}); chain: {item['chain_status']}."
         )
     lines.extend(
         [
