@@ -1,0 +1,149 @@
+{
+  "phase": 769,
+  "audit_cutoff_utc": "2026-12-01T11:37:55Z",
+  "source": "CFTC Traders in Financial Futures — Futures Only",
+  "dataset_id": "gpe5-46if",
+  "capture": {
+    "workflow_run_id": 46632006978,
+    "workflow_event": "schedule",
+    "workflow_run_created_at_utc": "2026-12-01T10:59:15Z",
+    "event_file": "20261201T105929Z_run46632006978.json",
+    "event_file_git_blob_sha": "c62d1877617a5e4fb113689afaf08ac25e17e1e6",
+    "datahub_rows_updated_unix": 1796070630,
+    "datahub_rows_updated_utc": "2026-11-30T20:30:30Z",
+    "scheduled_release_date": "2026-11-30",
+    "scheduled_release_time_et": "15:30",
+    "scheduled_release_utc": "2026-11-30T20:30:00Z",
+    "collector_first_seen_utc": "2026-12-01T10:59:29Z",
+    "first_seen_after_scheduled_release_seconds": 52169,
+    "first_seen_after_configured_poll_slot_seconds": 45255,
+    "configured_poll_slot_utc": "2026-11-30T22:25:00Z",
+    "earliest_research_use_session": "2026-12-01",
+    "exact_publication_timestamp_certified": false,
+    "datahub_timestamp_is_row_level_publication_time": false
+  },
+  "current_report": {
+    "report_date": "2026-11-24",
+    "contract_events": [
+      {
+        "contract_code": "13874A",
+        "contract": "E-mini S&P 500",
+        "event_type": "new_report",
+        "research_observation_eligible": true,
+        "signal_eligible": false
+      },
+      {
+        "contract_code": "209742",
+        "contract": "Nasdaq Mini",
+        "event_type": "new_report",
+        "research_observation_eligible": true,
+        "signal_eligible": false
+      },
+      {
+        "contract_code": "124603",
+        "contract": "DJIA x $5",
+        "event_type": "new_report",
+        "research_observation_eligible": true,
+        "signal_eligible": false
+      },
+      {
+        "contract_code": "239742",
+        "contract": "Russell E-mini",
+        "event_type": "new_report",
+        "research_observation_eligible": true,
+        "signal_eligible": false
+      }
+    ],
+    "report_date_gaps_days": [
+      7,
+      7
+    ],
+    "cadence_observed": "weekly",
+    "four_contract_rows_are_one_correlated_capture_batch": true
+  },
+  "russell_feature": {
+    "report_date": "2026-11-24",
+    "first_seen_utc": "2026-12-01T10:59:29Z",
+    "first_eligible_xnys_session": "2026-12-01",
+    "source_row_sha256": "7fccb53c006986afab2703f6b6a969a663c4a6180bf9aec53b87ffba61c7be09",
+    "open_interest": 466294,
+    "leveraged_money_long": 117381,
+    "leveraged_money_short": 125920,
+    "leveraged_money_net_oi": -0.0183124809669436,
+    "asset_manager_net_oi": 0.04288281642054155,
+    "dealer_net_oi": -0.028336199908212414,
+    "leveraged_minus_asset_manager_net_oi": -0.06119529738748515,
+    "fixed_reference": {
+      "file": "research/data/cftc_tff_prospective/historical_backfill.csv",
+      "git_blob_sha": "4711abbaeeb6107d1cb8f50a7c2e3627373b6d29",
+      "observations": 480,
+      "first_report_date": "2017-08-15",
+      "last_report_date": "2026-11-03",
+      "excluded_report_dates": [
+        "2018-09-25",
+        "2019-12-24"
+      ],
+      "count_reference_below_current": 388,
+      "count_tied": 0,
+      "midrank_percentile": 0.8083333333333333,
+      "preregistered_threshold": 0.8,
+      "high_lm_crowding": true
+    },
+    "prior_prospective_observations": [
+      {
+        "report_date": "2026-11-10",
+        "percentile": 0.40625,
+        "high_lm_crowding": false
+      },
+      {
+        "report_date": "2026-11-17",
+        "percentile": 0.45416666666666666,
+        "high_lm_crowding": false
+      }
+    ],
+    "total_prospective_observations": 3,
+    "high_state_count": 1,
+    "interpretation": "first observed high-crowding feature state under the unchanged Phase 646 rule; not a trading signal or evidence of predictive value"
+  },
+  "es_nq_phase387": {
+    "prospective_report_dates": [
+      "2026-11-10",
+      "2026-11-17",
+      "2026-11-24"
+    ],
+    "observations_per_contract": 3,
+    "prior_prospective_reference_required": 52,
+    "percentile_computed": false,
+    "reason": "the preregistered rolling rank uses 52 prior prospectively first-seen weekly observations; historical archive rows cannot fill this reference"
+  },
+  "validation": {
+    "capture_run_id": 46632006978,
+    "capture_job_id": 142588716517,
+    "capture_tests_passed": 17,
+    "total_capture_rows": 3047,
+    "signal_eligible_historical_rows": 0,
+    "signals_admitted": 0,
+    "trade_signal_generated": false,
+    "price_data_accessed": false,
+    "outcomes_accessed": false,
+    "alpha_test": false,
+    "bootstrap": false,
+    "leave_one_out": false,
+    "f80_changed": false,
+    "production_changed": false,
+    "paid_data_spend_usd": 0
+  },
+  "operational_note": {
+    "configured_weekday_poll_slot_utc": "22:25",
+    "observed_schedule_run_created_utc": "2026-12-01T10:59:15Z",
+    "delay_from_2026_11_30_22_25_utc_seconds": 45255,
+    "cause": "unresolved; do not infer exact publication time from the Actions schedule event",
+    "impact": "first receipt remained before the 2026-12-01 regular equity open, so the conservative earliest-use session remains 2026-12-01"
+  },
+  "official_sources": [
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "https://publicreporting.cftc.gov/Commitments-of-Traders/TFF-Futures-Only/gpe5-46if",
+    "https://www.cftc.gov/PressRoom/PressReleases/9316-26"
+  ]
+}
