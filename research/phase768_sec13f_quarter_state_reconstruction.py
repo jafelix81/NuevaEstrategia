@@ -297,7 +297,7 @@ def write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external
       "public_availability_certified_count":0,"signal_eligible_count":0,
       "production_changed":False,"paid_data_spend_usd":0}
     manifest={"phase":768,"status":"PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE",
-      "created_utc":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+      "audit_date":"2026-12-01",
       "source_hashes":{"phase765_json":sha(P765_JSON.read_bytes()),"phase765_filings_csv":sha(P765_FILINGS.read_bytes()),
         "phase765_holdings_csv":sha(P765_ROWS.read_bytes()),"phase766_parent_overlay":sha(P766_JSON.read_bytes()),
         "phase767_comparison":sha(P767_JSON.read_bytes())},
