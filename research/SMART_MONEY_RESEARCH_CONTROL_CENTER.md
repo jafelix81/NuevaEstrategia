@@ -154,3 +154,6 @@ Monitors new Short Flow evidence and evaluates incremental information versus re
 - Three distinct hypotheses are registered but not tested: residual low-volatility, volatility-targeted broad-market beta, and first-public-time-gated insider-cluster buying.
 - Phase 475 still admits no PIT/delisted price source; seven inactive names lack certified terminal outcomes. No paid source was sampled or purchased. No F80, portfolio, universe, production or signal change. Paid-data spend USD 0.
 - [Phase 775 report/PR #339](https://github.com/jafelix81/NuevaEstrategia/pull/339) · [main addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE775.md).
+
+
+- **Phase 775 final refinement:** sector assignments are now bitemporal and must be effective/known at signal time; insider-cluster inputs require verified execution semantics as well as first-public timestamp and owner/security identity; a matched-cost helper applies identical per-side bps to candidate and baseline while charging each for its own turnover. The expanded deterministic suite passed 25/25 tests in [run 46704037424](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46704037424), superseding the earlier 23-test intermediate run. Still no market-data test or alpha claim.
