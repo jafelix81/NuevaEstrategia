@@ -1,6 +1,7 @@
 """Offline regression tests for Phase 764 SEC 13F filing-date clocks."""
 from __future__ import annotations
 
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -30,6 +31,11 @@ class Phase764Tests(unittest.TestCase):
     def setUpClass(cls):
         cls.source = json.loads(SOURCE.read_text(encoding="utf-8"))
         cls.audit = build_audit(cls.source)
+
+    def test_phase763_input_git_blob_is_pinned(self):
+        raw = SOURCE.read_bytes()
+        digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+        self.assertEqual(digest, self.audit["source"]["git_blob_sha"])
 
     def test_13f_forms_are_not_same_day_after_hours_exceptions(self):
         self.assertFalse(is_same_day_after_hours_exception("13F-HR"))
