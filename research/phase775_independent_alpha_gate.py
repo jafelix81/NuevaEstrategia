@@ -17,6 +17,10 @@ OUTCOME_COLUMNS = {
     "security_id", "last_trade_at", "is_delisted",
     "terminal_return", "known_at",
 }
+RETURN_VINTAGE_COLUMNS = {
+    "series_id", "observation_date", "value", "known_at",
+    "superseded_at", "source_id", "source_sha256",
+}
 
 
 def turnover_from_weights(previous: dict[str, float], target: dict[str, float]) -> float:
@@ -268,58 +272,139 @@ def assert_untouched_holdout(
 
 
 
+def _asof_utc(value: str | pd.Timestamp) -> pd.Timestamp:
+    asof = pd.Timestamp(value)
+    if asof.tzinfo is None:
+        raise ValueError("signal_timestamp_must_be_timezone_aware")
+    return asof.tz_convert("UTC")
+
+
+def _parse_explicit_utc_clock(values: pd.Series, column: str, allow_null: bool) -> pd.Series:
+    raw = values.copy()
+    nonnull = raw.notna()
+    text = raw.astype(str)
+    explicit = text.str.contains(
+        r"(?:T| )\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$",
+        case=False,
+        regex=True,
+    )
+    if (nonnull & ~explicit).any():
+        raise ValueError(f"return_vintage_clock_requires_explicit_timezone:{column}")
+    parsed = pd.to_datetime(raw, utc=True, errors="coerce")
+    if (nonnull & parsed.isna()).any():
+        raise ValueError(f"malformed_return_vintage_timestamp:{column}")
+    if not allow_null and parsed.isna().any():
+        raise ValueError(f"missing_return_vintage_timestamp:{column}")
+    return parsed
+
+
+def point_in_time_return_series(
+    vintages: pd.DataFrame,
+    series_id: str,
+    signal_at: str | pd.Timestamp,
+) -> pd.Series:
+    """Reconstruct one return series using only source vintages known at signal time.
+
+    Each row is one immutable value vintage for an observation date. known_at
+    must be the collector's timezone-aware first-seen timestamp for that exact
+    source snapshot; superseded_at is the first-seen timestamp of the version
+    that replaced it. Every row carries the source identifier and SHA-256 of the
+    immutable source snapshot. Overlapping active vintages fail closed.
+    """
+    missing = RETURN_VINTAGE_COLUMNS - set(vintages.columns)
+    if missing:
+        raise ValueError(f"missing_return_vintage_columns:{sorted(missing)}")
+    if not str(series_id).strip():
+        raise ValueError("missing_return_series_id")
+    data = vintages.loc[vintages["series_id"].astype(str) == str(series_id)].copy()
+    if data.empty:
+        raise ValueError(f"missing_return_series:{series_id}")
+    if data["series_id"].isna().any() or (data["series_id"].astype(str).str.strip() == "").any():
+        raise ValueError("missing_return_vintage_series_id")
+    data["observation_date"] = pd.to_datetime(
+        data["observation_date"], utc=True, errors="coerce",
+    )
+    if data["observation_date"].isna().any():
+        raise ValueError("invalid_return_observation_date")
+    data["known_at"] = _parse_explicit_utc_clock(data["known_at"], "known_at", allow_null=False)
+    data["superseded_at"] = _parse_explicit_utc_clock(
+        data["superseded_at"], "superseded_at", allow_null=True,
+    )
+    if (data["known_at"] < data["observation_date"]).any():
+        raise ValueError("return_known_before_observation_date")
+    bad_vintage = data["superseded_at"].notna() & (data["superseded_at"] <= data["known_at"])
+    if bad_vintage.any():
+        raise ValueError("invalid_return_vintage_interval")
+    if data["source_id"].isna().any() or (data["source_id"].astype(str).str.strip() == "").any():
+        raise ValueError("missing_return_source_id")
+    valid_hash = data["source_sha256"].astype(str).str.fullmatch(r"[0-9a-fA-F]{64}")
+    if not valid_hash.all():
+        raise ValueError("invalid_return_source_sha256")
+    data["value"] = pd.to_numeric(data["value"], errors="coerce")
+    values = data["value"].to_numpy(float)
+    if not np.isfinite(values).all():
+        raise ValueError("non_finite_return_vintage_value")
+
+    asof = _asof_utc(signal_at)
+    active = data.loc[
+        (data["observation_date"] <= asof)
+        & (data["known_at"] <= asof)
+        & (data["superseded_at"].isna() | (asof < data["superseded_at"]))
+    ].copy()
+    if active.empty:
+        raise ValueError(f"no_return_vintage_known_at_signal:{series_id}")
+    if active["observation_date"].duplicated().any():
+        dates = active.loc[
+            active["observation_date"].duplicated(False), "observation_date",
+        ].astype(str).unique().tolist()
+        raise ValueError(f"multiple_active_return_vintages:{series_id}:{sorted(dates)}")
+    active = active.sort_values("observation_date")
+    return pd.Series(
+        active["value"].to_numpy(float),
+        index=pd.DatetimeIndex(active["observation_date"]),
+        name=str(series_id),
+        dtype=float,
+    )
+
+
 def residual_low_volatility_scores(
-    asset_returns: pd.DataFrame,
-    market_returns: pd.Series,
-    sector_returns: pd.DataFrame,
+    asset_return_vintages: pd.DataFrame,
+    market_return_vintages: pd.DataFrame,
+    sector_return_vintages: pd.DataFrame,
     sector_vintages: pd.DataFrame,
     signal_at: str | pd.Timestamp,
+    market_series_id: str = "MARKET",
     window: int = 60,
     min_observations: int = 50,
 ) -> pd.Series:
-    """Cross-sectional negative residual volatility using only data <= signal_at.
+    """Cross-sectional negative residual volatility from bitemporal return vintages.
 
-    Each security is regressed on the market and its point-in-time sector return.
-    The sector map must itself be effective-dated and known at signal time.
-    Missing history or sector identity fails closed rather than shrinking the
-    cross-section silently.
+    Asset, market and sector returns must each carry immutable source hashes and
+    explicit first-seen/superseded timestamps. A date-indexed latest-value price
+    panel is not admissible because later corrections could leak into history.
     """
     if window < 2 or min_observations < 3 or min_observations > window:
         raise ValueError("invalid_residual_volatility_window")
-    asof = pd.Timestamp(signal_at)
-    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
-    assets = asset_returns.copy()
-    market = market_returns.copy()
-    sectors = sector_returns.copy()
-    for label, frame in (("assets", assets), ("sectors", sectors)):
-        idx = pd.to_datetime(frame.index, utc=True, errors="coerce")
-        if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
-            raise ValueError(f"invalid_{label}_date_index")
-        frame.index = idx
-    market_index = pd.to_datetime(market.index, utc=True, errors="coerce")
-    if market_index.isna().any() or market_index.duplicated().any() or not market_index.is_monotonic_increasing:
-        raise ValueError("invalid_market_date_index")
-    market.index = market_index
-    if assets.columns.duplicated().any():
-        raise ValueError("duplicate_asset_columns")
-    eligible_index = assets.index[assets.index <= asof]
-    if len(eligible_index) < min_observations:
-        raise ValueError("insufficient_cross_section_history")
-    rows = eligible_index[-window:]
-    market_window = market.loc[market.index <= asof].reindex(rows)
-    if market_window.isna().any():
-        raise ValueError("market_control_history_incomplete")
+    asof = _asof_utc(signal_at)
     sector_by_security = point_in_time_sector_map(sector_vintages, asof)
+    market = point_in_time_return_series(market_return_vintages, market_series_id, asof)
+    if "series_id" not in asset_return_vintages.columns:
+        raise ValueError("missing_asset_return_series_id")
+    asset_ids = asset_return_vintages["series_id"].dropna().astype(str).unique().tolist()
+    if not asset_ids:
+        raise ValueError("empty_asset_return_vintage_panel")
     scores = {}
-    for security_id in assets.columns.astype(str):
+    for security_id in sorted(asset_ids):
         sector = sector_by_security.get(security_id)
-        if not sector or sector not in sectors.columns:
+        if not sector:
             raise ValueError(f"missing_pit_sector_mapping:{security_id}")
+        asset = point_in_time_return_series(asset_return_vintages, security_id, asof)
+        sector_returns = point_in_time_return_series(sector_return_vintages, sector, asof)
         aligned = pd.concat(
             [
-                assets[security_id].rename("asset"),
-                market_window.rename("market"),
-                sectors.loc[sectors.index <= asof, sector].reindex(rows).rename("sector"),
+                asset.rename("asset"),
+                market.rename("market"),
+                sector_returns.rename("sector"),
             ],
             axis=1,
         ).dropna().tail(window)
@@ -339,23 +424,18 @@ def residual_low_volatility_scores(
 
 
 def volatility_target_weight(
-    daily_returns: pd.Series,
+    return_vintages: pd.DataFrame,
     signal_at: str | pd.Timestamp,
+    series_id: str = "MARKET",
     window: int = 20,
     target_annual_volatility: float = 0.10,
     max_weight: float = 1.0,
 ) -> float:
-    """Long-only broad-market weight from lagged realized volatility."""
+    """Long-only broad-market weight from lagged, point-in-time return vintages."""
     if window < 2 or target_annual_volatility <= 0 or max_weight < 0:
         raise ValueError("invalid_volatility_target_parameters")
-    asof = pd.Timestamp(signal_at)
-    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
-    returns = daily_returns.copy()
-    idx = pd.to_datetime(returns.index, utc=True, errors="coerce")
-    if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
-        raise ValueError("invalid_market_return_date_index")
-    returns.index = idx
-    sample = pd.to_numeric(returns.loc[returns.index <= asof], errors="coerce").dropna().tail(window)
+    returns = point_in_time_return_series(return_vintages, series_id, signal_at)
+    sample = returns.tail(window)
     if len(sample) < window:
         raise ValueError("insufficient_realized_volatility_history")
     values = sample.to_numpy(float)
@@ -482,14 +562,14 @@ CANDIDATE_HYPOTHESES = {
     "RESIDUAL_LOW_VOL": {
         "family": "cross_sectional",
         "direction": "lower idiosyncratic residual volatility is preferred",
-        "inputs": ["PIT daily returns", "PIT market/sector controls", "PIT security membership"],
+        "inputs": ["bitemporal first-seen asset/market/sector return vintages with source hashes", "PIT sector and security membership"],
         "baseline": ["same-date F80/LTM where comparable", "market beta", "sector-neutral equal weight"],
         "status": "HYPOTHESIS_NOT_TESTED",
     },
     "VOL_TARGETED_MARKET_BETA": {
         "family": "time_series",
         "direction": "scale broad-market exposure using lagged realized volatility",
-        "inputs": ["reproducible broad-market total-return series", "lagged realized volatility", "first-seen timestamps"],
+        "inputs": ["bitemporal broad-market total-return vintages with immutable source hashes", "lagged realized volatility", "collector first-seen timestamps"],
         "baseline": ["buy-and-hold market", "same-exposure unscaled control"],
         "status": "HYPOTHESIS_NOT_TESTED",
     },
