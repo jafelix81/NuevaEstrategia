@@ -26,6 +26,17 @@ def info_xml(cusip="037833100", issuer="Apple Inc.", title="COM", value="100", s
 
 
 class Phase757Tests(unittest.TestCase):
+    def test_report_period_maps_to_its_quarter_specific_list(self):
+        self.assertEqual(p.quarter_for_report_period("2024-12-31"), "2024Q4")
+        self.assertEqual(p.quarter_for_report_period("2025-09-30"), "2025Q3")
+        self.assertEqual(p.quarter_for_report_period("2026-03-31"), "2026Q1")
+        self.assertEqual(p.quarter_for_report_period("2026-09-30"), "2026Q3")
+        self.assertEqual(p.quarter_end_for_quarter("2026Q2"), "2026-06-30")
+        self.assertIn("2025q3-txt.txt", p.OFFICIAL_LIST_URLS["2025Q3"])
+        self.assertIn("2026q2-txt.txt", p.OFFICIAL_LIST_URLS["2026Q2"])
+        with self.assertRaisesRegex(ValueError, "calendar_quarter_end"):
+            p.quarter_for_report_period("2026-08-31")
+
     def test_official_list_fixed_width_parser(self):
         raw = (official_line() + "\n" + official_line("037833100", "APPLE OLD LABEL", "COM", "", "*D*") + "\n" + official_line("594918104", "MICROSOFT CORP", "COM", "", "*A*")).encode()
         records, meta = p.parse_official_list(raw, min_lines=3)
@@ -102,11 +113,14 @@ class Phase757Tests(unittest.TestCase):
 
     def test_phase755_phase756_hash_and_clock_gate(self):
         forms = ["13F-HR"] * 13 + ["13F-HR/A"] * 2
-        filings = [{"accession": f"0000000001-26-{i:06d}", "expected_form": form, "fetch_status": "OK"} for i, form in enumerate(forms, 1)]
+        periods = ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]
+        filings = [{"accession": f"0000000001-26-{i:06d}", "expected_form": form, "fetch_status": "OK", "report_period": periods[(i-1) % len(periods)]} for i, form in enumerate(forms, 1)]
         raw = json.dumps({"filings": filings}).encode()
         clocks = [{"source_role": "feed_observation", "accession": f["accession"], "form": f["expected_form"], "header_status": "PASS", "first_seen_after_acceptance": True, "next_xnys_session_open_after_upper_bound_utc": "2026-12-01T14:30:00Z"} for f in filings]
         phase756 = {"source": {"phase755_json_sha256": hashlib.sha256(raw).hexdigest()}, "records": clocks}
-        self.assertEqual(len(p.validate_frozen_inputs(json.loads(raw), phase756, raw)), 15)
+        validated = p.validate_frozen_inputs(json.loads(raw), phase756, raw)
+        self.assertEqual(len(validated), 15)
+        self.assertEqual(len({x["official_list_quarter"] for x in validated}), 8)
         clocks[0]["header_status"] = "FAIL"
         with self.assertRaisesRegex(ValueError, "pit_clock_not_passed"):
             p.validate_frozen_inputs(json.loads(raw), phase756, raw)
@@ -129,6 +143,7 @@ class Phase757Tests(unittest.TestCase):
             "accession": accession, "primary_filer_cik": cik, "feed_path_cik": cik,
             "expected_form": "13F-HR", "report_period": "2026-06-30",
             "filing_date": "2026-11-30", "filing_manager_name": "White Sand Wealth Management LLC",
+            "official_list_quarter": "2026Q2",
             "availability_upper_bound_utc": "2026-11-30T22:54:21Z",
             "next_xnys_session_open_after_upper_bound_utc": "2026-12-01T14:30:00Z",
         }
@@ -137,6 +152,7 @@ class Phase757Tests(unittest.TestCase):
         self.assertEqual(summary["information_table_rows"], 1)
         self.assertEqual(summary["xml_filename"], "infotable.xml")
         self.assertEqual(rows[0]["official_list_status"], "LISTED_CURRENT")
+        self.assertEqual(rows[0]["official_list_quarter"], "2026Q2")
 
     def test_export_fields_exclude_position_sizes_and_values(self):
         fields = set(p.ROW_FIELDS)

@@ -16,13 +16,22 @@ from research.phase700_sec13f_cusip_checkdigit_audit import classify_cusip
 PHASE = 757
 PHASE755_JSON = Path("research/phase755_sec13f_primary_document_identity_census_2026-11-30.json")
 PHASE756_JSON = Path("research/phase756_sec13f_acceptance_clock_pit_audit_2026-11-30.json")
-OFFICIAL_LIST_URL = "https://www.sec.gov/files/investment/13flist2026q3.txt"
+OFFICIAL_LIST_URLS = {
+    "2024Q4": "https://www.sec.gov/files/investment/13flist2024q4.txt",
+    "2025Q1": "https://www.sec.gov/files/investment/13flist2025q1.txt",
+    "2025Q2": "https://www.sec.gov/files/investment/13flist2025q2.txt",
+    "2025Q3": "https://www.sec.gov/files/investment/13flist2025q3-txt.txt",
+    "2025Q4": "https://www.sec.gov/files/investment/13flist2025q4.txt",
+    "2026Q1": "https://www.sec.gov/files/investment/13flist2026q1.txt",
+    "2026Q2": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
+    "2026Q3": "https://www.sec.gov/files/investment/13flist2026q3.txt",
+}
 OFFICIAL_LIST_PAGE_URL = "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities"
 SEC_ARCHIVES = "https://www.sec.gov/Archives/edgar/data"
 EXPECTED_FEED_FILINGS = 15
 EXPECTED_FORMS = {"13F-HR": 13, "13F-HR/A": 2}
 ROW_FIELDS = (
-    "accession", "report_period", "filing_date", "availability_upper_bound_utc",
+    "accession", "report_period", "official_list_quarter", "filing_date", "availability_upper_bound_utc",
     "next_eligible_session_open_utc", "xml_filename", "xml_sha256", "row_number",
     "cusip_as_filed", "issuer_as_filed", "title_of_class_as_filed", "put_call",
     "investment_discretion", "other_manager", "figi_present",
@@ -50,11 +59,35 @@ def first_text(parent: ET.Element | None, name: str) -> str:
     node = find_first(parent, name)
     return clean_text(node.text if node is not None else "")
 
-def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, list[dict[str, str]]], dict[str, Any]]:
+def quarter_for_report_period(report_period: str) -> str:
+    try:
+        dt = datetime.strptime(str(report_period), "%Y-%m-%d").date()
+    except ValueError as error:
+        raise ValueError("invalid_13f_report_period:" + str(report_period)) from error
+    quarter_ends = {(3, 31): 1, (6, 30): 2, (9, 30): 3, (12, 31): 4}
+    q = quarter_ends.get((dt.month, dt.day))
+    if q is None:
+        raise ValueError("report_period_is_not_calendar_quarter_end:" + str(report_period))
+    return f"{dt.year}Q{q}"
+
+
+def quarter_end_for_quarter(quarter: str) -> str:
+    match = re.fullmatch(r"(\d{4})Q([1-4])", str(quarter))
+    if not match:
+        raise ValueError("invalid_official_list_quarter:" + str(quarter))
+    year, q = int(match.group(1)), int(match.group(2))
+    month_day = {1: (3, 31), 2: (6, 30), 3: (9, 30), 4: (12, 31)}[q]
+    return f"{year:04d}-{month_day[0]:02d}-{month_day[1]:02d}"
+
+
+def parse_official_list(
+    raw: bytes, min_lines: int = 8_000, quarter: str | None = None,
+    source_url: str | None = None,
+) -> tuple[dict[str, list[dict[str, str]]], dict[str, Any]]:
     decoded = raw.decode("utf-8-sig", errors="replace")
     lines = decoded.splitlines()
     if len(lines) < min_lines:
-        raise ValueError(f"official_list_appears_incomplete:{len(lines)}")
+        raise ValueError(f"official_list_appears_incomplete:{quarter}:{len(lines)}")
     records: dict[str, list[dict[str, str]]] = {}
     duplicate_ids = malformed = 0
     status_counts = Counter()
@@ -78,7 +111,7 @@ def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, 
             duplicate_ids += 1
         records.setdefault(cusip, []).append(record)
     if len(records) < int(min_lines * 0.70):
-        raise ValueError(f"official_list_unique_id_count_too_low:{len(records)}")
+        raise ValueError(f"official_list_unique_id_count_too_low:{quarter}:{len(records)}")
     active_cusips = sum(any(x["status"] != "*D*" for x in items) for items in records.values())
     deleted_only_cusips = sum(all(x["status"] == "*D*" for x in items) for items in records.values())
     mixed_status_cusips = sum(
@@ -89,7 +122,9 @@ def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, 
         len({(x["issuer"], x["description"]) for x in items}) > 1 for items in records.values()
     )
     return records, {
-        "url": OFFICIAL_LIST_URL, "page_url": OFFICIAL_LIST_PAGE_URL,
+        "quarter": quarter,
+        "url": source_url or OFFICIAL_LIST_URLS.get(str(quarter), ""),
+        "page_url": OFFICIAL_LIST_PAGE_URL,
         "bytes": len(raw), "lines": len(lines), "unique_cusips": len(records),
         "duplicate_cusip_lines": duplicate_ids,
         "duplicate_cusip_groups": sum(len(items) > 1 for items in records.values()),
@@ -98,7 +133,8 @@ def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, 
         "active_cusips": active_cusips, "deleted_only_cusips": deleted_only_cusips,
         "status_counts": dict(sorted(status_counts.items())),
         "malformed_lines": malformed,
-        "sha256": hashlib.sha256(raw).hexdigest(), "current_as_of": "2026-09-30",
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "current_as_of": quarter_end_for_quarter(quarter) if quarter else None,
         "current_on_sec_official_page_at_audit": True,
         "exact_initial_publication_timestamp_certified": False,
     }
@@ -162,6 +198,7 @@ def build_row_audit(filing, source_row, row_number, xml_filename, xml_sha256, of
     issuer, title = clean_text(source_row.get("issuer")), clean_text(source_row.get("title"))
     return {
         "accession": filing["accession"], "report_period": filing.get("report_period"),
+        "official_list_quarter": filing.get("official_list_quarter"),
         "filing_date": filing.get("filing_date"),
         "availability_upper_bound_utc": filing.get("availability_upper_bound_utc"),
         "next_eligible_session_open_utc": filing.get("next_xnys_session_open_after_upper_bound_utc"),
@@ -198,8 +235,12 @@ def validate_frozen_inputs(phase755, phase756, phase755_raw):
         clock = clocks[filing["accession"]]
         if clock.get("header_status") != "PASS" or not clock.get("first_seen_after_acceptance") or not clock.get("next_xnys_session_open_after_upper_bound_utc"):
             raise ValueError("phase756_pit_clock_not_passed:" + filing["accession"])
+        report_quarter = quarter_for_report_period(filing.get("report_period"))
+        if report_quarter not in OFFICIAL_LIST_URLS:
+            raise ValueError("official_list_quarter_not_available:" + report_quarter)
         output.append({
             **filing,
+            "official_list_quarter": report_quarter,
             "availability_upper_bound_utc": clock.get("availability_upper_bound_utc"),
             "next_xnys_session_open_after_upper_bound_utc": clock.get("next_xnys_session_open_after_upper_bound_utc"),
             "acceptance_datetime_utc": clock.get("acceptance_datetime_utc"),
@@ -209,7 +250,7 @@ def validate_frozen_inputs(phase755, phase756, phase755_raw):
 def fetch_json(url: str) -> bytes:
     return sec_transport.fetch_bytes(url, sec=True, timeout=60, retries=4)
 
-def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
+def audit_one_filing(filing, official_list, official_list_quarter=None, official_list_meta=None, fetch_bytes=fetch_json):
     cik = re.sub(r"\D", "", str(filing.get("primary_filer_cik") or filing.get("feed_path_cik") or "")).zfill(10)
     accession = str(filing["accession"])
     if not re.fullmatch(r"\d{10}", cik) or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession):
@@ -260,6 +301,9 @@ def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
     summary = {
         "accession": accession, "form": filing.get("expected_form"),
         "filing_date": filing.get("filing_date"), "report_period": filing.get("report_period"),
+        "official_list_quarter": official_list_quarter or filing.get("official_list_quarter"),
+        "official_list_url": (official_list_meta or {}).get("url", ""),
+        "official_list_sha256": (official_list_meta or {}).get("sha256", ""),
         "filer_cik": filing.get("primary_filer_cik"), "filing_manager_name": filing.get("filing_manager_name"),
         "form13f_file_number": filing.get("form13f_file_number"),
         "is_amendment": filing.get("is_amendment"), "amendment_no": filing.get("amendment_no"),
@@ -285,48 +329,62 @@ def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
 
 def render_report(result):
     s = result["summary"]
-    list_meta = result["source"]["official_list"]
+    list_meta = result["source"]["official_lists"]
     lines = [
         "# Phase 757 — SEC 13F information-table availability and identity coverage",
         "", f"Audit date: {result['as_of']}", f"Status: **{result['status']}**", "",
         "## Scope and point-in-time controls", "",
         "- Frozen denominator: 15 Phase 614 feed observations (13 13F-HR, 2 13F-HR/A), already reconciled to primary filer identity in Phase 755.",
         "- All 15 use the Phase 756 acceptance/collector upper-bound clock; eligibility is the next XNYS session open, not quarter-end.",
-        "- The current SEC Official List for 2026Q3 (current as of 2026-09-30) is used for these 2026-11-30 filing dates. Exact initial publication timestamp is not separately certified.",
-        "- Official List rows marked *D* are treated as deleted, not currently reportable; *A* and unmarked rows remain current.",
-        "- The text file contains repeated CUSIP lines; all candidate labels/statuses are preserved. Exact issuer/class label comparisons are diagnostics, not identity corrections.",
+        "- Each filing is matched to the SEC Official List for its own report-period quarter (2024Q4–2026Q3), not to the latest list at filing date. The SEC describes each list as current as of quarter-end and suitable for filings for that quarter.",
+        "- Exact initial public-release timestamps for the archived lists are not independently captured; the SEC's quarter-specific archive files and report-period applicability are preserved.",
+        "- Official List rows marked *D* are treated as deleted for that quarter; *A* and unmarked rows remain current.",
+        "- Repeated CUSIP lines are preserved. Exact issuer/class label comparisons are diagnostics, not identity corrections.",
         "- No raw XML, shares, values, or voting quantities are persisted. CSV output contains identity/coverage metadata only.", "",
         "## Results", "",
         f"- Information-table XML found: **{s['information_table_files_found']}/{s['feed_filings']}** filings.",
         f"- Information-table rows: **{s['information_table_rows']:,}** across **{s['unique_cusips']:,}** distinct as-filed CUSIPs.",
+        f"- Report-period Official Lists used: **{s['official_list_quarter_count']}** distinct quarter versions.",
         f"- Current Official List status: **{s['listed_current_rows']:,} listed / {s['deleted_rows']:,} marked deleted / {s['not_listed_rows']:,} absent / {s['status_conflict_rows']:,} status conflicts / {s['invalid_cusip_rows']:,} invalid**.",
         f"- CUSIP check-digit status: **{s['check_digit_valid_rows']:,} matches / {s['check_digit_mismatch_rows']:,} mismatches / {s['check_digit_other_rows']:,} other**.",
         f"- FIGI populated: **{s['figi_rows']:,}/{s['information_table_rows']:,}** rows.",
         f"- Rows with nonblank PUTCALL: **{s['option_rows']:,}**.",
-        f"- Repeated selected-field position fingerprints (not deduplicated): **{s['repeated_position_fingerprint_rows']:,}**.",
-        f"- Official List structure: **{list_meta['lines']:,} lines, {list_meta['unique_cusips']:,} unique CUSIPs, {list_meta['duplicate_cusip_lines']:,} repeated CUSIP lines, {list_meta['deleted_only_cusips']:,} deleted-only CUSIPs**.", "",
-        "### By filing", "",
-        "| Accession | Form | Report period | Rows | Unique CUSIPs | Current | Deleted | Absent | Conflict | Amendment |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
+        f"- Repeated selected-field position fingerprints (not deduplicated): **{s['repeated_position_fingerprint_rows']:,}**.", "",
+        "### Official List versions", "",
+        "| Quarter | Current as of | Lines | Unique CUSIPs | Deleted-only CUSIPs | Repeated CUSIP lines |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for quarter in sorted(list_meta):
+        meta = list_meta[quarter]
+        lines.append(
+            f"| {quarter} | {meta['current_as_of']} | {meta['lines']:,} | "
+            f"{meta['unique_cusips']:,} | {meta['deleted_only_cusips']:,} | "
+            f"{meta['duplicate_cusip_lines']:,} |"
+        )
+    lines += [
+        "", "### By filing", "",
+        "| Accession | Form | Report period | List quarter | Rows | Unique CUSIPs | Current | Deleted | Absent | Conflict | Amendment |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for item in result["filings"]:
         m = item["official_list_membership"]
         lines.append(
-            f"| {item['accession']} | {item['form']} | {item['report_period']} | "
+            f"| {item['accession']} | {item['form']} | {item['report_period']} | {item['official_list_quarter']} | "
             f"{item['information_table_rows']:,} | {item['unique_cusips']:,} | "
             f"{m.get('LISTED_CURRENT', 0):,} | {m.get('DELETED_AS_OF_LIST', 0):,} | "
-            f"{m.get('NOT_LISTED_AS_FILED', 0):,} | {m.get('LIST_STATUS_CONFLICT', 0):,} | {item.get('amendment_type') or '—'} |"
+            f"{m.get('NOT_LISTED_AS_FILED', 0):,} | {m.get('LIST_STATUS_CONFLICT', 0):,} | "
+            f"{item.get('amendment_type') or '—'} |"
         )
     lines += [
         "", "## Interpretation and limits", "",
-        "- Official List status is an exact CUSIP-as-filed test. A CUSIP on a *D* line is treated as deleted; repeated/conflicting CUSIP lines are preserved rather than resolved by overwriting.",
-        "- The 2026Q3 list has duplicate CUSIP lines and fixed-width/truncated labels. Issuer/title comparisons are only exact-string diagnostics across candidate rows; no fuzzy matching or identifier repair is performed.",
+        "- Official List status is an exact CUSIP-as-filed test. A CUSIP on a *D* line is treated as deleted for that report-period quarter; repeated/conflicting CUSIP lines are preserved rather than resolved by overwriting.",
+        "- The archived lists contain duplicate CUSIP lines and fixed-width/truncated labels. Issuer/title comparisons are exact-string diagnostics across candidate rows; no fuzzy matching or identifier repair is performed.",
         "- Repeated position fingerprints are selected-field matches, not proof of duplicate holdings; no rows were deduplicated.",
         "- Repeated quarterly snapshots from one filer on one filing date are not independent manager events. Amendments are not counted as new independent managers or trades.",
         "- Historical F80 membership, effective-dated ticker/security mapping, survivorship-free universe coverage, returns, incremental alpha, chronological OOS, bootstrap/LOO, and holdout remain untested.",
         "- Form 13F is a delayed quarterly holdings disclosure, not real-time order flow. No signal is eligible from this audit.", "",
         "## Disposition", "",
-        "Continue only to effective-dated CUSIP/issuer/class mapping and historical-universe coverage. Manually adjudicate all deleted/absent/status-conflict CUSIPs and the three check-digit mismatches before any holdings-change feature. Do not calculate manager flow or promote a signal until identity, amendment state, filing-date Official List eligibility, and conservative availability clocks all pass.",
+        "Continue only to effective-dated CUSIP/issuer/class mapping and historical-universe coverage. Manually adjudicate all deleted/absent/status-conflict CUSIPs and check-digit mismatches before any holdings-change feature. Do not calculate manager flow or promote a signal until identity, amendment state, report-quarter Official List eligibility, and conservative availability clocks all pass.",
         "", "No paid data; spend USD 0. No production or strategy change. F80 is a benchmark only, not a constraint.", "",
         "## Reproduction", "", "~~~bash",
         "python -m unittest -v research.test_phase757_sec13f_infotable_availability_coverage",
@@ -341,13 +399,28 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
     phase756 = json.loads(phase756_path.read_text(encoding="utf-8"))
     filings = validate_frozen_inputs(phase755, phase756, phase755_raw)
     configure_sec_user_agent()
-    official_raw = fetch_bytes(OFFICIAL_LIST_URL)
-    official_list, official_meta = parse_official_list(official_raw)
+    quarters = sorted({quarter_for_report_period(x["report_period"]) for x in filings})
+    official_lists: dict[str, dict[str, list[dict[str, str]]]] = {}
+    official_meta_by_quarter: dict[str, dict[str, Any]] = {}
+    for quarter in quarters:
+        url = OFFICIAL_LIST_URLS.get(quarter)
+        if not url:
+            raise ValueError("official_list_url_missing_for_quarter:" + quarter)
+        official_raw = fetch_bytes(url)
+        official_lists[quarter], meta = parse_official_list(
+            official_raw, quarter=quarter, source_url=url
+        )
+        official_meta_by_quarter[quarter] = meta
+        time.sleep(0.15)
     output_dir.mkdir(parents=True, exist_ok=True)
     summaries, rows, failures = [], [], []
     for filing in filings:
+        quarter = filing["official_list_quarter"]
         try:
-            summary, row_audits = audit_one_filing(filing, official_list, fetch_bytes=fetch_bytes)
+            summary, row_audits = audit_one_filing(
+                filing, official_lists[quarter], official_list_quarter=quarter,
+                official_list_meta=official_meta_by_quarter[quarter], fetch_bytes=fetch_bytes
+            )
             summaries.append(summary)
             rows.extend(row_audits)
         except Exception as error:
@@ -364,6 +437,7 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
         "feed_filings": len(filings), "information_table_files_found": len(summaries),
         "information_table_rows": len(rows),
         "unique_cusips": len({x["cusip_as_filed"] for x in rows if x["cusip_as_filed"]}),
+        "official_list_quarter_count": len(quarters),
         "listed_current_rows": listed, "deleted_rows": deleted, "not_listed_rows": not_listed,
         "status_conflict_rows": status_conflict, "invalid_cusip_rows": invalid,
         "check_digit_valid_rows": check_valid, "check_digit_mismatch_rows": check_mismatch,
@@ -385,12 +459,13 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
             "phase755_json_sha256": hashlib.sha256(phase755_raw).hexdigest(),
             "phase756_json": str(phase756_path),
             "phase756_json_sha256": hashlib.sha256(phase756_path.read_bytes()).hexdigest(),
-            "official_list": official_meta,
-            "official_list_asof_filing_date_rule": "2026Q3 list is the SEC page current list for 2026-11-30 filings; exact initial publication timestamp not certified",
+            "official_lists": official_meta_by_quarter,
+            "official_list_rule": "Use the SEC Official List current as of the report-period quarter end; the SEC states it may be relied on for filings for that quarter. Exact initial publication timestamps are not captured.",
         },
         "summary": summary, "filings": summaries, "failures": failures,
         "limitations": [
             "Only the 15 frozen Phase 614 feed observations are covered; this is not a historical universe census.",
+            "Each Official List is matched to the report-period quarter, not the later filing date; exact first-public release timestamps are not independently captured.",
             "Official List matching is exact CUSIP-as-filed status; deleted (*D*) rows are not current, and repeated/conflicting CUSIP lines are preserved.",
             "Repeated position fingerprints are selected-field matches only; no rows are deduplicated or treated as duplicate holdings.",
             "No effective-dated CUSIP-to-ticker/security-class master or historical F80 membership is created.",
