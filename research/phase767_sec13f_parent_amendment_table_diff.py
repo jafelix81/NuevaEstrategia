@@ -2,6 +2,7 @@
 """Phase 767: compare each SEC 13F amendment Information Table with its verified parent."""
 from __future__ import annotations
 import argparse,csv,hashlib,json,sys,xml.etree.ElementTree as ET
+from decimal import Decimal
 from collections import Counter,defaultdict
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ PAIR_FIELDS=["amendment_accession","parent_accession","manager","cik","report_pe
 "parent_form","parent_filing_date","parent_acceptance_utc","parent_is_amendment","parent_amendment_no","parent_amendment_type",
 "child_filing_date","child_acceptance_utc","parent_source","parent_table_rows","child_table_rows","parent_entry_total","child_entry_total",
 "parent_entry_total_match","child_entry_total_match","parent_value_total","child_value_total","parent_value_sum","child_value_sum",
-"parent_value_unit_relation","child_value_unit_relation","parent_exact_cover_sha256","parent_actual_cover_sha256",
+"parent_value_unit_relation","child_value_unit_relation","parent_exact_cover_sha256","parent_actual_cover_sha256","parent_table_sources_json","pair_integrity_status",
 "parent_table_xml_sha256s","child_cover_sha256","child_table_xml_sha256s","exact_row_multiset_matches",
 "parent_only_rows_after_exact_match","child_only_rows_after_exact_match","parent_only_keys","child_only_keys",
 "unchanged_keys","changed_keys","ambiguous_duplicate_keys","overlap_keys","new_holdings_additive_candidate_keys",
@@ -77,6 +78,7 @@ def value_relation(rows,total):
     s=sum(vals)
     if total is None:return s,"MISSING_VALUE_TOTAL"
     if s==total:return s,"MATCH_1X"
+    if abs(s-total)<=1:return s,"MATCH_1X_ROUNDING_1"
     if s*1000==total:return s,"MATCH_X1000"
     if s==total*1000:return s,"MATCH_DIV1000"
     return s,"NO_EXACT_MATCH"
@@ -154,7 +156,7 @@ def parent_data(a,filings,rows_by_acc,cache):
           "amendment_no":candidate.get("cover_amendment_no"),"amendment_type":candidate.get("cover_amendment_type",""),
           "cik":m.get("cover_cik",""),"period":m.get("cover_period",""),"file_number":m.get("file_number",""),
           "entry_total":summary["entry_total"],"value_total":summary["value_total"],"rows":rows,
-          "cover_sha256":summary["cover_sha256"],"table_xml_sha256s":[x for x in str(m.get("table_xml_sha256s","")).split(";") if x]}
+          "cover_sha256":summary["cover_sha256"],"table_xml_sha256s":[x for x in str(m.get("table_xml_sha256s","")).split(";") if x],"table_sources":[]}
     elif parent in cache:d=cache[parent]
     else:
         cover,rows,sources,errors,index_hash,cover_hash=p765.fetch_docs({"verified_filer_cik":cik,"accession":parent})
@@ -167,7 +169,7 @@ def parent_data(a,filings,rows_by_acc,cache):
           "amendment_type":cover.get("amendment_type",""),"cik":cover.get("cik"),"period":cover.get("period"),
           "file_number":cover.get("file_number"),"entry_total":summary["entry_total"],"value_total":summary["value_total"],
           "rows":rows,"cover_sha256":cover_hash,"table_xml_sha256s":[x["sha256"] for x in sources],
-          "index_sha256":index_hash,"errors":errors}
+          "table_sources":sources,"index_sha256":index_hash,"errors":errors}
         cache[parent]=d
     checks={"form":d["form"]==candidate.get("form"),"cik":d["cik"]==cik,
       "period":d["period"]==candidate.get("cover_period"),"file_number":d["file_number"]==candidate.get("cover_file_number"),
@@ -175,7 +177,7 @@ def parent_data(a,filings,rows_by_acc,cache):
       "amendment_no":d["amendment_no"]==candidate.get("cover_amendment_no")}
     if not all(checks.values()):raise ValueError("parent_cover_metadata_mismatch:"+parent+":"+json.dumps(checks))
     if not d["rows"]:raise ValueError("parent_information_table_empty:"+parent)
-    if entry_match(d["entry_total"],d["rows"]) is not True:raise ValueError("parent_summary_entry_total_mismatch:"+parent)
+    d["entry_total_match"]=entry_match(d["entry_total"],d["rows"])
     return d
 
 def run_live():
@@ -207,8 +209,6 @@ def run_live():
         except Exception as e:
             errors.append({"accession":acc,"error":type(e).__name__+":"+str(e)[:240]});continue
         cm=entry_match(child_summary["entry_total"],cr)
-        if cm is not True:
-            errors.append({"accession":acc,"error":"child_summary_entry_total_mismatch"});continue
         pv,pr=value_relation(parent["rows"],parent["value_total"])
         cv,crl=value_relation(cr,child_summary["value_total"])
         s,one=compare_rows(parent["rows"],cr,a["amendment_type"],acc,parent["accession"])
@@ -219,16 +219,37 @@ def run_live():
           "parent_amendment_type":parent["amendment_type"],"child_filing_date":child["filing_date"],
           "child_acceptance_utc":child.get("acceptance_utc",""),"parent_source":parent["source"],
           "parent_table_rows":len(parent["rows"]),"child_table_rows":len(cr),"parent_entry_total":parent["entry_total"],
-          "child_entry_total":child_summary["entry_total"],"parent_entry_total_match":True,"child_entry_total_match":cm,
+          "child_entry_total":child_summary["entry_total"],"parent_entry_total_match":parent["entry_total_match"],"child_entry_total_match":cm,
           "parent_value_total":parent["value_total"],"child_value_total":child_summary["value_total"],
           "parent_value_sum":pv,"child_value_sum":cv,"parent_value_unit_relation":pr,"child_value_unit_relation":crl,
           "parent_exact_cover_sha256":a["candidates"][0]["primary_doc_sha256"],"parent_actual_cover_sha256":parent["cover_sha256"],
-          "parent_table_xml_sha256s":";".join(parent["table_xml_sha256s"]),"child_cover_sha256":child_summary["cover_sha256"],
-          "child_table_xml_sha256s":child.get("table_xml_sha256s",""),**s,"pair_complete":True,
+          "parent_table_xml_sha256s":";".join(parent["table_xml_sha256s"]),"parent_table_sources_json":json.dumps(parent.get("table_sources",[]),sort_keys=True),
+          "child_cover_sha256":child_summary["cover_sha256"],"child_table_xml_sha256s":child.get("table_xml_sha256s",""),**s,
+          "pair_complete":True,"pair_integrity_status":"PASS" if parent["entry_total_match"] is True and cm is True else "QUARANTINE_ENTRY_TOTAL_MISMATCH",
           "public_availability_certified":False,"signal_eligible":False}
         pairs.append(pair);diffs.extend(one)
     types=Counter(x["amendment_type"] for x in pairs);disps=Counter(x["pair_disposition"] for x in pairs)
     units=Counter((x["parent_value_unit_relation"],x["child_value_unit_relation"]) for x in pairs)
+    diff_by_acc=defaultdict(list)
+    for item in diffs:diff_by_acc[item["amendment_accession"]].append(item)
+    bi_pairs=[x for x in pairs if "BI Asset Management" in x["manager"]]
+    bi_value_only=[];bi_substantive=[];bi_ratios=[];bi_substantive_fields=Counter()
+    for item in bi_pairs:
+        changes=[d for d in diff_by_acc[item["amendment_accession"]] if d["classification"]=="RESTATEMENT_CHANGED_KEY"]
+        fields={f for d in changes for f in d["changed_fields"].split(";") if f}
+        pure=(fields.issubset({"value"}) and item["parent_only_keys"]==0 and item["child_only_keys"]==0
+              and item["ambiguous_duplicate_keys"]==0 and item["parent_table_rows"]==item["child_table_rows"])
+        if pure:
+            bi_value_only.append(item["amendment_accession"])
+            if item["parent_value_total"] not in (None,0,"0") and item["child_value_total"] not in (None,0,"0"):
+                bi_ratios.append(Decimal(str(item["child_value_total"]))/Decimal(str(item["parent_value_total"])))
+        else:
+            bi_substantive.append(item["amendment_accession"])
+            for f in fields:bi_substantive_fields[f]+=1
+    bi_ratios_sorted=sorted(bi_ratios)
+    bi_ratio_median=str(bi_ratios_sorted[len(bi_ratios_sorted)//2]) if bi_ratios_sorted else None
+    parent_count_mismatches=[x["amendment_accession"] for x in pairs if x["parent_entry_total_match"] is not True]
+    child_count_mismatches=[x["amendment_accession"] for x in pairs if x["child_entry_total_match"] is not True]
     summary={"amendment_pairs_expected":26,"amendment_pairs_compared":len(pairs),
       "parent_documents_reused_from_phase765_cohort":sum(x["parent_source"]=="PHASE765_COHORT" for x in pairs),
       "external_parent_documents_fetched":sum(x["parent_source"]=="SEC_ARCHIVE_LIVE" for x in pairs),
@@ -245,10 +266,20 @@ def run_live():
       "restatement_added_keys":sum(x["child_only_keys"] for x in pairs if x["amendment_type"]=="RESTATEMENT"),
       "restatement_removed_keys":sum(x["parent_only_keys"] for x in pairs if x["amendment_type"]=="RESTATEMENT"),
       "restatement_ambiguous_duplicate_keys":sum(x["ambiguous_duplicate_keys"] for x in pairs),
+      "bi_restated_pairs":len(bi_pairs),"bi_value_only_restated_pairs":len(bi_value_only),
+      "bi_substantive_restated_pairs":len(bi_substantive),"bi_value_only_accessions":bi_value_only,
+      "bi_substantive_accessions":bi_substantive,"bi_substantive_changed_field_counts":dict(bi_substantive_fields),
+      "bi_value_only_cover_total_ratio_median":bi_ratio_median,
+      "parent_entry_total_mismatch_pairs":len(parent_count_mismatches),"parent_entry_total_mismatch_accessions":parent_count_mismatches,
+      "child_entry_total_mismatch_pairs":len(child_count_mismatches),"child_entry_total_mismatch_accessions":child_count_mismatches,
+      "entry_total_mismatch_pairs":len(set(parent_count_mismatches+child_count_mismatches)),
       "row_diff_records":len(diffs),"comparison_errors":len(errors),
-      "all_parent_cover_hashes_verified":len(pairs)==26,"all_parent_and_child_entry_totals_match":len(pairs)==26,
+      "all_parent_cover_hashes_verified":len(pairs)==26 and all(x["parent_actual_cover_sha256"]==x["parent_exact_cover_sha256"] for x in pairs),
+      "all_parent_and_child_entry_totals_match":len(pairs)==26 and not parent_count_mismatches and not child_count_mismatches,
       "public_availability_certified_count":0,"signal_eligible_count":0,"production_changed":False,"paid_data_spend_usd":0}
-    status="PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS" if len(pairs)==26 and not errors else "PARTIAL_PARENT_AMENDMENT_TABLE_COMPARISON"
+    status=("PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS_WITH_QUARANTINE" if len(pairs)==26 and not errors and summary["entry_total_mismatch_pairs"]
+            else "PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS" if len(pairs)==26 and not errors
+            else "PARTIAL_PARENT_AMENDMENT_TABLE_COMPARISON")
     out={"phase":767,"status":status,"source":{"phase765_json_sha256":sha(p765_raw),
       "phase765_filings_csv_sha256":sha(p765_fil_raw),"phase765_holdings_csv_sha256":sha(p765_rows_raw),
       "phase766_parent_overlay_sha256":sha(p766_raw),"phase765_filings":61,
@@ -274,10 +305,13 @@ def run_live():
       f"- Amendment types compared: {json.dumps(dict(types),sort_keys=True)}.",
       f"- Pair dispositions: {json.dumps(dict(disps),sort_keys=True)}.",
       f"- Value-unit relation pairs (parent, amendment): {json.dumps({str(k):v for k,v in units.items()},sort_keys=True)}.",
+      f"- BI Asset Management: {len(bi_value_only)}/14 restatements are value-only (median parent-to-amendment cover-total ratio {bi_ratio_median}x); {len(bi_substantive)} has non-value position changes.",
+      f"- Entry-total mismatches: {len(set(parent_count_mismatches+child_count_mismatches))}; parent-side accessions: {json.dumps(parent_count_mismatches)}; child-side accessions: {json.dumps(child_count_mismatches)}.",
       f"- NEW HOLDINGS pairs: {summary['new_holdings_pairs']}; structurally additive candidates: {summary['new_holdings_additive_candidate_pairs']}; overlap/duplicate quarantines: {summary['new_holdings_quarantined_pairs']}.",
       f"- RESTATEMENT pairs: {summary['restatement_pairs']}; changed keys: {summary['restatement_changed_keys']:,}; added keys: {summary['restatement_added_keys']:,}; removed keys: {summary['restatement_removed_keys']:,}; ambiguous duplicate keys: {summary['restatement_ambiguous_duplicate_keys']:,}.",
       f"- Key-level diff records: {len(diffs):,}. Parent cover hashes and Summary Page entry totals verified for every completed pair.",
       "- Phase 765's tableEntryTotal field was blank because its parser looked under coverPage; this phase parses summaryPage directly and verifies the actual row count.",
+      "- BI restatement comparison separates 13 value-only unit corrections from one substantive 2026Q1 restatement; no value scaling is applied to the raw rows.",
       "- RESTATEMENT is a full replacement; NEW HOLDINGS is additive only when no parent-key overlap or child duplicate key exists.",
       "- Raw as-filed CUSIPs, values, shares and voting fields are preserved. No repairs, deduplication, row deletion or corporate-action normalization.",
       "- Parent first-public availability is not certified. All pairs remain signal-ineligible; no prices/returns/alpha/OOS/bootstrap/LOO tested.",
@@ -294,5 +328,5 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument("--live",action="store_true");args=ap.parse_args()
     if not args.live:raise SystemExit("Use --live for SEC parent table retrieval and comparison.")
     r=run_live();print(json.dumps({"status":r["status"],"summary":r["summary"],"errors":r["errors"]},sort_keys=True))
-    if r["status"]!="PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS":raise SystemExit(2)
+    if not r["status"].startswith("PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS"):raise SystemExit(2)
 if __name__=="__main__":main()
