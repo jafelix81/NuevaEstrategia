@@ -158,11 +158,14 @@ def load_lists(base):
         lists[q]=parsed;meta[q]=info
     return lists,meta
 
-def cohort_row(raw,accession):
-    return {"source_accession":accession,"source":"PHASE765_COHORT","row_no":int(raw["row_no"]),
-      "table_filename":raw.get("table_filename",""),"table_sha256":raw.get("table_sha256",""),
-      "issuer":raw.get("issuer_as_filed",""),"title":raw.get("title_as_filed",""),
-      "cusip":raw.get("cusip_as_filed",""),"put_call":raw.get("put_call",""),
+def cohort_row(raw,accession,filing_date,lists,lists_meta):
+    cusip=raw.get("cusip_as_filed","")
+    q,clock=select_list_quarter(filing_date,lists_meta)
+    snapshot=list_membership(cusip,q,lists)
+    return {"source_accession":accession,"source":"PHASE765_COHORT","source_filing_date":filing_date,
+      "row_no":int(raw["row_no"]),"table_filename":raw.get("table_filename",""),
+      "table_sha256":raw.get("table_sha256",""),"issuer":raw.get("issuer_as_filed",""),
+      "title":raw.get("title_as_filed",""),"cusip":cusip,"put_call":raw.get("put_call",""),
       "value":raw.get("value_raw",""),"shares":raw.get("shares_raw",""),
       "share_type":raw.get("share_type",""),"investment_discretion":raw.get("investment_discretion",""),
       "other_manager":raw.get("other_manager",""),"voting_sole":raw.get("voting_sole",""),
@@ -170,19 +173,32 @@ def cohort_row(raw,accession):
       "figi":raw.get("figi",""),"official_list_status":raw.get("official_list_status",""),
       "official_list_issuer":raw.get("official_list_issuer",""),
       "official_list_description":raw.get("official_list_description",""),
-      "cusip_check_digit":raw.get("cusip_check_digit",""),"row_sha256":raw.get("row_sha256","")}
+      "cusip_check_digit":raw.get("cusip_check_digit",""),
+      "filing_date_list_quarter":snapshot["filing_date_list_quarter"],
+      "filing_date_list_status":snapshot["filing_date_list_status"],
+      "filing_date_list_issuer":snapshot["filing_date_list_issuer"],
+      "filing_date_list_description":snapshot["filing_date_list_description"],
+      "filing_date_list_clock_status":snapshot["filing_date_list_clock_status"],
+      "row_sha256":raw.get("row_sha256","")}
 
-def external_row(raw,accession,row_no,report_period,lists):
+def external_row(raw,accession,row_no,report_period,filing_date,lists,lists_meta):
     r=standard_row(raw,accession,row_no,"SEC_ARCHIVE_LIVE",report_period,lists)
-    return {"source_accession":accession,"source":"SEC_ARCHIVE_LIVE","row_no":row_no,
-      "table_filename":r["table_filename"],"table_sha256":r["table_sha256"],
-      "issuer":r["issuer"],"title":r["title"],"cusip":r["cusip"],
-      "put_call":r["put_call"],"value":r["value_raw"],"shares":r["shares_raw"],
-      "share_type":r["share_type"],"investment_discretion":r["investment_discretion"],
-      "other_manager":r["other_manager"],"voting_sole":r["voting_sole"],
-      "voting_shared":r["voting_shared"],"voting_none":r["voting_none"],"figi":r["figi"],
-      "official_list_status":r["official_list_status"],"official_list_issuer":r["official_list_issuer"],
-      "official_list_description":r["official_list_description"],"cusip_check_digit":r["cusip_check_digit"],
+    q,clock=select_list_quarter(filing_date,lists_meta)
+    snapshot=list_membership(r["cusip"],q,lists)
+    return {"source_accession":accession,"source":"SEC_ARCHIVE_LIVE","source_filing_date":filing_date,
+      "row_no":row_no,"table_filename":r["table_filename"],"table_sha256":r["table_sha256"],
+      "issuer":r["issuer"],"title":r["title"],"cusip":r["cusip"],"put_call":r["put_call"],
+      "value":r["value_raw"],"shares":r["shares_raw"],"share_type":r["share_type"],
+      "investment_discretion":r["investment_discretion"],"other_manager":r["other_manager"],
+      "voting_sole":r["voting_sole"],"voting_shared":r["voting_shared"],"voting_none":r["voting_none"],
+      "figi":r["figi"],"official_list_status":r["official_list_status"],
+      "official_list_issuer":r["official_list_issuer"],"official_list_description":r["official_list_description"],
+      "cusip_check_digit":r["cusip_check_digit"],
+      "filing_date_list_quarter":snapshot["filing_date_list_quarter"],
+      "filing_date_list_status":snapshot["filing_date_list_status"],
+      "filing_date_list_issuer":snapshot["filing_date_list_issuer"],
+      "filing_date_list_description":snapshot["filing_date_list_description"],
+      "filing_date_list_clock_status":snapshot["filing_date_list_clock_status"],
       "row_sha256":r["row_sha256"]}
 
 def version_integrity(v):
