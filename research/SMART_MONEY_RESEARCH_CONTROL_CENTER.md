@@ -13,17 +13,24 @@
 
 ## Single progress measure
 
-**Current global progress estimate: pending re-baseline.** The earlier 69% was explicitly provisional and is withdrawn after this repository-wide evidence audit. A numeric estimate will be restored only after a documented gate-weighting rubric is defined; infrastructure readiness alone cannot substitute for demonstrated edge or independent OOS.
+**Current global progress estimate: 15.0%.** This is the first scored, evidence-backed baseline dated 2026-12-01, using the documented weighted gate rubric in [SMART_MONEY_RESEARCH_EVIDENCE_INVENTORY_2026-12-01.md](SMART_MONEY_RESEARCH_EVIDENCE_INVENTORY_2026-12-01.md).
 
-This is a project-maturity estimate, not a probability of success and not evidence that alpha exists. Do not average it with other chat estimates or increase it for infrastructure work alone. When a numeric estimate is reintroduced, derive it from a documented gate-weighting rubric and explain separately:
-1. data/infrastructure readiness;
-2. source feasibility and point-in-time integrity;
-3. demonstrated incremental statistical/economic edge;
-4. independent out-of-sample validation;
-5. integration/operability.
+| Gate | Weight | Score / 5 | Contribution |
+|---|---:|---:|---:|
+| Data/infrastructure reliability | 15% | 3 | 9.0 pp |
+| Source feasibility, identity and PIT integrity | 20% | 1 | 4.0 pp |
+| Incremental statistical edge | 25% | 0 | 0.0 pp |
+| Net economic edge after costs/risk | 20% | 0 | 0.0 pp |
+| Independent chronological OOS/holdout | 15% | 0 | 0.0 pp |
+| Integration/operability | 5% | 2 | 2.0 pp |
+| **Total** | **100%** |  | **15.0%** |
 
-No percentage should imply a successful strategy until robust incremental edge and independent OOS validation are demonstrated. If the current evidence does not support a precise estimate, mark it pending audit rather than inventing precision.
+Scoring uses 0–5 gates (0 absent/failed, 1 exploratory, 2 partial, 3 passed bounded pilot, 4 replicated, 5 independently robust). The estimate is project maturity—not probability of success, percent of code completed, expected return, or evidence that alpha exists. Sequential data-quality phases and the Short Flow substream are not double-counted as independent experiments.
 
+The zero scores for statistical edge, net economic edge and independent OOS are deliberate: no candidate has passed those gates. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. The 2024-01-01 through 2026-12-01 interval remains embargoed; 2026-12-02 is only the earliest future holdout boundary and has no observations yet.
+
+Re-score only when a material evidence gate changes. Do not increase progress for another test-only harness phase, repeated capture, or documentation-only work. Do not inherit or average chat-local estimates.
+ 
 ## Research guardrails
 
 - Objective: discover a real statistical and economic edge with attractive return relative to risk; no imposed CAGR target and no minimum/maximum holding period.
@@ -178,3 +185,16 @@ Monitors new Short Flow evidence and evaluates incremental information versus re
 - Phase 475 still admits no lawful PIT/delisted price source under the USD 0 / no-vendor-contact constraint. Phase 649's FRED/Cboe rights block and unverified IWM daily total-return proxy remain unresolved. Phase 499 continues to control MOM120 rejection; Phase 426 is not a fresh holdout.
 - Do not extend the harness further unless an admitted source enables a concrete economic test. Global progress remains **pending re-baseline**; this is code-gate validation, not demonstrated edge or independent OOS.
 - Evidence: [Phase 777 addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE777.md) · [Phase 777 report](PHASE777_STRICT_PIT_CLOCK_AND_ACTIVE_UNIVERSE_SCOPE_2026-12-01.md).
+
+
+## Latest execution audit — 2026-12-01 19:57 UTC
+
+- Latest Phase 777 final-head check [46726063952](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46726063952) completed successfully: one `offline-gates` job, 37/37 deterministic tests, no artifact expected. The prior check [46725631142](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725631142) had one stale expected-error assertion after the fail-closed empty-universe behavior changed; the test was corrected, and [46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) plus the final-head run passed. No market data or backtest was involved.
+- Latest scheduled Form 4 [46640917600](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46640917600): both jobs passed; 175 new accession events, 174 bounded and one correctly quarantined for an Atom timestamp predating the prior poll; zero signal-eligible crosswalk matches. Artifact [15484448441](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46640917600/artifacts/15484448441).
+- Latest scheduled 13F [46644004277](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46644004277): both jobs passed, four feed snapshots complete, zero new accessions, no holdings downloaded, zero signal eligibility. Artifact [15485513895](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46644004277/artifacts/15485513895).
+- Latest CFTC TFF [46632006978](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46632006978): prospective capture passed; 3,047 total rows and zero signal-eligible historical rows. Artifact [15477909581](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46632006978/artifacts/15477909581).
+- Latest Form 144 [46581294665](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46581294665): both jobs passed; 155 unique new accessions parsed; public-availability-certified and signal-eligible counts remain zero.
+- No Actions runs were queued or in progress at cutoff. PRs #339–#341 remain draft and stacked; no reviews on #341. PRs #332–#338 remain open drafts in the 13F/source stack. No branch or PR was merged and no active workflow was duplicated.
+- Phase 775–777 correct the independent-alpha harness but have not used market data. Phase 475 still admits no lawful PIT/delisted price source under the current USD 0/no-vendor-contact constraint. No alpha, net economic edge or independent OOS result has emerged.
+
+The scored global baseline is 15.0% under the gate inventory above; the zero statistical/economic/OOS scores remain unchanged.
