@@ -1,0 +1,39 @@
+{
+  "phase": 775,
+  "date": "2026-12-01",
+  "status": "OFFLINE_GATE_HARNESS_IMPLEMENTED_NO_MARKET_DATA_TEST",
+  "source_audit": {
+    "phase29_cost_recorded_but_not_applied": true,
+    "phase29_static_yahoo_universe_not_strict_pit": true,
+    "phase499_mom120_standalone_rejected": true,
+    "phase426_not_fresh_holdout": true,
+    "phase475_price_source_admitted": false,
+    "paid_data_authorized": false
+  },
+  "fixes": [
+    "turnover_based_per_side_transaction_costs",
+    "bitemporal_effective_and_known_membership",
+    "feature_known_at_signal_and_next_session_execution",
+    "terminal_delisting_return_coverage",
+    "matched_candidate_baseline_exposure_and_rebalance_calendar",
+    "untouched_holdout_after_2026-12-01"
+  ],
+  "candidate_hypotheses": [
+    "RESIDUAL_LOW_VOL",
+    "VOL_TARGETED_MARKET_BETA",
+    "INSIDER_CLUSTER_BUYING"
+  ],
+  "candidate_status": "NOT_TESTED",
+  "embargo": {
+    "start": "2024-01-01",
+    "end": "2026-12-01"
+  },
+  "earliest_new_holdout": "2026-12-02",
+  "public_availability_certified": 0,
+  "signal_eligible": 0,
+  "alpha_demonstrated": false,
+  "oos_validated": false,
+  "production_changed": false,
+  "f80_changed": false,
+  "paid_data_spend_usd": 0
+}
