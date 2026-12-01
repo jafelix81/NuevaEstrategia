@@ -265,7 +265,7 @@ def read_phase757_inputs(csv_path: Path, json_path: Path, expected_hash: str | N
         item["accession"]: item.get("filing_manager_name", "")
         for item in phase757_json.get("filings", [])
     }
-    for row in anomaly_rows:
+    for row in rows:
         row["filing_manager_name"] = managers.get(row["accession"], "")
         recalculated = classify_cusip(row["cusip_as_filed"]).get("status")
         if recalculated != row.get("cusip_check_digit_status"):
@@ -336,23 +336,33 @@ def build_anomaly_records(anomaly_rows, lists_by_quarter):
             quarter for quarter, status in chronology.items()
             if quarter != "2026Q3" and status != "NOT_LISTED_AS_FILED"
         ]
+        report_quarter_statuses = {}
+        for row in observations:
+            quarter = row["official_list_quarter"]
+            observed_status = status_for_records(lists_by_quarter[quarter].get(cusip, []))
+            if observed_status != row["corrected_official_list_status"]:
+                raise ValueError("corrected_row_membership_mismatch:" + cusip + ":" + quarter)
+            report_quarter_statuses[quarter] = observed_status
+        report_quarter_status = "; ".join(
+            f"{quarter}:{status}" for quarter, status in sorted(report_quarter_statuses.items())
+        )
         q3_rows = q3_records.get(cusip, [])
-        q3_status = status_for_records(q3_rows)
-        if q3_status != first["official_list_status"]:
-            raise ValueError("phase757_vs_phase758_q3_membership_mismatch:" + cusip)
         candidate = candidate_review(cusip, q3_records)
         output.append({
             "cusip_as_filed": cusip,
+            "filing_manager_names": sorted({x.get("filing_manager_name", "") for x in observations}),
             "filing_manager_name": first.get("filing_manager_name", ""),
             "accessions": sorted({x["accession"] for x in observations}),
             "report_periods": sorted({x["report_period"] for x in observations}),
+            "report_quarters": sorted(report_quarter_statuses),
+            "report_quarter_statuses": report_quarter_statuses,
+            "report_quarter_status": report_quarter_status,
             "row_count": len(observations),
             "issuer_as_filed": first.get("issuer_as_filed", ""),
             "title_of_class_as_filed": first.get("title_of_class_as_filed", ""),
             "cusip_check_digit_status": first.get("cusip_check_digit_status", ""),
             "expected_check_digit": classify_cusip(cusip).get("expected_check_digit"),
             "observed_check_digit": classify_cusip(cusip).get("observed_check_digit"),
-            "report_quarter_status": q3_status,
             "cross_quarter_status": chronology,
             "quarters_listed_before_q3": present_before_q3,
             "q3_source_lines": q3_rows,
@@ -361,16 +371,18 @@ def build_anomaly_records(anomaly_rows, lists_by_quarter):
             "observations": [
                 {
                     "accession": x["accession"], "filing_date": x["filing_date"],
-                    "report_period": x["report_period"], "row_number": x["row_number"],
-                    "xml_filename": x["xml_filename"], "xml_sha256": x["xml_sha256"],
-                    "issuer_as_filed": x["issuer_as_filed"],
+                    "report_period": x["report_period"], "official_list_quarter": x["official_list_quarter"],
+                    "phase757_original_status": x["phase757_original_status"],
+                    "corrected_official_list_status": x["corrected_official_list_status"],
+                    "membership_status_changed": x["membership_status_changed"],
+                    "row_number": x["row_number"], "xml_filename": x["xml_filename"],
+                    "xml_sha256": x["xml_sha256"], "issuer_as_filed": x["issuer_as_filed"],
                     "title_of_class_as_filed": x["title_of_class_as_filed"],
                 }
                 for x in observations
             ],
         })
     return output
-
 
 def render_report(result: dict[str, Any]) -> str:
     s = result["summary"]
