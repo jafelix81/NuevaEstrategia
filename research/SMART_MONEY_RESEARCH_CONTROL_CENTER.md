@@ -27,9 +27,9 @@ No percentage should imply a successful strategy until robust incremental edge a
 ## Research guardrails
 
 - Objective: discover a real statistical and economic edge with attractive return relative to risk; no imposed CAGR target and no minimum/maximum holding period.
-- `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen unless robust OOS evidence justifies an incremental change.
+- F80 is a reference point, not a project requirement or strategic constraint. Retain it only if it remains useful for fair benchmarking; if another approach, feature set, universe, model, or strategy produces stronger and more robust results, recommend changing direction—even if the resulting system does not use F80 at all.
 - Treat all "smart money" interpretations as hypotheses, not facts.
-- Enforce strict no-lookahead, ex-ante availability, effective-dated identity/universe membership, reproducible timestamps, chronological validation, and fair comparisons against frozen LTM/F80.
+- Enforce strict no-lookahead, ex-ante availability, effective-dated identity/universe membership, reproducible timestamps, chronological validation, and fair comparisons against appropriate baselines. Include LTM/F80 where useful, but do not privilege them or let legacy architecture dictate the research.
 - Distinguish predictive information from return-chasing. If a signal survives initial testing, require identical exposure/costs, bootstrap/leave-one-out analysis, and independent OOS validation.
 - Preserve null/negative findings and kill failed hypotheses with reasons. Do not force positive results.
 - No paid data, subscriptions, or vendor purchases without explicit user authorization.
@@ -56,7 +56,7 @@ Monitors new Short Flow evidence and evaluates incremental information versus fr
 - [ ] Verify the final Phase 746 disposition and whether all quarantined records remain appropriately handled.
 - [ ] Review Short Flow monitor output and integrate any material evidence here.
 - [ ] Reconcile one evidence-based global progress estimate after the audit.
-- [ ] Keep F80 frozen unless the stated robust OOS standard is met.
+- [ ] Evaluate F80 objectively as one candidate baseline; change or abandon it whenever a better-supported alternative emerges.
 
 ---
-*Control-center file created 2026-11-30. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
+*Control-center file created 2026-11-30; strategic flexibility clarified 2026-11-30. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
