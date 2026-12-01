@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse,csv,hashlib,json,sys,xml.etree.ElementTree as ET
 from decimal import Decimal
+from urllib.parse import quote
 from collections import Counter,defaultdict
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,6 +19,9 @@ OUT=ROOT/"research/phase767_sec13f_parent_amendment_table_diff_2026-12-01.json"
 PAIR_CSV=ROOT/"research/phase767_sec13f_parent_amendment_pairs_2026-12-01.csv"
 DIFF_CSV=ROOT/"research/phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv"
 REPORT=ROOT/"research/PHASE767_SEC13F_PARENT_AMENDMENT_TABLE_COMPARISON_2026-12-01.md"
+UNPARSED_CSV=ROOT/"research/phase767_sec13f_unparsed_info_table_nodes_2026-12-01.csv"
+UNPARSED_FIELDS=["source_role","accession","table_filename","node_index","issuer","title","cusip","put_call","value","shares",
+"share_type","investment_discretion","other_manager","voting_sole","voting_shared","voting_none","raw_node_sha256"]
 PAIR_FIELDS=["amendment_accession","parent_accession","manager","cik","report_period","amendment_no","amendment_type",
 "parent_form","parent_filing_date","parent_acceptance_utc","parent_is_amendment","parent_amendment_no","parent_amendment_type",
 "child_filing_date","child_acceptance_utc","parent_source","parent_table_rows","child_table_rows","parent_entry_total","child_entry_total",
@@ -82,6 +86,67 @@ def value_relation(rows,total):
     if s*1000==total:return s,"MATCH_X1000"
     if s==total*1000:return s,"MATCH_DIV1000"
     return s,"NO_EXACT_MATCH"
+
+def audit_info_table_xml(raw):
+    root=ET.fromstring(raw)
+    nodes=[n for n in root.iter() if p765.lname(n.tag)=="infotable"]
+    parsed=p765.parse_table(raw)
+    omitted=[]
+    for index,n in enumerate(nodes,1):
+        va=p765.node(n,"votingAuthority")
+        row={"issuer":p765.val(n,"nameOfIssuer") or "","title":p765.val(n,"titleOfClass") or "",
+          "cusip":(p765.val(n,"cusip") or "").upper(),"put_call":(p765.val(n,"putCall") or "").upper(),
+          "value":p765.val(n,"value") or "","shares":p765.val(n,"sshPrnamt") or "",
+          "share_type":p765.val(n,"sshPrnamtType") or "","investment_discretion":p765.val(n,"investmentDiscretion") or "",
+          "other_manager":p765.val(n,"otherManager") or "","voting_sole":p765.val(va,"sole") or "",
+          "voting_shared":p765.val(va,"shared") or "","voting_none":p765.val(va,"none") or ""}
+        if not (row["issuer"] or row["title"] or row["cusip"]):
+            row["node_index"]=index
+            row["raw_node_sha256"]=sha(ET.tostring(n,encoding="utf-8"))
+            omitted.append(row)
+    vals=[p765.pint(x["value"]) for x in omitted]
+    return {"raw_info_table_nodes":len(nodes),"parser_rows":len(parsed),"omitted_nodes":len(omitted),
+      "omitted_value_sum":sum(vals) if vals and all(x is not None for x in vals) else None,
+      "omitted_rows":omitted}
+
+def audit_mismatch_tables(pair,filings):
+    specs=[
+      ("PARENT",pair["parent_accession"],pair["parent_exact_cover_sha256"],pair["parent_table_xml_sha256s"]),
+      ("AMENDMENT",pair["amendment_accession"],pair["child_cover_sha256"],pair["child_table_xml_sha256s"])]
+    audits={};all_omitted=[]
+    for role,acc,expected_cover,expected_tables in specs:
+        cover,rows,sources,errors,index_hash,cover_hash=p765.fetch_docs(
+          {"verified_filer_cik":pair["cik"],"accession":acc})
+        if errors:raise ValueError("omission_audit_fetch_errors:"+acc+":"+json.dumps(errors[:5]))
+        if cover_hash!=expected_cover:raise ValueError("omission_audit_cover_hash_mismatch:"+acc)
+        expected_set={x for x in str(expected_tables).split(";") if x}
+        source_set={x["sha256"] for x in sources}
+        if expected_set!=source_set:raise ValueError("omission_audit_table_hash_set_mismatch:"+acc)
+        source_audits=[]
+        for src in sources:
+            path="/".join(quote(part) for part in src["filename"].split("/"))
+            raw=p765.fetch(p765.base_url(pair["cik"],acc)+"/"+path)
+            if sha(raw)!=src["sha256"]:raise ValueError("omission_audit_raw_table_hash_mismatch:"+acc+":"+src["filename"])
+            audit=audit_info_table_xml(raw)
+            source_audits.append({"filename":src["filename"],"sha256":src["sha256"],**{k:v for k,v in audit.items() if k!="omitted_rows"}})
+            for row in audit["omitted_rows"]:
+                all_omitted.append({"source_role":role,"accession":acc,"table_filename":src["filename"],**row})
+        audits[role]={"accession":acc,"cover_sha256":cover_hash,"table_sources":source_audits,
+          "raw_info_table_nodes":sum(x["raw_info_table_nodes"] for x in source_audits),
+          "parser_rows":sum(x["parser_rows"] for x in source_audits),
+          "omitted_nodes":sum(x["omitted_nodes"] for x in source_audits),
+          "omitted_value_sum":sum(x["omitted_value_sum"] or 0 for x in source_audits)}
+    parent_residual=int(pair["parent_value_total"])-int(pair["parent_value_sum"]) if pair["parent_value_total"] is not None and pair["parent_value_sum"] is not None else None
+    child_residual=int(pair["child_value_total"])-int(pair["child_value_sum"]) if pair["child_value_total"] is not None and pair["child_value_sum"] is not None else None
+    same_hashes={x["sha256"] for x in audits["PARENT"]["table_sources"]}=={x["sha256"] for x in audits["AMENDMENT"]["table_sources"]}
+    audits["parent_value_residual"]=parent_residual
+    audits["amendment_value_residual"]=child_residual
+    audits["parent_child_table_hash_sets_equal"]=same_hashes
+    audits["residual_explained_by_unparsed_rows"]=(
+      parent_residual==audits["PARENT"]["omitted_value_sum"] and
+      child_residual==audits["AMENDMENT"]["omitted_value_sum"] and
+      audits["PARENT"]["omitted_nodes"]>0 and audits["AMENDMENT"]["omitted_nodes"]>0)
+    return audits,all_omitted
 
 def compare_rows(parent_raw,child_raw,amend_type,amend_acc,parent_acc):
     pg=defaultdict(list);cg=defaultdict(list)
@@ -193,7 +258,7 @@ def run_live():
     amendments=overlay["amendments"]
     if {x["accession"] for x in amendments}!={x["accession"] for x in base["filings"] if x["form"]=="13F-HR/A"}:
         raise ValueError("amendment_accession_set_mismatch")
-    cache={};pairs=[];diffs=[];errors=[]
+    cache={};pairs=[];diffs=[];errors=[];unparsed_rows=[]
     for a in amendments:
         acc=a["accession"];child=filings.get(acc)
         if a.get("status")!="UNIQUE_PREVIOUS_FILING_CANDIDATE" or len(a.get("candidates",[]))!=1:
@@ -228,6 +293,16 @@ def run_live():
           "pair_complete":True,"pair_integrity_status":"PASS" if parent["entry_total_match"] is True and cm is True else "QUARANTINE_ENTRY_TOTAL_MISMATCH",
           "public_availability_certified":False,"signal_eligible":False}
         pairs.append(pair);diffs.extend(one)
+    parser_audit_pairs=0
+    for pair in pairs:
+        if pair["pair_integrity_status"]!="PASS":
+            try:
+                audit,omitted=audit_mismatch_tables(pair,filings)
+                pair["parser_omission_audit"]=audit
+                unparsed_rows.extend(omitted)
+                parser_audit_pairs+=1
+            except Exception as exc:
+                errors.append({"accession":pair["amendment_accession"],"error":"parser_omission_audit:"+type(exc).__name__+":"+str(exc)[:240]})
     types=Counter(x["amendment_type"] for x in pairs);disps=Counter(x["pair_disposition"] for x in pairs)
     units=Counter((x["parent_value_unit_relation"],x["child_value_unit_relation"]) for x in pairs)
     diff_by_acc=defaultdict(list)
@@ -250,6 +325,7 @@ def run_live():
     bi_ratio_median=str(bi_ratios_sorted[len(bi_ratios_sorted)//2]) if bi_ratios_sorted else None
     parent_count_mismatches=[x["amendment_accession"] for x in pairs if x["parent_entry_total_match"] is not True]
     child_count_mismatches=[x["amendment_accession"] for x in pairs if x["child_entry_total_match"] is not True]
+    parser_audits=[x.get("parser_omission_audit",{}) for x in pairs if x.get("parser_omission_audit")]
     summary={"amendment_pairs_expected":26,"amendment_pairs_compared":len(pairs),
       "parent_documents_reused_from_phase765_cohort":sum(x["parent_source"]=="PHASE765_COHORT" for x in pairs),
       "external_parent_documents_fetched":sum(x["parent_source"]=="SEC_ARCHIVE_LIVE" for x in pairs),
@@ -273,6 +349,13 @@ def run_live():
       "parent_entry_total_mismatch_pairs":len(parent_count_mismatches),"parent_entry_total_mismatch_accessions":parent_count_mismatches,
       "child_entry_total_mismatch_pairs":len(child_count_mismatches),"child_entry_total_mismatch_accessions":child_count_mismatches,
       "entry_total_mismatch_pairs":len(set(parent_count_mismatches+child_count_mismatches)),
+      "parser_omission_audit_pairs":parser_audit_pairs,
+      "parser_omission_parent_raw_nodes":sum(x.get("PARENT",{}).get("raw_info_table_nodes",0) for x in parser_audits),
+      "parser_omission_amendment_raw_nodes":sum(x.get("AMENDMENT",{}).get("raw_info_table_nodes",0) for x in parser_audits),
+      "parser_omitted_parent_nodes":sum(x.get("PARENT",{}).get("omitted_nodes",0) for x in parser_audits),
+      "parser_omitted_amendment_nodes":sum(x.get("AMENDMENT",{}).get("omitted_nodes",0) for x in parser_audits),
+      "parser_omission_residual_explained_pairs":sum(x.get("residual_explained_by_unparsed_rows",False) for x in parser_audits),
+      "unparsed_info_table_node_records":len(unparsed_rows),
       "row_diff_records":len(diffs),"comparison_errors":len(errors),
       "all_parent_cover_hashes_verified":len(pairs)==26 and all(x["parent_actual_cover_sha256"]==x["parent_exact_cover_sha256"] for x in pairs),
       "all_parent_and_child_entry_totals_match":len(pairs)==26 and not parent_count_mismatches and not child_count_mismatches,
@@ -298,6 +381,7 @@ def run_live():
         "public_availability_certified":False,"signal_eligible":False,"production_changed":False,"paid_data_spend_usd":0}}
     OUT.write_text(json.dumps(out,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     write_csv(PAIR_CSV,pairs,PAIR_FIELDS);write_csv(DIFF_CSV,diffs,DIFF_FIELDS)
+    write_csv(UNPARSED_CSV,unparsed_rows,UNPARSED_FIELDS)
     lines=["# Phase 767 — SEC 13F parent/amendment Information Table comparison","",f"Status: {status}","",
       f"- Parent/amendment pairs compared: {len(pairs)}/26; comparison errors: {len(errors)}.",
       f"- Parent table rows: {summary['parent_table_rows_compared']:,}; amendment table rows: {summary['amendment_table_rows_compared']:,}.",
@@ -305,13 +389,15 @@ def run_live():
       f"- Amendment types compared: {json.dumps(dict(types),sort_keys=True)}.",
       f"- Pair dispositions: {json.dumps(dict(disps),sort_keys=True)}.",
       f"- Value-unit relation pairs (parent, amendment): {json.dumps({str(k):v for k,v in units.items()},sort_keys=True)}.",
-      f"- BI Asset Management: {len(bi_value_only)}/14 restatements are value-only (median parent-to-amendment cover-total ratio {bi_ratio_median}x); {len(bi_substantive)} has non-value position changes.",
+      f"- BI Asset Management: {len(bi_value_only)}/{len(bi_pairs)} restatements are value-only (median amendment/parent cover-total ratio {bi_ratio_median}x); {len(bi_substantive)} has non-value position changes.",
       f"- Entry-total mismatches: {len(set(parent_count_mismatches+child_count_mismatches))}; parent-side accessions: {json.dumps(parent_count_mismatches)}; child-side accessions: {json.dumps(child_count_mismatches)}.",
+      f"- Parser-omission audits: {parser_audit_pairs}; raw infoTable nodes omitted by the parser (parent/amendment): {summary['parser_omitted_parent_nodes']}/{summary['parser_omitted_amendment_nodes']}; value residual explained by unparsed rows: {summary['parser_omission_residual_explained_pairs']}.",
       f"- NEW HOLDINGS pairs: {summary['new_holdings_pairs']}; structurally additive candidates: {summary['new_holdings_additive_candidate_pairs']}; overlap/duplicate quarantines: {summary['new_holdings_quarantined_pairs']}.",
       f"- RESTATEMENT pairs: {summary['restatement_pairs']}; changed keys: {summary['restatement_changed_keys']:,}; added keys: {summary['restatement_added_keys']:,}; removed keys: {summary['restatement_removed_keys']:,}; ambiguous duplicate keys: {summary['restatement_ambiguous_duplicate_keys']:,}.",
-      f"- Key-level diff records: {len(diffs):,}. Parent cover hashes and Summary Page entry totals verified for every completed pair.",
+      f"- Key-level diff records: {len(diffs):,}. Primary-document hashes verified for all 26 parent and child filings; Summary Page entry totals match {26-summary['entry_total_mismatch_pairs']}/26 pairs.",
       "- Phase 765's tableEntryTotal field was blank because its parser looked under coverPage; this phase parses summaryPage directly and verifies the actual row count.",
-      "- BI restatement comparison separates 13 value-only unit corrections from one substantive 2026Q1 restatement; no value scaling is applied to the raw rows.",
+      "- BI restatement comparison separates value-only unit corrections from one substantive 2026Q1 restatement; no value scaling is applied to the raw rows.",
+      "- Any infoTable nodes omitted by the Phase 765 row parser are preserved in a separate quarantine CSV with node hashes and as-filed fields.",
       "- RESTATEMENT is a full replacement; NEW HOLDINGS is additive only when no parent-key overlap or child duplicate key exists.",
       "- Raw as-filed CUSIPs, values, shares and voting fields are preserved. No repairs, deduplication, row deletion or corporate-action normalization.",
       "- Parent first-public availability is not certified. All pairs remain signal-ineligible; no prices/returns/alpha/OOS/bootstrap/LOO tested.",
@@ -320,7 +406,8 @@ def run_live():
       "- Raw vintages: phase765_sec13f_vintage_filings_2026-12-01.csv and phase765_sec13f_vintage_holdings_2026-12-01.csv",
       "- Machine-readable comparison: phase767_sec13f_parent_amendment_table_diff_2026-12-01.json",
       "- Pair summary: phase767_sec13f_parent_amendment_pairs_2026-12-01.csv",
-      "- Key-level differences: phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv"]
+      "- Key-level differences: phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv",
+      "- Unparsed infoTable-node quarantine: phase767_sec13f_unparsed_info_table_nodes_2026-12-01.csv"]
     REPORT.write_text("\n".join(lines)+"\n",encoding="utf-8")
     return out
 
