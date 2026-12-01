@@ -1,0 +1,1099 @@
+{
+  "anomalies": [
+    {
+      "accessions": [
+        "0001781919-26-000007"
+      ],
+      "candidate_cusip": "03073E105",
+      "candidate_description": "COM",
+      "candidate_issuer": "CENCORA INC",
+      "candidate_line_number": 3831,
+      "candidate_raw_line": "03073E105*CENCORA INC                   COM                                    E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "003073108",
+      "cusip_check_digit_status": "CHECK_DIGIT_MISMATCH",
+      "expected_check_digit": "3",
+      "filing_manager_name": "Core Capital Management & Research, inc.",
+      "issuer_as_filed": "CENCORA INC CLASS SERIES A",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001781919-26-000007",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "CENCORA INC CLASS SERIES A",
+          "report_period": "2026-09-30",
+          "row_number": "38",
+          "title_of_class_as_filed": "COM",
+          "xml_filename": "ccmr13ftable202609.xml",
+          "xml_sha256": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312"
+        }
+      ],
+      "observed_check_digit": "8",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Issuer label aligns with the current Official List entry, but the as-filed CUSIP fails its check digit.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "COM"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": "040413205",
+      "candidate_description": "COM SHS",
+      "candidate_issuer": "ARISTA NETWORKS INC",
+      "candidate_line_number": 4201,
+      "candidate_raw_line": "040413205*ARISTA NETWORKS INC           COM SHS                                E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "DELETED_AS_OF_LIST",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "040413106",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "6",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Arista Networks Inc",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Arista Networks Inc",
+          "report_period": "2026-09-30",
+          "row_number": "13",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "6",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [
+        "2024Q4"
+      ],
+      "reason": "Same issuer label appears in the report-quarter Official List under a different CUSIP.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001781919-26-000007"
+      ],
+      "candidate_cusip": "75513E101",
+      "candidate_description": "COM",
+      "candidate_issuer": "RTX CORPORATION",
+      "candidate_line_number": 19772,
+      "candidate_raw_line": "75513E101*RTX CORPORATION               COM                                    E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "075513105",
+      "cusip_check_digit_status": "CHECK_DIGIT_MISMATCH",
+      "expected_check_digit": "1",
+      "filing_manager_name": "Core Capital Management & Research, inc.",
+      "issuer_as_filed": "RTX CORP",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001781919-26-000007",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "RTX CORP",
+          "report_period": "2026-09-30",
+          "row_number": "157",
+          "title_of_class_as_filed": "COM",
+          "xml_filename": "ccmr13ftable202609.xml",
+          "xml_sha256": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312"
+        }
+      ],
+      "observed_check_digit": "5",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Issuer label aligns with the current Official List entry, but the as-filed CUSIP fails its check digit.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "COM"
+    },
+    {
+      "accessions": [
+        "0001781919-26-000007"
+      ],
+      "candidate_cusip": "89417E109",
+      "candidate_description": "COM",
+      "candidate_issuer": "TRAVELERS COMPANIES INC",
+      "candidate_line_number": 23529,
+      "candidate_raw_line": "89417E109*TRAVELERS COMPANIES INC       COM                                    E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "089417113",
+      "cusip_check_digit_status": "CHECK_DIGIT_MISMATCH",
+      "expected_check_digit": "7",
+      "filing_manager_name": "Core Capital Management & Research, inc.",
+      "issuer_as_filed": "TRAVELERS COS INC",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001781919-26-000007",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "TRAVELERS COS INC",
+          "report_period": "2026-09-30",
+          "row_number": "184",
+          "title_of_class_as_filed": "COM",
+          "xml_filename": "ccmr13ftable202609.xml",
+          "xml_sha256": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312"
+        }
+      ],
+      "observed_check_digit": "3",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Issuer label aligns with the current Official List entry, but the as-filed CUSIP fails its check digit.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "COM"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "102183100",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "0",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Bowater Inc",
+      "manual_note": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Bowater Inc",
+          "report_period": "2026-09-30",
+          "row_number": "22",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "0",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "108913831",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "1",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Vanguard Small-Cap ETF 529F",
+      "manual_note": "The as-filed Vanguard 529F label is not mapped to a different Vanguard fund or share class.",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Vanguard Small-Cap ETF 529F",
+          "report_period": "2026-09-30",
+          "row_number": "182",
+          "title_of_class_as_filed": "Exchange Traded F",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "1",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "The as-filed Vanguard 529F label is not mapped to a different Vanguard fund or share class.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Exchange Traded F"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "21925H100",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "0",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Cornerstone Bancorp Inc COM",
+      "manual_note": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Cornerstone Bancorp Inc COM",
+          "report_period": "2026-09-30",
+          "row_number": "43",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "0",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001596076-26-000004"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "29265W207",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "7",
+      "filing_manager_name": "Capital Innovations LLC",
+      "issuer_as_filed": "ENEL SOCIETA PER AZIONI",
+      "manual_note": "Foreign ADR; the separate Enel Chile entry is not treated as the same issuer/security.",
+      "observations": [
+        {
+          "accession": "0001596076-26-000004",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "ENEL SOCIETA PER AZIONI",
+          "report_period": "2026-09-30",
+          "row_number": "42",
+          "title_of_class_as_filed": "ADR",
+          "xml_filename": "informationtable3q26.xml",
+          "xml_sha256": "acc35f075a8edc9ecde2fbcf33b0e98d0e5a99dfe7227556c45bba6f798bef02"
+        }
+      ],
+      "observed_check_digit": "7",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Foreign ADR; the separate Enel Chile entry is not treated as the same issuer/security.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "ADR"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": "30233Q108",
+      "candidate_description": "COM SHS",
+      "candidate_issuer": "EXXONMOBIL HOLDINGS CORP",
+      "candidate_line_number": 9206,
+      "candidate_raw_line": "30233Q108*EXXONMOBIL HOLDINGS CORP      COM SHS                    *A*         E",
+      "candidate_status": "*A*",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "LISTED_CURRENT",
+        "2025Q1": "LISTED_CURRENT",
+        "2025Q2": "LISTED_CURRENT",
+        "2025Q3": "LISTED_CURRENT",
+        "2025Q4": "LISTED_CURRENT",
+        "2026Q1": "LISTED_CURRENT",
+        "2026Q2": "LISTED_CURRENT",
+        "2026Q3": "DELETED_AS_OF_LIST"
+      },
+      "cusip_as_filed": "30231G102",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "2",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Exxon Mobil Corp Com",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Exxon Mobil Corp Com",
+          "report_period": "2026-09-30",
+          "row_number": "62",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "2",
+      "q3_source_lines": [
+        {
+          "cusip": "30231G102",
+          "description": "COM",
+          "issuer": "EXXON MOBIL CORP",
+          "line_number": 9200,
+          "option_indicator": "*",
+          "raw_line": "30231G102*EXXON MOBIL CORP              COM                        *D*         E",
+          "status": "*D*"
+        }
+      ],
+      "quarters_listed_before_q3": [
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2"
+      ],
+      "reason": "Old EXXON MOBIL CORP line is marked *D*; new EXXONMOBIL HOLDINGS CORP line is marked *A*.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "DELETED_AS_OF_LIST",
+      "review_disposition": "DELETE_ADD_PAIR_NOT_EQUIVALENCE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "431643105",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "5",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Hills Bancorp",
+      "manual_note": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Hills Bancorp",
+          "report_period": "2026-09-30",
+          "row_number": "76",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "5",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001596076-26-000004"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "450737101",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "1",
+      "filing_manager_name": "Capital Innovations LLC",
+      "issuer_as_filed": "IBERDROLA SA",
+      "manual_note": "Foreign sponsored ADR; absence from the Section 13(f) list is not an identifier correction.",
+      "observations": [
+        {
+          "accession": "0001596076-26-000004",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "IBERDROLA SA",
+          "report_period": "2026-09-30",
+          "row_number": "41",
+          "title_of_class_as_filed": "SPONSORED ADR",
+          "xml_filename": "informationtable3q26.xml",
+          "xml_sha256": "acc35f075a8edc9ecde2fbcf33b0e98d0e5a99dfe7227556c45bba6f798bef02"
+        }
+      ],
+      "observed_check_digit": "1",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Foreign sponsored ADR; absence from the Section 13(f) list is not an identifier correction.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "SPONSORED ADR"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": "46489V302",
+      "candidate_description": "COM NEW",
+      "candidate_issuer": "PERSPECTIVE THERAPEUTICS INC",
+      "candidate_line_number": 14800,
+      "candidate_raw_line": "46489V302*PERSPECTIVE THERAPEUTICS INC  COM NEW                                E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "46489V104",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "4",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Perspective Therapeutics Inc",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Perspective Therapeutics Inc",
+          "report_period": "2026-09-30",
+          "row_number": "130",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "4",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Same issuer label appears in the report-quarter Official List under a different CUSIP.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": "48208B302",
+      "candidate_description": "COM NEW",
+      "candidate_issuer": "JUPITER NEUROSCIENCES INC",
+      "candidate_line_number": 15139,
+      "candidate_raw_line": "48208B302 JUPITER NEUROSCIENCES INC     COM NEW                    *A*         E",
+      "candidate_status": "*A*",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "LISTED_CURRENT",
+        "2025Q1": "LISTED_CURRENT",
+        "2025Q2": "LISTED_CURRENT",
+        "2025Q3": "LISTED_CURRENT",
+        "2025Q4": "LISTED_CURRENT",
+        "2026Q1": "LISTED_CURRENT",
+        "2026Q2": "LISTED_CURRENT",
+        "2026Q3": "DELETED_AS_OF_LIST"
+      },
+      "cusip_as_filed": "48208B203",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "3",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "JUPITER NEUROSCIENCES ORD",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "JUPITER NEUROSCIENCES ORD",
+          "report_period": "2026-09-30",
+          "row_number": "102",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "3",
+      "q3_source_lines": [
+        {
+          "cusip": "48208B203",
+          "description": "COM NEW",
+          "issuer": "JUPITER NEUROSCIENCES INC",
+          "line_number": 15138,
+          "option_indicator": "",
+          "raw_line": "48208B203 JUPITER NEUROSCIENCES INC     COM NEW                    *D*         E",
+          "status": "*D*"
+        }
+      ],
+      "quarters_listed_before_q3": [
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2"
+      ],
+      "reason": "Old Jupiter CUSIP is marked *D*; a new CUSIP for the issuer is marked *A*.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "DELETED_AS_OF_LIST",
+      "review_disposition": "DELETE_ADD_PAIR_NOT_EQUIVALENCE",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001132699-26-000008"
+      ],
+      "candidate_cusip": "512807306",
+      "candidate_description": "COM NEW",
+      "candidate_issuer": "LAM RESEARCH CORP",
+      "candidate_line_number": 15582,
+      "candidate_raw_line": "512807306*LAM RESEARCH CORP             COM NEW                                E",
+      "candidate_status": "",
+      "candidate_verified": true,
+      "cross_quarter_status": {
+        "2024Q4": "DELETED_AS_OF_LIST",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "512807108",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "8",
+      "filing_manager_name": "VESTOR CAPITAL, LLC",
+      "issuer_as_filed": "Lam Research Corp",
+      "manual_note": "",
+      "observations": [
+        {
+          "accession": "0001132699-26-000008",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "Lam Research Corp",
+          "report_period": "2026-09-30",
+          "row_number": "103",
+          "title_of_class_as_filed": "Commons Stocks",
+          "xml_filename": "r13f_326_text_file.xml",
+          "xml_sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "observed_check_digit": "8",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [
+        "2024Q4"
+      ],
+      "reason": "Same issuer label appears in the report-quarter Official List under a different CUSIP.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "ISSUER_LABEL_CANDIDATE_ONLY",
+      "row_count": 1,
+      "title_of_class_as_filed": "Commons Stocks"
+    },
+    {
+      "accessions": [
+        "0001781919-26-000007"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "73935A104",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "4",
+      "filing_manager_name": "Core Capital Management & Research, inc.",
+      "issuer_as_filed": "INVESCO QQQ TRUST SERIES 1",
+      "manual_note": "Check digit matches, but the CUSIP is absent from the Q3 2026 list; cross-quarter presence is reported separately and 13F reportability needs its own review.",
+      "observations": [
+        {
+          "accession": "0001781919-26-000007",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "INVESCO QQQ TRUST SERIES 1",
+          "report_period": "2026-09-30",
+          "row_number": "151",
+          "title_of_class_as_filed": "COM",
+          "xml_filename": "ccmr13ftable202609.xml",
+          "xml_sha256": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312"
+        }
+      ],
+      "observed_check_digit": "4",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Check digit matches, but the CUSIP is absent from the Q3 2026 list; cross-quarter presence is reported separately and 13F reportability needs its own review.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "COM"
+    },
+    {
+      "accessions": [
+        "0001596076-26-000004"
+      ],
+      "candidate_cusip": null,
+      "candidate_description": null,
+      "candidate_issuer": null,
+      "candidate_line_number": null,
+      "candidate_raw_line": null,
+      "candidate_status": "NO_REVIEWED_ALTERNATE",
+      "candidate_verified": false,
+      "cross_quarter_status": {
+        "2024Q4": "NOT_LISTED_AS_FILED",
+        "2025Q1": "NOT_LISTED_AS_FILED",
+        "2025Q2": "NOT_LISTED_AS_FILED",
+        "2025Q3": "NOT_LISTED_AS_FILED",
+        "2025Q4": "NOT_LISTED_AS_FILED",
+        "2026Q1": "NOT_LISTED_AS_FILED",
+        "2026Q2": "NOT_LISTED_AS_FILED",
+        "2026Q3": "NOT_LISTED_AS_FILED"
+      },
+      "cusip_as_filed": "74975E303",
+      "cusip_check_digit_status": "CHECK_DIGIT_MATCH",
+      "expected_check_digit": "3",
+      "filing_manager_name": "Capital Innovations LLC",
+      "issuer_as_filed": "RWE AKTIENGESELLSCHAFT",
+      "manual_note": "Foreign sponsored ADR; absence from the Section 13(f) list is not an identifier correction.",
+      "observations": [
+        {
+          "accession": "0001596076-26-000004",
+          "filing_date": "2026-11-30",
+          "issuer_as_filed": "RWE AKTIENGESELLSCHAFT",
+          "report_period": "2026-09-30",
+          "row_number": "35",
+          "title_of_class_as_filed": "SPONSORED ADR",
+          "xml_filename": "informationtable3q26.xml",
+          "xml_sha256": "acc35f075a8edc9ecde2fbcf33b0e98d0e5a99dfe7227556c45bba6f798bef02"
+        }
+      ],
+      "observed_check_digit": "3",
+      "q3_source_lines": [],
+      "quarters_listed_before_q3": [],
+      "reason": "Foreign sponsored ADR; absence from the Section 13(f) list is not an identifier correction.",
+      "report_periods": [
+        "2026-09-30"
+      ],
+      "report_quarter_status": "NOT_LISTED_AS_FILED",
+      "review_disposition": "UNRESOLVED_NO_REVIEWED_ALTERNATE",
+      "row_count": 1,
+      "title_of_class_as_filed": "SPONSORED ADR"
+    }
+  ],
+  "as_of": "2026-12-01",
+  "generated_utc": "2026-12-01T02:12:59.299414+00:00",
+  "guardrails": {
+    "alpha_tested": false,
+    "automatic_mapping": false,
+    "bootstrap_loo": false,
+    "cusip_repairs": false,
+    "data_spend_usd": 0,
+    "f80_is_constraint": false,
+    "fuzzy_mapping": false,
+    "holdings_quantities_committed": false,
+    "holdings_values_committed": false,
+    "holdout_used": false,
+    "oos_tested": false,
+    "production_changed": false,
+    "raw_xml_committed": false,
+    "signal_eligible": false,
+    "ticker_inference": false,
+    "voting_quantities_committed": false
+  },
+  "official_lists": {
+    "2024Q4": {
+      "active_cusips": 10834,
+      "bytes": 924939,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2024-12-31",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 585,
+      "duplicate_cusip_groups": 0,
+      "duplicate_cusip_lines": 0,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11419,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 0,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2024Q4",
+      "sha256": "082a2eada48a065cd648d9853e172e7c4728a5e4d0653f49bc02b2cc4be3f60a",
+      "status_counts": {
+        "*A*": 589,
+        "*D*": 585,
+        "CURRENT_UNMARKED": 10245
+      },
+      "unique_cusips": 11419,
+      "url": "https://www.sec.gov/files/investment/13flist2024q4.txt"
+    },
+    "2025Q1": {
+      "active_cusips": 10994,
+      "bytes": 924858,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2025-03-31",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 424,
+      "duplicate_cusip_groups": 0,
+      "duplicate_cusip_lines": 0,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11418,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 0,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2025Q1",
+      "sha256": "7393a3557aff878c6e0cb452424a45a5df0241a1faf8ab94d748388d1de792af",
+      "status_counts": {
+        "*A*": 584,
+        "*D*": 424,
+        "CURRENT_UNMARKED": 10410
+      },
+      "unique_cusips": 11418,
+      "url": "https://www.sec.gov/files/investment/13flist2025q1.txt"
+    },
+    "2025Q2": {
+      "active_cusips": 11216,
+      "bytes": 944379,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2025-06-30",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 443,
+      "duplicate_cusip_groups": 0,
+      "duplicate_cusip_lines": 0,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11659,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 0,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2025Q2",
+      "sha256": "edeb30ea5a054c4d9773f7e7cc8a8decb7a91f212c0ec832ee91d700b2c46b45",
+      "status_counts": {
+        "*A*": 665,
+        "*D*": 443,
+        "CURRENT_UNMARKED": 10551
+      },
+      "unique_cusips": 11659,
+      "url": "https://www.sec.gov/files/investment/13flist2025q2.txt"
+    },
+    "2025Q3": {
+      "active_cusips": 10994,
+      "bytes": 924858,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2025-09-30",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 424,
+      "duplicate_cusip_groups": 0,
+      "duplicate_cusip_lines": 0,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11418,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 0,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2025Q3",
+      "sha256": "7393a3557aff878c6e0cb452424a45a5df0241a1faf8ab94d748388d1de792af",
+      "status_counts": {
+        "*A*": 584,
+        "*D*": 424,
+        "CURRENT_UNMARKED": 10410
+      },
+      "unique_cusips": 11418,
+      "url": "https://www.sec.gov/files/investment/13flist2025q3-txt.txt"
+    },
+    "2025Q4": {
+      "active_cusips": 11837,
+      "bytes": 994842,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2025-12-31",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 445,
+      "duplicate_cusip_groups": 0,
+      "duplicate_cusip_lines": 0,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 12282,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 0,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2025Q4",
+      "sha256": "6a70489393bc1d1977d00fabedb58550e904fe9c0a4a98cf35361920b91847c9",
+      "status_counts": {
+        "*A*": 787,
+        "*D*": 445,
+        "CURRENT_UNMARKED": 11050
+      },
+      "unique_cusips": 12282,
+      "url": "https://www.sec.gov/files/investment/13flist2025q4.txt"
+    },
+    "2026Q1": {
+      "active_cusips": 21964,
+      "bytes": 1995921,
+      "conflicting_duplicate_cusips": 10,
+      "current_as_of": "2026-03-31",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 695,
+      "duplicate_cusip_groups": 994,
+      "duplicate_cusip_lines": 1982,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 24641,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 70,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2026Q1",
+      "sha256": "8c6b35079ccadbadda946d59523aadc697e5e8dc64b60ae1aae3c4c3047455fb",
+      "status_counts": {
+        "*A*": 1022,
+        "*D*": 797,
+        "CURRENT_UNMARKED": 22822
+      },
+      "unique_cusips": 22659,
+      "url": "https://www.sec.gov/files/investment/13flist2026q1.txt"
+    },
+    "2026Q2": {
+      "active_cusips": 22535,
+      "bytes": 2051973,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2026-06-30",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 742,
+      "duplicate_cusip_groups": 1030,
+      "duplicate_cusip_lines": 2056,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 25333,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 82,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2026Q2",
+      "sha256": "42e524a7d6901bdba97d517441452453b3630466f614a6fe9d9b282b200e0849",
+      "status_counts": {
+        "*A*": 1351,
+        "*D*": 844,
+        "CURRENT_UNMARKED": 23138
+      },
+      "unique_cusips": 23277,
+      "url": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt"
+    },
+    "2026Q3": {
+      "active_cusips": 22952,
+      "bytes": 2088909,
+      "conflicting_duplicate_cusips": 0,
+      "current_as_of": "2026-09-30",
+      "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 767,
+      "duplicate_cusip_groups": 1074,
+      "duplicate_cusip_lines": 2070,
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 25789,
+      "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 86,
+      "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+      "quarter": "2026Q3",
+      "sha256": "bf6d2cd21d238ba21ebef7a18824e71f40b269fa5961767dc0721513de213179",
+      "status_counts": {
+        "*A*": 1180,
+        "*D*": 873,
+        "CURRENT_UNMARKED": 23736
+      },
+      "unique_cusips": 23719,
+      "url": "https://www.sec.gov/files/investment/13flist2026q3.txt"
+    }
+  },
+  "phase": 758,
+  "source": {
+    "exact_initial_publication_timestamps_certified": false,
+    "phase757_csv": "research/phase757_sec13f_infotable_identity_rows_2026-11-30.csv",
+    "phase757_csv_sha256": "af095b1fdbfda986b92e5811d9742f13a37ecfa0c536709ec21c09c974e93aee",
+    "phase757_json": "research/phase757_sec13f_infotable_availability_coverage_2026-11-30.json",
+    "phase757_phase": 757,
+    "sec_official_list_page": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities"
+  },
+  "status": "PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY",
+  "summary": {
+    "absent_from_all_eight": 12,
+    "anomaly_rows": 16,
+    "candidate_verification_failures": 0,
+    "check_digit_mismatches": 3,
+    "delete_add_pairs_verified": 2,
+    "deleted_as_of_list": 2,
+    "issuer_label_candidates_verified": 6,
+    "not_listed_as_filed": 14,
+    "phase757_rows": 4243,
+    "present_in_any_prior_quarter": 4,
+    "unique_cusips": 16,
+    "unresolved_no_alternate": 8
+  },
+  "title": "SEC 13F cross-quarter CUSIP anomaly chronology"
+}
