@@ -48,11 +48,20 @@ jobs:
       - name: Avoid repeating a completed live census on PR synchronize
         id: preflight
         run: |
-          if [ -f research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json ]; then
-            echo "already_present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "already_present=false" >> "$GITHUB_OUTPUT"
-          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json")
+          complete = False
+          if path.exists():
+              try:
+                  complete = json.loads(path.read_text(encoding="utf-8")).get("status") == "PASS_ALL_EVENTS_RECONCILED"
+              except Exception:
+                  complete = False
+          print(f"completed_live_census={complete}")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"already_present={'true' if complete else 'false'}\\n")
+          PY
       - name: Run bounded SEC submissions acceptance and CIK census
         id: census
         if: steps.preflight.outputs.already_present != 'true'
