@@ -22,6 +22,7 @@ The ETFIQ licence permits reuse of figures ETFIQ computes with attribution. The 
 - Retains only TRI from each price-series response.
 - Never persists, exports or uses the vendor close field.
 - Uses only ETFIQ-computed flow arithmetic and ETFIQ labels from the daily flow file.
+- Uses the issuer-published starting-AUM value only transiently to validate the NAV anchor and compute a project-derived round-trip-adjusted percentage; the AUM value and its source dates are not persisted.
 - Does not copy issuer raw share-count files, issuer NAV source files, or other issuer-owned fields.
 - Includes attribution and the source/as-of date in every derived output.
 
