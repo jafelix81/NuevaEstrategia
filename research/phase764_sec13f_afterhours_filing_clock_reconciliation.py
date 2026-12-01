@@ -242,7 +242,7 @@ def main() -> int:
 
     source_bytes = Path(args.input).read_bytes()
     git_blob = hashlib.sha1(
-        b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+        b"blob " + str(len(source_bytes)).encode("ascii") + b"\x00" + source_bytes
     ).hexdigest()
     if git_blob != PHASE763_SOURCE_GIT_BLOB_SHA:
         raise SystemExit(f"Phase 763 source blob changed: {git_blob}")
