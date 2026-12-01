@@ -34,9 +34,9 @@ Phase 475 still admits no full-universe price source. Massive Advanced and Shara
 
 The return-vintage gate is an implementation requirement, not a substitute for an admitted source. A future source must preserve immutable raw snapshots, exact first-seen timestamps, corrections/supersession, corporate actions, and rights appropriate to this research workflow.
 
-## Validation status
+## Validation
 
-The Phase 775 workflow is configured to compile the module and run the deterministic regression suite on pull requests. This Phase 776 branch is stacked on the unmerged Phase 775 draft PR; its final hosted run must pass before the code is considered validated.
+The Phase 775 workflow compiled the module and ran the deterministic regression suite on the Phase 776 pull request. [Run 46719913666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46719913666) completed successfully: one offline-gates job passed and all **30/30** tests passed. No artifact was generated because the workflow is test-only. This validates the deterministic implementation gates, not a market-data source or strategy performance.
 
 ## Decision
 
