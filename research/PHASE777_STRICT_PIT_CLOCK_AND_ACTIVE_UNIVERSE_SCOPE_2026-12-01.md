@@ -1,7 +1,7 @@
 # Phase 777 — strict PIT clocks and active-universe feature scope
 
 **Date:** 2026-12-01  
-**Disposition:** source-level audit found remaining timestamp and universe-scope defects in the Phase 775/776 independent-alpha harness. Corrections are in draft PR #341; hosted validation is pending.
+**Disposition:** source-level audit found remaining timestamp and universe-scope defects in the Phase 775/776 independent-alpha harness. Corrections are in draft PR #341; hosted validation passed.
 
 ## Findings
 
@@ -20,7 +20,7 @@
 ## Validation and limits
 
 - Phase 776's prior 30/30 offline tests remain evidence for its earlier return-vintage implementation only.
-- Phase 777 adds seven tests; expected suite size is 37. Hosted validation for PR #341 has not yet been confirmed, so no pass is claimed here.
+- Phase 777 adds seven tests to the existing 30-test suite. Hosted workflow [46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) completed successfully: the offline-gates job passed all **37/37** tests. The test-only workflow produced no artifact.
 - No market data were downloaded, no backtest or economic test was run, and no candidate was selected.
 - Phase 475 still admits no lawful PIT/delisted price source under the current USD 0 / no-vendor-contact constraint. No paid source or vendor contact was used.
 - Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not reused as holdout.
