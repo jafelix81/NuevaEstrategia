@@ -229,6 +229,7 @@ def build() -> dict:
 
     final_join_matches = 0
     final_external_rows = 0
+    external_accessions = {field(r, "accession") for r in external_parents}
     for row in final_positions:
         key = (field(row, "position_source_accession"), field(row, "position_source_row_no"))
         expected_hash = overlay_by_key.get(key)
@@ -237,7 +238,7 @@ def build() -> dict:
         if expected_hash != row_content_hash(row):
             raise ValueError("final_position_row_content_hash_mismatch:" + "|".join(key))
         final_join_matches += 1
-        final_external_rows += int(key[0] in {field(r, "accession") for r in external_parents})
+        final_external_rows += int(key[0] in external_accessions)
 
     all_source_rows = p765_rows + external_parents
     quarantine_rows = quarantine_review(quarantines, events, all_source_rows)
