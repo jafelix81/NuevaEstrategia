@@ -95,12 +95,18 @@ def validate_membership_schema(membership: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise ValueError(f"missing_membership_columns:{sorted(missing)}")
     out = membership.copy()
-    for column in ("effective_from", "effective_to", "known_at", "superseded_at"):
+    for column in ("effective_from", "effective_to"):
         original_nonnull = out[column].notna()
         parsed = pd.to_datetime(out[column], utc=True, errors="coerce")
         if (original_nonnull & parsed.isna()).any():
             raise ValueError(f"malformed_membership_timestamp:{column}")
         out[column] = parsed
+    out["known_at"] = _parse_explicit_utc_clock(
+        out["known_at"], "known_at", allow_null=False,
+    )
+    out["superseded_at"] = _parse_explicit_utc_clock(
+        out["superseded_at"], "superseded_at", allow_null=True,
+    )
     if out["security_id"].isna().any() or (out["security_id"].astype(str).str.strip() == "").any():
         raise ValueError("missing_security_id")
     if out["effective_from"].isna().any() or out["known_at"].isna().any():
@@ -122,8 +128,7 @@ def point_in_time_universe(membership: pd.DataFrame, signal_at: str | pd.Timesta
     Membership records are bitemporal: effective_* describes economic validity;
     known_at/superseded_at describes when that version was available to the model.
     """
-    asof = pd.Timestamp(signal_at)
-    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    asof = _asof_utc(signal_at)
     data = validate_membership_schema(membership)
     known = data.loc[
         (data["known_at"] <= asof)
@@ -153,8 +158,7 @@ def point_in_time_sector_map(
     data = validate_membership_schema(sector_vintages)
     if data["sector"].isna().any() or (data["sector"].astype(str).str.strip() == "").any():
         raise ValueError("missing_sector_assignment")
-    asof = pd.Timestamp(signal_at)
-    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    asof = _asof_utc(signal_at)
     known = data.loc[
         (data["known_at"] <= asof)
         & (data["superseded_at"].isna() | (asof < data["superseded_at"]))
@@ -180,7 +184,9 @@ def validate_signal_timestamps(signals: pd.DataFrame) -> None:
     if data["security_id"].isna().any() or (data["security_id"].astype(str).str.strip() == "").any():
         raise ValueError("missing_signal_security_id")
     for column in ("signal_at", "feature_known_at", "entry_at"):
-        data[column] = pd.to_datetime(data[column], utc=True, errors="coerce")
+        data[column] = _parse_explicit_utc_clock(
+            data[column], column, allow_null=False,
+        )
     if data[["signal_at", "feature_known_at", "entry_at"]].isna().any().any():
         raise ValueError("invalid_signal_timestamp")
     if (data["feature_known_at"] > data["signal_at"]).any():
@@ -200,13 +206,16 @@ def validate_terminal_return_coverage(
     missing = OUTCOME_COLUMNS - set(security_outcomes.columns)
     if missing:
         raise ValueError(f"missing_outcome_columns:{sorted(missing)}")
-    cutoff = pd.Timestamp(label_cutoff)
-    cutoff = cutoff.tz_localize("UTC") if cutoff.tzinfo is None else cutoff.tz_convert("UTC")
+    cutoff = _asof_utc(label_cutoff)
     pos = positions.copy()
     out = security_outcomes.copy()
-    pos["exit_at"] = pd.to_datetime(pos["exit_at"], utc=True, errors="coerce")
+    pos["exit_at"] = _parse_explicit_utc_clock(
+        pos["exit_at"], "exit_at", allow_null=False,
+    )
     for column in ("last_trade_at", "known_at"):
-        out[column] = pd.to_datetime(out[column], utc=True, errors="coerce")
+        out[column] = _parse_explicit_utc_clock(
+            out[column], column, allow_null=False,
+        )
     if pos["exit_at"].isna().any() or out[["last_trade_at", "known_at"]].isna().any().any():
         raise ValueError("invalid_terminal_return_timestamp")
     if out["is_delisted"].isna().any() or not out["is_delisted"].isin([True, False, 0, 1]).all():
@@ -390,11 +399,11 @@ def residual_low_volatility_scores(
     market = point_in_time_return_series(market_return_vintages, market_series_id, asof)
     if "series_id" not in asset_return_vintages.columns:
         raise ValueError("missing_asset_return_series_id")
-    asset_ids = asset_return_vintages["series_id"].dropna().astype(str).unique().tolist()
-    if not asset_ids:
-        raise ValueError("empty_asset_return_vintage_panel")
+    active_security_ids = sorted(sector_by_security)
+    if not active_security_ids:
+        raise ValueError("empty_pit_security_universe")
     scores = {}
-    for security_id in sorted(asset_ids):
+    for security_id in active_security_ids:
         sector = sector_by_security.get(security_id)
         if not sector:
             raise ValueError(f"missing_pit_sector_mapping:{security_id}")
@@ -467,11 +476,14 @@ def insider_cluster_scores(
         raise ValueError(f"missing_insider_event_columns:{sorted(missing)}")
     if lookback_days < 1 or minimum_distinct_owners < 1:
         raise ValueError("invalid_insider_cluster_parameters")
-    asof = pd.Timestamp(signal_at)
-    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    asof = _asof_utc(signal_at)
     data = events.copy()
-    for column in ("transaction_date", "first_public_at"):
-        data[column] = pd.to_datetime(data[column], utc=True, errors="coerce")
+    data["transaction_date"] = pd.to_datetime(
+        data["transaction_date"], utc=True, errors="coerce",
+    )
+    data["first_public_at"] = _parse_explicit_utc_clock(
+        data["first_public_at"], "first_public_at", allow_null=False,
+    )
     data = data.loc[
         data["transaction_date"].notna()
         & data["first_public_at"].notna()
