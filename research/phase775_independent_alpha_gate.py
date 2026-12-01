@@ -237,11 +237,15 @@ def residual_low_volatility_scores(
     assets = asset_returns.copy()
     market = market_returns.copy()
     sectors = sector_returns.copy()
-    for label, frame in (("assets", assets), ("market", market.to_frame("market")), ("sectors", sectors)):
+    for label, frame in (("assets", assets), ("sectors", sectors)):
         idx = pd.to_datetime(frame.index, utc=True, errors="coerce")
         if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
             raise ValueError(f"invalid_{label}_date_index")
         frame.index = idx
+    market_index = pd.to_datetime(market.index, utc=True, errors="coerce")
+    if market_index.isna().any() or market_index.duplicated().any() or not market_index.is_monotonic_increasing:
+        raise ValueError("invalid_market_date_index")
+    market.index = market_index
     if assets.columns.duplicated().any():
         raise ValueError("duplicate_asset_columns")
     eligible_index = assets.index[assets.index <= asof]
@@ -350,6 +354,72 @@ def insider_cluster_scores(
     counts = counts.loc[counts >= minimum_distinct_owners]
     counts.name = "insider_cluster_distinct_owners"
     return counts.sort_index()
+
+
+
+def paired_incremental_summary(
+    candidate_net_returns: pd.Series,
+    baseline_net_returns: pd.Series,
+    block_lengths: tuple[int, ...] = (2, 4, 8),
+    bootstrap_samples: int = 5000,
+    seed: int = 775,
+    minimum_independent_rebalances: int = 30,
+) -> dict:
+    """Paired net-return inference on identical rebalance dates.
+
+    Daily rows must not be substituted for independent rebalance observations.
+    Below the minimum count the function returns descriptive/LOO statistics but
+    deliberately withholds bootstrap promotion intervals.
+    """
+    if not candidate_net_returns.index.equals(baseline_net_returns.index):
+        raise ValueError("candidate_baseline_return_dates_not_aligned")
+    if candidate_net_returns.index.has_duplicates or not candidate_net_returns.index.is_monotonic_increasing:
+        raise ValueError("invalid_paired_rebalance_index")
+    candidate = pd.to_numeric(candidate_net_returns, errors="coerce").to_numpy(float)
+    baseline = pd.to_numeric(baseline_net_returns, errors="coerce").to_numpy(float)
+    if candidate.shape != baseline.shape or not np.isfinite(candidate).all() or not np.isfinite(baseline).all():
+        raise ValueError("invalid_paired_net_returns")
+    if minimum_independent_rebalances < 2 or bootstrap_samples < 100:
+        raise ValueError("invalid_inference_sample_settings")
+    difference = candidate - baseline
+    n = int(len(difference))
+    if n < 2:
+        raise ValueError("insufficient_paired_rebalance_observations")
+    loo = (difference.sum() - difference) / (n - 1)
+    result = {
+        "independent_rebalance_observations": n,
+        "mean_net_excess_per_rebalance": float(difference.mean()),
+        "positive_rebalance_fraction": float(np.mean(difference > 0)),
+        "loo_mean_min": float(loo.min()),
+        "loo_mean_max": float(loo.max()),
+        "loo_positive_fraction": float(np.mean(loo > 0)),
+        "minimum_independent_rebalances": int(minimum_independent_rebalances),
+        "status": "INSUFFICIENT_INDEPENDENT_REBALANCES",
+        "block_bootstrap_95": {},
+    }
+    if n < minimum_independent_rebalances:
+        return result
+    intervals = {}
+    for block in block_lengths:
+        if block < 1 or block > n:
+            raise ValueError(f"invalid_bootstrap_block_length:{block}")
+        rng = np.random.default_rng(seed + int(block))
+        means = np.empty(bootstrap_samples, dtype=float)
+        for iteration in range(bootstrap_samples):
+            indices = []
+            while len(indices) < n:
+                start = int(rng.integers(0, n))
+                indices.extend(((start + np.arange(block)) % n).tolist())
+            means[iteration] = float(np.mean(difference[np.asarray(indices[:n])]))
+        low, median, high = np.quantile(means, [0.025, 0.5, 0.975])
+        intervals[str(block)] = {
+            "ci95_low": float(low),
+            "median": float(median),
+            "ci95_high": float(high),
+        }
+    result["block_bootstrap_95"] = intervals
+    result["status"] = "BOOTSTRAP_AVAILABLE_NOT_PROMOTION"
+    return result
 
 
 CANDIDATE_HYPOTHESES = {

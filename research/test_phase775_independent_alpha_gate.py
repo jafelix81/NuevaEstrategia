@@ -6,11 +6,15 @@ import pandas as pd
 from research.phase775_independent_alpha_gate import (
     apply_transaction_costs,
     assert_matched_exposure,
+    insider_cluster_scores,
+    paired_incremental_summary,
+    residual_low_volatility_scores,
     assert_untouched_holdout,
     point_in_time_universe,
     turnover_from_weights,
     validate_signal_timestamps,
     validate_terminal_return_coverage,
+    volatility_target_weight,
 )
 
 
@@ -76,6 +80,32 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         ])
         scores = insider_cluster_scores(events, signal_at)
         self.assertEqual(scores.to_dict(), {"A": 2})
+
+
+    def test_paired_incremental_summary_withholds_inference_for_eight_rebalances(self):
+        dates = pd.date_range("2024-01-01", periods=8, freq="21D")
+        candidate = pd.Series(np.repeat(0.001, 8), index=dates)
+        baseline = pd.Series(np.repeat(0.0009, 8), index=dates)
+        result = paired_incremental_summary(candidate, baseline)
+        self.assertEqual(result["status"], "INSUFFICIENT_INDEPENDENT_REBALANCES")
+        self.assertEqual(result["independent_rebalance_observations"], 8)
+        self.assertEqual(result["block_bootstrap_95"], {})
+
+    def test_paired_incremental_summary_bootstrap_is_deterministic(self):
+        dates = pd.date_range("2020-01-01", periods=40, freq="21D")
+        candidate = pd.Series(np.linspace(0.001, 0.002, 40), index=dates)
+        baseline = pd.Series(np.zeros(40), index=dates)
+        a = paired_incremental_summary(candidate, baseline, block_lengths=(2, 4), bootstrap_samples=200)
+        b = paired_incremental_summary(candidate, baseline, block_lengths=(2, 4), bootstrap_samples=200)
+        self.assertEqual(a, b)
+        self.assertEqual(a["status"], "BOOTSTRAP_AVAILABLE_NOT_PROMOTION")
+        self.assertEqual(set(a["block_bootstrap_95"]), {"2", "4"})
+
+    def test_paired_incremental_summary_rejects_date_mismatch(self):
+        candidate = pd.Series([0.01, 0.02], index=pd.to_datetime(["2024-01-02", "2024-01-03"]))
+        baseline = pd.Series([0.01, 0.02], index=pd.to_datetime(["2024-01-02", "2024-01-04"]))
+        with self.assertRaisesRegex(ValueError, "dates_not_aligned"):
+            paired_incremental_summary(candidate, baseline)
 
     def test_turnover_counts_buys_and_sells(self):
         self.assertAlmostEqual(turnover_from_weights({}, {"A": 1.0}), 1.0)

@@ -17,7 +17,7 @@ The new deterministic module and regression suite enforce:
 2. **Bitemporal membership:** security membership must have effective dates plus known/superseded timestamps. Only records both economically effective and known at the signal time enter the universe. Unverified active identities and overlapping active vintages fail closed.
 3. **Signal/execution clock:** every feature must be known no later than the signal timestamp, and execution must occur strictly after the signal.
 4. **Delisting outcome coverage:** a held security that delists before the portfolio exit must have a finite terminal return known by the outcome-label cutoff. Missing delisting outcomes fail closed.
-5. **Matched comparison:** candidate and baseline must have identical dates, rebalance flags, gross exposure and net exposure before paired incremental returns are evaluated.
+5. **Matched comparison:** candidate and baseline must have identical dates, rebalance flags, gross exposure and net exposure before paired incremental returns are evaluated. Paired net-return inference uses independent rebalance observations, leave-one-rebalance-out sensitivity and circular block bootstrap; fewer than 30 rebalance observations is explicitly insufficient for bootstrap promotion intervals.
 6. **Untouched holdout:** 2024-01-01 through 2026-12-01 is embargoed because earlier research inspected that interval. A new final holdout cannot begin before 2026-12-02. This date is a future boundary, not an available OOS sample.
 
 ## Independent candidate hypotheses — preregistered, not tested
@@ -28,7 +28,7 @@ The new deterministic module and regression suite enforce:
 | Volatility-targeted market beta | Scaling broad-market exposure by lagged realized volatility may improve return per unit of risk versus buy-and-hold at matched exposure/costs | Reproducible total-return index, immutable source snapshots, lagged features and next-session execution |
 | Insider-cluster buying | Multiple distinct insiders' verified open-market purchases may contain incremental event information | Form 4 semantics plus first-public availability, owner/issuer identity, and PIT security/return linkage |
 
-Deterministic feature builders now implement the fixed 60-session residual-volatility score, 20-session realized-volatility target weight, and 20-calendar-day distinct-owner insider-cluster count. Synthetic tests verify no post-signal data enters these features. These are feature implementations only: the hypotheses are not ranked by performance, no market data was loaded, and no parameter search has occurred. Residual low-volatility was not a selected Phase 29 candidate; volume/price momentum variants and MOM120 are not being recycled as new alpha.
+Deterministic feature builders now implement the fixed 60-session residual-volatility score, 20-session realized-volatility target weight, and 20-calendar-day distinct-owner insider-cluster count. Synthetic tests verify no post-signal data enters these features. Paired incremental inference is also implemented: it withholds bootstrap intervals below 30 independent rebalance observations (so an eight-date result like Phase 499 cannot be mistaken for a large OOS sample). These are feature/inference implementations only: the hypotheses are not ranked by performance, no market data was loaded, and no parameter search has occurred. Residual low-volatility was not a selected Phase 29 candidate; volume/price momentum variants and MOM120 are not being recycled as new alpha.
 
 ## Source feasibility and current blockers
 
