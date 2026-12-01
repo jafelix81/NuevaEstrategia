@@ -121,3 +121,10 @@ The holdout period 2024-01-01–2026-12-01 is embargoed; earliest fresh boundary
 ## Phase 775 final gate refinement (2026-12-01)
 
 The final harness now also requires a bitemporal sector map for residual-low-volatility, explicit verified transaction-execution semantics for insider-cluster events, and a helper applying the same per-side cost scenario to candidate and baseline. The expanded offline suite passed 25/25 tests in [run 46704037424](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46704037424). This remains implementation validation only: no market-data test, alpha result or OOS claim. PR #339 remains draft.
+
+
+## Phase 776 — independent-alpha return-vintage correction (2026-12-01)
+
+The Phase 775 draft had corrected bitemporal universe and sector membership but still allowed date-indexed latest-value market/asset/sector return panels into the residual-low-volatility and volatility-target feature builders. Those inputs did not prove when each historical value was first seen or when a later correction superseded it. Phase 776 closes this gap with long-form return vintages carrying observation date, first-seen timestamp, supersession timestamp, source ID and immutable source SHA-256. The feature builders reconstruct each series as known at the signal and fail closed on date-only clocks, overlapping active versions, missing provenance and non-finite values.
+
+The regression suite now passes 30/30 in [run 46719913666](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46719913666). [PR #340](https://github.com/jafelix81/NuevaEstrategia/pull/340) is draft and stacked on #339. This is implementation validation only: no market data, backtest, alpha, or OOS result. Phase 475 still admits no price source; no paid data or vendor contact was used. The 2024-01-01–2026-12-01 embargo remains; 2026-12-02 is only a future holdout boundary. Phase 499 remains the MOM120 rejection and Phase 426 is not reused.
