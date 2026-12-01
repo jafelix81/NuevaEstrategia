@@ -1,0 +1,113 @@
+{
+  "phase": 764,
+  "title": "SEC 13F after-hours filing-date and dissemination-clock reconciliation",
+  "audit_date": "2026-12-01",
+  "status": "PASS_63_OF_63_CLOCKS_RECONCILED",
+  "source": {
+    "path": "research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json",
+    "git_blob_sha": "315bdf94fa8dc575eaafd085feff5ba39c4e5476",
+    "status": "PASS_ALL_EVENTS_RECONCILED",
+    "event_count": 63
+  },
+  "rule": {
+    "regulation": "17 CFR 232.13(a)(2), with exceptions in 232.13(a)(4)",
+    "cutoff_et": "17:30",
+    "edgar_operating_hours_et": "06:00-22:00",
+    "next_business_day_filing_time_et": "06:00",
+    "dissemination_rule": "Most direct-transmission submissions beginning after 17:30 ET and accepted by EDGAR receive a 06:00 ET next-business-day filing date and are not disseminated until that next business day.",
+    "exception_summary": "The rule's same-day after-hours exceptions include Forms 3, 4 and 5, Schedule 14N, Form 144, and Schedules 13D/13G; neither Form 13F nor Form 13F-NT is listed.",
+    "transmission_start_caveat": "The public acceptanceDateTime does not expose when transmission began. The observed after-17:30 acceptance plus next-business-day filingDate is consistent with the rule, but does not independently prove the transmission-start time."
+  },
+  "summary": {
+    "event_count": 63,
+    "form_counts": {
+      "13F-HR": 35,
+      "13F-HR/A": 26,
+      "13F-NT": 2
+    },
+    "same_day_before_cutoff_count": 60,
+    "next_business_day_after_cutoff_count": 3,
+    "unresolved_relation_count": 0,
+    "phase763_relation_review_flags": 1,
+    "relation_review_flags_remaining": 0,
+    "legal_lower_bound_revised_count": 3,
+    "old_interval_width_stats_seconds": {
+      "n": 63,
+      "min_seconds": 1527,
+      "median_seconds": 24142,
+      "p90_nearest_rank_seconds": 159022,
+      "max_seconds": 173721
+    },
+    "revised_interval_width_stats_seconds": {
+      "n": 63,
+      "min_seconds": 1527,
+      "median_seconds": 24142,
+      "p90_nearest_rank_seconds": 159022,
+      "max_seconds": 173721
+    },
+    "public_availability_certified_count": 0,
+    "research_observation_eligible_count": 0,
+    "signal_eligible_count": 0
+  },
+  "after_hours_records": [
+    {
+      "accession": "0000895421-26-000360",
+      "form": "13F-HR/A",
+      "verified_filer_cik": "0000895421",
+      "verified_filer_name": "MORGAN STANLEY",
+      "acceptance_datetime_utc": "2026-11-24T23:10:27Z",
+      "acceptance_datetime_et": "2026-11-24T18:10:27-05:00",
+      "filing_date": "2026-11-25",
+      "filing_date_clock_status": "NEXT_BUSINESS_DAY_AFTER_17_30_ET",
+      "prior_knowledge_lower_bound_utc": "2026-11-24T23:10:27Z",
+      "legal_dissemination_floor_utc": "2026-11-25T11:00:00Z",
+      "revised_knowledge_lower_bound_utc": "2026-11-25T11:00:00Z",
+      "first_seen_upper_bound_utc": "2026-11-26T14:29:27Z",
+      "old_interval_width_seconds": 141540,
+      "revised_interval_width_seconds": 98967,
+      "notice_only": false
+    },
+    {
+      "accession": "0001577774-26-000011",
+      "form": "13F-HR/A",
+      "verified_filer_cik": "0001577774",
+      "verified_filer_name": "Regal Partners Ltd",
+      "acceptance_datetime_utc": "2026-11-25T02:01:07Z",
+      "acceptance_datetime_et": "2026-11-24T21:01:07-05:00",
+      "filing_date": "2026-11-25",
+      "filing_date_clock_status": "NEXT_BUSINESS_DAY_AFTER_17_30_ET",
+      "prior_knowledge_lower_bound_utc": "2026-11-25T02:01:07Z",
+      "legal_dissemination_floor_utc": "2026-11-25T11:00:00Z",
+      "revised_knowledge_lower_bound_utc": "2026-11-25T11:00:00Z",
+      "first_seen_upper_bound_utc": "2026-11-26T14:29:27Z",
+      "old_interval_width_seconds": 131300,
+      "revised_interval_width_seconds": 98967,
+      "notice_only": false
+    },
+    {
+      "accession": "0001761875-26-000007",
+      "form": "13F-NT",
+      "verified_filer_cik": "0001761875",
+      "verified_filer_name": "REGAL FUNDS MANAGEMENT ASIA PTE Ltd",
+      "acceptance_datetime_utc": "2026-11-25T02:18:25Z",
+      "acceptance_datetime_et": "2026-11-24T21:18:25-05:00",
+      "filing_date": "2026-11-25",
+      "filing_date_clock_status": "NEXT_BUSINESS_DAY_AFTER_17_30_ET",
+      "prior_knowledge_lower_bound_utc": "2026-11-25T02:18:25Z",
+      "legal_dissemination_floor_utc": "2026-11-25T11:00:00Z",
+      "revised_knowledge_lower_bound_utc": "2026-11-25T11:00:00Z",
+      "first_seen_upper_bound_utc": "2026-11-26T14:29:28Z",
+      "old_interval_width_seconds": 130263,
+      "revised_interval_width_seconds": 98968,
+      "notice_only": true
+    }
+  ],
+  "limitations": [
+    "The SEC rule is keyed to transmission commencement, which is not present in the public submissions record; this audit reconciles the observed filingDate/acceptanceDateTime combination without asserting an exact transmission-start time.",
+    "06:00 ET on the assigned next-business-day filing date is used only as the earliest dissemination floor; it is not an exact public-release timestamp.",
+    "The first Atom page receipt remains a conservative upper bound, not an exact first-public-availability timestamp.",
+    "No 13F cover pages or Information Tables were downloaded or parsed in this phase; the 26 amendment events remain semantically unresolved except where earlier phases independently adjudicated them.",
+    "No holdings feature, security identity, Official List eligibility, return, alpha, chronological OOS, bootstrap/LOO, or production change is established."
+  ],
+  "decision": "RECLASSIFY_THREE_PRIOR_EVENING_ACCEPTANCES_AS_EXPECTED_NEXT_BUSINESS_DAY_FILINGS; KEEP_ALL_EVENTS_METADATA_ONLY"
+}
