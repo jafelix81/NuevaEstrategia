@@ -34,7 +34,7 @@ class Phase764Tests(unittest.TestCase):
 
     def test_phase763_input_git_blob_is_pinned(self):
         raw = SOURCE.read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+        digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\x00" + raw).hexdigest()
         self.assertEqual(digest, self.audit["source"]["git_blob_sha"])
 
     def test_13f_forms_are_not_same_day_after_hours_exceptions(self):
