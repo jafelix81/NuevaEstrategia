@@ -57,12 +57,19 @@ def pbool(v):
     return True if s in {"true","1","yes"} else False if s in {"false","0","no"} else None
 def fetch(url):return transport.fetch_bytes(url,sec=True,timeout=60,retries=4)
 def parse_cover(raw):
-    root=ET.fromstring(raw);fm=node(root,"filingManager")
-    return {"form":val(root,"submissionType").upper(),"cik":cik_norm(val(root,"cik")),
-      "manager":val(fm,"name"),"file_number":val(root,"form13FFileNumber"),
-      "period":val(root,"reportCalendarOrQuarter")[:10],"is_amendment":pbool(val(root,"isAmendment")),
-      "amendment_no":pint(val(root,"amendmentNo")),"amendment_type":val(root,"amendmentType").upper(),
-      "entry_total":pint(val(root,"tableEntryTotal")),"value_total":pint(val(root,"tableValueTotal"))}
+    root=ET.fromstring(raw)
+    header=node(root,"headerData")
+    filer_info=node(header,"filerInfo")
+    filer=node(filer_info,"filer")
+    credentials=node(filer,"credentials")
+    cover=node(root,"coverPage")
+    manager=node(cover,"filingManager")
+    period=val(filer_info,"periodOfReport") or val(cover,"reportCalendarOrQuarter")
+    return {"form":val(header,"submissionType").upper(),"cik":cik_norm(val(credentials,"cik")),
+      "manager":val(manager,"name"),"file_number":val(cover,"form13FFileNumber"),
+      "period":period[:10],"is_amendment":pbool(val(cover,"isAmendment")),
+      "amendment_no":pint(val(cover,"amendmentNo")),"amendment_type":val(cover,"amendmentType").upper(),
+      "entry_total":pint(val(cover,"tableEntryTotal")),"value_total":pint(val(cover,"tableValueTotal"))}
 def parse_table(raw):
     root=ET.fromstring(raw);out=[]
     for n in root.iter():
@@ -109,6 +116,7 @@ def parse_2025q3_pdf(raw,q,url):
             if rest.startswith("*"):rest=rest[1:].strip()
             sm=re.search(r"\s+(ADDED|DELETED)\s*$",rest,re.I);s=""
             if sm:s="*A*" if sm.group(1).upper()=="ADDED" else "*D*";rest=rest[:sm.start()].strip()
+            if re.search(r"\b(CALL|PUT)\s*$",rest,re.I):continue
             if rest:out[c].append({"status":s,"issuer":rest,"description":"","page":pn});parsed+=1
     cur=re.search(r"This list is current as of\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})",full,re.I)
     rd=re.search(r"Run Date:\s*(\d{1,2}/\d{1,2}/\d{4})",full,re.I);rt=re.search(r"Run Time:\s*(\d{1,2}:\d{2})",full,re.I)
@@ -159,8 +167,10 @@ def fetch_docs(e):
         elif name.lower().endswith(".xml"):
             try:docs[name]=fetch(b+"/"+quote(name))
             except Exception as ex:errors.append(name+":"+type(ex).__name__)
-    primary=safe_path((e.get("submission_record") or {}).get("primary_document"))
-    if primary not in docs:docs[primary]=fetch(b+"/"+"/".join(quote(x) for x in primary.split("/")))
+    # Phase 755 established root primary_doc.xml as the canonical cover source.
+    # submissions.primaryDocument may point to an XSL path and is not used here.
+    primary="primary_doc.xml"
+    if primary not in docs:docs[primary]=fetch(b+"/"+primary)
     cover=parse_cover(docs[primary]);rows=[];sources=[]
     for name,raw in docs.items():
         try:r=parse_table(raw)
@@ -186,8 +196,8 @@ def resolve_parent(f,cohort,hist,cover_cache):
         if key in cohort:cv=cohort[key]["cover"]
         else:
             if key not in cover_cache:
-                p=safe_path(r.get("primaryDocument"))
-                try:cover_cache[key]=parse_cover(fetch(base_url(cik,r["accession"])+"/"+"/".join(quote(x) for x in p.split("/"))))
+                
+                try:cover_cache[key]=parse_cover(fetch(base_url(cik,r["accession"])+"/primary_doc.xml"))
                 except Exception:cover_cache[key]=None
             cv=cover_cache[key]
         if not cv or cv["file_number"]!=num:continue
