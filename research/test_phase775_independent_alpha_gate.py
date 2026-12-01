@@ -73,7 +73,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         assets = self.return_vintages("A", index, np.ones(60) * 0.01)
         market = self.return_vintages("MARKET", index, np.zeros(60))
         sectors = self.return_vintages("TECH", index, np.zeros(60))
-        with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
+        with self.assertRaisesRegex(ValueError, "empty_pit_security_universe"):
             residual_low_volatility_scores(
                 assets, market, sectors, self.sector_vintages([]),
                 index[-1] + pd.Timedelta(hours=22),
