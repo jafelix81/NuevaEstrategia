@@ -1,0 +1,82 @@
+name: Phase 756 - SEC 13F acceptance clock and PIT audit
+
+on:
+  pull_request:
+    branches:
+      - phase755-sec13f-primary-document-identity-census
+    paths:
+      - ".github/workflows/phase756_sec13f_acceptance_clock_pit_audit.yml"
+      - "research/phase756_sec13f_acceptance_clock_pit_audit.py"
+      - "research/test_phase756_sec13f_acceptance_clock_pit_audit.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase756-sec13f-acceptance-clock-pit-audit
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install open-source XNYS calendar and run offline regressions
+        run: |
+          python -m pip install --disable-pip-version-check exchange_calendars==4.13.1
+          python -m py_compile research/phase756_sec13f_acceptance_clock_pit_audit.py research/test_phase756_sec13f_acceptance_clock_pit_audit.py
+          python -m unittest -v research.test_phase756_sec13f_acceptance_clock_pit_audit
+
+  live-acceptance-clock-audit:
+    if: github.event.action == 'opened'
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install open-source XNYS calendar
+        run: python -m pip install --disable-pip-version-check exchange_calendars==4.13.1
+      - name: Run read-only SEC acceptance-header and conservative PIT audit
+        id: audit
+        continue-on-error: true
+        run: python -u -m research.phase756_sec13f_acceptance_clock_pit_audit --phase755-json research/phase755_sec13f_primary_document_identity_census_2026-11-30.json --output-dir research
+      - name: Commit derived metadata-only PIT outputs to the PR branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/PHASE756_SEC13F_ACCEPTANCE_CLOCK_PIT_AUDIT_*.md research/phase756_sec13f_acceptance_clock_pit_audit_*.json research/phase756_sec13f_acceptance_clock_pit_audit_*.csv 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Phase 756 SEC 13F acceptance clock audit result"
+            git push origin "HEAD:$HEAD_REF"
+          else
+            echo "No derived PIT outputs were created."
+          fi
+      - name: Upload PIT audit outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase756-sec13f-acceptance-clock-pit-audit
+          path: |
+            research/PHASE756_SEC13F_ACCEPTANCE_CLOCK_PIT_AUDIT_*.md
+            research/phase756_sec13f_acceptance_clock_pit_audit_*.json
+            research/phase756_sec13f_acceptance_clock_pit_audit_*.csv
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Fail if SEC source retrieval or PIT reconciliation was incomplete
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1
