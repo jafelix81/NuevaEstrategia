@@ -108,7 +108,11 @@ class Phase755Tests(unittest.TestCase):
             "primaryDocument": ["primary_doc.xml"] * 4,
         }
         candidates = candidate_parent_rows(recent, "2026-09-30", "2026-11-30")
-        self.assertEqual([x["accession"] for x in candidates], ["0000000001-26-000001"])
+        self.assertEqual(
+            [x["accession"] for x in candidates],
+            ["0000000001-26-000001", "0000000001-26-000002"],
+        )
+        self.assertEqual([x["form"] for x in candidates], ["13F-HR", "13F-HR/A"])
 
     def test_unique_parent_requires_same_filer_period_manager_and_file_number(self):
         amendment = parse_primary_document(
@@ -121,6 +125,7 @@ class Phase755Tests(unittest.TestCase):
         )
         candidates = [{
             "accession": "0000000001-26-000001",
+            "form": "13F-HR",
             "filing_date": "2026-11-10",
             "report_period": "2026-09-30",
             "primary_document": "primary_doc.xml",
@@ -144,7 +149,7 @@ class Phase755Tests(unittest.TestCase):
         )
         parent = parse_primary_document(primary_xml(), observation())
         candidates = [
-            {"accession": f"0000000001-26-00000{i}", "filing_date": "2026-11-10",
+            {"accession": f"0000000001-26-00000{i}", "form": "13F-HR", "filing_date": "2026-11-10",
              "report_period": "2026-09-30", "primary_document": "primary_doc.xml"}
             for i in (1, 2)
         ]
@@ -155,6 +160,40 @@ class Phase755Tests(unittest.TestCase):
         result = evaluate_parent_candidates(amendment, candidates, results)
         self.assertEqual(result["status"], "AMBIGUOUS_MULTIPLE_PARENT_MATCHES")
         self.assertEqual(result["matching_parent_count"], 2)
+
+    def test_previous_amendment_is_linked_separately_from_original_parent(self):
+        amendment = parse_primary_document(
+            primary_xml(submission_type="13F-HR/A", amendment=True),
+            observation(form="13F-HR/A", accession="0000000001-26-000009"),
+        )
+        amendment["amendment_no"] = "2"
+        original = parse_primary_document(
+            primary_xml(),
+            observation(accession="0000000001-26-000001", filing_date="2026-11-03"),
+        )
+        prior_amendment = parse_primary_document(
+            primary_xml(submission_type="13F-HR/A", amendment=True),
+            observation(form="13F-HR/A", accession="0000000001-26-000007", filing_date="2026-11-04"),
+        )
+        prior_amendment["amendment_no"] = "1"
+        candidates = [
+            {"accession": "0000000001-26-000001", "form": "13F-HR", "filing_date": "2026-11-03",
+             "report_period": "2026-09-30", "primary_document": "primary_doc.xml"},
+            {"accession": "0000000001-26-000007", "form": "13F-HR/A", "filing_date": "2026-11-04",
+             "report_period": "2026-09-30", "primary_document": "primary_doc.xml"},
+        ]
+        result = evaluate_parent_candidates(
+            amendment,
+            candidates,
+            [
+                {**candidates[0], "fetch_status": "OK", "parsed": original},
+                {**candidates[1], "fetch_status": "OK", "parsed": prior_amendment},
+            ],
+        )
+        self.assertEqual(result["original_parent_status"], "UNIQUE_ORIGINAL_PARENT")
+        self.assertEqual(result["previous_amendment_status"], "UNIQUE_PREVIOUS_AMENDMENT")
+        self.assertEqual(result["previous_amendment"]["accession"], "0000000001-26-000007")
+        self.assertEqual(result["chain_status"], "AMENDMENT_CHAIN_RESOLVED")
 
     def test_repeated_same_day_group_is_never_auto_deduplicated(self):
         rows = []
