@@ -2,6 +2,7 @@
 """Phase 766: audit false-negative SEC 13F amendment-parent links using complete submission history."""
 from __future__ import annotations
 import argparse, hashlib, json, sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,10 +33,20 @@ def _rowset(arrays,source_name):
         rows.append(row)
     return rows
 
+def _parse_dt(value):
+    if not value: return None
+    try: return datetime.fromisoformat(value.replace("Z","+00:00"))
+    except ValueError: return None
+
 def candidate_prefilter(row,current):
     if row.get("form") not in FORMS: return False
     if not row.get("accession") or p765.acc_norm(row["accession"])==p765.acc_norm(current["accession"]): return False
-    if not row.get("filingDate") or row["filingDate"]>=current["filing_date"]: return False
+    filed=row.get("filingDate","")
+    if not filed or filed>current["filing_date"]: return False
+    if filed==current["filing_date"]:
+        candidate_time=_parse_dt(row.get("acceptanceDateTime",""))
+        current_time=_parse_dt(current.get("acceptance_utc",""))
+        if candidate_time is None or current_time is None or candidate_time>=current_time: return False
     # reportDate is only a prefilter when populated. Blank values must be adjudicated
     # from the SEC primary cover, not treated as a negative match.
     if row.get("reportDate") and row["reportDate"]!=current["report_period"]: return False
@@ -45,7 +56,7 @@ def sequence_compatible(current_no,candidate_cover,candidate_form):
     try: n=int(current_no)
     except (TypeError,ValueError): return False
     if n==1:
-        return candidate_form=="13F-HR" and candidate_cover.get("is_amendment") is False
+        return candidate_form=="13F-HR" and candidate_cover.get("is_amendment") in (False,None)
     return (candidate_form=="13F-HR/A" and candidate_cover.get("is_amendment") is True
             and candidate_cover.get("amendment_no")==n-1)
 
@@ -165,7 +176,9 @@ def run_live():
         "submission_history_fetch_errors":sum(len(x["history_fetch_errors"]) for x in results),
         "public_availability_certified_count":0,"signal_eligible_count":0,
         "parent_table_comparison_performed":False,"production_changed":False,"paid_data_spend_usd":0}
-    status="PASS_EXPANDED_HISTORY_PARENT_AUDIT_WITH_QUARANTINE"
+    status=("PARTIAL_EXPANDED_HISTORY_PARENT_AUDIT_FETCH_ERRORS"
+            if summary["submission_history_fetch_errors"] or summary["candidate_primary_doc_fetch_errors"]
+            else "PASS_EXPANDED_HISTORY_PARENT_AUDIT_WITH_QUARANTINE")
     out={"phase":766,"status":status,"source":{"phase765_json_sha256":hashlib.sha256(raw).hexdigest(),
          "phase765_filings":61,"amendments":len(amendments)},
          "summary":summary,"amendments":results,
