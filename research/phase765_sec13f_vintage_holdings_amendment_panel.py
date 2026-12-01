@@ -164,7 +164,7 @@ def fetch_docs(e):
                     sn=str(sub["name"])
                     if sn.lower().endswith(".xml"):docs[name.rstrip("/")+"/"+sn]=fetch(folder+"/"+quote(sn))
             except Exception as ex:errors.append(name+":"+type(ex).__name__)
-        elif name.lower().endswith(".xml"):
+        elif name.lower().endswith(".xml") and not name.lower().endswith("/primary_doc.xml"):
             try:docs[name]=fetch(b+"/"+quote(name))
             except Exception as ex:errors.append(name+":"+type(ex).__name__)
     # Phase 755 established root primary_doc.xml as the canonical cover source.
