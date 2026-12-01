@@ -84,6 +84,10 @@ def parse_acceptance(value: object) -> tuple[datetime | None, datetime | None]:
         return None, None
     return parsed, parsed.astimezone(ET)
 
+def acceptance_date_matches_filing_date_utc(acceptance_utc: datetime | None, filing_date: str) -> bool:
+    """SEC submissions filingDate is compared with the UTC date of acceptanceDateTime."""
+    return bool(acceptance_utc is not None and str(filing_date or "") == acceptance_utc.date().isoformat())
+
 
 def csv_rows(path: Path) -> list[dict]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -281,6 +285,15 @@ def lag_stats(values: list[int]) -> dict:
         "max_seconds": max(values),
     }
 
+def format_lag_stats(stats: dict) -> str:
+    def hours(value: int | None) -> str:
+        return "n/a" if value is None else f"{value / 3600:.2f} h ({value:,} s)"
+    return (
+        f"n={stats['count']}, min {hours(stats['min_seconds'])}, "
+        f"median {hours(stats['median_seconds'])}, p90 {hours(stats['p90_seconds'])}, "
+        f"max {hours(stats['max_seconds'])}"
+    )
+
 
 def build_event_record(event: dict, observations: list[dict], submissions_by_cik: dict[str, dict]) -> dict:
     accession = str(event.get("accession") or "")
@@ -299,9 +312,8 @@ def build_event_record(event: dict, observations: list[dict], submissions_by_cik
 
     form_match = str(record.get("form") or "").upper() == str(event.get("form") or "").upper()
     filing_date_match = str(record.get("filingDate") or "") == str(event.get("filing_date") or "")
-    acceptance_date_match = bool(
-        acceptance_et is not None
-        and str(event.get("filing_date") or "") == acceptance_et.date().isoformat()
+    acceptance_date_match = acceptance_date_matches_filing_date_utc(
+        acceptance_utc, str(event.get("filing_date") or "")
     )
     manager_verified = bool(match.get("verified_cik") and match.get("company_name"))
     acceptance_verified = bool(
@@ -385,7 +397,7 @@ def build_event_record(event: dict, observations: list[dict], submissions_by_cik
         "manager_identity_verified": manager_verified,
         "form_matches_sec_submissions": form_match,
         "filing_date_matches_sec_submissions": filing_date_match,
-        "acceptance_date_matches_filing_date_et": acceptance_date_match,
+        "acceptance_date_matches_filing_date_utc": acceptance_date_match,
         "acceptance_clock_verified": acceptance_verified,
         "security_identity_verified": False,
         "amendment_semantics_status": amendment_status,
@@ -423,6 +435,7 @@ def build_report(result: dict) -> str:
         f"- {summary['knowledge_interval_bounded_count']}/{summary['event_count']} events now have a conservative acceptance-to-first-seen or prior-poll/acceptance-to-first-seen interval.",
         f"- {summary['metadata_observation_eligible_count']}/{summary['event_count']} are metadata-observation eligible; **0 are research-observation or signal eligible**.",
         "",
+        "SEC submissions filingDate is checked against the UTC calendar date of acceptanceDateTime; the ET conversion is retained separately for market-session mapping.",
         "Acceptance is a legal lower bound, not exact public receipt. The first Atom page receipt is a conservative knowledge upper bound, not exact first-public availability.",
         "",
         "## CIK path reconciliation",
@@ -443,8 +456,8 @@ def build_report(result: dict) -> str:
         "",
         f"- {summary['original_poll_bounded_event_count']} events already had a previous-successful-poll lower bound; Phase 763 takes the later of that bound and verified SEC acceptance.",
         f"- {summary['initial_baseline_event_count']} initial-baseline events had no prior poll. Their interval lower bound is verified acceptance; the upper bound remains the first recorded Atom page receipt.",
-        f"- Acceptance-to-first-seen upper-bound lag (seconds): {summary['acceptance_to_first_seen_lag_seconds']}.",
-        f"- Conservative knowledge-interval width (seconds): {summary['knowledge_interval_width_seconds']}.",
+        f"- Acceptance-to-first-seen upper-bound lag: {format_lag_stats(summary['acceptance_to_first_seen_lag_seconds'])}.",
+        f"- Conservative knowledge-interval width: {format_lag_stats(summary['knowledge_interval_width_seconds'])}.",
         "",
         "## Why this is not yet a trading dataset",
         "",
@@ -476,7 +489,7 @@ def build_report(result: dict) -> str:
         "Parse the 61 13F-HR/13F-HR/A filings' cover pages and information tables; adjudicate amendment number/type and original/restatement/new-holdings relationships; check every raw CUSIP against the correct report-period Official List; and keep the acceptance-to-first-seen interval as a conservative knowledge clock. Only after those gates may any holdings observation enter research.",
         "",
     ]
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def run_live() -> dict:
@@ -592,7 +605,7 @@ def run_live() -> dict:
             "Historical F80 membership was not required and was not tested.",
         ],
     }
-    OUTPUT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\\n", encoding="utf-8")
+    OUTPUT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     REPORT_PATH.write_text(build_report(result), encoding="utf-8")
     print(json.dumps({"status": status, "summary": summary}, indent=2, sort_keys=True))
     return result
