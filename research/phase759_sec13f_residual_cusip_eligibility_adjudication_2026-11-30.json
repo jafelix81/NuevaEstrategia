@@ -38,9 +38,9 @@
       "evidence": [
         {
           "type": "SEC Schedule 13D",
-          "date": "2006-08-03",
           "url": "https://www.sec.gov/Archives/edgar/data/1374170/000137417006000006/bowater_030806.txt",
-          "finding": "Bowater Inc common stock identified with CUSIP 102183100."
+          "finding": "Bowater Inc common stock identified with CUSIP 102183100.",
+          "event_date": "2006-08-03"
         },
         {
           "type": "SEC Form 8-K",
