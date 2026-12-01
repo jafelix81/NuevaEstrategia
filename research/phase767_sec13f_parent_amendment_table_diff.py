@@ -104,48 +104,86 @@ def audit_info_table_xml(raw):
             row["node_index"]=index
             row["raw_node_sha256"]=sha(ET.tostring(n,encoding="utf-8"))
             omitted.append(row)
-    vals=[p765.pint(x["value"]) for x in omitted]
+    vals=[p765.pint(x.get("value")) for x in parsed]
+    omitted_vals=[p765.pint(x["value"]) for x in omitted]
     return {"raw_info_table_nodes":len(nodes),"parser_rows":len(parsed),"omitted_nodes":len(omitted),
-      "omitted_value_sum":sum(vals) if vals and all(x is not None for x in vals) else None,
+      "parsed_value_sum":sum(vals) if vals and all(x is not None for x in vals) else None,
+      "omitted_value_sum":sum(omitted_vals) if omitted_vals and all(x is not None for x in omitted_vals) else (0 if not omitted else None),
       "omitted_rows":omitted}
+
+def audit_archive_index_tree(cik,accession,expected_cover_hash,expected_table_hashes,entry_total,value_total):
+    root_url=p765.base_url(cik,accession)
+    primary=p765.fetch(root_url+"/primary_doc.xml")
+    primary_hash=sha(primary)
+    if primary_hash!=expected_cover_hash:raise ValueError("archive_index_primary_hash_mismatch:"+accession)
+    visited=set();files=[];directories=[];xml_sources=[]
+    def walk(url,prefix,depth):
+        if depth>8:raise ValueError("archive_index_depth_limit:"+accession)
+        if url in visited:return
+        visited.add(url)
+        index_raw=p765.fetch(url+"/index.json")
+        for item in p765.parse_index(index_raw):
+            name=str(item["name"]);kind=str(item.get("type","")).lower()
+            if kind=="dir" or name.endswith("/"):
+                folder=name.rstrip("/")
+                directories.append(prefix+folder)
+                walk(url+"/"+quote(folder),prefix+folder+"/",depth+1)
+            else:
+                rel=prefix+name
+                files.append({"path":rel,"type":kind,"size":item.get("size")})
+                if name.lower().endswith(".xml"):
+                    raw=p765.fetch(url+"/"+quote(name))
+                    audit=audit_info_table_xml(raw)
+                    xml_sources.append({"filename":rel,"sha256":sha(raw),**{k:v for k,v in audit.items() if k!="omitted_rows"},
+                      "omitted_rows":audit["omitted_rows"]})
+    walk(root_url,"",0)
+    table_sources=[x for x in xml_sources if x["parser_rows"]>0]
+    expected_set={x for x in str(expected_table_hashes).split(";") if x}
+    discovered_set={x["sha256"] for x in table_sources}
+    parsed_rows=sum(x["parser_rows"] for x in table_sources)
+    raw_nodes=sum(x["raw_info_table_nodes"] for x in table_sources)
+    omitted=sum(x["omitted_nodes"] for x in table_sources)
+    parsed_values=[x["parsed_value_sum"] for x in table_sources]
+    parsed_value_sum=sum(parsed_values) if parsed_values and all(x is not None for x in parsed_values) else None
+    omitted_values=[x["omitted_value_sum"] for x in table_sources]
+    omitted_value_sum=sum(omitted_values) if omitted_values and all(x is not None for x in omitted_values) else None
+    residual=int(value_total)-int(parsed_value_sum) if value_total is not None and parsed_value_sum is not None else None
+    value_relation=("MATCH_1X" if residual==0 else "MATCH_1X_ROUNDING_1" if residual is not None and abs(residual)<=1
+      else "NO_EXACT_MATCH" if residual is not None else "MISSING_VALUE_TOTAL")
+    omitted_rows=[]
+    for src in table_sources:
+        for row in src["omitted_rows"]:
+            omitted_rows.append({"table_filename":src["filename"],**row})
+    return {"accession":accession,"primary_doc_sha256":primary_hash,"files":files,"directories":directories,
+      "xml_files":xml_sources,"table_sources":[{k:v for k,v in x.items() if k!="omitted_rows"} for x in table_sources],
+      "expected_phase765_table_hashes":sorted(expected_set),"discovered_table_hashes":sorted(discovered_set),
+      "extra_table_hashes":sorted(discovered_set-expected_set),"missing_phase765_table_hashes":sorted(expected_set-discovered_set),
+      "recursive_parsed_rows":parsed_rows,"recursive_raw_info_table_nodes":raw_nodes,"recursive_omitted_nodes":omitted,
+      "recursive_parsed_value_sum":parsed_value_sum,"recursive_omitted_value_sum":omitted_value_sum,
+      "summary_page_entry_total":entry_total,"summary_page_value_total":value_total,
+      "recursive_entry_total_match":parsed_rows==entry_total,"value_total_residual":residual,
+      "value_total_relation":value_relation,"omitted_rows":omitted_rows}
 
 def audit_mismatch_tables(pair,filings):
     specs=[
-      ("PARENT",pair["parent_accession"],pair["parent_exact_cover_sha256"],pair["parent_table_xml_sha256s"]),
-      ("AMENDMENT",pair["amendment_accession"],pair["child_cover_sha256"],pair["child_table_xml_sha256s"])]
+      ("PARENT",pair["parent_accession"],pair["parent_exact_cover_sha256"],pair["parent_table_xml_sha256s"],
+       pair["parent_entry_total"],pair["parent_value_total"]),
+      ("AMENDMENT",pair["amendment_accession"],pair["child_cover_sha256"],pair["child_table_xml_sha256s"],
+       pair["child_entry_total"],pair["child_value_total"])]
     audits={};all_omitted=[]
-    for role,acc,expected_cover,expected_tables in specs:
-        cover,rows,sources,errors,index_hash,cover_hash=p765.fetch_docs(
-          {"verified_filer_cik":pair["cik"],"accession":acc})
-        if errors:raise ValueError("omission_audit_fetch_errors:"+acc+":"+json.dumps(errors[:5]))
-        if cover_hash!=expected_cover:raise ValueError("omission_audit_cover_hash_mismatch:"+acc)
-        expected_set={x for x in str(expected_tables).split(";") if x}
-        source_set={x["sha256"] for x in sources}
-        if expected_set!=source_set:raise ValueError("omission_audit_table_hash_set_mismatch:"+acc)
-        source_audits=[]
-        for src in sources:
-            path="/".join(quote(part) for part in src["filename"].split("/"))
-            raw=p765.fetch(p765.base_url(pair["cik"],acc)+"/"+path)
-            if sha(raw)!=src["sha256"]:raise ValueError("omission_audit_raw_table_hash_mismatch:"+acc+":"+src["filename"])
-            audit=audit_info_table_xml(raw)
-            source_audits.append({"filename":src["filename"],"sha256":src["sha256"],**{k:v for k,v in audit.items() if k!="omitted_rows"}})
-            for row in audit["omitted_rows"]:
-                all_omitted.append({"source_role":role,"accession":acc,"table_filename":src["filename"],**row})
-        audits[role]={"accession":acc,"cover_sha256":cover_hash,"table_sources":source_audits,
-          "raw_info_table_nodes":sum(x["raw_info_table_nodes"] for x in source_audits),
-          "parser_rows":sum(x["parser_rows"] for x in source_audits),
-          "omitted_nodes":sum(x["omitted_nodes"] for x in source_audits),
-          "omitted_value_sum":sum(x["omitted_value_sum"] or 0 for x in source_audits)}
-    parent_residual=int(pair["parent_value_total"])-int(pair["parent_value_sum"]) if pair["parent_value_total"] is not None and pair["parent_value_sum"] is not None else None
-    child_residual=int(pair["child_value_total"])-int(pair["child_value_sum"]) if pair["child_value_total"] is not None and pair["child_value_sum"] is not None else None
-    same_hashes={x["sha256"] for x in audits["PARENT"]["table_sources"]}=={x["sha256"] for x in audits["AMENDMENT"]["table_sources"]}
-    audits["parent_value_residual"]=parent_residual
-    audits["amendment_value_residual"]=child_residual
+    for role,acc,expected_cover,expected_tables,entry_total,value_total in specs:
+        audit=audit_archive_index_tree(pair["cik"],acc,expected_cover,expected_tables,entry_total,value_total)
+        audits[role]=audit
+        for row in audit["omitted_rows"]:
+            all_omitted.append({"source_role":role,"accession":acc,**row})
+    parent_residual=audits["PARENT"]["value_total_residual"]
+    child_residual=audits["AMENDMENT"]["value_total_residual"]
+    same_hashes=set(audits["PARENT"]["discovered_table_hashes"])==set(audits["AMENDMENT"]["discovered_table_hashes"])
     audits["parent_child_table_hash_sets_equal"]=same_hashes
     audits["residual_explained_by_unparsed_rows"]=(
-      parent_residual==audits["PARENT"]["omitted_value_sum"] and
-      child_residual==audits["AMENDMENT"]["omitted_value_sum"] and
-      audits["PARENT"]["omitted_nodes"]>0 and audits["AMENDMENT"]["omitted_nodes"]>0)
+      parent_residual==audits["PARENT"]["recursive_omitted_value_sum"] and
+      child_residual==audits["AMENDMENT"]["recursive_omitted_value_sum"] and
+      audits["PARENT"]["recursive_omitted_nodes"]>0 and audits["AMENDMENT"]["recursive_omitted_nodes"]>0)
     return audits,all_omitted
 
 def compare_rows(parent_raw,child_raw,amend_type,amend_acc,parent_acc):
@@ -350,10 +388,16 @@ def run_live():
       "child_entry_total_mismatch_pairs":len(child_count_mismatches),"child_entry_total_mismatch_accessions":child_count_mismatches,
       "entry_total_mismatch_pairs":len(set(parent_count_mismatches+child_count_mismatches)),
       "parser_omission_audit_pairs":parser_audit_pairs,
-      "parser_omission_parent_raw_nodes":sum(x.get("PARENT",{}).get("raw_info_table_nodes",0) for x in parser_audits),
-      "parser_omission_amendment_raw_nodes":sum(x.get("AMENDMENT",{}).get("raw_info_table_nodes",0) for x in parser_audits),
-      "parser_omitted_parent_nodes":sum(x.get("PARENT",{}).get("omitted_nodes",0) for x in parser_audits),
-      "parser_omitted_amendment_nodes":sum(x.get("AMENDMENT",{}).get("omitted_nodes",0) for x in parser_audits),
+      "archive_index_audit_pairs":parser_audit_pairs,
+      "archive_index_parent_raw_info_table_nodes":sum(x.get("PARENT",{}).get("recursive_raw_info_table_nodes",0) for x in parser_audits),
+      "archive_index_amendment_raw_info_table_nodes":sum(x.get("AMENDMENT",{}).get("recursive_raw_info_table_nodes",0) for x in parser_audits),
+      "archive_index_parent_recursive_rows":sum(x.get("PARENT",{}).get("recursive_parsed_rows",0) for x in parser_audits),
+      "archive_index_amendment_recursive_rows":sum(x.get("AMENDMENT",{}).get("recursive_parsed_rows",0) for x in parser_audits),
+      "archive_index_extra_table_files":sum(len(x.get(role,{}).get("extra_table_hashes",[])) for x in parser_audits for role in ("PARENT","AMENDMENT")),
+      "archive_index_recursive_entry_total_mismatch_pairs":sum(
+        not (x.get("PARENT",{}).get("recursive_entry_total_match") and x.get("AMENDMENT",{}).get("recursive_entry_total_match")) for x in parser_audits),
+      "parser_omitted_parent_nodes":sum(x.get("PARENT",{}).get("recursive_omitted_nodes",0) for x in parser_audits),
+      "parser_omitted_amendment_nodes":sum(x.get("AMENDMENT",{}).get("recursive_omitted_nodes",0) for x in parser_audits),
       "parser_omission_residual_explained_pairs":sum(x.get("residual_explained_by_unparsed_rows",False) for x in parser_audits),
       "unparsed_info_table_node_records":len(unparsed_rows),
       "row_diff_records":len(diffs),"comparison_errors":len(errors),
@@ -391,13 +435,13 @@ def run_live():
       f"- Value-unit relation pairs (parent, amendment): {json.dumps({str(k):v for k,v in units.items()},sort_keys=True)}.",
       f"- BI Asset Management: {len(bi_value_only)}/{len(bi_pairs)} restatements are value-only (median amendment/parent cover-total ratio {bi_ratio_median}x); {len(bi_substantive)} has non-value position changes.",
       f"- Entry-total mismatches: {len(set(parent_count_mismatches+child_count_mismatches))}; parent-side accessions: {json.dumps(parent_count_mismatches)}; child-side accessions: {json.dumps(child_count_mismatches)}.",
-      f"- Parser-omission audits: {parser_audit_pairs}; raw infoTable nodes omitted by the parser (parent/amendment): {summary['parser_omitted_parent_nodes']}/{summary['parser_omitted_amendment_nodes']}; value residual explained by unparsed rows: {summary['parser_omission_residual_explained_pairs']}.",
+      f"- Recursive archive-index audits: {parser_audit_pairs}; nested table files beyond Phase 765's hash set: {summary['archive_index_extra_table_files']}; recursive entry-total mismatches: {summary['archive_index_recursive_entry_total_mismatch_pairs']}; raw nodes omitted: {summary['parser_omitted_parent_nodes']}/{summary['parser_omitted_amendment_nodes']}.",
       f"- NEW HOLDINGS pairs: {summary['new_holdings_pairs']}; structurally additive candidates: {summary['new_holdings_additive_candidate_pairs']}; overlap/duplicate quarantines: {summary['new_holdings_quarantined_pairs']}.",
       f"- RESTATEMENT pairs: {summary['restatement_pairs']}; changed keys: {summary['restatement_changed_keys']:,}; added keys: {summary['restatement_added_keys']:,}; removed keys: {summary['restatement_removed_keys']:,}; ambiguous duplicate keys: {summary['restatement_ambiguous_duplicate_keys']:,}.",
       f"- Key-level diff records: {len(diffs):,}. Primary-document hashes verified for all 26 parent and child filings; Summary Page entry totals match {26-summary['entry_total_mismatch_pairs']}/26 pairs.",
       "- Phase 765's tableEntryTotal field was blank because its parser looked under coverPage; this phase parses summaryPage directly and verifies the actual row count.",
       "- BI restatement comparison separates value-only unit corrections from one substantive 2026Q1 restatement; no value scaling is applied to the raw rows.",
-      "- Any infoTable nodes omitted by the Phase 765 row parser are preserved in a separate quarantine CSV with node hashes and as-filed fields.",
+      "- The count-mismatch filing is audited recursively through every SEC Archives index directory; any unparsed infoTable nodes are preserved in a separate quarantine CSV with node hashes and as-filed fields.",
       "- RESTATEMENT is a full replacement; NEW HOLDINGS is additive only when no parent-key overlap or child duplicate key exists.",
       "- Raw as-filed CUSIPs, values, shares and voting fields are preserved. No repairs, deduplication, row deletion or corporate-action normalization.",
       "- Parent first-public availability is not certified. All pairs remain signal-ineligible; no prices/returns/alpha/OOS/bootstrap/LOO tested.",
