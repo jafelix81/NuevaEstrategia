@@ -26,7 +26,7 @@ The residual-low-volatility builder also enumerated every series_id in the retur
 - Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not reused as holdout.
 - F80, portfolio and production unchanged; paid-data spend USD 0.
 
-**Decision:** this closes the identified code-level timestamp/universe-scope gap only. Do not add further harness engineering unless a lawful, reproducible source is available for a concrete economic test. Global progress remains pending re-baseline; no alpha or independent OOS evidence is claimed.
+**Decision:** this closes the identified code-level timestamp/universe-scope gap only. Do not add further harness engineering unless a lawful, reproducible source is available for a concrete economic test. At the time of this Phase 777 decision the score was pending re-baseline; the subsequent evidence-backed global baseline is 15.0%. No alpha or independent OOS evidence is claimed.
 
 
 ## Final-head verification — 2026-12-01 19:57 UTC
