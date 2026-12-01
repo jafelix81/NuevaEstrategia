@@ -50,12 +50,14 @@ def first_text(parent: ET.Element | None, name: str) -> str:
     node = find_first(parent, name)
     return clean_text(node.text if node is not None else "")
 
-def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
+def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, list[dict[str, str]]], dict[str, Any]]:
     decoded = raw.decode("utf-8-sig", errors="replace")
     lines = decoded.splitlines()
-    if len(lines) < min_lines: raise ValueError(f"official_list_appears_incomplete:{len(lines)}")
-    records: dict[str, dict[str, str]] = {}
+    if len(lines) < min_lines:
+        raise ValueError(f"official_list_appears_incomplete:{len(lines)}")
+    records: dict[str, list[dict[str, str]]] = {}
     duplicate_ids = malformed = 0
+    status_counts = Counter()
     for line in lines:
         if len(line) < 9:
             malformed += 1
@@ -71,14 +73,31 @@ def parse_official_list(raw: bytes, min_lines: int = 20_000) -> tuple[dict[str, 
             "description": clean_text(line[40:67]) if len(line) >= 67 else "",
             "status": clean_text(line[67:70]) if len(line) >= 70 else "",
         }
-        if cusip in records: duplicate_ids += 1
-        records[cusip] = record
+        status_counts[record["status"] or "CURRENT_UNMARKED"] += 1
+        if cusip in records:
+            duplicate_ids += 1
+        records.setdefault(cusip, []).append(record)
     if len(records) < int(min_lines * 0.70):
         raise ValueError(f"official_list_unique_id_count_too_low:{len(records)}")
+    active_cusips = sum(any(x["status"] != "*D*" for x in items) for items in records.values())
+    deleted_only_cusips = sum(all(x["status"] == "*D*" for x in items) for items in records.values())
+    mixed_status_cusips = sum(
+        any(x["status"] == "*D*" for x in items) and any(x["status"] != "*D*" for x in items)
+        for items in records.values()
+    )
+    conflicting_label_cusips = sum(
+        len({(x["issuer"], x["description"]) for x in items}) > 1 for items in records.values()
+    )
     return records, {
         "url": OFFICIAL_LIST_URL, "page_url": OFFICIAL_LIST_PAGE_URL,
         "bytes": len(raw), "lines": len(lines), "unique_cusips": len(records),
-        "duplicate_cusip_lines": duplicate_ids, "malformed_lines": malformed,
+        "duplicate_cusip_lines": duplicate_ids,
+        "duplicate_cusip_groups": sum(len(items) > 1 for items in records.values()),
+        "conflicting_duplicate_cusips": conflicting_label_cusips,
+        "mixed_deleted_and_active_cusips": mixed_status_cusips,
+        "active_cusips": active_cusips, "deleted_only_cusips": deleted_only_cusips,
+        "status_counts": dict(sorted(status_counts.items())),
+        "malformed_lines": malformed,
         "sha256": hashlib.sha256(raw).hexdigest(), "current_as_of": "2026-09-30",
         "current_on_sec_official_page_at_audit": True,
         "exact_initial_publication_timestamp_certified": False,
@@ -100,6 +119,8 @@ def extract_information_table_rows(raw: bytes) -> list[dict[str, str]]:
         title_node = find_first(node, "titleOfClass")
         if cusip_node is None or issuer_node is None or title_node is None: continue
         share_node, value_node = find_first(node, "sshPrnamt"), find_first(node, "value")
+        share_type_node = find_first(node, "sshPrnamtType")
+        voting_node = find_first(node, "votingAuthority")
         output.append({
             "cusip": clean_text(cusip_node.text).upper(),
             "issuer": clean_text(issuer_node.text), "title": clean_text(title_node.text),
@@ -107,6 +128,10 @@ def extract_information_table_rows(raw: bytes) -> list[dict[str, str]]:
             "investment_discretion": first_text(node, "investmentDiscretion"),
             "other_manager": first_text(node, "otherManager"),
             "figi": first_text(node, "figi"),
+            "share_type": clean_text(share_type_node.text if share_type_node is not None else ""),
+            "voting_sole": first_text(voting_node, "sole"),
+            "voting_shared": first_text(voting_node, "shared"),
+            "voting_none": first_text(voting_node, "none"),
             "_share_amount": clean_text(share_node.text if share_node is not None else ""),
             "_value": clean_text(value_node.text if value_node is not None else ""),
         })
@@ -115,11 +140,25 @@ def extract_information_table_rows(raw: bytes) -> list[dict[str, str]]:
 def build_row_audit(filing, source_row, row_number, xml_filename, xml_sha256, official_list):
     cusip = clean_text(source_row.get("cusip")).upper()
     if not re.fullmatch(r"[A-Z0-9]{9}", cusip):
-        membership, official, check_digit_status = "INVALID_CUSIP", {}, "INVALID_LENGTH_OR_CHARACTERS"
+        membership, candidates, check_digit_status = "INVALID_CUSIP", [], "INVALID_LENGTH_OR_CHARACTERS"
     else:
-        official = official_list.get(cusip, {})
-        membership = "LISTED_AS_FILED" if official else "NOT_LISTED_AS_FILED"
+        raw_candidates = official_list.get(cusip, [])
+        candidates = [raw_candidates] if isinstance(raw_candidates, dict) else list(raw_candidates)
+        active_candidates = [x for x in candidates if x.get("status") != "*D*"]
+        deleted_candidates = [x for x in candidates if x.get("status") == "*D*"]
+        if active_candidates and deleted_candidates:
+            membership = "LIST_STATUS_CONFLICT"
+        elif active_candidates:
+            membership = "LISTED_CURRENT"
+        elif deleted_candidates:
+            membership = "DELETED_AS_OF_LIST"
+        else:
+            membership = "NOT_LISTED_AS_FILED"
         check_digit_status = classify_cusip(cusip).get("status", "UNKNOWN")
+    active_candidates = [x for x in candidates if x.get("status") != "*D*"]
+    label_candidates = active_candidates or candidates
+    official_issuers = sorted({x.get("issuer", "") for x in label_candidates if x.get("issuer")})
+    official_descriptions = sorted({x.get("description", "") for x in label_candidates if x.get("description")})
     issuer, title = clean_text(source_row.get("issuer")), clean_text(source_row.get("title"))
     return {
         "accession": filing["accession"], "report_period": filing.get("report_period"),
@@ -133,10 +172,10 @@ def build_row_audit(filing, source_row, row_number, xml_filename, xml_sha256, of
         "other_manager": clean_text(source_row.get("other_manager")),
         "figi_present": bool(clean_text(source_row.get("figi"))),
         "cusip_check_digit_status": check_digit_status, "official_list_status": membership,
-        "official_list_issuer": official.get("issuer", ""),
-        "official_list_description": official.get("description", ""),
-        "issuer_exact_match": bool(official) and norm_label(issuer) == norm_label(official.get("issuer")),
-        "title_exact_match": bool(official) and norm_label(title) == norm_label(official.get("description")),
+        "official_list_issuer": " || ".join(official_issuers),
+        "official_list_description": " || ".join(official_descriptions),
+        "issuer_exact_match": bool(active_candidates) and any(norm_label(issuer) == norm_label(x.get("issuer")) for x in active_candidates),
+        "title_exact_match": bool(active_candidates) and any(norm_label(title) == norm_label(x.get("description")) for x in active_candidates),
     }
 
 def validate_frozen_inputs(phase755, phase756, phase755_raw):
@@ -209,6 +248,8 @@ def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
             "cusip": x.get("cusip"), "issuer": x.get("issuer"), "title": x.get("title"),
             "put_call": x.get("put_call"), "investment_discretion": x.get("investment_discretion"),
             "other_manager": x.get("other_manager"), "figi": x.get("figi"),
+            "share_type": x.get("share_type"), "voting_sole": x.get("voting_sole"),
+            "voting_shared": x.get("voting_shared"), "voting_none": x.get("voting_none"),
             "shares": x.get("_share_amount"), "value": x.get("_value"),
         }, sort_keys=True).encode("utf-8")).hexdigest()
         for x in source_rows
@@ -233,7 +274,7 @@ def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
         "unique_cusips": len({x["cusip_as_filed"] for x in row_audits if x["cusip_as_filed"]}),
         "figi_rows": sum(bool(x["figi_present"]) for x in row_audits),
         "option_rows": sum(bool(x["put_call"]) for x in row_audits),
-        "exact_duplicate_rows": duplicates,
+        "repeated_position_fingerprint_rows": duplicates,
         "official_list_membership": dict(sorted(membership.items())),
         "cusip_check_digit_status": dict(sorted(checks.items())),
         "issuer_exact_match_rows": sum(x["issuer_exact_match"] for x in row_audits),
@@ -244,6 +285,7 @@ def audit_one_filing(filing, official_list, fetch_bytes=fetch_json):
 
 def render_report(result):
     s = result["summary"]
+    list_meta = result["source"]["official_list"]
     lines = [
         "# Phase 757 — SEC 13F information-table availability and identity coverage",
         "", f"Audit date: {result['as_of']}", f"Status: **{result['status']}**", "",
@@ -251,36 +293,40 @@ def render_report(result):
         "- Frozen denominator: 15 Phase 614 feed observations (13 13F-HR, 2 13F-HR/A), already reconciled to primary filer identity in Phase 755.",
         "- All 15 use the Phase 756 acceptance/collector upper-bound clock; eligibility is the next XNYS session open, not quarter-end.",
         "- The current SEC Official List for 2026Q3 (current as of 2026-09-30) is used for these 2026-11-30 filing dates. Exact initial publication timestamp is not separately certified.",
+        "- Official List rows marked *D* are treated as deleted, not currently reportable; *A* and unmarked rows remain current.",
+        "- The text file contains repeated CUSIP lines; all candidate labels/statuses are preserved. Exact issuer/class label comparisons are diagnostics, not identity corrections.",
         "- No raw XML, shares, values, or voting quantities are persisted. CSV output contains identity/coverage metadata only.", "",
         "## Results", "",
         f"- Information-table XML found: **{s['information_table_files_found']}/{s['feed_filings']}** filings.",
         f"- Information-table rows: **{s['information_table_rows']:,}** across **{s['unique_cusips']:,}** distinct as-filed CUSIPs.",
-        f"- Exact as-filed Official List membership: **{s['listed_rows']:,} listed / {s['not_listed_rows']:,} not listed / {s['invalid_cusip_rows']:,} invalid**.",
-        f"- CUSIP check-digit status: **{s['check_digit_valid_rows']:,} valid / {s['check_digit_mismatch_rows']:,} mismatches / {s['check_digit_other_rows']:,} other**.",
+        f"- Current Official List status: **{s['listed_current_rows']:,} listed / {s['deleted_rows']:,} marked deleted / {s['not_listed_rows']:,} absent / {s['status_conflict_rows']:,} status conflicts / {s['invalid_cusip_rows']:,} invalid**.",
+        f"- CUSIP check-digit status: **{s['check_digit_valid_rows']:,} matches / {s['check_digit_mismatch_rows']:,} mismatches / {s['check_digit_other_rows']:,} other**.",
         f"- FIGI populated: **{s['figi_rows']:,}/{s['information_table_rows']:,}** rows.",
         f"- Rows with nonblank PUTCALL: **{s['option_rows']:,}**.",
-        f"- Exact duplicate full-row fingerprints: **{s['exact_duplicate_rows']:,}**.", "",
+        f"- Repeated selected-field position fingerprints (not deduplicated): **{s['repeated_position_fingerprint_rows']:,}**.",
+        f"- Official List structure: **{list_meta['lines']:,} lines, {list_meta['unique_cusips']:,} unique CUSIPs, {list_meta['duplicate_cusip_lines']:,} repeated CUSIP lines, {list_meta['deleted_only_cusips']:,} deleted-only CUSIPs**.", "",
         "### By filing", "",
-        "| Accession | Form | Report period | Rows | Unique CUSIPs | Listed | Not listed | Amendment |",
-        "|---|---|---:|---:|---:|---:|---:|---|",
+        "| Accession | Form | Report period | Rows | Unique CUSIPs | Current | Deleted | Absent | Amendment |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for item in result["filings"]:
         m = item["official_list_membership"]
         lines.append(
             f"| {item['accession']} | {item['form']} | {item['report_period']} | "
             f"{item['information_table_rows']:,} | {item['unique_cusips']:,} | "
-            f"{m.get('LISTED_AS_FILED', 0):,} | {m.get('NOT_LISTED_AS_FILED', 0):,} | "
-            f"{item.get('amendment_type') or '—'} |"
+            f"{m.get('LISTED_CURRENT', 0):,} | {m.get('DELETED_AS_OF_LIST', 0):,} | "
+            f"{m.get('NOT_LISTED_AS_FILED', 0):,} | {item.get('amendment_type') or '—'} |"
         )
     lines += [
         "", "## Interpretation and limits", "",
-        "- Official List membership is an exact CUSIP-as-filed test. It does not repair identifiers, prove ticker identity, or establish a historical security master.",
-        "- Exact issuer/class label comparisons are diagnostics only; SEC list descriptions are truncated fixed-width labels and are not used for fuzzy correction.",
+        "- Official List status is an exact CUSIP-as-filed test. A CUSIP on a *D* line is treated as deleted; repeated/conflicting CUSIP lines are preserved rather than resolved by overwriting.",
+        "- The 2026Q3 list has duplicate CUSIP lines and fixed-width/truncated labels. Issuer/title comparisons are only exact-string diagnostics across candidate rows; no fuzzy matching or identifier repair is performed.",
+        "- Repeated position fingerprints are selected-field matches, not proof of duplicate holdings; no rows were deduplicated.",
         "- Repeated quarterly snapshots from one filer on one filing date are not independent manager events. Amendments are not counted as new independent managers or trades.",
         "- Historical F80 membership, effective-dated ticker/security mapping, survivorship-free universe coverage, returns, incremental alpha, chronological OOS, bootstrap/LOO, and holdout remain untested.",
         "- Form 13F is a delayed quarterly holdings disclosure, not real-time order flow. No signal is eligible from this audit.", "",
         "## Disposition", "",
-        "Continue only to effective-dated CUSIP/issuer/class mapping and historical-universe coverage. Do not calculate manager flow or promote a signal until identity, amendment state, filing-date Official List eligibility, and conservative availability clocks all pass.",
+        "Continue only to effective-dated CUSIP/issuer/class mapping and historical-universe coverage. Manually adjudicate all deleted/absent/status-conflict CUSIPs and the three check-digit mismatches before any holdings-change feature. Do not calculate manager flow or promote a signal until identity, amendment state, filing-date Official List eligibility, and conservative availability clocks all pass.",
         "", "No paid data; spend USD 0. No production or strategy change. F80 is a benchmark only, not a constraint.", "",
         "## Reproduction", "", "~~~bash",
         "python -m unittest -v research.test_phase757_sec13f_infotable_availability_coverage",
@@ -307,8 +353,10 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
         except Exception as error:
             failures.append({"accession": filing["accession"], "error_type": type(error).__name__, "error": str(error)[:300]})
         time.sleep(0.25)
-    listed = sum(x["official_list_status"] == "LISTED_AS_FILED" for x in rows)
+    listed = sum(x["official_list_status"] == "LISTED_CURRENT" for x in rows)
+    deleted = sum(x["official_list_status"] == "DELETED_AS_OF_LIST" for x in rows)
     not_listed = sum(x["official_list_status"] == "NOT_LISTED_AS_FILED" for x in rows)
+    status_conflict = sum(x["official_list_status"] == "LIST_STATUS_CONFLICT" for x in rows)
     invalid = sum(x["official_list_status"] == "INVALID_CUSIP" for x in rows)
     check_valid = sum(x["cusip_check_digit_status"] == "CHECK_DIGIT_MATCH" for x in rows)
     check_mismatch = sum(x["cusip_check_digit_status"] == "CHECK_DIGIT_MISMATCH" for x in rows)
@@ -316,12 +364,13 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
         "feed_filings": len(filings), "information_table_files_found": len(summaries),
         "information_table_rows": len(rows),
         "unique_cusips": len({x["cusip_as_filed"] for x in rows if x["cusip_as_filed"]}),
-        "listed_rows": listed, "not_listed_rows": not_listed, "invalid_cusip_rows": invalid,
+        "listed_current_rows": listed, "deleted_rows": deleted, "not_listed_rows": not_listed,
+        "status_conflict_rows": status_conflict, "invalid_cusip_rows": invalid,
         "check_digit_valid_rows": check_valid, "check_digit_mismatch_rows": check_mismatch,
         "check_digit_other_rows": len(rows) - check_valid - check_mismatch,
         "figi_rows": sum(x["figi_present"] for x in rows),
         "option_rows": sum(bool(x["put_call"]) for x in rows),
-        "exact_duplicate_rows": sum(x["exact_duplicate_rows"] for x in summaries),
+        "repeated_position_fingerprint_rows": sum(x["repeated_position_fingerprint_rows"] for x in summaries),
         "issuer_exact_match_rows": sum(x["issuer_exact_match_rows"] for x in summaries),
         "title_exact_match_rows": sum(x["title_exact_match_rows"] for x in summaries),
         "failure_count": len(failures),
@@ -342,7 +391,8 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
         "summary": summary, "filings": summaries, "failures": failures,
         "limitations": [
             "Only the 15 frozen Phase 614 feed observations are covered; this is not a historical universe census.",
-            "Official List matching is exact CUSIP-as-filed membership only; no identifier repair or fuzzy issuer/class mapping.",
+            "Official List matching is exact CUSIP-as-filed status; deleted (*D*) rows are not current, and repeated/conflicting CUSIP lines are preserved.",
+            "Repeated position fingerprints are selected-field matches only; no rows are deduplicated or treated as duplicate holdings.",
             "No effective-dated CUSIP-to-ticker/security-class master or historical F80 membership is created.",
             "No holdings-change feature, return test, incremental-alpha test, chronological OOS, bootstrap/LOO or holdout test is performed.",
         ],
