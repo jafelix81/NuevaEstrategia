@@ -8,6 +8,8 @@ Status: PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE
 - State groups: 60; clean final states: 53; quarantined/unknown: 7.
 - Final clean-state positions: 28,549; event ledger rows: 86; quarantine records: 7.
 - Official List versions re-fetched and SHA-256 matched to Phase 765: 15.
+- Secondary filing-date snapshot screen: 154,933 as-filed rows; selected latest current_as_of snapshot on/before filing date; status counts {"DELETED_AS_OF_LIST": 120, "LISTED_CURRENT": 154250, "NOT_LISTED_AS_FILED": 563}.
+- Final clean-state rows also carry a separate list-membership snapshot as of the state-final filing date; publication timestamps remain uncertified.
 
 ## Reconstruction rules
 
@@ -16,7 +18,9 @@ Status: PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE
 - RESTATEMENT replaces the entire prior state; it can reset an earlier unknown/quarantined state only when the replacement table itself is structurally clean.
 - NEW HOLDINGS adds rows only when the cumulative state is clean, the amendment pair is a verified additive candidate, and the child has no duplicate or cumulative-key overlap.
 - No rows are deduplicated, repaired or deleted. Quarantined raw vintages remain in the immutable source files.
-- Report-quarter Official List membership and CUSIP check-digit status are attached to parent rows; off-list rows are retained, not filtered.
+- Report-quarter Official List membership remains primary; report-quarter status and CUSIP check-digit status are preserved on parent rows.
+- A separate filing-date snapshot is attached to each as-filed version using the latest current_as_of date on/before filing_date; final positions also carry a state-as-of filing-date snapshot.
+- Filing-date snapshot membership is exact within the selected list file, but list publication timestamps are not certified; this is not a proof of ex-ante availability or signal eligibility.
 
 ## Point-in-time and strategy limitations
 
