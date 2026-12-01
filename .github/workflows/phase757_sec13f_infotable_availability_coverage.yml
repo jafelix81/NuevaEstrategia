@@ -1,0 +1,79 @@
+name: Phase 757 - SEC 13F information-table availability and coverage
+
+on:
+  pull_request:
+    branches:
+      - phase756-sec13f-acceptance-clock-pit-audit
+    paths:
+      - ".github/workflows/phase757_sec13f_infotable_availability_coverage.yml"
+      - "research/phase757_sec13f_infotable_availability_coverage.py"
+      - "research/test_phase757_sec13f_infotable_availability_coverage.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase757-sec13f-infotable-availability-coverage
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run information-table regressions
+        run: |
+          python -m py_compile research/phase757_sec13f_infotable_availability_coverage.py research/test_phase757_sec13f_infotable_availability_coverage.py
+          python -m unittest -v research.test_phase757_sec13f_infotable_availability_coverage
+
+  live-information-table-audit:
+    if: github.event.action == 'opened'
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run read-only SEC information-table and Official List audit
+        id: audit
+        continue-on-error: true
+        run: python -u -m research.phase757_sec13f_infotable_availability_coverage --output-dir research
+      - name: Commit derived metadata-only outputs to the PR branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/PHASE757_SEC13F_INFOTABLE_AVAILABILITY_COVERAGE_*.md research/phase757_sec13f_infotable_availability_coverage_*.json research/phase757_sec13f_infotable_identity_rows_*.csv 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Phase 757 SEC 13F information-table audit result"
+            git push origin "HEAD:$HEAD_REF"
+          else
+            echo "No derived audit outputs were created."
+          fi
+      - name: Upload audit outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase757-sec13f-infotable-availability-coverage
+          path: |
+            research/PHASE757_SEC13F_INFOTABLE_AVAILABILITY_COVERAGE_*.md
+            research/phase757_sec13f_infotable_availability_coverage_*.json
+            research/phase757_sec13f_infotable_identity_rows_*.csv
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Fail if SEC retrieval or coverage reconciliation was incomplete
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1
