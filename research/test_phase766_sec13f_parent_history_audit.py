@@ -4,6 +4,7 @@ from research.phase766_sec13f_parent_history_audit import candidate_prefilter, s
 class Phase766Tests(unittest.TestCase):
     def setUp(self):
         self.current={"accession":"0001778131-26-000023","filing_date":"2026-11-27",
+                      "acceptance_utc":"2026-11-27T12:03:47Z",
                       "report_period":"2026-09-30","amendment_no":"1"}
     def test_blank_report_date_is_not_false_negative(self):
         row={"accession":"0001778131-26-000008","form":"13F-HR",
@@ -17,10 +18,22 @@ class Phase766Tests(unittest.TestCase):
         row={"accession":"0001778131-26-000024","form":"13F-HR/A",
              "filingDate":"2026-11-30","reportDate":"2026-09-30"}
         self.assertFalse(candidate_prefilter(row,self.current))
+    def test_same_day_earlier_acceptance_is_candidate(self):
+        row={"accession":"0001778131-26-000008","form":"13F-HR",
+             "filingDate":"2026-11-27","acceptanceDateTime":"2026-11-27T12:00:00.000Z",
+             "reportDate":"2026-09-30"}
+        self.assertTrue(candidate_prefilter(row,self.current))
+    def test_same_day_later_acceptance_is_not_candidate(self):
+        row={"accession":"0001778131-26-000024","form":"13F-HR/A",
+             "filingDate":"2026-11-27","acceptanceDateTime":"2026-11-27T12:10:00Z",
+             "reportDate":"2026-09-30"}
+        self.assertFalse(candidate_prefilter(row,self.current))
     def test_amendment_one_requires_original(self):
         original={"is_amendment":False,"amendment_no":None}
+        absent_flag={"is_amendment":None,"amendment_no":None}
         amend={"is_amendment":True,"amendment_no":1}
         self.assertTrue(sequence_compatible("1",original,"13F-HR"))
+        self.assertTrue(sequence_compatible("1",absent_flag,"13F-HR"))
         self.assertFalse(sequence_compatible("1",amend,"13F-HR/A"))
     def test_amendment_three_requires_amendment_two(self):
         prior={"is_amendment":True,"amendment_no":2}
