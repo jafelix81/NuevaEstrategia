@@ -158,3 +158,18 @@ Draft PR #341 corrects these gaps:
 - Seven regression tests added; [run 46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) passed **37/37** deterministic offline tests.
 
 PR #341 remains draft and stacked on #340; no market data, backtest, alpha or OOS result. Phase 475 still admits no price source under USD 0/no-vendor-contact authorization, and Phase 649's FRED/Cboe rights restriction remains in force. Do not continue adding harness-only phases unless a lawful source enables a concrete economic test. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused as holdout. At the time of the Phase 777 note the score was pending; the subsequent evidence-backed baseline is 15.0%. No alpha or independent OOS evidence is claimed.
+
+
+## Phase 779 — ETFIQ public computed-data pilot (2026-12-01)
+
+A no-account/no-key public source candidate was tested in [PR #342](https://github.com/jafelix81/NuevaEstrategia/pull/342). ETFIQ's licence permits ETFIQ-computed fields with attribution. The pilot persists only ETFIQ-computed daily flow arithmetic and the ETFIQ-computed TRI field; Tiingo vendor close and issuer-published AUM/NAV fields are excluded from the final output. No purchase, account, API key, vendor contact or paid data was used.
+
+[Final live run 46762297832](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762297832) passed offline tests and live capture. The 24-ETF TRI basket validated 24/24 endpoints and 153,918 observations with matching declared counts. The daily flow file covered 22/24 frozen symbols (VOO and VNQ missing) but was stale: as-of 2026-11-27 versus last completed XNYS session 2026-12-01. TRI files were as-of 2026-11-30, one session stale. No signals were eligible.
+
+The flow feed's array contains 2,855 rows while its aggregate total says 2,845; 4,826 published minus 1,971 not-read equals 2,855. The coverage index reports 2,952 daily funds, 97 above the array and 107 above the aggregate total. Daily asset coverage is 57.7%. These count differences remain unresolved and must be reported on future captures.
+
+This is a conditional prospective ETF-only research route, not a substitute for the 335-stock/delisted PIT panel. It tests aggregate ETF capital-flow intensity, not investor identity. Historical TRI is only a frozen warm-up snapshot; it is not a retrospective PIT backtest or fresh holdout. The source remains blocked from signals until the flow as-of date is current and count/coverage reconciliation is stable.
+
+An earlier pre-licence-boundary run [46762170229](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762170229) left superseded artifact [15546194075](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762170229/artifacts/15546194075), which contains issuer-published AUM fields from the earlier output schema. The repository commit failed, so those files were not committed; the final successful run uses the corrected schema. The artifact remains until 2027-03-01 and should be manually deleted from the Actions UI if the issuer-field licence boundary is applied conservatively. The available connector cannot delete workflow artifacts.
+
+PR #342 remains draft/unmerged. The control-center maturity score stays 15.0%; no statistical/economic edge or independent OOS evidence has been demonstrated. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused. F80 remains optional, and paid-data spend remains USD 0.
