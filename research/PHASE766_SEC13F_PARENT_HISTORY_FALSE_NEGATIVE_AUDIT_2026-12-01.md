@@ -6,6 +6,7 @@ Status: PASS_EXPANDED_HISTORY_PARENT_AUDIT_WITH_QUARANTINE
 - Previously unique links retained: 5.
 - Previously unresolved links recovered: 21.
 - Expanded-history unique parent links: 26.
+- Of the recovered parents, isAmendment absent: 21; explicit false: 0.
 - Still unresolved: 0; ambiguous: 0.
 - Candidate primary-document fetch errors: 0; submission-history fetch errors: 0.
 - reportDate is only a prefilter when populated; blank values are adjudicated from SEC primary cover XML.
