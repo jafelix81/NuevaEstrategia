@@ -386,90 +386,94 @@ def build_anomaly_records(anomaly_rows, lists_by_quarter):
 
 def render_report(result: dict[str, Any]) -> str:
     s = result["summary"]
+    rec = result["phase757_reconciliation"]
+    q3 = result["official_lists"]["2025Q3"]
     lines = [
-        "# Phase 758 — SEC 13F CUSIP anomaly chronology",
+        "# Phase 758 — SEC 13F CUSIP anomaly chronology and Q3 2025 source correction",
         "",
         f"Audit date: {result['as_of']}",
         f"Status: **{result['status']}**",
         "",
-        "## Scope and point-in-time boundary",
+        "## Material source-integrity finding",
         "",
-        "- Reuses the frozen, metadata-only Phase 757 row census; the input CSV SHA-256 is pinned in the JSON output.",
-        "- Re-downloads all eight quarter-specific SEC Official Lists (2024Q4–2026Q3) and preserves each source SHA-256 and fixed-width source line.",
-        "- Recomputes the as-filed CUSIP check digit through the existing Phase 700 implementation.",
-        "- Candidate alternates are manual review hypotheses. No CUSIP is repaired, rewritten, merged, or used as a ticker/security mapping.",
-        "- The SEC describes the Official List as a quarterly eligibility reference for preparing Section 13(f) reports. It is not a complete issuer/security master.",
-        "- Exact first-publication timestamps for historical list versions remain uncertified. Cross-quarter chronology is ex-post identity research only and is not a PIT trading feature.",
-        "- No raw holdings quantities, values, voting amounts, or source XML are persisted.",
+        f"- The SEC 2025Q3 TXT endpoint returned the same SHA-256 as the 2025Q1 TXT endpoint: **{result['source']['q3_text_identical_to_q1']}**.",
+        f"- The Q3 TXT and official Q3 PDF CUSIP sets differ by **{result['source']['q3_text_pdf_symmetric_difference']}** CUSIPs (symmetric difference). The Q3 TXT file is quarantined and is not used for chronology.",
+        f"- The replacement source is the SEC Q3 2025 PDF, {q3['pages']} pages, current as of **{q3['current_as_of']}**, generated **{q3['run_date']} {q3['run_time']}**. Run time is not a public-availability timestamp.",
+        "- Only a bounded set of row-level identifiers, source line/page references, and hashes is persisted; the PDF and full extracted list are not committed.",
         "",
-        "## Results",
+        "## Phase 757 sample re-reconciliation",
         "",
-        f"- Flagged rows: **{s['anomaly_rows']}** across **{s['unique_cusips']}** unique as-filed CUSIPs.",
-        f"- Report-quarter statuses: **{s['not_listed_as_filed']} absent / {s['deleted_as_of_list']} deleted**.",
-        f"- Check-digit mismatches: **{s['check_digit_mismatches']}** (all preserved as filed).",
-        f"- Issuer-label alternate candidates verified in the Q3 2026 list: **{s['issuer_label_candidates_verified']}**.",
-        f"- Explicit SEC *D* to *A* transition pairs verified: **{s['delete_add_pairs_verified']}**.",
+        f"- Rows rechecked: **{rec['rows_rechecked']}**; rows whose Official List membership status changed after correcting Q3 2025: **{rec['membership_status_changed_rows']}**.",
+        f"- Original Phase 757 flagged rows: **{rec['original_flagged_rows']}**; corrected flagged rows: **{rec['corrected_flagged_rows']}**.",
+        f"- Original row status counts: {json.dumps(rec['original_status_counts'], sort_keys=True)}.",
+        f"- Corrected row status counts: {json.dumps(rec['corrected_status_counts'], sort_keys=True)}.",
+        f"- Corrected anomalies: **{s['corrected_anomaly_rows']}** rows across **{s['unique_cusips']}** unique CUSIPs.",
+        f"- Corrected report-quarter statuses: **{s['not_listed_as_filed']} absent / {s['deleted_as_of_list']} deleted**.",
+        f"- Check-digit mismatches: **{s['check_digit_mismatches']}**; all original CUSIP strings are preserved.",
+        "",
+        "## Cross-quarter anomaly disposition",
+        "",
+        f"- Issuer-label alternate candidates verified in the Q3 2026 list: **{s['issuer_label_candidates_verified']}**; candidates are not accepted mappings.",
+        f"- Explicit SEC *D* to *A* transition pairs verified: **{s['delete_add_pairs_verified']}**; these are not asserted to be economically identical securities.",
         f"- CUSIPs without a reviewed alternate: **{s['unresolved_no_alternate']}**.",
         f"- Old CUSIPs present in at least one earlier quarter list: **{s['present_in_any_prior_quarter']}**.",
-        f"- Old CUSIPs absent from all eight lists: **{s['absent_from_all_eight']}**.",
+        f"- Old CUSIPs absent from all eight corrected quarter lists: **{s['absent_from_all_eight']}**.",
         "",
-        "### Row-level disposition",
-        "",
-        "| As-filed CUSIP | Manager | As-filed issuer | Check digit | Q3 status | Prior-list presence | Candidate / transition | Disposition |",
-        "|---|---|---|---|---|---|---|---|",
+        "| As-filed CUSIP | Manager | As-filed issuer | Check digit | Report-quarter status | Candidate / transition | Disposition |",
+        "|---|---|---|---|---|---|---|",
     ]
     for item in result["anomalies"]:
         manager = item["filing_manager_name"].replace("|", "/")
         issuer = item["issuer_as_filed"].replace("|", "/")
-        prior = ", ".join(item["quarters_listed_before_q3"]) or "none"
-        candidate = item["candidate_cusip"] or "—"
         lines.append(
             f"| {item['cusip_as_filed']} | {manager} | {issuer} | "
             f"{item['cusip_check_digit_status']} | {item['report_quarter_status']} | "
-            f"{prior} | {candidate} | {item['review_disposition']} |"
+            f"{item['candidate_cusip'] or '—'} | {item['review_disposition']} |"
         )
     lines += [
         "",
-        "### Candidate evidence",
+        "### Candidate evidence in the 2026Q3 Official List",
         "",
-        "| As-filed CUSIP | Candidate CUSIP | SEC Q3 2026 issuer / class | List line | Candidate status |",
+        "| As-filed CUSIP | Candidate CUSIP | Official List issuer / description | Line | Status |",
         "|---|---|---|---:|---|",
     ]
     for item in result["anomalies"]:
         if item["candidate_cusip"]:
             lines.append(
                 f"| {item['cusip_as_filed']} | {item['candidate_cusip']} | "
-                f"{item.get('candidate_issuer') or '—'} / {item.get('candidate_description') or '—'} | "
+                f"{item.get('candidate_issuer') or '—'} | "
                 f"{item.get('candidate_line_number') or '—'} | {item['candidate_status']} |"
             )
     lines += [
         "",
-        "### SEC Official List versions",
+        "## SEC Official List versions used",
         "",
-        "| Quarter | Lines | Unique CUSIPs | Deleted-only CUSIPs | Repeated CUSIP lines | SHA-256 prefix |",
-        "|---|---:|---:|---:|---:|---|",
+        "| Quarter | Source type | Lines / pages | Unique CUSIPs | Deleted-only | SHA-256 prefix |",
+        "|---|---|---:|---:|---:|---|",
     ]
     for quarter, meta in sorted(result["official_lists"].items()):
         lines.append(
-            f"| {quarter} | {meta['lines']:,} | {meta['unique_cusips']:,} | "
-            f"{meta['deleted_only_cusips']:,} | {meta['duplicate_cusip_lines']:,} | "
-            f"{meta['sha256'][:16]}… |"
+            f"| {quarter} | {meta.get('source_type', 'TXT')} | "
+            f"{meta.get('lines', meta.get('pages', '—')):,} | {meta['unique_cusips']:,} | "
+            f"{meta['deleted_only_cusips']:,} | {meta['sha256'][:16]}… |"
         )
     lines += [
         "",
-        "## Interpretation",
+        "## Point-in-time and interpretation limits",
         "",
-        "- A valid CUSIP check digit establishes only syntactic integrity; it does not establish current Section 13(f) eligibility or correct issuer/class identity.",
-        "- A CUSIP absent from the Official List is not automatically an invalid identifier. The QQQ row has a valid check digit but is absent from the Q3 2026 list; its earlier-quarter presence is reported separately, and reportability requires separate adjudication.",
-        "- Six issuer-label candidates are not accepted mappings. The three malformed as-filed CUSIPs remain quarantined despite plausible current-list alternatives.",
-        "- The two *D*/*A* pairs are list-level transitions, not proof that old and new identifiers represent economically identical securities.",
-        "- Rows without a reviewed alternate remain unresolved. No fuzzy matching, ticker inference, or automatic corporate-action repair is permitted.",
-        "- The 15-filing sample is not a broad manager-universe census; seven quarter snapshots from White Sand remain one manager, not seven independent managers.",
-        "- No manager flow, holdings-change feature, return test, alpha, chronological OOS, bootstrap/LOO, or independent holdout is performed.",
+        "- The SEC describes these lists as quarterly Section 13(f) eligibility references. They are not complete issuer/security masters.",
+        "- Exact first-publication timestamps for historical list versions remain uncertified. PDF run time is a generation timestamp, not proof of first public availability.",
+        "- A valid CUSIP check digit establishes only syntactic integrity; it does not establish correct issuer/class identity or Section 13(f) eligibility.",
+        "- A CUSIP absent from the Q3 2026 Official List is not automatically an invalid identifier. The QQQ row has a valid check digit; its reportability needs separate adjudication.",
+        "- The six issuer-label candidates remain quarantined. The three malformed as-filed CUSIPs are not repaired despite plausible current-list alternatives.",
+        "- The two *D*/*A* pairs are list-level transitions, not proof of fungibility or identical economic exposure.",
+        "- No fuzzy matching, ticker inference, or automatic corporate-action repair is permitted.",
+        "- The 15-filing sample is not a broad manager-universe census; seven White Sand quarter snapshots remain one manager, not seven independent managers.",
+        "- No manager-flow feature, holdings-change signal, return test, alpha, chronological OOS, bootstrap/LOO, or independent holdout is performed.",
         "",
         "## Disposition",
         "",
-        "Keep all 16 as-filed CUSIPs quarantined from holdings-change features until a separately sourced, effective-dated security master resolves issuer, class, corporate actions, and 13F eligibility. Next gate: expand the cohort across independent managers and quarters, then audit security-class and amendment completeness before any signal test.",
+        "Keep all corrected anomalies quarantined from holdings-change features until a separately sourced, effective-dated security master resolves issuer, class, corporate actions, and 13F eligibility. Next gate: expand the cohort across independent managers and quarters, then audit security-class and amendment completeness before any signal test.",
         "",
         "No paid data; spend USD 0. No strategy, benchmark, exposure, or production change. F80 remains optional.",
         "",
@@ -491,31 +495,93 @@ def run_live_audit(
     fetch_bytes=None,
     expected_hash: str | None = EXPECTED_PHASE757_CSV_SHA256,
 ) -> dict[str, Any]:
-    rows, anomaly_rows, csv_sha, phase757_json = read_phase757_inputs(
+    rows, original_anomaly_rows, csv_sha, phase757_json = read_phase757_inputs(
         csv_path, json_path, expected_hash=expected_hash
     )
     configure_sec_user_agent()
-    fetch = fetch_bytes or (lambda url: sec_transport.fetch_bytes(url, sec=True, timeout=60, retries=4))
+    fetch = fetch_bytes or (lambda url: sec_transport.fetch_bytes(url, sec=True, timeout=90, retries=4))
     lists_by_quarter: dict[str, dict[str, list[dict[str, Any]]]] = {}
     list_meta: dict[str, dict[str, Any]] = {}
+    raw_lists: dict[str, bytes] = {}
     for quarter, url in sorted(phase757.OFFICIAL_LIST_URLS.items()):
+        if quarter == "2025Q3":
+            continue
         raw = fetch(url)
+        raw_lists[quarter] = raw
         parsed, meta = parse_list_with_line_numbers(raw, quarter=quarter, source_url=url)
+        meta["source_type"] = "TXT_FIXED_WIDTH"
         lists_by_quarter[quarter] = parsed
         list_meta[quarter] = meta
         time.sleep(0.15)
-    anomalies = build_anomaly_records(anomaly_rows, lists_by_quarter)
+
+    q3_text_url = phase757.OFFICIAL_LIST_URLS["2025Q3"]
+    q3_text_raw = fetch(q3_text_url)
+    q3_text_records, q3_text_meta = phase757.parse_official_list(
+        q3_text_raw, quarter="2025Q3", source_url=q3_text_url
+    )
+    q1_text_sha = hashlib.sha256(raw_lists["2025Q1"]).hexdigest()
+    q3_text_sha = hashlib.sha256(q3_text_raw).hexdigest()
+    q3_pdf_url = PDF_LIST_URLS["2025Q3"]
+    q3_pdf_raw = fetch(q3_pdf_url)
+    q3_pdf_records, q3_pdf_meta = parse_official_list_pdf(
+        q3_pdf_raw, quarter="2025Q3", source_url=q3_pdf_url
+    )
+    q3_text_pdf_symmetric_difference = len(
+        set(q3_text_records).symmetric_difference(set(q3_pdf_records))
+    )
+    q3_pdf_cusips = set(q3_pdf_records)
+    q3_text_only = len(set(q3_text_records) - q3_pdf_cusips)
+    q3_pdf_only = len(q3_pdf_cusips - set(q3_text_records))
+    q3_text_identical_to_q1 = q3_text_sha == q1_text_sha
+    q3_pdf_meta.update({
+        "text_file_url": q3_text_url,
+        "text_file_sha256": q3_text_sha,
+        "q1_text_file_sha256": q1_text_sha,
+        "text_file_identical_to_2025Q1": q3_text_identical_to_q1,
+        "text_file_quarantined": q3_text_identical_to_q1,
+        "text_file_lines": q3_text_meta["lines"],
+        "text_file_unique_cusips": q3_text_meta["unique_cusips"],
+        "text_file_only_cusips_vs_pdf": q3_text_only,
+        "pdf_only_cusips_vs_text_file": q3_pdf_only,
+        "text_pdf_cusip_symmetric_difference": q3_text_pdf_symmetric_difference,
+    })
+    lists_by_quarter["2025Q3"] = q3_pdf_records
+    list_meta["2025Q3"] = q3_pdf_meta
+
+    corrected_rows = recompute_phase757_membership(rows, lists_by_quarter)
+    corrected_anomaly_rows = [
+        row for row in corrected_rows
+        if row["corrected_official_list_status"] != "LISTED_CURRENT"
+        or row["cusip_check_digit_status"] != "CHECK_DIGIT_MATCH"
+    ]
+    anomalies = build_anomaly_records(corrected_anomaly_rows, lists_by_quarter)
     candidate_failures = sum(
         bool(item["candidate_cusip"]) and not item["candidate_verified"]
         for item in anomalies
     )
+    original_status_counts = dict(sorted(Counter(x["official_list_status"] for x in rows).items()))
+    corrected_status_counts = dict(sorted(Counter(x["corrected_official_list_status"] for x in corrected_rows).items()))
+    changed_rows = [x for x in corrected_rows if x["membership_status_changed"]]
+    changed_by_quarter = dict(sorted(Counter(x["official_list_quarter"] for x in changed_rows).items()))
+    reconciliation = {
+        "rows_rechecked": len(corrected_rows),
+        "rows_in_2025Q3": sum(x["official_list_quarter"] == "2025Q3" for x in corrected_rows),
+        "membership_status_changed_rows": len(changed_rows),
+        "membership_status_changed_rows_by_quarter": changed_by_quarter,
+        "original_flagged_rows": len(original_anomaly_rows),
+        "corrected_flagged_rows": len(corrected_anomaly_rows),
+        "original_status_counts": original_status_counts,
+        "corrected_status_counts": corrected_status_counts,
+        "q3_2025_text_identical_to_q1": q3_text_identical_to_q1,
+        "q3_2025_text_pdf_cusip_symmetric_difference": q3_text_pdf_symmetric_difference,
+    }
     summary = {
         "phase757_rows": len(rows),
-        "anomaly_rows": len(anomaly_rows),
+        "corrected_anomaly_rows": len(corrected_anomaly_rows),
         "unique_cusips": len(anomalies),
-        "not_listed_as_filed": sum(x.get("official_list_status") == "NOT_LISTED_AS_FILED" for x in anomaly_rows),
-        "deleted_as_of_list": sum(x.get("official_list_status") == "DELETED_AS_OF_LIST" for x in anomaly_rows),
-        "check_digit_mismatches": sum(x.get("cusip_check_digit_status") == "CHECK_DIGIT_MISMATCH" for x in anomaly_rows),
+        "not_listed_as_filed": sum(x["corrected_official_list_status"] == "NOT_LISTED_AS_FILED" for x in corrected_anomaly_rows),
+        "deleted_as_of_list": sum(x["corrected_official_list_status"] == "DELETED_AS_OF_LIST" for x in corrected_anomaly_rows),
+        "check_digit_mismatches": sum(x["cusip_check_digit_status"] == "CHECK_DIGIT_MISMATCH" for x in corrected_anomaly_rows),
         "issuer_label_candidates_verified": sum(
             x["review_disposition"] == "ISSUER_LABEL_CANDIDATE_ONLY" and x["candidate_verified"] for x in anomalies
         ),
@@ -530,6 +596,8 @@ def run_live_audit(
             for x in anomalies
         ),
     }
+    if q3_text_identical_to_q1 and q3_text_pdf_symmetric_difference == 0:
+        raise ValueError("q3_2025_pdf_text_source_alias_not_detected")
     if summary["issuer_label_candidates_verified"] != len(CANDIDATE_ALTERNATES):
         raise ValueError("issuer_label_candidate_verification_count_mismatch")
     if summary["delete_add_pairs_verified"] != len(DELETE_ADD_TRANSITIONS):
@@ -538,18 +606,25 @@ def run_live_audit(
         raise ValueError("candidate_verification_failures:" + str(candidate_failures))
     result = {
         "phase": PHASE,
-        "title": "SEC 13F cross-quarter CUSIP anomaly chronology",
+        "title": "SEC 13F cross-quarter CUSIP anomaly chronology with 2025Q3 PDF correction",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "as_of": AS_OF,
-        "status": "PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY",
+        "status": "PASS_BOUNDED_CUSIP_ANOMALY_CHRONOLOGY_SOURCE_CORRECTED",
         "source": {
             "phase757_csv": str(csv_path),
             "phase757_csv_sha256": csv_sha,
             "phase757_json": str(json_path),
             "phase757_phase": phase757_json.get("phase"),
             "sec_official_list_page": phase757.OFFICIAL_LIST_PAGE_URL,
+            "q3_text_identical_to_q1": q3_text_identical_to_q1,
+            "q3_text_pdf_symmetric_difference": q3_text_pdf_symmetric_difference,
+            "q3_text_only_cusips_vs_pdf": q3_text_only,
+            "q3_pdf_only_cusips_vs_text": q3_pdf_only,
             "exact_initial_publication_timestamps_certified": False,
+            "raw_pdf_persisted": False,
+            "full_pdf_text_persisted": False,
         },
+        "phase757_reconciliation": reconciliation,
         "summary": summary,
         "official_lists": list_meta,
         "anomalies": anomalies,
@@ -559,6 +634,8 @@ def run_live_audit(
             "fuzzy_mapping": False,
             "ticker_inference": False,
             "raw_xml_committed": False,
+            "raw_pdf_committed": False,
+            "full_official_list_committed": False,
             "holdings_quantities_committed": False,
             "holdings_values_committed": False,
             "voting_quantities_committed": False,
@@ -578,9 +655,10 @@ def run_live_audit(
     output_md = output_dir / OUTPUT_MD.name
     output_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
     fields = [
-        "cusip_as_filed", "filing_manager_name", "accessions", "issuer_as_filed",
-        "title_of_class_as_filed", "cusip_check_digit_status", "expected_check_digit",
-        "observed_check_digit", "report_quarter_status", "quarters_listed_before_q3",
+        "cusip_as_filed", "filing_manager_name", "filing_manager_names", "accessions",
+        "issuer_as_filed", "title_of_class_as_filed", "cusip_check_digit_status",
+        "expected_check_digit", "observed_check_digit", "report_quarters",
+        "report_quarter_status", "quarters_listed_before_q3",
         *[f"status_{q}" for q in sorted(list_meta)],
         "candidate_cusip", "candidate_verified", "candidate_issuer", "candidate_description",
         "candidate_status", "candidate_line_number", "review_disposition", "reason", "manual_note",
@@ -591,13 +669,14 @@ def run_live_audit(
         for item in anomalies:
             flat = dict(item)
             flat["accessions"] = ";".join(item["accessions"])
+            flat["filing_manager_names"] = ";".join(item["filing_manager_names"])
+            flat["report_quarters"] = ";".join(item["report_quarters"])
             flat["quarters_listed_before_q3"] = ";".join(item["quarters_listed_before_q3"])
             for quarter, status in item["cross_quarter_status"].items():
                 flat[f"status_{quarter}"] = status
             writer.writerow(flat)
     output_md.write_text(render_report(result), encoding="utf-8")
     return result
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
