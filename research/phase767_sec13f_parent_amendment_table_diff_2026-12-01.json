@@ -1562,16 +1562,82 @@
       "parser_omission_audit": {
         "AMENDMENT": {
           "accession": "0001132699-26-000008",
-          "cover_sha256": "299340f8a62fbe5ad88fb8b751317b923270b7e7e8bb8a347b185e4f4cf42e2c",
-          "omitted_nodes": 0,
-          "omitted_value_sum": 0,
-          "parser_rows": 194,
-          "raw_info_table_nodes": 194,
+          "directories": [],
+          "discovered_table_hashes": [
+            "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+          ],
+          "expected_phase765_table_hashes": [
+            "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+          ],
+          "extra_table_hashes": [],
+          "files": [
+            {
+              "path": "0001132699-26-000008-index-headers.html",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "0001132699-26-000008-index.html",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "0001132699-26-000008.txt",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "primary_doc.xml",
+              "size": "2217",
+              "type": "text.gif"
+            },
+            {
+              "path": "r13f_326_text_file.xml",
+              "size": "91151",
+              "type": "text.gif"
+            }
+          ],
+          "missing_phase765_table_hashes": [],
+          "omitted_rows": [],
+          "primary_doc_sha256": "299340f8a62fbe5ad88fb8b751317b923270b7e7e8bb8a347b185e4f4cf42e2c",
+          "recursive_entry_total_match": false,
+          "recursive_omitted_nodes": 0,
+          "recursive_omitted_value_sum": 0,
+          "recursive_parsed_rows": 194,
+          "recursive_parsed_value_sum": 1618417,
+          "recursive_raw_info_table_nodes": 194,
+          "summary_page_entry_total": 198,
+          "summary_page_value_total": 1618757,
           "table_sources": [
             {
               "filename": "r13f_326_text_file.xml",
               "omitted_nodes": 0,
-              "omitted_value_sum": null,
+              "omitted_value_sum": 0,
+              "parsed_value_sum": 1618417,
+              "parser_rows": 194,
+              "raw_info_table_nodes": 194,
+              "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+            }
+          ],
+          "value_total_relation": "NO_EXACT_MATCH",
+          "value_total_residual": 340,
+          "xml_files": [
+            {
+              "filename": "primary_doc.xml",
+              "omitted_nodes": 0,
+              "omitted_rows": [],
+              "omitted_value_sum": 0,
+              "parsed_value_sum": null,
+              "parser_rows": 0,
+              "raw_info_table_nodes": 0,
+              "sha256": "299340f8a62fbe5ad88fb8b751317b923270b7e7e8bb8a347b185e4f4cf42e2c"
+            },
+            {
+              "filename": "r13f_326_text_file.xml",
+              "omitted_nodes": 0,
+              "omitted_rows": [],
+              "omitted_value_sum": 0,
+              "parsed_value_sum": 1618417,
               "parser_rows": 194,
               "raw_info_table_nodes": 194,
               "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
@@ -1580,25 +1646,89 @@
         },
         "PARENT": {
           "accession": "0001132699-26-000007",
-          "cover_sha256": "9063b76af11c782d1e42c74211e74d1da9254e1e064ea2b47527963a4c254413",
-          "omitted_nodes": 0,
-          "omitted_value_sum": 0,
-          "parser_rows": 194,
-          "raw_info_table_nodes": 194,
+          "directories": [],
+          "discovered_table_hashes": [
+            "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+          ],
+          "expected_phase765_table_hashes": [
+            "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+          ],
+          "extra_table_hashes": [],
+          "files": [
+            {
+              "path": "0001132699-26-000007-index-headers.html",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "0001132699-26-000007-index.html",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "0001132699-26-000007.txt",
+              "size": "",
+              "type": "text.gif"
+            },
+            {
+              "path": "primary_doc.xml",
+              "size": "2073",
+              "type": "text.gif"
+            },
+            {
+              "path": "r13f_326_text_file.xml",
+              "size": "91151",
+              "type": "text.gif"
+            }
+          ],
+          "missing_phase765_table_hashes": [],
+          "omitted_rows": [],
+          "primary_doc_sha256": "9063b76af11c782d1e42c74211e74d1da9254e1e064ea2b47527963a4c254413",
+          "recursive_entry_total_match": false,
+          "recursive_omitted_nodes": 0,
+          "recursive_omitted_value_sum": 0,
+          "recursive_parsed_rows": 194,
+          "recursive_parsed_value_sum": 1618417,
+          "recursive_raw_info_table_nodes": 194,
+          "summary_page_entry_total": 198,
+          "summary_page_value_total": 1618757,
           "table_sources": [
             {
               "filename": "r13f_326_text_file.xml",
               "omitted_nodes": 0,
-              "omitted_value_sum": null,
+              "omitted_value_sum": 0,
+              "parsed_value_sum": 1618417,
+              "parser_rows": 194,
+              "raw_info_table_nodes": 194,
+              "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+            }
+          ],
+          "value_total_relation": "NO_EXACT_MATCH",
+          "value_total_residual": 340,
+          "xml_files": [
+            {
+              "filename": "primary_doc.xml",
+              "omitted_nodes": 0,
+              "omitted_rows": [],
+              "omitted_value_sum": 0,
+              "parsed_value_sum": null,
+              "parser_rows": 0,
+              "raw_info_table_nodes": 0,
+              "sha256": "9063b76af11c782d1e42c74211e74d1da9254e1e064ea2b47527963a4c254413"
+            },
+            {
+              "filename": "r13f_326_text_file.xml",
+              "omitted_nodes": 0,
+              "omitted_rows": [],
+              "omitted_value_sum": 0,
+              "parsed_value_sum": 1618417,
               "parser_rows": 194,
               "raw_info_table_nodes": 194,
               "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
             }
           ]
         },
-        "amendment_value_residual": 340,
         "parent_child_table_hash_sets_equal": true,
-        "parent_value_residual": 340,
         "residual_explained_by_unparsed_rows": false
       },
       "public_availability_certified": false,
@@ -1696,6 +1826,13 @@
       "NEW HOLDINGS": 4,
       "RESTATEMENT": 22
     },
+    "archive_index_amendment_raw_info_table_nodes": 194,
+    "archive_index_amendment_recursive_rows": 194,
+    "archive_index_audit_pairs": 1,
+    "archive_index_extra_table_files": 0,
+    "archive_index_parent_raw_info_table_nodes": 194,
+    "archive_index_parent_recursive_rows": 194,
+    "archive_index_recursive_entry_total_mismatch_pairs": 1,
     "bi_restated_pairs": 15,
     "bi_substantive_accessions": [
       "0001778131-26-000024"
@@ -1747,9 +1884,7 @@
     ],
     "parent_entry_total_mismatch_pairs": 1,
     "parent_table_rows_compared": 70705,
-    "parser_omission_amendment_raw_nodes": 194,
     "parser_omission_audit_pairs": 1,
-    "parser_omission_parent_raw_nodes": 194,
     "parser_omission_residual_explained_pairs": 0,
     "parser_omitted_amendment_nodes": 0,
     "parser_omitted_parent_nodes": 0,
