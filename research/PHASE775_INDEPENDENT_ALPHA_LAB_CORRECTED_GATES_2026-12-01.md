@@ -48,7 +48,7 @@ No free source currently documented in the repository passes all required securi
 
 ## Validation
 
-The offline tests cover turnover-based costs, invalid cost inputs, bitemporal membership, future-known membership exclusion, unresolved identities, overlapping vintages, feature-known timestamps, next-session execution, delisting terminal returns, matched exposure/rebalance calendars, untouched holdout boundaries, and deterministic feature builders for residual low-volatility, volatility targeting and first-public-time-gated insider clusters. Synthetic tests explicitly perturb post-signal observations and verify that the scores do not change.
+The offline tests cover turnover-based costs, invalid cost inputs, bitemporal membership, future-known membership exclusion, unresolved identities, overlapping vintages, feature-known timestamps, next-session execution, delisting terminal returns, matched exposure/rebalance calendars, untouched holdout boundaries, and deterministic feature builders for residual low-volatility, volatility targeting and first-public-time- and execution-verified insider clusters. Synthetic tests explicitly perturb post-signal observations and verify that the scores do not change.
 
 The workflow performs no network requests and downloads no market data. Passing these tests validates the gate implementation only; it does not validate a data source, strategy, statistical edge or economic return.
 

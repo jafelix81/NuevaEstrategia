@@ -62,6 +62,30 @@ def apply_transaction_costs(
     return out
 
 
+
+def apply_matched_transaction_costs(
+    candidate: pd.DataFrame,
+    baseline: pd.DataFrame,
+    cost_bps_per_side: float,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Apply the identical per-side cost assumption to two date-aligned books."""
+    required = {"date", "gross_return", "turnover"}
+    for label, frame in (("candidate", candidate), ("baseline", baseline)):
+        missing = required - set(frame.columns)
+        if missing:
+            raise ValueError(f"{label}_missing_cost_columns:{sorted(missing)}")
+        if frame["date"].duplicated().any():
+            raise ValueError(f"{label}_duplicate_cost_dates")
+    left = candidate.sort_values("date").reset_index(drop=True)
+    right = baseline.sort_values("date").reset_index(drop=True)
+    if not left["date"].equals(right["date"]):
+        raise ValueError("candidate_baseline_cost_dates_not_aligned")
+    return (
+        apply_transaction_costs(left, cost_bps_per_side),
+        apply_transaction_costs(right, cost_bps_per_side),
+    )
+
+
 def validate_membership_schema(membership: pd.DataFrame) -> pd.DataFrame:
     missing = MEMBERSHIP_COLUMNS - set(membership.columns)
     if missing:
@@ -112,6 +136,36 @@ def point_in_time_universe(membership: pd.DataFrame, signal_at: str | pd.Timesta
     if unverified:
         raise ValueError(f"active_identity_not_verified:{sorted(unverified)}")
     return sorted(active["security_id"].astype(str).tolist())
+
+
+
+def point_in_time_sector_map(
+    sector_vintages: pd.DataFrame,
+    signal_at: str | pd.Timestamp,
+) -> dict[str, str]:
+    """Return sector assignments that are effective and known at signal time."""
+    if "sector" not in sector_vintages.columns:
+        raise ValueError("missing_sector_column")
+    data = validate_membership_schema(sector_vintages)
+    if data["sector"].isna().any() or (data["sector"].astype(str).str.strip() == "").any():
+        raise ValueError("missing_sector_assignment")
+    asof = pd.Timestamp(signal_at)
+    asof = asof.tz_localize("UTC") if asof.tzinfo is None else asof.tz_convert("UTC")
+    known = data.loc[
+        (data["known_at"] <= asof)
+        & (data["superseded_at"].isna() | (asof < data["superseded_at"]))
+    ]
+    active = known.loc[
+        (known["effective_from"] <= asof)
+        & (known["effective_to"].isna() | (asof < known["effective_to"]))
+    ]
+    if active["security_id"].duplicated().any():
+        duplicates = sorted(active.loc[active["security_id"].duplicated(False), "security_id"].astype(str).unique())
+        raise ValueError(f"multiple_active_sector_vintages:{duplicates}")
+    unverified = active.loc[active["identity_status"] != "VERIFIED", "security_id"].astype(str).tolist()
+    if unverified:
+        raise ValueError(f"active_sector_identity_not_verified:{sorted(unverified)}")
+    return dict(zip(active["security_id"].astype(str), active["sector"].astype(str)))
 
 
 def validate_signal_timestamps(signals: pd.DataFrame) -> None:
@@ -218,7 +272,7 @@ def residual_low_volatility_scores(
     asset_returns: pd.DataFrame,
     market_returns: pd.Series,
     sector_returns: pd.DataFrame,
-    sector_by_security: dict[str, str],
+    sector_vintages: pd.DataFrame,
     signal_at: str | pd.Timestamp,
     window: int = 60,
     min_observations: int = 50,
@@ -255,6 +309,7 @@ def residual_low_volatility_scores(
     market_window = market.loc[market.index <= asof].reindex(rows)
     if market_window.isna().any():
         raise ValueError("market_control_history_incomplete")
+    sector_by_security = point_in_time_sector_map(sector_vintages, asof)
     scores = {}
     for security_id in assets.columns.astype(str):
         sector = sector_by_security.get(security_id)
@@ -325,7 +380,7 @@ def insider_cluster_scores(
     """
     required = {
         "security_id", "owner_id", "transaction_date", "first_public_at",
-        "is_open_market_purchase", "is_derivative", "identity_status",
+        "is_open_market_purchase", "execution_verified", "is_derivative", "identity_status",
     }
     missing = required - set(events.columns)
     if missing:
@@ -344,6 +399,7 @@ def insider_cluster_scores(
         & (data["transaction_date"] >= asof - pd.Timedelta(days=lookback_days))
         & (data["first_public_at"] <= asof)
         & (data["is_open_market_purchase"] == True)
+        & (data["execution_verified"] == True)
         & (data["is_derivative"] == False)
         & (data["identity_status"] == "VERIFIED")
         & data["security_id"].notna()

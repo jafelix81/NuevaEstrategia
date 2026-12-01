@@ -5,11 +5,13 @@ import pandas as pd
 
 from research.phase775_independent_alpha_gate import (
     apply_transaction_costs,
+    apply_matched_transaction_costs,
     assert_matched_exposure,
     insider_cluster_scores,
     paired_incremental_summary,
     residual_low_volatility_scores,
     assert_untouched_holdout,
+    point_in_time_sector_map,
     point_in_time_universe,
     turnover_from_weights,
     validate_signal_timestamps,
@@ -50,7 +52,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         sectors = pd.DataFrame({"TECH": np.zeros(60)}, index=index)
         assets = pd.DataFrame({"A": np.ones(60) * 0.01}, index=index)
         with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
-            residual_low_volatility_scores(assets, market, sectors, {}, index[-1])
+            residual_low_volatility_scores(assets, market, sectors, self.sector_vintages([]), index[-1])
 
     def test_volatility_target_ignores_future_returns(self):
         index = pd.date_range("2025-01-01", periods=22, freq="B", tz="UTC")
@@ -71,12 +73,12 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_insider_cluster_counts_only_public_known_verified_cash_purchases(self):
         signal_at = pd.Timestamp("2026-12-01T16:00:00Z")
         events = pd.DataFrame([
-            {"security_id":"A","owner_id":"O1","transaction_date":"2026-11-20T00:00:00Z","first_public_at":"2026-11-21T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O1","transaction_date":"2026-11-20T00:00:00Z","first_public_at":"2026-11-21T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
             {"security_id":"A","owner_id":"O2","transaction_date":"2026-11-22T00:00:00Z","first_public_at":"2026-11-23T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
             {"security_id":"A","owner_id":"O3","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-12-02T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
-            {"security_id":"A","owner_id":"O4","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":False,"is_derivative":False,"identity_status":"VERIFIED"},
-            {"security_id":"A","owner_id":"O5","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"is_derivative":True,"identity_status":"VERIFIED"},
-            {"security_id":"A","owner_id":"O6","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"UNRESOLVED"},
+            {"security_id":"A","owner_id":"O4","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":False,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O5","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":True,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O6","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"UNRESOLVED"},
         ])
         scores = insider_cluster_scores(events, signal_at)
         self.assertEqual(scores.to_dict(), {"A": 2})
@@ -107,6 +109,25 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dates_not_aligned"):
             paired_incremental_summary(candidate, baseline)
 
+
+    def test_pit_sector_map_excludes_future_known_sector(self):
+        frame = pd.DataFrame([{
+            "security_id": "A", "effective_from": "2020-01-01T00:00:00Z",
+            "effective_to": None, "known_at": "2024-01-03T00:00:00Z",
+            "superseded_at": None, "identity_status": "VERIFIED", "sector": "TECH",
+        }])
+        self.assertEqual(point_in_time_sector_map(frame, "2024-01-02T16:00:00Z"), {})
+
+    def test_matched_costs_apply_same_rate_to_both_books(self):
+        dates = pd.to_datetime(["2024-01-02", "2024-02-01"])
+        candidate = pd.DataFrame({"date":dates,"gross_return":[0.01,0.02],"turnover":[1.0,0.5]})
+        baseline = pd.DataFrame({"date":dates,"gross_return":[0.009,0.018],"turnover":[0.8,0.4]})
+        cand_net, base_net = apply_matched_transaction_costs(candidate, baseline, 10.0)
+        self.assertTrue((cand_net["cost_bps_per_side"] == 10.0).all())
+        self.assertTrue((base_net["cost_bps_per_side"] == 10.0).all())
+        self.assertAlmostEqual(cand_net.loc[0,"net_return"], 0.009)
+        self.assertAlmostEqual(base_net.loc[0,"net_return"], 0.0082)
+
     def test_turnover_counts_buys_and_sells(self):
         self.assertAlmostEqual(turnover_from_weights({}, {"A": 1.0}), 1.0)
         self.assertAlmostEqual(turnover_from_weights({"A": 1.0}, {}), 1.0)
@@ -123,6 +144,13 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             apply_transaction_costs(pd.DataFrame({"gross_return": [0.1], "turnover": [-1.0]}), 10.0)
         with self.assertRaises(ValueError):
             apply_transaction_costs(pd.DataFrame({"gross_return": [0.1], "turnover": [1.0]}), -1.0)
+
+    def sector_vintages(self, security_ids):
+        return pd.DataFrame([{
+            "security_id": security_id, "effective_from": "2020-01-01T00:00:00Z",
+            "effective_to": None, "known_at": "2020-01-01T00:00:00Z",
+            "superseded_at": None, "identity_status": "VERIFIED", "sector": "TECH",
+        } for security_id in security_ids])
 
     def membership_fixture(self):
         return pd.DataFrame([
