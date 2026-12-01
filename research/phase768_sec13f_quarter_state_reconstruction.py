@@ -465,7 +465,7 @@ def run_live():
         v["parent_accession"]=amendments.get(acc,{}).get("parent_accession","")
         if v["source"]=="PHASE765_COHORT":
             v["manager"]=v.get("manager") or filing_json.get(acc,{}).get("manager","")
-        if v.get("form")=="13F-HR/A" and acc not in amendments:
+        if v["source"]=="PHASE765_COHORT" and v.get("form")=="13F-HR/A" and acc not in amendments:
             raise ValueError("amendment_missing_overlay:"+acc)
     for pd in parent_data_by_acc.values():
         if pd["accession"] in versions and versions[pd["accession"]]["source"]=="PHASE765_COHORT":
