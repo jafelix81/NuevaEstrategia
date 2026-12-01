@@ -25,7 +25,7 @@ The CFTC's 2026 release schedule marks **Monday 2026-11-30** as a delayed COT re
 - Scheduled release: 2026-11-30 15:30 ET / 20:30 UTC.
 - DataHub `rowsUpdatedAt`: 2026-11-30 20:30:30 UTC.
 - Scheduled collector first receipt: 2026-12-01 10:59:29 UTC.
-- First receipt was 14h 29m 29s after the scheduled release and 8m 59s after the dataset-level update marker.
+- First receipt was 14h 29m 29s after the scheduled release and 14h 28m 59s after the dataset-level update marker.
 - Exact public publication time remains uncertified; the append-only collector receipt is the conservative project knowledge bound.
 
 The workflow YAML at the run's head SHA specified a weekday poll at 22:25 UTC on November 30. The schedule-triggered run was created at 10:59:15 UTC on December 1, **12h 34m 15s after that configured slot**. The cause is unresolved. This is a workflow delivery-latency observation, not evidence of an earlier public-release timestamp. No manual dispatch or duplicate poll was made. Because the first receipt was still before the December 1 regular equity open, the conservative earliest-use session did not move.
