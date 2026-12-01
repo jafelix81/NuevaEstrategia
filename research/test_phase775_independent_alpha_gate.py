@@ -35,13 +35,13 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         }, index=index)
         signal_at = index[59]
         scores_a = residual_low_volatility_scores(
-            assets, market, sector, {"LOW": "TECH", "HIGH": "TECH"}, signal_at,
+            assets, market, sector, self.sector_vintages(["LOW", "HIGH"]), signal_at,
         )
         assets.loc[index[60]:, :] = 0.50
         market.loc[index[60]:] = 0.50
         sector.loc[index[60]:, "TECH"] = 0.50
         scores_b = residual_low_volatility_scores(
-            assets, market, sector, {"LOW": "TECH", "HIGH": "TECH"}, signal_at,
+            assets, market, sector, self.sector_vintages(["LOW", "HIGH"]), signal_at,
         )
         pd.testing.assert_series_equal(scores_a, scores_b)
         self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
@@ -74,8 +74,8 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         signal_at = pd.Timestamp("2026-12-01T16:00:00Z")
         events = pd.DataFrame([
             {"security_id":"A","owner_id":"O1","transaction_date":"2026-11-20T00:00:00Z","first_public_at":"2026-11-21T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
-            {"security_id":"A","owner_id":"O2","transaction_date":"2026-11-22T00:00:00Z","first_public_at":"2026-11-23T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
-            {"security_id":"A","owner_id":"O3","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-12-02T12:00:00Z","is_open_market_purchase":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O2","transaction_date":"2026-11-22T00:00:00Z","first_public_at":"2026-11-23T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
+            {"security_id":"A","owner_id":"O3","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-12-02T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
             {"security_id":"A","owner_id":"O4","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":False,"execution_verified":True,"is_derivative":False,"identity_status":"VERIFIED"},
             {"security_id":"A","owner_id":"O5","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":True,"identity_status":"VERIFIED"},
             {"security_id":"A","owner_id":"O6","transaction_date":"2026-11-24T00:00:00Z","first_public_at":"2026-11-25T12:00:00Z","is_open_market_purchase":True,"execution_verified":True,"is_derivative":False,"identity_status":"UNRESOLVED"},
@@ -146,11 +146,15 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             apply_transaction_costs(pd.DataFrame({"gross_return": [0.1], "turnover": [1.0]}), -1.0)
 
     def sector_vintages(self, security_ids):
-        return pd.DataFrame([{
+        rows = [{
             "security_id": security_id, "effective_from": "2020-01-01T00:00:00Z",
             "effective_to": None, "known_at": "2020-01-01T00:00:00Z",
             "superseded_at": None, "identity_status": "VERIFIED", "sector": "TECH",
-        } for security_id in security_ids])
+        } for security_id in security_ids]
+        return pd.DataFrame(rows, columns=[
+            "security_id", "effective_from", "effective_to", "known_at",
+            "superseded_at", "identity_status", "sector",
+        ])
 
     def membership_fixture(self):
         return pd.DataFrame([
