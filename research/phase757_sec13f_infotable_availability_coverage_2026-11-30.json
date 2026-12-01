@@ -11,7 +11,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 194
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0001132699",
       "filing_date": "2026-11-30",
@@ -26,10 +25,12 @@
       "issuer_exact_match_rows": 61,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 187,
+        "DELETED_AS_OF_LIST": 2,
+        "LISTED_CURRENT": 185,
         "NOT_LISTED_AS_FILED": 7
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 0,
@@ -49,7 +50,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 261
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0001286478",
       "filing_date": "2026-11-30",
@@ -64,9 +64,10 @@
       "issuer_exact_match_rows": 130,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 261
+        "LISTED_CURRENT": 261
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 0,
@@ -86,7 +87,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 1464
       },
-      "exact_duplicate_rows": 19,
       "figi_rows": 0,
       "filer_cik": "0001861796",
       "filing_date": "2026-11-30",
@@ -101,9 +101,10 @@
       "issuer_exact_match_rows": 1464,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 1464
+        "LISTED_CURRENT": 1464
       },
       "option_rows": 108,
+      "repeated_position_fingerprint_rows": 18,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 1464,
@@ -123,7 +124,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 52
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0001596076",
       "filing_date": "2026-11-30",
@@ -138,10 +138,11 @@
       "issuer_exact_match_rows": 45,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 49,
+        "LISTED_CURRENT": 49,
         "NOT_LISTED_AS_FILED": 3
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 46,
@@ -161,7 +162,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 658
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 658,
       "filer_cik": "0001763350",
       "filing_date": "2026-11-30",
@@ -176,9 +176,10 @@
       "issuer_exact_match_rows": 658,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 658
+        "LISTED_CURRENT": 658
       },
       "option_rows": 33,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 658,
@@ -198,7 +199,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 612
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0001778131",
       "filing_date": "2026-11-30",
@@ -213,13 +213,15 @@
       "issuer_exact_match_rows": 0,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 607,
+        "DELETED_AS_OF_LIST": 5,
+        "LISTED_CURRENT": 602,
         "NOT_LISTED_AS_FILED": 5
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-03-31",
       "status": "PASS_INFORMATION_TABLE_FOUND",
-      "title_exact_match_rows": 574,
+      "title_exact_match_rows": 569,
       "unique_cusips": 612,
       "xml_bytes": 327673,
       "xml_document_count": 2,
@@ -237,7 +239,6 @@
         "CHECK_DIGIT_MATCH": 204,
         "CHECK_DIGIT_MISMATCH": 3
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0001781919",
       "filing_date": "2026-11-30",
@@ -252,10 +253,11 @@
       "issuer_exact_match_rows": 104,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 203,
+        "LISTED_CURRENT": 203,
         "NOT_LISTED_AS_FILED": 4
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 130,
@@ -275,7 +277,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 530
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 0,
       "filer_cik": "0002115370",
       "filing_date": "2026-11-30",
@@ -290,9 +291,10 @@
       "issuer_exact_match_rows": 496,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 530
+        "LISTED_CURRENT": 530
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 461,
@@ -312,7 +314,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 38
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 38,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -327,10 +328,11 @@
       "issuer_exact_match_rows": 37,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 37,
+        "LISTED_CURRENT": 37,
         "NOT_LISTED_AS_FILED": 1
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2024-12-31",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 32,
@@ -350,7 +352,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 35
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 35,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -365,9 +366,10 @@
       "issuer_exact_match_rows": 35,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 35
+        "LISTED_CURRENT": 35
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2025-03-31",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 31,
@@ -387,7 +389,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 38
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 38,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -402,9 +403,10 @@
       "issuer_exact_match_rows": 38,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 38
+        "LISTED_CURRENT": 38
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2025-06-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 34,
@@ -424,7 +426,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 37
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 37,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -439,9 +440,10 @@
       "issuer_exact_match_rows": 37,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 37
+        "LISTED_CURRENT": 37
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2025-09-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 34,
@@ -461,7 +463,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 40
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 40,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -476,9 +477,10 @@
       "issuer_exact_match_rows": 40,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 40
+        "LISTED_CURRENT": 40
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2025-12-31",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 37,
@@ -498,7 +500,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 39
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 39,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -513,9 +514,10 @@
       "issuer_exact_match_rows": 39,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 39
+        "LISTED_CURRENT": 39
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-03-31",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 36,
@@ -535,7 +537,6 @@
       "cusip_check_digit_status": {
         "CHECK_DIGIT_MATCH": 38
       },
-      "exact_duplicate_rows": 0,
       "figi_rows": 38,
       "filer_cik": "0002164859",
       "filing_date": "2026-11-30",
@@ -550,9 +551,10 @@
       "issuer_exact_match_rows": 38,
       "next_eligible_session_open_utc": "2026-12-01T14:30:00Z",
       "official_list_membership": {
-        "LISTED_AS_FILED": 38
+        "LISTED_CURRENT": 38
       },
       "option_rows": 0,
+      "repeated_position_fingerprint_rows": 0,
       "report_period": "2026-06-30",
       "status": "PASS_INFORMATION_TABLE_FOUND",
       "title_exact_match_rows": 35,
@@ -564,7 +566,7 @@
       "xml_sha256": "babb17ffbf6a0dfc809feec38fb036c546b1db60565bf6ff360c3659c1912cf2"
     }
   ],
-  "generated_utc": "2026-12-01T01:50:14.718820+00:00",
+  "generated_utc": "2026-12-01T01:53:40.351652+00:00",
   "guardrails": {
     "alpha_tested": false,
     "bootstrap_loo": false,
@@ -584,22 +586,33 @@
   },
   "limitations": [
     "Only the 15 frozen Phase 614 feed observations are covered; this is not a historical universe census.",
-    "Official List matching is exact CUSIP-as-filed membership only; no identifier repair or fuzzy issuer/class mapping.",
+    "Official List matching is exact CUSIP-as-filed status; deleted (*D*) rows are not current, and repeated/conflicting CUSIP lines are preserved.",
+    "Repeated position fingerprints are selected-field matches only; no rows are deduplicated or treated as duplicate holdings.",
     "No effective-dated CUSIP-to-ticker/security-class master or historical F80 membership is created.",
     "No holdings-change feature, return test, incremental-alpha test, chronological OOS, bootstrap/LOO or holdout test is performed."
   ],
   "phase": 757,
   "source": {
     "official_list": {
+      "active_cusips": 22952,
       "bytes": 2088909,
+      "conflicting_duplicate_cusips": 0,
       "current_as_of": "2026-09-30",
       "current_on_sec_official_page_at_audit": true,
+      "deleted_only_cusips": 767,
+      "duplicate_cusip_groups": 1074,
       "duplicate_cusip_lines": 2070,
       "exact_initial_publication_timestamp_certified": false,
       "lines": 25789,
       "malformed_lines": 0,
+      "mixed_deleted_and_active_cusips": 86,
       "page_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
       "sha256": "bf6d2cd21d238ba21ebef7a18824e71f40b269fa5961767dc0721513de213179",
+      "status_counts": {
+        "*A*": 1180,
+        "*D*": 873,
+        "CURRENT_UNMARKED": 23736
+      },
       "unique_cusips": 23719,
       "url": "https://www.sec.gov/files/investment/13flist2026q3.txt"
     },
@@ -614,7 +627,7 @@
     "check_digit_mismatch_rows": 3,
     "check_digit_other_rows": 0,
     "check_digit_valid_rows": 4240,
-    "exact_duplicate_rows": 19,
+    "deleted_rows": 7,
     "failure_count": 0,
     "feed_filings": 15,
     "figi_rows": 923,
@@ -622,10 +635,12 @@
     "information_table_rows": 4243,
     "invalid_cusip_rows": 0,
     "issuer_exact_match_rows": 3222,
-    "listed_rows": 4223,
+    "listed_current_rows": 4216,
     "not_listed_rows": 20,
     "option_rows": 141,
-    "title_exact_match_rows": 3572,
+    "repeated_position_fingerprint_rows": 18,
+    "status_conflict_rows": 0,
+    "title_exact_match_rows": 3567,
     "unique_cusips": 1997
   },
   "title": "SEC 13F information-table availability and identity coverage"
