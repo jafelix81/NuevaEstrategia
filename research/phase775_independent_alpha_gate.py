@@ -5,7 +5,6 @@ It intentionally does not fetch market data or run a strategy.
 """
 from __future__ import annotations
 
-import re
 import numpy as np
 import pandas as pd
 
