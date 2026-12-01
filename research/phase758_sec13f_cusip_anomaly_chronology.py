@@ -59,7 +59,7 @@ DELETE_ADD_TRANSITIONS = {
 }
 
 MANUAL_NOTES = {
-    "73935A104": "Check digit matches, but the CUSIP is absent from all eight SEC Official Lists in this audit; investigate 13F reportability separately from identifier validity.",
+    "73935A104": "Check digit matches, but the CUSIP is absent from the Q3 2026 list; cross-quarter presence is reported separately and 13F reportability needs its own review.",
     "102183100": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
     "21925H100": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
     "431643105": "No report-quarter list entry or reviewed alternate is established; resolve issuer/security history before use.",
@@ -90,8 +90,8 @@ def status_for_records(records: list[dict[str, str]]) -> str:
     return "DELETED_AS_OF_LIST"
 
 
-def parse_list_with_line_numbers(raw: bytes, *, quarter: str, source_url: str):
-    records, meta = phase757.parse_official_list(raw, quarter=quarter, source_url=source_url)
+def parse_list_with_line_numbers(raw: bytes, *, quarter: str, source_url: str, min_lines: int = 8_000):
+    records, meta = phase757.parse_official_list(raw, min_lines=min_lines, quarter=quarter, source_url=source_url)
     by_cusip: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for line_number, line in enumerate(raw.decode("utf-8-sig", errors="replace").splitlines(), start=1):
         if len(line) < 9:
@@ -324,7 +324,7 @@ def render_report(result: dict[str, Any]) -> str:
         "## Interpretation",
         "",
         "- A valid CUSIP check digit establishes only syntactic integrity; it does not establish current Section 13(f) eligibility or correct issuer/class identity.",
-        "- A CUSIP absent from the Official List is not automatically an invalid identifier. The QQQ row is retained as valid-but-unlisted in this eight-quarter sample; reportability requires separate adjudication.",
+        "- A CUSIP absent from the Official List is not automatically an invalid identifier. The QQQ row has a valid check digit but is absent from the Q3 2026 list; its earlier-quarter presence is reported separately, and reportability requires separate adjudication.",
         "- Six issuer-label candidates are not accepted mappings. The three malformed as-filed CUSIPs remain quarantined despite plausible current-list alternatives.",
         "- The two *D*/*A* pairs are list-level transitions, not proof that old and new identifiers represent economically identical securities.",
         "- Rows without a reviewed alternate remain unresolved. No fuzzy matching, ticker inference, or automatic corporate-action repair is permitted.",
