@@ -8,15 +8,6 @@ on:
       - "research/test_phase763_sec13f_acceptance_clock_filer_identity.py"
       - "research/data/sec_13f_first_seen/events.csv"
       - "research/data/sec_13f_first_seen/accession_observations.csv"
-  push:
-    branches:
-      - phase763-sec13f-acceptance-clock-filer-identity
-    paths:
-      - ".github/workflows/phase763_sec13f_acceptance_clock_filer_identity.yml"
-      - "research/phase763_sec13f_acceptance_clock_filer_identity.py"
-      - "research/test_phase763_sec13f_acceptance_clock_filer_identity.py"
-      - "research/data/sec_13f_first_seen/events.csv"
-      - "research/data/sec_13f_first_seen/accession_observations.csv"
       - "research/PHASE763_SEC13F_ACCEPTANCE_CLOCK_AND_FILER_IDENTITY_CENSUS_2026-12-01.md"
 
 permissions:
@@ -41,7 +32,7 @@ jobs:
           python -m unittest -v research.test_phase763_sec13f_acceptance_clock_filer_identity
 
   live-census:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[run-sec-live]')
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[run-sec-live]')
     needs: offline-regression
     permissions:
       contents: write
@@ -49,15 +40,25 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Avoid repeating a completed live census on PR synchronize
+        id: preflight
+        run: |
+          if [ -f research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json ]; then
+            echo "already_present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_present=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run bounded SEC submissions acceptance and CIK census
         id: census
+        if: steps.preflight.outputs.already_present != 'true'
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: |
-          python -u research/phase763_sec13f_acceptance_clock_filer_identity.py --live
+        run: python -u research/phase763_sec13f_acceptance_clock_filer_identity.py --live
       - name: Upload metadata-only census artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,18 +69,16 @@ jobs:
             research/PHASE763_SEC13F_ACCEPTANCE_CLOCK_AND_FILER_IDENTITY_CENSUS_2026-12-01.md
           retention-days: 90
           if-no-files-found: warn
-      - name: Persist compact audit result
-        if: always()
+      - name: Persist compact audit result to PR branch
+        if: steps.preflight.outputs.already_present != 'true' && steps.census.outcome == 'success'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/phase763_sec13f_acceptance_clock_filer_identity_2026-12-01.json research/PHASE763_SEC13F_ACCEPTANCE_CLOCK_AND_FILER_IDENTITY_CENSUS_2026-12-01.md
-          if ! git diff --cached --quiet; then
-            git commit -m "[skip ci] Phase 763 SEC 13F acceptance-clock audit ${GITHUB_RUN_ID}"
-            git push
-          else
-            echo "No audit output to persist."
-          fi
+          git commit -m "[skip ci] Phase 763 SEC 13F acceptance-clock audit ${GITHUB_RUN_ID}"
+          git push origin "HEAD:${PR_BRANCH}"
       - name: Fail closed after preserving partial results
         if: always()
         run: |
