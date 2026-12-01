@@ -1,7 +1,7 @@
 import unittest
 from collections import Counter
 from decimal import Decimal
-from research.phase772_sec13f_sole_discretion_aggregate_audit import dec, fmt, position_key, row_content_hash
+from research.phase772_sec13f_sole_discretion_aggregate_audit import dec, fmt, position_key, row_content_hash, exact_content_sensitivity
 
 class Phase772AggregationTests(unittest.TestCase):
     def row(self, row_no="1", value="100", shares="10", discretion="SOLE", other=""):
@@ -44,9 +44,10 @@ class Phase772AggregationTests(unittest.TestCase):
 
     def test_sensitivity_keeps_one_per_full_content(self):
         rows=[self.row(row_no="1"),self.row(row_no="2"),self.row(row_no="3",value="200",shares="20")]
-        counts=Counter(row_content_hash(r) for r in rows)
-        exact_extras=sum(n-1 for n in counts.values() if n>1)
-        self.assertEqual(exact_extras,1)
+        included, excluded=exact_content_sensitivity(rows)
+        self.assertEqual(len(included),2)
+        self.assertEqual(len(excluded),1)
+        self.assertEqual(excluded[0]["row_no"],"2")
 
     def test_vote_balance_is_not_silently_corrected(self):
         row=self.row(shares="10")
