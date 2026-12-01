@@ -1,0 +1,67 @@
+name: Phase 774 SEC 13F cover-table value mismatch adjudication
+on:
+  pull_request:
+    paths:
+      - "research/phase774_sec13f_cover_table_value_mismatch_adjudication.py"
+      - "research/test_phase774_sec13f_cover_table_value_mismatch_adjudication.py"
+      - ".github/workflows/phase774_sec13f_cover_table_value_mismatch_adjudication.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase774-sec13f-value-adjudication-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check pypdf==7.2.0 exchange-calendars==4.13.1
+      - run: python -m unittest -v research.test_phase774_sec13f_cover_table_value_mismatch_adjudication
+  live-source-reconciliation:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[run-sec-live]')
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check pypdf==7.2.0 exchange-calendars==4.13.1
+      - name: Re-fetch six frozen SEC 13F filings and reconcile source hashes/rows
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m research.phase774_sec13f_cover_table_value_mismatch_adjudication --live
+      - name: Upload Phase 774 source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase774-sec13f-cover-table-value-mismatch-adjudication
+          path: |
+            research/phase774_sec13f_cover_table_value_mismatch_adjudication_2026-12-01.json
+            research/PHASE774_SEC13F_COVER_TABLE_VALUE_MISMATCH_ADJUDICATION_2026-12-01.md
+          if-no-files-found: warn
+      - name: Commit generated Phase 774 evidence to PR branch
+        if: always()
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -f research/phase774_sec13f_cover_table_value_mismatch_adjudication_2026-12-01.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add research/phase774_sec13f_cover_table_value_mismatch_adjudication_2026-12-01.json research/PHASE774_SEC13F_COVER_TABLE_VALUE_MISMATCH_ADJUDICATION_2026-12-01.md
+            if ! git diff --cached --quiet; then
+              git commit -m "Phase 774: adjudicate SEC 13F cover-table value mismatches"
+              git push origin "HEAD:$BRANCH_NAME"
+            fi
+          fi
