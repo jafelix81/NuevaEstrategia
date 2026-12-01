@@ -30,22 +30,32 @@ The flow methodology describes daily flow as issuer shares outstanding times NAV
 
 No account, email, API key, vendor contact, paid plan, purchase or data acquisition requiring a login was used.
 
-## 3. Initial public-snapshot findings
+## 3. Live public-snapshot findings
 
-The public daily flow snapshot currently identifies asOf=2026-11-27. On the 2026-12-01 audit date, the last completed XNYS session is 2026-11-30, so the flow file is stale by one completed session and must not generate a signal.
+The one-time live capture completed at 2026-12-01 22:41:33–22:41:39 UTC. The XNYS calendar correctly identified 2026-12-01 as the last completed session at capture time.
 
-The public flow coverage index reports:
-- 2,952 funds with daily flow coverage.
-- 57.7% of ETF assets represented in the daily coverage.
-- 5,162 funds in its stated universe.
+**Daily flow file**
+- Provider as-of: 2026-11-27; stale by two completed XNYS sessions (Nov 30 and Dec 1). No row was feature-eligible and no signal was generated.
+- HTTP 200; 1,287,048 bytes; SHA-256 21d32dffd2a14dbdda5d6c5cf9e1a8a3d4c501509fbd744db5dabadb07d88f33.
+- Last-Modified: 2026-12-01 06:34:07 UTC, well before the Dec 1 session close; first project receipt: 2026-12-01 22:41:34 UTC.
+- 22 of the frozen 24 tickers had one valid daily-flow row. VOO and VNQ were absent; neither was assigned zero. No target row was quarantined.
+- SPY flow was +0.20% of starting assets, QQQ +0.24%, IWM -0.47%, HYG +1.08%, LQD +1.29%, and XLP +2.14%. Descriptive only; no predictive interpretation.
 
-The latest daily snapshot reports 2,845 funds in its total, 4,826 funds published and 1,971 not read. Two count differences require explicit reconciliation rather than interpretation:
-- Index daily funds minus latest-snapshot funds: 2,952 - 2,845 = 107.
-- Published minus not-read minus latest-snapshot funds: 4,826 - 1,971 - 2,845 = 10.
+**Flow-count reconciliation**
+- The latest file contains 2,855 array rows, while its aggregate total declares 2,845 funds: a 10-row difference.
+- 4,826 funds published minus 1,971 not read equals 2,855, exactly the array length.
+- The coverage index reports 2,952 daily-flow funds: 97 more than the array length, or 107 more than the declared aggregate total.
+- Daily coverage is reported as 57.7% of assets across a stated universe of 5,162 funds.
+- The 10-row aggregate/array difference and the 97-row index/array difference remain unexplained. The pilot records both and does not infer which count is authoritative.
 
-The snapshot's SPY row reports a $1.505bn flow against $762.991bn starting net assets (0.20% as published); QQQ reports 0.24%; SOXX reports -2.05%. These are descriptive source values only, not signals or evidence of predictive behavior.
+**Total-return series**
+- All 24 of 24 frozen ETF series endpoints returned valid JSON and passed TRI schema/metadata checks.
+- 153,918 ETFIQ-computed TRI observations were captured; every series' declared count matched its parsed point count.
+- Series provider as-of and last point date were 2026-11-30, one completed session stale at capture.
+- The series span from SPY's first point on 1993-01-29 to SMH's first point on 2011-12-20; each series is retained as a first-seen vintage with UTC receipt time and source SHA-256.
+- The vendor close field was excluded from every retained output.
 
-The example SPY series identifies the TRI field as ETFIQ-computed and the close field as vendor-sourced. The live pilot must confirm the actual series schema, coverage and current as-of date for the frozen 24-ETF basket.
+The live result confirms a technically accessible and licensed narrow ETF TRI/flow source, but the flow freshness and count discrepancies block source admission for signals. The 24-ETF series snapshot may be used only as a frozen warm-up for a prospective test; it is not a historical PIT backtest panel.
 
 ## 4. Conservative knowledge clock
 
@@ -98,6 +108,7 @@ This pilot cannot satisfy Phase 475's broad 335-stock/delisted coverage. It can 
 
 - research/phase779_etfiq_open_data_pilot.py fetches the public flow/index/series JSON, records response metadata and hashes, extracts only the licensed ETFIQ TRI field, and writes selected computed-flow rows plus a compressed TRI vintage file.
 - research/test_phase779_etfiq_open_data_pilot.py tests stale/future as-of gates, missing/duplicate/held rows, round-trip handling, flow coverage, TRI extraction and vendor-close exclusion.
+- The first live run's offline tests passed 14/14; a subsequent test adds explicit coverage for array-row versus declared-total counts.
 - .github/workflows/phase779_etfiq_open_data_pilot.yml runs offline regressions on PR changes and performs live capture only when the PR body contains [run-etfiq-live].
 
 The live result will be appended to the PR branch. A stale flow snapshot is a successful source observation but remains ineligible for features/signals.
@@ -111,3 +122,7 @@ The live result will be appended to the PR branch. A stale flow snapshot is a su
 - F80 remains optional; no strategy, universe, portfolio or production change.
 - Global maturity remains 15.0%; this source pilot does not yet change a scored evidence gate.
 - Paid-data spend: USD 0.
+
+## 9. Superseded pre-boundary artifact
+
+An earlier intermediate run, [46762170229](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762170229), used the pre-correction output schema that retained the issuer-published starting-AUM value and source dates. Its repository commit failed because the PR branch had advanced, so those files were not committed. The run's artifact 15546194075 remains in GitHub Actions until 2027-03-01 and is superseded, not used by the research. The final successful capture [46762297832](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762297832) uses the corrected output schema and excludes those issuer-published fields. The available GitHub connector can inspect but not delete workflow artifacts; manual deletion of artifact 15546194075 from the Actions UI is prudent if the issuer-field licence boundary is treated conservatively.
