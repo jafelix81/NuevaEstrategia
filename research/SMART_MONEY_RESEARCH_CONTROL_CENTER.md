@@ -42,13 +42,13 @@ Owns overall research sequencing, cross-source synthesis, global progress, scien
 ### Substream: Short Flow
 Monitors new Short Flow evidence and evaluates incremental information versus frozen F80/LTM. It may create a dated evidence note for material findings, but must not independently report global project progress or modify F80 absent robust OOS evidence.
 
-## Baseline evidence carried forward (historical summary; re-verify before treating as current)
+## Latest verified evidence (2026-12-01)
 
-- Prior research state reported Phase 745 SEC Form 4 full-history source-context validation; it was source-semantics work, not an economic edge test.
-- Prior Phase 746 probability-sample adjudication had three quarantined accession discrepancies (617/620 exact reconciliations in the first live pass); final disposition and subsequent runs must be checked before claiming completion.
-- Historical FINRA short-volume results were weak/negative in the prior test; no signal was promoted.
-- CFTC historical TFF data had point-in-time limitations; only prospectively collected observations were considered eligible.
-- No prior summary established incremental alpha, independent OOS success, bootstrap/LOO robustness, or authorization to alter F80.
+- **Phase 746 Form 4:** latest live primary adjudication reconciled 615/620 sampled accessions exactly; three remain quarantined and two have fetch/parse failures. The sample is incomplete and no signal is eligible.
+- **FINRA Short Flow:** last verified prospective observation is trade date 2026-11-27, 327/335 symbols; eight are absent (not zero). Duplicate BCPC/TPC rows remain quarantined. The direct-CDN rights hold removed scheduled polling; no new observation exists after 2026-11-27. Phase 593 remains no-go.
+- **SEC 13F Phases 754–757:** 15/15 primary identities, 18/18 acceptance headers, and 15/15 Information Table XML attachments are verified in the current stacked PR sequence. The 15-filing cohort has 4,243 rows across eight report-quarter Official Lists. Fourteen CUSIPs are absent, two carry deletion status, and three have check-digit mismatches; no repairs or signals were made.
+- No current research result establishes incremental alpha, independent OOS success, bootstrap/LOO robustness, or authorization to alter any strategy/baseline.
+- Detailed evidence, links, caveats, and next gates: [2026-12-01 evidence addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE757.md).
 
 ## Current coordination checklist
 
@@ -59,4 +59,4 @@ Monitors new Short Flow evidence and evaluates incremental information versus fr
 - [x] Evaluate F80 as an optional benchmark only; it is not a constraint and may be abandoned if a better method wins.
 
 ---
-*Control-center file created 2026-11-30; strategic flexibility clarified 2026-11-30. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
+*Control-center file created 2026-11-30; evidence re-audited 2026-12-01. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
