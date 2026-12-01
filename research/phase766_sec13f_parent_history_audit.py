@@ -206,6 +206,7 @@ def run_live():
       f"- Previously unresolved links recovered: {summary['previously_unresolved_recovered']}.",
       f"- Expanded-history unique parent links: {summary['expanded_history_unique_parent_links']}.",
       f"- Of the recovered parents, isAmendment absent: {summary['recovered_parent_covers_with_is_amendment_absent']}; explicit false: {summary['recovered_parent_covers_with_is_amendment_false']}.",
+      "- Root cause: the Phase 765 resolver required original 13F-HR parent covers to contain explicit isAmendment=false; all 21 recovered original covers omitted that optional element (parsed null).",
       f"- Still unresolved: {summary['still_unresolved']}; ambiguous: {summary['ambiguous']}.",
       f"- Candidate primary-document fetch errors: {summary['candidate_primary_doc_fetch_errors']}; submission-history fetch errors: {summary['submission_history_fetch_errors']}.",
       "- reportDate is only a prefilter when populated; blank values are adjudicated from SEC primary cover XML.",
