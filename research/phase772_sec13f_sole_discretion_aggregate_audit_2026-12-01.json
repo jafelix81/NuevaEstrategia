@@ -1,0 +1,126 @@
+{
+  "audit_date": "2026-12-01",
+  "guardrails": {
+    "aggregate_views_are_research_only": true,
+    "no_original_position_overwritten": true,
+    "no_raw_row_deduplicated": true,
+    "no_raw_row_deleted": true,
+    "paid_data_spend_usd": 0,
+    "production_changed": false,
+    "public_availability_certified": false,
+    "raw_phase768_state_statuses_unchanged": true,
+    "signal_eligible": false
+  },
+  "limitations": [
+    "The SEC FAQ is staff guidance, not a Commission rule; aggregation is used only for SOLE rows and within an exact class/reporting key.",
+    "Exact repeated full rows may represent separate reported account lines or filing-level duplicate entries. Both all-lines and exact-content sensitivity views are retained.",
+    "NewEdge has 117 line rows with voting-authority totals differing from shares by exactly plus or minus one; the net shares-minus-votes difference is 7. No values are corrected.",
+    "The derived aggregate views are not certified point-in-time and are not eligible for predictive signals.",
+    "The five other duplicate-key states and two entry-total mismatch states remain quarantined."
+  ],
+  "output_hashes": {
+    "phase772_sec13f_sole_discretion_exact_duplicate_sensitivity_2026-12-01.csv.gz": "57a9c15728eeb93e7a3085487d03eb4efcf9955343dd57f5a4b98a570aa7db41",
+    "phase772_sec13f_sole_discretion_key_aggregate_2026-12-01.csv.gz": "e5788b3f28fa6adb1ae8b691e41877771aa0ced074b66eec28517ac948152f4e"
+  },
+  "output_sizes_bytes": {
+    "phase772_sec13f_sole_discretion_exact_duplicate_sensitivity_2026-12-01.csv.gz": 101168,
+    "phase772_sec13f_sole_discretion_key_aggregate_2026-12-01.csv.gz": 100864
+  },
+  "phase": 772,
+  "rules": {
+    "aggregation_scope": "Exact issuer/title/class/CUSIP/put-call/share-type/investment-discretion/other-manager key only",
+    "allowed_basis": "SEC Form 13F FAQ Q38 permits aggregation within the same class for sole investment discretion; this derived view is stricter than issuer-only aggregation.",
+    "entry_total_mismatches": "Vestor and Front Row remain quarantined and are not included.",
+    "exact_duplicate_treatment": "All-lines view includes every filed line; sensitivity view keeps one row per exact full-row content hash. Neither view modifies or deletes raw rows.",
+    "non_sole_discretion": "No aggregation for DFND/OTHER rows or Column 7 included-manager cases."
+  },
+  "source_hashes": {
+    "phase765_sec13f_vintage_filings_2026-12-01.csv": "2bc2d0abf0dbb881ff7ea70671231886c5ea71d79cb9b5935abc4615a051bf3d",
+    "phase765_sec13f_vintage_holdings_2026-12-01.csv": "b9e0641886ef33aeb9bd469e9940bb05aab12b2db0f09e4c8d4fd6cde1004cf2",
+    "phase768_sec13f_state_reconstruction_events_2026-12-01.csv": "3b9bafa70b5f21b7d8db40be0c0c0c7af461b717458f5de512aec4fbb51b56d2",
+    "phase768_sec13f_state_reconstruction_quarantines_2026-12-01.csv": "991d714c9e9f1eb49352233a6ff6e5d70fe893734be76f53ebef2704d25fd508",
+    "phase771_sec13f_row_content_hash_audit_2026-12-01.json": "77e36fc44cc83050720765363d8186df496afa9cc4620d187a437c42e5dcbd68",
+    "phase771_sec13f_row_content_hash_overlay_2026-12-01.csv.gz": "1748c7d8e7b1af64f7080b2a80cf3f927678d8c9a49fb267d04f82d070ddccbf"
+  },
+  "states": [
+    {
+      "accession": "0001580642-26-007949",
+      "aggregate_keys": 1406,
+      "all_cusip_check_digits_match": true,
+      "all_lines_aggregate_rows": 1406,
+      "all_rows_listed_current": true,
+      "all_rows_other_manager_blank": true,
+      "all_rows_sole_discretion": true,
+      "cover_entry_total_matched": true,
+      "duplicate_key_groups": 18,
+      "exact_duplicate_full_row_extras": 18,
+      "exact_duplicate_sensitivity_excluded_lines": 18,
+      "exact_duplicate_sensitivity_rows": 1406,
+      "excess_rows_aggregated": 58,
+      "manager": "NewEdge Wealth, LLC",
+      "raw_rows": 1464,
+      "raw_totals": {
+        "shares_sum": "104195410",
+        "value_sum": "10835279141",
+        "voting_none_sum": "97425169",
+        "voting_shared_sum": "0",
+        "voting_sole_sum": "6770234"
+      },
+      "shares_minus_voting_total": "7",
+      "signal_eligible": false,
+      "state_id": "0001861796|2026-09-30|028-21205",
+      "vote_delta_abs_max": "1",
+      "vote_mismatch_rows": 117
+    },
+    {
+      "accession": "0002058915-26-000007",
+      "aggregate_keys": 2030,
+      "all_cusip_check_digits_match": true,
+      "all_lines_aggregate_rows": 2030,
+      "all_rows_listed_current": true,
+      "all_rows_other_manager_blank": true,
+      "all_rows_sole_discretion": true,
+      "cover_entry_total_matched": true,
+      "duplicate_key_groups": 1,
+      "exact_duplicate_full_row_extras": 0,
+      "exact_duplicate_sensitivity_excluded_lines": 0,
+      "exact_duplicate_sensitivity_rows": 2030,
+      "excess_rows_aggregated": 1,
+      "manager": "Kilter Group LLC",
+      "raw_rows": 2031,
+      "raw_totals": {
+        "shares_sum": "3629410",
+        "value_sum": "288288757",
+        "voting_none_sum": "3629410",
+        "voting_shared_sum": "0",
+        "voting_sole_sum": "0"
+      },
+      "shares_minus_voting_total": "0",
+      "signal_eligible": false,
+      "state_id": "0002058915|2026-09-30|028-25437",
+      "vote_delta_abs_max": "0",
+      "vote_mismatch_rows": 0
+    }
+  ],
+  "status": "PASS_SOLE_DISCRETION_AGGREGATE_VIEW_AND_EXACT_DUPLICATE_SENSITIVITY",
+  "summary": {
+    "aggregate_key_rows": 3436,
+    "combined_shares_minus_voting_total": "7",
+    "exact_duplicate_full_row_extras": 18,
+    "exact_duplicate_sensitivity_excluded_lines": 18,
+    "exact_duplicate_sensitivity_shares_reduction": "15200",
+    "exact_duplicate_sensitivity_value_reduction": "3478497",
+    "excess_line_rows_represented_within_aggregate_keys": 59,
+    "line_rows_represented_by_aggregate_keys": 3495,
+    "newedge_voting_mismatch_rows": 117,
+    "paid_data_spend_usd": 0,
+    "phase": 772,
+    "production_changed": false,
+    "public_availability_certified_count": 0,
+    "quarantines_promoted_or_removed": 0,
+    "raw_line_rows": 3495,
+    "raw_rows_modified_or_deleted": 0,
+    "signal_eligible_count": 0,
+    "sole_discretion_states_derived": 2
+  }
+}
