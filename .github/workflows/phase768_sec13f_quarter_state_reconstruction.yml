@@ -115,7 +115,7 @@ jobs:
 
   sole-discretion-aggregate-audit:
     needs: [offline-regression, row-content-hash-audit]
-    if: needs.offline-regression.result == 'success' && needs.row-content-hash-audit.result == 'success'
+    if: always() && needs.offline-regression.result == 'success' && needs.row-content-hash-audit.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
