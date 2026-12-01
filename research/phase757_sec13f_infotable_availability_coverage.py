@@ -310,7 +310,7 @@ def run_live_audit(phase755_path=PHASE755_JSON, phase756_path=PHASE756_JSON, out
     listed = sum(x["official_list_status"] == "LISTED_AS_FILED" for x in rows)
     not_listed = sum(x["official_list_status"] == "NOT_LISTED_AS_FILED" for x in rows)
     invalid = sum(x["official_list_status"] == "INVALID_CUSIP" for x in rows)
-    check_valid = sum(x["cusip_check_digit_status"] == "VALID" for x in rows)
+    check_valid = sum(x["cusip_check_digit_status"] == "CHECK_DIGIT_MATCH" for x in rows)
     check_mismatch = sum(x["cusip_check_digit_status"] == "CHECK_DIGIT_MISMATCH" for x in rows)
     summary = {
         "feed_filings": len(filings), "information_table_files_found": len(summaries),
