@@ -51,6 +51,7 @@ jobs:
             research/phase767_sec13f_parent_amendment_table_diff_2026-12-01.json
             research/phase767_sec13f_parent_amendment_pairs_2026-12-01.csv
             research/phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv
+            research/phase767_sec13f_unparsed_info_table_nodes_2026-12-01.csv
             research/PHASE767_SEC13F_PARENT_AMENDMENT_TABLE_COMPARISON_2026-12-01.md
           if-no-files-found: warn
       - name: Commit generated comparison evidence to PR branch
@@ -61,7 +62,7 @@ jobs:
           if [ -f research/phase767_sec13f_parent_amendment_table_diff_2026-12-01.json ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add research/phase767_sec13f_parent_amendment_table_diff_2026-12-01.json research/phase767_sec13f_parent_amendment_pairs_2026-12-01.csv research/phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv research/PHASE767_SEC13F_PARENT_AMENDMENT_TABLE_COMPARISON_2026-12-01.md
+            git add research/phase767_sec13f_parent_amendment_table_diff_2026-12-01.json research/phase767_sec13f_parent_amendment_pairs_2026-12-01.csv research/phase767_sec13f_parent_amendment_position_diffs_2026-12-01.csv research/phase767_sec13f_unparsed_info_table_nodes_2026-12-01.csv research/PHASE767_SEC13F_PARENT_AMENDMENT_TABLE_COMPARISON_2026-12-01.md
             if ! git diff --cached --quiet; then
               git commit -m "Phase 767: compare SEC 13F parent and amendment tables"
               git push origin "HEAD:$BRANCH_NAME"
