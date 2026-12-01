@@ -9,38 +9,30 @@ Status: PASS_SIX_SOURCE_HASHES_AND_ROW_VINTAGES_REPRODUCED
 - All six ordered Information Table row sets match the immutable Phase 765 holdings rows.
 - No value mismatch was silently corrected, scaled, or promoted.
 
-| Manager | Rows / declared | Cover value (USD) | Table sum (USD) | Delta (USD) | Rounding sensitivity | Disposition |
+| Manager | Rows | Cover value | Table sum | Table minus cover | Rounding sensitivity | Disposition |
 |---|---:|---:|---:|---:|---|---|
-| NORTH STAR ASSET MANAGEMENT INC | 483 / 483 | 2,672,522,886 | 2,677,302,289 | +4,779,403 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound 242.0) | Value-weight quarantine |
-| Revere Asset Management, Inc | 42 / 42 | 331,079,388 | 331,579,638 | +500,250 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound 21.5) | Value-weight quarantine |
-| Front Row Advisors LLC | 571 / 570 | 344,662,528 | 344,662,538 | +10 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound 286.0) | Entry-count quarantine remains |
-| VESTOR CAPITAL, LLC | 194 / 198 | 1,618,757 | 1,618,417 | -340 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound 97.5) | Entry-count and value quarantine |
-| WELLINGTON MANAGEMENT GROUP LLP | 7,574 / 7,574 | 564,206,148,900 | 564,206,148,899 | -1 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound 3787.5) | Duplicate-key quarantine remains |
-| Core Capital Management & Research, inc. | 207 / 207 | 175,139,776 | 175,139,771 | -5 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound 104.0) | Value-weight quarantine remains |
+| NORTH STAR ASSET MANAGEMENT INC | 483 | USD 2,672,522,886 | USD 2,677,302,289 | USD +4,779,403 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound USD 242.0) | EXCEEDS_ROUNDING_BOUND; RETAIN_VALUE_WEIGHT_QUARANTINE |
+| Revere Asset Management, Inc | 42 | USD 331,079,388 | USD 331,579,638 | USD +500,250 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound USD 21.5) | EXCEEDS_ROUNDING_BOUND; RETAIN_VALUE_WEIGHT_QUARANTINE |
+| Front Row Advisors LLC | 571 | USD 344,662,528 | USD 344,662,538 | USD +10 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound USD 286.0) | ROUNDING_BOUND_COMPATIBLE_BUT_ENTRY_TOTAL_QUARANTINE_REMAINS |
+| VESTOR CAPITAL, LLC | 194 | USD 1,618,757 | USD 1,618,417 | USD -340 | EXCEEDS_INDEPENDENT_ROUNDING_BOUND (bound USD 97.5) | EXCEEDS_ROUNDING_BOUND_AND_ENTRY_TOTAL_QUARANTINE_REMAINS |
+| WELLINGTON MANAGEMENT GROUP LLP | 7,574 | USD 564,206,148,900 | USD 564,206,148,899 | USD -1 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound USD 3787.5) | ROUNDING_BOUND_COMPATIBLE_BUT_DUPLICATE_KEY_QUARANTINE_REMAINS |
+| Core Capital Management & Research, inc. | 207 | USD 175,139,776 | USD 175,139,771 | USD -5 | WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF (bound USD 104.0) | ROUNDING_BOUND_COMPATIBLE_BUT_NOT_EXACT; RETAIN_DIAGNOSTIC_ONLY |
 
 ## Interpretation
 
-SEC Form 13F Special Instruction 6(c) describes the Summary Page value total as the aggregate fair market value, i.e. the total for Column 4; Special Instruction 8 requires individual Information Table values to be rounded to the nearest dollar. The n/2 + 0.5 dollar bound is only a sensitivity diagnostic for independent rounding of rows and aggregate. It is not an SEC-approved tolerance and does not override the Summary Page total instruction.
+The current Form 13F instructions define the Summary Page value total as the aggregate fair market value, i.e. the total for Column 4, and require the individual Information Table values to be rounded to the nearest dollar (Special Instructions 6(c) and 8). The calculated n/2 + 0.5 dollar bound is only a conservative sensitivity diagnostic for independent rounding of n rows and the aggregate; it is not an SEC-approved tolerance and does not override the instruction that the Summary Page total is the total for Column 4.
 
-- North Star, Revere and Vestor exceed the sensitivity bound; their source-level cause remains unresolved.
-- Front Row, Wellington and Core Capital fall within the sensitivity bound, but none is promoted.
-- Front Row and Vestor retain entry-count quarantines.
-- Wellington retains four duplicate-key groups/eight excess keys; no exact duplicate full rows were found.
+- North Star, Revere and Vestor exceed that sensitivity bound. Their source-level discrepancy remains unexplained.
+- Front Row, Wellington and Core Capital fall within the sensitivity bound, but none is promoted by this phase.
+- Front Row and Vestor remain quarantined for entry-count mismatches.
+- Wellington remains quarantined for duplicate position keys; no exact duplicate full rows were found.
+- Core Capital remains excluded from value-weight features until an explicit exact-vs-tolerance policy is independently approved.
 - North Star and Revere remain excluded from value-weight/portfolio-denominator features.
-- Core Capital remains excluded from value-weight features until an exact-vs-tolerance policy is independently approved.
-
-## Additional row-integrity checks
-
-- North Star: no duplicate keys or exact duplicate rows; one zero-value MARYJANE GROUP row (CUSIP 57388Q104), 2,649,998 shares.
-- Revere: no duplicate keys or exact duplicate rows.
-- Front Row: 571 rows vs 570 declared; no duplicate keys or exact duplicate rows.
-- Vestor: 194 rows vs 198 declared; no duplicate keys or exact duplicate rows.
-- Wellington: four duplicate-key groups/eight excess keys, but zero exact duplicate full rows.
-- Core Capital: no duplicate keys or exact duplicate rows.
 
 ## Reproducibility and controls
 
-- Source hashes and ordered row fields are checked against the frozen Phase 765 manifest.
+- Primary-document and table hashes are compared to the frozen Phase 765 manifest.
+- Raw parsed rows are compared in filing order to every stored Phase 765 row field.
 - No row deletion, deduplication, CUSIP repair, value scaling, value correction, or quarantine promotion occurs.
 - Public availability remains uncertified; signal eligibility remains zero.
 - No prices, returns, alpha, chronological OOS, bootstrap, LOO, or production tests are performed.
