@@ -46,6 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install pinned PDF parser for the corrected 2025Q3 source
+        run: python -m pip install --disable-pip-version-check pypdf==7.2.0
       - name: Run read-only SEC Official List cross-quarter chronology
         id: audit
         continue-on-error: true
