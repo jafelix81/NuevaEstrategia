@@ -44,3 +44,12 @@ SEC Form 13F Special Instruction 6(c) describes the Summary Page value total as 
 - [Source evidence artifact 15513052526](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46695237591/artifacts/15513052526)
 - [SEC Form 13F — Special Instructions 6(c) and 8](https://www.sec.gov/about/forms/form13f.pdf)
 - [SEC Form 13F XML technical specifications](https://www.sec.gov/submit-filings/technical-specifications)
+
+
+## Post-run stability check
+
+The subsequent Phase 765 live rerun completed successfully in [run 46695394976](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46695394976). Its 61-filing manifest, 84,292-row holdings CSV, and filing CSV were byte-for-byte identical to the frozen Phase 765 inputs used by Phase 774. All six target primary/table hashes, row counts, cover totals, and table sums remained unchanged. The Phase 765 refresh artifact is [15511598672](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46695394976/artifacts/15511598672).
+
+The Phase 774 report and concise manifest are now committed on the PR #338 branch:
+- [Phase 774 report](https://github.com/jafelix81/NuevaEstrategia/blob/phase774-sec13f-cover-value-mismatch-adjudication/research/PHASE774_SEC13F_COVER_TABLE_VALUE_MISMATCH_ADJUDICATION_2026-12-01.md)
+- [Phase 774 manifest](https://github.com/jafelix81/NuevaEstrategia/blob/phase774-sec13f-cover-value-mismatch-adjudication/research/phase774_sec13f_cover_table_value_mismatch_adjudication_2026-12-01.json)
