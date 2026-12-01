@@ -1,0 +1,232 @@
+{
+  "phase": 759,
+  "audit_date_local": "2026-11-30",
+  "audit_date_utc": "2026-12-01",
+  "status": "COMPLETED_BOUNDED_RESIDUAL_CUSIP_ELIGIBILITY_ADJUDICATION",
+  "source_cohort": {
+    "phase757_rows": 4243,
+    "phase758_anomalies": 16,
+    "residual_cases": 8,
+    "official_list_snapshots": 8
+  },
+  "sec_rule_context": {
+    "faq_question": 7,
+    "url": "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f",
+    "quote": "Securities that are not on the Official List should not be reported on Form 13F.",
+    "qualification": "SEC staff FAQ, not a rule, regulation, or Commission-approved statement; accepted EDGAR filing does not certify substantive correctness.",
+    "official_list_url": "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+    "current_snapshot": "2026Q3, current as of 2026-09-30",
+    "first_publication_timestamp_certified": false
+  },
+  "summary": {
+    "residual_cases": 8,
+    "confirmed_foreign_otc_depositary_receipts": 3,
+    "historical_merged_and_delisted_security": 1,
+    "issuer_identity_confirmed_but_not_official_list": 1,
+    "filer_or_13f_recurrence_without_independent_security_master": 2,
+    "legacy_or_derivative_reference_ambiguous": 1,
+    "automatic_mappings": 0,
+    "signal_eligible_cases": 0
+  },
+  "cases": [
+    {
+      "cusip": "102183100",
+      "issuer_as_filed": "Bowater Inc",
+      "accession": "0001132699-26-000008",
+      "identity_disposition": "HISTORICAL_COMMON_SECURITY_MERGED_AND_DELISTED",
+      "evidence_level": "PRIMARY_SEC_HISTORICAL_IDENTITY_AND_CORPORATE_ACTION",
+      "evidence": [
+        {
+          "type": "SEC Schedule 13D",
+          "url": "https://www.sec.gov/Archives/edgar/data/1374170/000137417006000006/bowater_030806.txt",
+          "finding": "Bowater Inc common stock identified with CUSIP 102183100.",
+          "event_date": "2006-08-03"
+        },
+        {
+          "type": "SEC Form 8-K",
+          "date": "2007-10-29",
+          "url": "https://www.sec.gov/Archives/edgar/data/743368/000119312507233641/d8k.htm",
+          "finding": "Each outstanding Bowater common share converted into the right to receive 0.52 AbitibiBowater common shares; Bowater common stock delisted from NYSE before the open on 2007-10-29 and Form 15 filed."
+        }
+      ],
+      "interpretation": "Historical identity is supported. The 2026 row is a stale/legacy identifier risk. Do not map it to AbitibiBowater or a later successor without a separate effective-dated corporate-action chain.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "108913831",
+      "issuer_as_filed": "Vanguard Small-Cap ETF 529F",
+      "accession": "0001132699-26-000008",
+      "identity_disposition": "REPEATED_SINGLE_FILER_REPORTING_UNRESOLVED_SECURITY_MASTER",
+      "evidence_level": "SEC_FILING_RECURRENCE_ONLY",
+      "evidence": [
+        {
+          "type": "SEC 13F-HR",
+          "date": "2020-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1132699/000113269920000004/13F_320_text_File.xml",
+          "finding": "Same Vestor CIK reports Vanguard Small-Cap ETF 529F with CUSIP 108913831."
+        },
+        {
+          "type": "SEC 13F-HR",
+          "date": "2021-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1132699/000113269921000003/13F_221_text_File.xml",
+          "finding": "Same issuer label and CUSIP recur under the same filer."
+        },
+        {
+          "type": "SEC 13F-HR",
+          "date": "2022-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1132699/000113269922000002/r13F-122_text-File.xml",
+          "finding": "Same issuer label and CUSIP recur under the same filer."
+        }
+      ],
+      "interpretation": "Recurrence is within one filer and is not independent corroboration. No independent issuer/ISIN/security-master source was established. Keep quarantined; do not substitute a different Vanguard ETF CUSIP.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "21925H100",
+      "issuer_as_filed": "Cornerstone Bancorp Inc COM",
+      "accession": "0001132699-26-000008",
+      "identity_disposition": "CROSS_FILER_13F_RECURRENCE_NO_ISSUER_MASTER",
+      "evidence_level": "SEC_13F_REPORTING_RECORDS_ONLY",
+      "evidence": [
+        {
+          "type": "SEC 13F-HR",
+          "date": "2024-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1694886/000169488624000003/siena13f.xml",
+          "finding": "Another manager reports Cornerstone Bancorp Inc/IL, class Com, CUSIP 21925H100."
+        },
+        {
+          "type": "SEC 13F-HR",
+          "date": "2026-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1694886/000169488626000005/siena13f.xml",
+          "finding": "A later 13F record again shows Cornerstone Bancorp Inc/IL and CUSIP 21925H100."
+        }
+      ],
+      "interpretation": "The identifier recurs in reporting records, but Form 13F records are not an independent issuer/security master. No issuer filing or effective-dated class/venue source was established in this bounded review.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "29265W207",
+      "issuer_as_filed": "ENEL SOCIETA PER AZIONI",
+      "accession": "0001596076-26-000004",
+      "identity_disposition": "CONFIRMED_ENEL_AMERICAN_DEPOSITARY_RECEIPT_OTC",
+      "evidence_level": "DEPOSITARY_BANK_DIRECTORY",
+      "evidence": [
+        {
+          "type": "BNY Depositary Receipt directory",
+          "url": "https://www.adrbny.com/directory/dr-details.29265W207.html",
+          "finding": "Enel DR CUSIP 29265W207; ticker ENLAY; OTC; US ISIN US29265W2070; underlying ISIN IT0003128367; unsponsored program; 1:1; effective date 2008-04-14."
+        }
+      ],
+      "interpretation": "This is a foreign issuer depositary receipt, not an ordinary U.S.-listed common-equity position. It is absent from the applicable 13F Official List; retain raw filing row but exclude from a Section 13(f) holdings signal panel.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "431643105",
+      "issuer_as_filed": "Hills Bancorp",
+      "accession": "0001132699-26-000008",
+      "identity_disposition": "CONFIRMED_HILLS_BANCORPORATION_COMMON_STOCK",
+      "evidence_level": "SEC_13G_ISSUER_IDENTITY",
+      "evidence": [
+        {
+          "type": "SEC Schedule 13G/A",
+          "date": "2026-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/732417/000130914826000009/primary_doc.xml",
+          "finding": "Hills Bancorporation common stock is identified with CUSIP 431643105."
+        },
+        {
+          "type": "SEC Schedule 13G",
+          "date": "2022-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/732417/000073241723000018/schedule13ga2022.htm",
+          "finding": "Issuer filing independently repeats Hills Bancorporation common stock and CUSIP 431643105."
+        }
+      ],
+      "interpretation": "Issuer/CUSIP identity is supported. The security remains absent from the eight Official List snapshots; under SEC staff FAQ 7, a security not on the Official List should not be reported on Form 13F. Do not infer an exchange venue or tradeability from this identity evidence.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "450737101",
+      "issuer_as_filed": "IBERDROLA SA",
+      "accession": "0001596076-26-000004",
+      "identity_disposition": "CONFIRMED_IBERDROLA_AMERICAN_DEPOSITARY_RECEIPT_OTC",
+      "evidence_level": "DEPOSITARY_BANK_DIRECTORY",
+      "evidence": [
+        {
+          "type": "Citi Depositary Receipt Services",
+          "url": "https://depositaryreceiptsuat.citi.com/adr/notices/pgm_dispCA.aspx?cusip=450737101&pageId=15&subpageID=112",
+          "finding": "Iberdrola S.A. CUSIP 450737101 (Active); ticker IBDRY; US ISIN US4507371015; Spain; ADR; OTC; ordinary-to-DR ratio 4:1."
+        }
+      ],
+      "interpretation": "Confirmed foreign ADR identity, not a U.S.-listed common-equity holding. Absent from the applicable Official List; retain raw row but exclude from a Section 13(f) holdings signal panel.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "73935A104",
+      "issuer_as_filed": "INVESCO QQQ TRUST SERIES 1",
+      "accession": "0001781919-26-000007",
+      "identity_disposition": "LEGACY_OR_DERIVATIVE_REFERENCE_AMBIGUOUS",
+      "evidence_level": "SEC_NPORT_AND_13F_REFERENCE_ONLY",
+      "evidence": [
+        {
+          "type": "SEC N-PORT-P",
+          "date": "2025-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/914036/000175272425020868/primary_doc.xml",
+          "finding": "Derivative reference identifies Invesco QQQ Trust with CUSIP 73935A104 and ISIN US73935A1043."
+        },
+        {
+          "type": "SEC 13F-HR",
+          "date": "2018-era filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1756283/000175628318000009/bellrock3q17.xml",
+          "finding": "A historical 13F line uses CUSIP 73935A104 with a label containing 'N/C 6/4/18 46090E103'."
+        }
+      ],
+      "interpretation": "The evidence suggests historical/derivative-reference complexity and a possible 2018 identifier transition, but does not establish the effective-dated identity of the 2026 reported holding. Do not map 73935A104 to 46090E103 or treat the N-PORT derivative reference as proof of a current ETF share class.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    },
+    {
+      "cusip": "74975E303",
+      "issuer_as_filed": "RWE AKTIENGESELLSCHAFT",
+      "accession": "0001596076-26-000004",
+      "identity_disposition": "CONFIRMED_RWE_AMERICAN_DEPOSITARY_RECEIPT_OTC",
+      "evidence_level": "DEPOSITARY_BANK_DIRECTORY",
+      "evidence": [
+        {
+          "type": "BNY Depositary Receipt directory",
+          "url": "https://www.adrbny.com/directory/dr-details.74975E303.html",
+          "finding": "RWE DR CUSIP 74975E303; ticker RWEOY; OTC; US ISIN US74975E3036; underlying ISIN DE0007037129; sponsored BNY program; 1:1; effective date 1995-03-01."
+        }
+      ],
+      "interpretation": "Confirmed foreign issuer depositary receipt, not ordinary U.S.-listed common equity. Absent from the applicable Official List; retain raw row but exclude from a Section 13(f) holdings signal panel.",
+      "official_list_absent_all_eight": true,
+      "signal_eligible": false,
+      "mapping_applied": false
+    }
+  ],
+  "controls": {
+    "source_cusips_changed": false,
+    "candidate_mappings_applied": false,
+    "ticker_inference_applied": false,
+    "rows_dropped": false,
+    "positions_deduplicated": false,
+    "holdings_features_created": false,
+    "returns_tested": false,
+    "alpha_tested": false,
+    "chronological_oos": false,
+    "bootstrap_loo": false,
+    "strategy_or_production_changed": false,
+    "data_spend_usd": 0
+  }
+}
