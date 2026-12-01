@@ -220,7 +220,6 @@ def build_flow_snapshot(
             quarantined.append({"ticker": ticker, "reason": "INVALID_FLOW_ROW", "detail": str(exc)})
             continue
 
-        raw_flow_pct = 100.0 * flow_usd / start_aum
         ex_round_trip_usd = None if round_trip is None else flow_usd - round_trip
         ex_round_trip_pct = None if ex_round_trip_usd is None else 100.0 * ex_round_trip_usd / start_aum
         data_eligible = freshness == "AS_OF_CURRENT"
