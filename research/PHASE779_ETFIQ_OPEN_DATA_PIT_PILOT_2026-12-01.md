@@ -111,7 +111,7 @@ This pilot cannot satisfy Phase 475's broad 335-stock/delisted coverage. It can 
 - The first live run's offline tests passed 14/14; a subsequent test adds explicit coverage for array-row versus declared-total counts.
 - .github/workflows/phase779_etfiq_open_data_pilot.yml runs offline regressions on PR changes and performs live capture only when the PR body contains [run-etfiq-live].
 
-The live result will be appended to the PR branch. A stale flow snapshot is a successful source observation but remains ineligible for features/signals.
+The live result was committed to the PR branch by run 46762297832. The final-head offline regression [46762667212](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46762667212) passed 15/15 tests after adding explicit array/aggregate count diagnostics. Runs 46762583760 and 46762619063 also passed offline checks on intermediate heads; the live job was skipped after the one-time capture. Run 46762446386 ended action_required with no jobs or artifacts and is not a failed validation. A stale flow snapshot is a successful source observation but remains ineligible for features/signals.
 
 ## 8. Strategic disposition
 
