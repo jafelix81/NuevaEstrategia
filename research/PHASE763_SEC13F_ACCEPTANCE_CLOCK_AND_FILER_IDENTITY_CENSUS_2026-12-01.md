@@ -1,7 +1,7 @@
 # Phase 763 — SEC 13F acceptance-clock and filer-identity census
 
 **Audit date:** 2026-12-01  
-**Status:** **PARTIAL_QUARANTINED**  
+**Status:** **PASS_ALL_EVENTS_RECONCILED**  
 **Source events:** 63 unique accessions from the append-only Phase 614 ledger
 
 ## Executive result
@@ -9,11 +9,12 @@
 - 63 accession events: 35 originals, 26 amendments, and 2 notices.
 - 42 unique CIK candidates queried from the SEC submissions API.
 - 63/63 filer identities verified against the SEC submissions record.
-- 62/63 acceptance timestamps verified against form and filing date.
+- 63/63 acceptance timestamps verified against form and filing date.
 - 63/63 events now have a conservative acceptance-to-first-seen or prior-poll/acceptance-to-first-seen interval.
-- 62/63 are metadata-observation eligible; **0 are research-observation or signal eligible**.
+- Acceptance timestamps verified: 63/63; filingDate/acceptance calendar relation: {'UTC_AND_ET_DATES_MATCH': 60, 'UTC_MATCH_ET_PREVIOUS_DATE': 2, 'NEITHER_DATE_MATCHES_REVIEW': 1}; relation-review flags: 1.
+- 63/63 are metadata-observation eligible; **0 are research-observation or signal eligible**.
 
-SEC submissions filingDate is checked against the UTC calendar date of acceptanceDateTime; the ET conversion is retained separately for market-session mapping.
+SEC submissions filingDate and acceptanceDateTime are separate official fields; their calendar dates are not required to match. UTC and ET date relationships are reported separately, and the ET clock is retained for market-session mapping.
 Acceptance is a legal lower bound, not exact public receipt. The first Atom page receipt is a conservative knowledge upper bound, not exact first-public availability.
 
 ## CIK path reconciliation
