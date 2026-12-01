@@ -1,0 +1,122 @@
+{
+  "phase": 760,
+  "date": "2026-12-01",
+  "status": "PASS_RESIDUAL_IDENTITY_AND_ELIGIBILITY_CLOCK_RECONCILIATION",
+  "scope": "Three residual SEC 13F CUSIP identity cases plus report-quarter versus filing-date Official List clock reconciliation.",
+  "residual_cases": [
+    {
+      "cusip_as_filed": "73935A104",
+      "issuer_as_filed": "INVESCO QQQ TRUST SERIES 1",
+      "identity_status": "LEGACY_CUSIP_SUCCESSOR_CONFIRMED",
+      "successor_cusip": "46090E103",
+      "effective_date": "2018-06-04",
+      "q3_2026_successor_official_list_member": true,
+      "as_filed_legacy_official_list_member": false,
+      "disposition": "PRESERVE_RAW_AND_QUARANTINE_AS_FILED_OFF_LIST; STORE_EFFECTIVE_DATED_IDENTITY_ALIAS_ONLY",
+      "primary_sources": [
+        "https://www.sec.gov/Archives/edgar/data/1067839/000119312518179684/d593862d497.htm",
+        "https://www.sec.gov/files/investment/13flist2026q3.pdf",
+        "https://www.sec.gov/Archives/edgar/data/1050743/000105074320000007/infotable.xml"
+      ]
+    },
+    {
+      "cusip_as_filed": "21925H100",
+      "issuer_as_filed": "Cornerstone Bancorp Inc/IL",
+      "ticker": "CNBP",
+      "isin": "US21925H1005",
+      "identity_status": "ISSUER_AND_TICKER_CONFIRMED_CUSIP_CROSSWALK_CORROBORATED_NOT_ISSUER_PRIMARY",
+      "q3_2026_official_list_member": false,
+      "disposition": "QUARANTINE_OFF_LIST; DO_NOT_PROMOTE_TO_13F_SIGNAL",
+      "sources": [
+        "https://www.cnbtc.bank/investor-relations/",
+        "https://www.otcmarkets.com/stock/CNBP/profile",
+        "https://www.ffiec.gov/npw/Institution/Profile/2929383",
+        "https://www.roic.ai/quote/OTC-CNBP",
+        "https://www.sec.gov/Archives/edgar/data/1694886/000169488626000008/siena13f.xml",
+        "https://www.sec.gov/Archives/edgar/data/1694886/000169488624000003/xslForm13F_X02/siena13f.xml"
+      ]
+    },
+    {
+      "cusip_as_filed": "108913831",
+      "issuer_as_filed": "Vanguard Small-Cap ETF 529F",
+      "official_vanguard_vb_cusip": "922908751",
+      "identity_status": "UNRESOLVED_AS_FILED_CUSIP_DOES_NOT_MATCH_OFFICIAL_VB_CUSIP",
+      "q3_2026_official_list_member": false,
+      "disposition": "NO_MAPPING; PRESERVE_RAW_AND_QUARANTINE",
+      "primary_source": "https://advisors.vanguard.com/investments/products/vb/vanguard-morningstar-small-cap-etf"
+    }
+  ],
+  "eligibility_clock": {
+    "rule_text": "17 CFR 240.13f-1(c) permits reliance on the most recent SEC Official List.",
+    "sec_quarter_list_statement": "2026Q3 Official List states it is current as of 2026-09-30 and may be relied on for the quarter ending 2026-09-30.",
+    "policy": "Report-quarter list is primary for original filings; preserve filing-date list as a secondary field for late amendments until the temporal interpretation is settled.",
+    "phase710b": {
+      "rows": 2678,
+      "unique_as_filed_cusips": 2398,
+      "distinct_supported_filers": 164,
+      "listed": 0,
+      "not_listed": 2678
+    },
+    "phase712": {
+      "rows": 2700,
+      "unique_as_filed_cusips": 1588,
+      "distinct_filers": 167,
+      "listed": 0,
+      "not_listed": 2700
+    },
+    "comparable_rows": 2678,
+    "list_version_changed_rows": 12,
+    "reclassified_rows": 0,
+    "older_report_period_rows": 22,
+    "older_report_period_rows_absent_asof_filing_date": 22,
+    "additional_filers_in_older_period_rows": 3
+  },
+  "cross_source_nport": {
+    "exact_issuer_valid_non_us_isin_nsin_keys": 80,
+    "distinct_as_filed_cusips": 77,
+    "form13f_rows": 99,
+    "reporting_manager_ciks": 10,
+    "non_pacer_reporting_manager_ciks": 9,
+    "q2_2026_official_list_members": 0,
+    "pit_availability_certified": false,
+    "status": "IDENTITY_SCREEN_ONLY"
+  },
+  "evidence": {
+    "phase710b_run_id": 46259670408,
+    "phase710b_artifact_id": 15309671737,
+    "phase710b_artifact_zip_sha256": "55ce5de56692c1e17c18aa5d76324fcbba90946f81d07e9b256f63352f05c121",
+    "phase712_run_id": 46261206699,
+    "phase712_artifact_id": 15310491018,
+    "phase712_artifact_zip_sha256": "a3170edb43e73ad6407856f36d1280554f9b023999c0030416dabc19d976afb8",
+    "phase758_run_id": 46560541327,
+    "phase759_pr": 327,
+    "phase707_710b_pr": 280
+  },
+  "controls": {
+    "raw_as_filed_values_preserved": true,
+    "cusip_repairs_applied": false,
+    "fuzzy_matching_applied": false,
+    "adr_substitutions_applied": false,
+    "rows_dropped": 0,
+    "signal_eligible": false,
+    "alpha_tested": false,
+    "chronological_oos_tested": false,
+    "bootstrap_loo": false,
+    "holdout_used": false,
+    "production_changed": false,
+    "f80_baseline_frozen": true,
+    "f80_strategic_constraint": false,
+    "data_spend_usd": 0
+  },
+  "sources": [
+    "https://www.law.cornell.edu/cfr/text/17/240.13f-1",
+    "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f",
+    "https://www.sec.gov/files/investment/13flist2026q3.pdf",
+    "https://www.sec.gov/rules-regulations/staff-guidance/official-list-section-13f-securities",
+    "https://www.sec.gov/Archives/edgar/data/1067839/000119312518179684/d593862d497.htm",
+    "https://advisors.vanguard.com/investments/products/vb/vanguard-morningstar-small-cap-etf",
+    "https://www.cnbtc.bank/investor-relations/",
+    "https://www.otcmarkets.com/stock/CNBP/profile",
+    "https://www.ffiec.gov/npw/Institution/Profile/2929383"
+  ]
+}
