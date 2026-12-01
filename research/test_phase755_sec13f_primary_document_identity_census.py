@@ -139,8 +139,8 @@ class Phase755Tests(unittest.TestCase):
                 "parsed": parent,
             }],
         )
-        self.assertEqual(result["status"], "UNIQUE_PARENT_MATCH")
-        self.assertEqual(result["matching_parent_count"], 1)
+        self.assertEqual(result["status"], "UNIQUE_ORIGINAL_PARENT")
+        self.assertEqual(result["matching_original_parent_count"], 1)
 
     def test_multiple_matching_parents_remain_ambiguous(self):
         amendment = parse_primary_document(
@@ -158,8 +158,8 @@ class Phase755Tests(unittest.TestCase):
             for candidate in candidates
         ]
         result = evaluate_parent_candidates(amendment, candidates, results)
-        self.assertEqual(result["status"], "AMBIGUOUS_MULTIPLE_PARENT_MATCHES")
-        self.assertEqual(result["matching_parent_count"], 2)
+        self.assertEqual(result["status"], "AMBIGUOUS_MULTIPLE_ORIGINAL_PARENTS")
+        self.assertEqual(result["matching_original_parent_count"], 2)
 
     def test_previous_amendment_is_linked_separately_from_original_parent(self):
         amendment = parse_primary_document(
