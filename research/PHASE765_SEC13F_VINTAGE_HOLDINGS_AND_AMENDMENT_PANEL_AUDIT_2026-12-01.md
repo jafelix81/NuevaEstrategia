@@ -1,11 +1,11 @@
 # Phase 765 — SEC 13F filing-vintage and amendment-chain panel audit
 
-Status: PARTIAL_COHORT_QUARANTINED
+Status: PASS_COHORT_PARSED_WITH_PARENT_QUARANTINE
 
-- Filings parsed: 61/61; covers passed: 0/61; Information Tables: 61/61.
+- Filings parsed: 61/61; covers passed: 61/61; Information Tables: 61/61.
 - As-filed rows: 84,292; distinct CUSIPs: 8,460; Official List versions: 15.
 - Amendments: 26; unique parent candidates: 5; unresolved: 21.
-- Bounded panel-eligible rows: 0; signal-eligible rows: 0; public-availability-certified rows: 0.
+- Bounded panel-eligible rows: 19,660; signal-eligible rows: 0; public-availability-certified rows: 0.
 
 ## Controls
 
