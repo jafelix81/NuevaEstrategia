@@ -384,7 +384,7 @@ def run_live():
     pairs={x["amendment_accession"]:x for x in comparison["pairs"]}
     if set(amendments)!=set(pairs):raise ValueError("amendment_pair_set_mismatch")
     lists,lists_meta=load_lists(base)
-    parent_cache={};parent_data_by_acc={};parent_manifest=[]
+    parent_cache={};parent_data_by_acc={};parent_manifest=[];external_parent_rows=[]
     versions={}
     for acc,m in filing_meta.items():
         rr=rows_by.get(acc,[])
@@ -392,6 +392,9 @@ def run_live():
         v={**m,"accession":acc,"source":"PHASE765_COHORT","rows":[cohort_row(r,acc) for r in rr],
           "entry_total":None,"entry_total_match":None,"parent_accession":""}
         versions[acc]=v
+    parent_context={}
+    for child_acc,a in amendments.items():
+        parent_context[a["parent_accession"]]=a
     for acc,a in amendments.items():
         if a.get("status")!="UNIQUE_PREVIOUS_FILING_CANDIDATE" or len(a.get("candidates",[]))!=1:
             raise ValueError("non_unique_parent:"+acc)
@@ -403,33 +406,48 @@ def run_live():
         parent_hashes=sorted(x for x in str(pair["parent_table_xml_sha256s"]).split(";") if x)
         if sorted(pd["table_xml_sha256s"])!=parent_hashes:raise ValueError("parent_table_hash_set_mismatch:"+acc)
         parent_data_by_acc[pd["accession"]]=pd
+        ctx=parent_context[pd["accession"]]
         if pd["accession"] not in versions:
-            pm={"accession":pd["accession"],"source":pd["source"],"cik":pd["cik"],"manager":a["manager"],
+            pm={"accession":pd["accession"],"source":pd["source"],"cik":pd["cik"],"manager":ctx["manager"],
               "file_number":pd["file_number"],"form":pd["form"],"filing_date":pd["filing_date"],
               "report_period":pd["period"],"acceptance_utc":pd["acceptance_utc"],
               "amendment_no":pd["amendment_no"],"amendment_type":pd["amendment_type"],
               "cover_sha256":pd["cover_sha256"],"table_xml_sha256s":";".join(pd["table_xml_sha256s"]),
-              "index_sha256":pd.get("index_sha256",""),"rows":[external_row(r,pd["accession"],i,a["report_period"],lists)
+              "index_sha256":pd.get("index_sha256",""),"rows":[external_row(r,pd["accession"],i,ctx["report_period"],lists)
                 for i,r in enumerate(pd["rows"],1)],"entry_total":pd["entry_total"],
               "entry_total_match":pd["entry_total_match"],"parent_accession":""}
             versions[pd["accession"]]=pm
-            for i,r in enumerate(pd["rows"],1):
-                er=external_row(r,pd["accession"],i,a["report_period"],lists)
-                parent_manifest.append({"accession":pd["accession"],"source":pd["source"],"cik":pd["cik"],
-                  "manager":a["manager"],"file_number":pd["file_number"],"form":pd["form"],
-                  "filing_date":pd["filing_date"],"report_period":pd["period"],"amendment_no":pd["amendment_no"],
-                  "amendment_type":pd["amendment_type"],"acceptance_utc":pd["acceptance_utc"],
-                  "cover_sha256":pd["cover_sha256"],"index_sha256":pd.get("index_sha256",""),
-                  "table_filename":er["table_filename"],"table_sha256":er["table_sha256"],"row_no":i,
-                  "issuer_as_filed":er["issuer"],"title_as_filed":er["title"],"cusip_as_filed":er["cusip"],
-                  "put_call":er["put_call"],"value_raw":er["value"],"shares_raw":er["shares"],
-                  "share_type":er["share_type"],"investment_discretion":er["investment_discretion"],
-                  "other_manager":er["other_manager"],"voting_sole":er["voting_sole"],"voting_shared":er["voting_shared"],
-                  "voting_none":er["voting_none"],"figi":er["figi"],"official_list_status":er["official_list_status"],
-                  "official_list_issuer":er["official_list_issuer"],"official_list_description":er["official_list_description"],
-                  "cusip_check_digit":er["cusip_check_digit"],"row_sha256":er["row_sha256"],"signal_eligible":False})
         elif versions[pd["accession"]]["source"]!="PHASE765_COHORT":
             if len(versions[pd["accession"]]["rows"])!=len(pd["rows"]):raise ValueError("cached_parent_row_mismatch")
+    for pd in sorted(parent_data_by_acc.values(),key=lambda x:x["accession"]):
+        ctx=parent_context[pd["accession"]]
+        table_sources=pd.get("table_sources",[])
+        parent_manifest.append({"accession":pd["accession"],"source":pd["source"],"cik":pd["cik"],
+          "manager":ctx["manager"],"file_number":pd["file_number"],"form":pd["form"],
+          "filing_date":pd["filing_date"],"report_period":pd["period"],"amendment_no":pd["amendment_no"],
+          "amendment_type":pd["amendment_type"],"acceptance_utc":pd["acceptance_utc"],
+          "entry_total":pd["entry_total"],"entry_total_match":pd["entry_total_match"],
+          "row_count":len(pd["rows"]),"cover_sha256":pd["cover_sha256"],
+          "index_sha256":pd.get("index_sha256",""),"table_xml_sha256s":pd["table_xml_sha256s"],
+          "table_sources":table_sources,
+          "source_urls":[p765.base_url(pd["cik"],pd["accession"])+"/"+x["filename"] for x in table_sources]})
+        if pd["source"]=="SEC_ARCHIVE_LIVE":
+            for i,raw_row in enumerate(pd["rows"],1):
+                er=external_row(raw_row,pd["accession"],i,ctx["report_period"],lists)
+                external_parent_rows.append({"accession":pd["accession"],"source":pd["source"],
+                  "cik":pd["cik"],"manager":ctx["manager"],"file_number":pd["file_number"],
+                  "form":pd["form"],"filing_date":pd["filing_date"],"report_period":pd["period"],
+                  "amendment_no":pd["amendment_no"],"amendment_type":pd["amendment_type"],
+                  "acceptance_utc":pd["acceptance_utc"],"cover_sha256":pd["cover_sha256"],
+                  "index_sha256":pd.get("index_sha256",""),"table_filename":er["table_filename"],
+                  "table_sha256":er["table_sha256"],"row_no":i,"issuer_as_filed":er["issuer"],
+                  "title_as_filed":er["title"],"cusip_as_filed":er["cusip"],"put_call":er["put_call"],
+                  "value_raw":er["value"],"shares_raw":er["shares"],"share_type":er["share_type"],
+                  "investment_discretion":er["investment_discretion"],"other_manager":er["other_manager"],
+                  "voting_sole":er["voting_sole"],"voting_shared":er["voting_shared"],"voting_none":er["voting_none"],
+                  "figi":er["figi"],"official_list_status":er["official_list_status"],
+                  "official_list_issuer":er["official_list_issuer"],"official_list_description":er["official_list_description"],
+                  "cusip_check_digit":er["cusip_check_digit"],"row_sha256":er["row_sha256"],"signal_eligible":False})
     for acc,v in versions.items():
         if v["source"]=="PHASE765_COHORT":
             pair_child=pairs.get(acc)
@@ -460,7 +478,7 @@ def run_live():
             raise ValueError("child_group_metadata_mismatch:"+acc)
         if child["amendment_type"]!=a["amendment_type"] or str(child["amendment_no"])!=str(a["amendment_no"]):
             raise ValueError("child_amendment_metadata_mismatch:"+acc)
-    manifest=write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,parent_manifest and parent_manifest or [],parent_manifest,lists_meta)
+    manifest=write_outputs(base,filings_csv,rows_csv,overlay,comparison,versions,external_parent_rows,parent_manifest,lists_meta)
     print(json.dumps({"status":manifest["status"],"summary":manifest["summary"]},sort_keys=True))
     return manifest
 
