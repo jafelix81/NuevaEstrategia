@@ -167,3 +167,14 @@ Monitors new Short Flow evidence and evaluates incremental information versus re
 - [PR #340](https://github.com/jafelix81/NuevaEstrategia/pull/340) is draft and stacked on draft PR #339. No market data was fetched, no strategy was backtested, no candidate was selected, and no alpha/OOS claim is made. Phase 475 still admits no price source under USD 0/no-vendor-contact authorization; Phase 649's FRED/Cboe rights restrictions remain in force.
 - The 2024-01-01 through 2026-12-01 interval remains embargoed; 2026-12-02 is only the earliest untouched holdout boundary and has no observations yet. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused. F80/production unchanged; paid-data spend USD 0.
 - Global progress remains **pending re-baseline**. This closes a code-level PIT gap but does not change source feasibility or demonstrate statistical/economic edge or independent OOS.
+
+
+## Phase 777 — strict PIT clocks and active-universe feature scope (2026-12-01)
+
+- Source-level review of the Phase 775/776 draft found remaining PIT gaps: pandas UTC parsing accepted naive/date-only knowledge timestamps in universe/sector, signal/feature/entry, terminal-return and insider-public clocks; residual-low-volatility iterated all series IDs in a multi-period return panel, including future-only/out-of-universe IDs, rather than the active PIT universe.
+- Draft PR #341 now requires explicit timezone-bearing knowledge/signal clocks and limits residual-volatility scoring to the active PIT security/sector map. Missing history for an active security still fails closed.
+- Seven new deterministic regressions were added. [Workflow 46725902016](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46725902016) passed **37/37** tests; no artifact was expected for the test-only run.
+- [PR #341](https://github.com/jafelix81/NuevaEstrategia/pull/341) remains draft, stacked on PR #340; no review or merge. No market data, backtest, alpha, OOS or production change.
+- Phase 475 still admits no lawful PIT/delisted price source under the USD 0 / no-vendor-contact constraint. Phase 649's FRED/Cboe rights block and unverified IWM daily total-return proxy remain unresolved. Phase 499 continues to control MOM120 rejection; Phase 426 is not a fresh holdout.
+- Do not extend the harness further unless an admitted source enables a concrete economic test. Global progress remains **pending re-baseline**; this is code-gate validation, not demonstrated edge or independent OOS.
+- Evidence: [Phase 777 addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE777.md) · [Phase 777 report](PHASE777_STRICT_PIT_CLOCK_AND_ACTIVE_UNIVERSE_SCOPE_2026-12-01.md).
