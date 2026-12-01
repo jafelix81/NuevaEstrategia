@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from research.phase763_sec13f_acceptance_clock_filer_identity import (
     acceptance_date_matches_filing_date_utc,
+    acceptance_filing_date_relation,
     compute_knowledge_interval,
     extract_path_cik,
     normalize_accession,
@@ -29,6 +30,21 @@ class Phase763AcceptanceClockFilerIdentityTests(unittest.TestCase):
         self.assertEqual(acceptance.date().isoformat(), "2026-11-25")
         self.assertTrue(acceptance_date_matches_filing_date_utc(acceptance, "2026-11-25"))
         self.assertFalse(acceptance_date_matches_filing_date_utc(acceptance, "2026-11-24"))
+
+    def test_after_hours_acceptance_keeps_filing_date_relation_separate(self):
+        from zoneinfo import ZoneInfo
+        utc = ZoneInfo("UTC")
+        et = ZoneInfo("America/New_York")
+        accepted_after_midnight_utc = datetime(2026, 11, 25, 2, 1, 7, tzinfo=utc)
+        self.assertEqual(
+            acceptance_filing_date_relation(accepted_after_midnight_utc, accepted_after_midnight_utc.astimezone(et), "2026-11-25"),
+            "UTC_MATCH_ET_PREVIOUS_DATE",
+        )
+        accepted_1810_et = datetime(2026, 11, 24, 23, 10, 27, tzinfo=utc)
+        self.assertEqual(
+            acceptance_filing_date_relation(accepted_1810_et, accepted_1810_et.astimezone(et), "2026-11-25"),
+            "NEITHER_DATE_MATCHES_REVIEW",
+        )
 
     def test_recent_submissions_index_preserves_acceptance_clock(self):
         payload = {
