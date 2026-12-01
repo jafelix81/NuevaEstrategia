@@ -1,4 +1,31 @@
-# Current research snapshot — Phase 754 (2026-11-30)
+# Current research snapshot — Phase 755 (2026-11-30)
+
+**Latest completed 13F integrity phase:** [Phase 755 — SEC 13F primary-document identity and amendment-parent census](research/PHASE755_SEC13F_PRIMARY_DOCUMENT_IDENTITY_CENSUS_2026-11-30.md)  
+**State addendum:** [Phase 755 Smart Money Research addendum](research/SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-11-30_PHASE755.md)  
+**Machine-readable result:** [Phase 755 JSON](research/phase755_sec13f_primary_document_identity_census_2026-11-30.json)  
+**Live validation:** [Run 46544103891](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46544103891) — 11/11 offline tests and all live retrievals passed; artifact [15436579861](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46544103891/artifacts/15436579861).  
+**Implementation:** [PR #322 — draft, stacked on Phase 754](https://github.com/jafelix81/NuevaEstrategia/pull/322)
+
+## Phase 755 result
+
+- 15/15 canonical Phase 614 filings retrieved from SEC primary_doc.xml; 15/15 form matches and 15/15 archive-path CIK matches. No primary-document retrieval failures.
+- Accession prefix matched archive-path CIK in only 14/15. NewEdge accession 0001580642-26-007949 has accession prefix 0001580642 but archive-path and primary filer CIK 0001861796. Do not use accession prefix as filer identity.
+- Seven 13F-HR filings on 2026-11-30 share filer CIK 0002164859, White Sand Wealth Management LLC, and file number 028-27294, but cover seven distinct quarters from 2024-12-31 through 2026-06-30. Treat them as one same-day filer-level disclosure batch containing seven quarter snapshots, not seven independent manager events or duplicates.
+- The manager's 2026-09-30 filing (accession 0002164859-26-000001) was signed 2026-11-13; the seven older-quarter snapshots were signed/filed 2026-11-30. Quarter-end dates are not availability dates.
+- Both amendment chains resolved to unique original filings and prior amendment status: Vestor Capital #2 -> #1 -> original; BI Asset Management #1 -> original. No position change is inferred from amendment presence.
+- 11/11 offline tests passed. Live audit retrieved all 15 canonical primary documents, the two original parent documents and one prior amendment document. No raw filing payloads were committed.
+
+**Disposition:** SEC 13F is technically feasible for primary filer identity and amendment-chain resolution, but remains a delayed quarterly holdings/ownership hypothesis. Acceptance timestamps, exact first-public availability, information-table security/class identity, filing-date Official List eligibility, historical F80 membership, and universe coverage remain open. No holdings rows or return tests were run; no signal is eligible.
+
+## Next research gate
+
+Phase 756: recover EDGAR ACCEPTANCE-DATETIME from the complete submission text for the 15 canonical filings and three linked chain documents; compare acceptance with the Phase 614 feed first-seen upper bound; compute a conservative next-XNYS-session-open eligibility timestamp. Then resolve security/class identity and filing-date Official List membership before any historical F80 join or incremental test.
+
+No signal promoted; no incremental alpha; no OOS/bootstrap/LOO result; holdout untouched. No production or strategy changes; paid data spend USD 0. F80_TOP20_PARTIAL50_BASELINE_C20 remains frozen.
+
+---
+
+# Historical snapshot — Phase 754 (2026-11-30)
 
 **Latest completed data-integrity phase:** [Phase 754 — SEC 13F filer-identity anomaly audit](research/PHASE754_SEC13F_FILER_IDENTITY_ANOMALY_AUDIT_2026-11-30.md)  
 **Machine-readable result:** [Phase 754 summary](research/phase754_sec13f_filer_identity_anomaly_audit_2026-11-30.json)  
@@ -16,6 +43,7 @@
 **Disposition:** metadata identity audit only. No holdings rows, securities, manager-quarter panel, PIT holdings, F80 membership, prices/returns, OOS, bootstrap/LOO or signal eligibility. No data purchase or production change. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
 
 ---
+
 
 **Latest completed Form 4 owner-attribution phase:** [Phase 753 — SEC Form 4 primary-source owner adjudication](research/PHASE753_FORM4_PRIMARY_SOURCE_OWNER_ADJUDICATION_2026-11-30.md)  
 **Machine-readable result:** [Phase 753 adjudication summary](research/phase753_form4_primary_source_owner_adjudication_2026-11-30.json)  
