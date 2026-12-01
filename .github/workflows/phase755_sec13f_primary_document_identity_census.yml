@@ -1,0 +1,79 @@
+name: Phase 755 - SEC 13F primary-document identity census
+
+on:
+  pull_request:
+    branches:
+      - phase754-sec13f-filer-identity-anomaly-audit
+    paths:
+      - ".github/workflows/phase755_sec13f_primary_document_identity_census.yml"
+      - "research/phase755_sec13f_primary_document_identity_census.py"
+      - "research/test_phase755_sec13f_primary_document_identity_census.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase755-sec13f-primary-document-identity-census
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run offline regressions
+        run: |
+          python -m py_compile research/phase755_sec13f_primary_document_identity_census.py research/test_phase755_sec13f_primary_document_identity_census.py
+          python -m unittest -v research.test_phase755_sec13f_primary_document_identity_census
+
+  live-primary-document-audit:
+    needs: offline-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+      HEAD_REF: \${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run read-only SEC primary-document and amendment-parent audit
+        id: audit
+        continue-on-error: true
+        run: |
+          python -u -m research.phase755_sec13f_primary_document_identity_census \
+            --source-run-id 46531580233 \
+            --output-dir research
+      - name: Commit derived metadata-only audit outputs to the PR branch
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/PHASE755_SEC13F_PRIMARY_DOCUMENT_IDENTITY_CENSUS_*.md \
+                  research/phase755_sec13f_primary_document_identity_census_*.json \
+                  research/phase755_sec13f_primary_document_identity_census_*.csv 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Phase 755 SEC 13F primary-document audit result"
+            git push origin "HEAD:\${HEAD_REF}"
+          else
+            echo "No derived audit outputs were created."
+          fi
+      - name: Upload audit outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase755-sec13f-primary-document-identity-census
+          path: |
+            research/PHASE755_SEC13F_PRIMARY_DOCUMENT_IDENTITY_CENSUS_*.md
+            research/phase755_sec13f_primary_document_identity_census_*.json
+            research/phase755_sec13f_primary_document_identity_census_*.csv
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Fail if SEC source retrieval was incomplete
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1
