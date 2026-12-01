@@ -253,7 +253,7 @@ def residual_low_volatility_scores(
         raise ValueError("insufficient_cross_section_history")
     rows = eligible_index[-window:]
     market_window = market.loc[market.index <= asof].reindex(rows)
-    if market_window["market"].isna().any():
+    if market_window.isna().any():
         raise ValueError("market_control_history_incomplete")
     scores = {}
     for security_id in assets.columns.astype(str):
@@ -263,7 +263,7 @@ def residual_low_volatility_scores(
         aligned = pd.concat(
             [
                 assets[security_id].rename("asset"),
-                market_window["market"],
+                market_window.rename("market"),
                 sectors.loc[sectors.index <= asof, sector].reindex(rows).rename("sector"),
             ],
             axis=1,
