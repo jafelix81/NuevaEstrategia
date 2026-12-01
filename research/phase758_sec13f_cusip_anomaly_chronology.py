@@ -80,14 +80,14 @@ def normalize_label(value: Any) -> str:
 
 def status_for_records(records: list[dict[str, str]]) -> str:
     if not records:
-        return "ABSENT"
+        return "NOT_LISTED_AS_FILED"
     active = [x for x in records if x.get("status") != "*D*"]
     deleted = [x for x in records if x.get("status") == "*D*"]
     if active and deleted:
         return "LIST_STATUS_CONFLICT"
     if active:
         return "LISTED_CURRENT"
-    return "DELETED_ONLY"
+    return "DELETED_AS_OF_LIST"
 
 
 def parse_list_with_line_numbers(raw: bytes, *, quarter: str, source_url: str):
@@ -176,7 +176,7 @@ def candidate_review(cusip: str, q3_records: dict[str, list[dict[str, Any]]]) ->
     )
     old_rows = q3_records.get(cusip, [])
     if disposition == "DELETE_ADD_PAIR_NOT_EQUIVALENCE":
-        old_deleted = status_for_records(old_rows) == "DELETED_ONLY"
+        old_deleted = status_for_records(old_rows) == "DELETED_AS_OF_LIST"
         candidate_added = any(x.get("status") == "*A*" for x in active)
         verified = old_deleted and candidate_added and issuer_ok
     else:
@@ -210,7 +210,7 @@ def build_anomaly_records(anomaly_rows, lists_by_quarter):
         }
         present_before_q3 = [
             quarter for quarter, status in chronology.items()
-            if quarter != "2026Q3" and status in {"LISTED_CURRENT", "LIST_STATUS_CONFLICT"}
+            if quarter != "2026Q3" and status != "NOT_LISTED_AS_FILED"
         ]
         q3_rows = q3_records.get(cusip, [])
         q3_status = status_for_records(q3_rows)
