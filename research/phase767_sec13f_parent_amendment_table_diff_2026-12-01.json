@@ -1559,6 +1559,48 @@
       "parent_value_sum": 1618417,
       "parent_value_total": 1618757,
       "parent_value_unit_relation": "NO_EXACT_MATCH",
+      "parser_omission_audit": {
+        "AMENDMENT": {
+          "accession": "0001132699-26-000008",
+          "cover_sha256": "299340f8a62fbe5ad88fb8b751317b923270b7e7e8bb8a347b185e4f4cf42e2c",
+          "omitted_nodes": 0,
+          "omitted_value_sum": 0,
+          "parser_rows": 194,
+          "raw_info_table_nodes": 194,
+          "table_sources": [
+            {
+              "filename": "r13f_326_text_file.xml",
+              "omitted_nodes": 0,
+              "omitted_value_sum": null,
+              "parser_rows": 194,
+              "raw_info_table_nodes": 194,
+              "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+            }
+          ]
+        },
+        "PARENT": {
+          "accession": "0001132699-26-000007",
+          "cover_sha256": "9063b76af11c782d1e42c74211e74d1da9254e1e064ea2b47527963a4c254413",
+          "omitted_nodes": 0,
+          "omitted_value_sum": 0,
+          "parser_rows": 194,
+          "raw_info_table_nodes": 194,
+          "table_sources": [
+            {
+              "filename": "r13f_326_text_file.xml",
+              "omitted_nodes": 0,
+              "omitted_value_sum": null,
+              "parser_rows": 194,
+              "raw_info_table_nodes": 194,
+              "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+            }
+          ]
+        },
+        "amendment_value_residual": 340,
+        "parent_child_table_hash_sets_equal": true,
+        "parent_value_residual": 340,
+        "residual_explained_by_unparsed_rows": false
+      },
       "public_availability_certified": false,
       "report_period": "2026-09-30",
       "signal_eligible": false,
@@ -1705,6 +1747,12 @@
     ],
     "parent_entry_total_mismatch_pairs": 1,
     "parent_table_rows_compared": 70705,
+    "parser_omission_amendment_raw_nodes": 194,
+    "parser_omission_audit_pairs": 1,
+    "parser_omission_parent_raw_nodes": 194,
+    "parser_omission_residual_explained_pairs": 0,
+    "parser_omitted_amendment_nodes": 0,
+    "parser_omitted_parent_nodes": 0,
     "production_changed": false,
     "public_availability_certified_count": 0,
     "restatement_added_keys": 711,
@@ -1714,6 +1762,7 @@
     "restatement_removed_keys": 104,
     "row_diff_records": 62958,
     "signal_eligible_count": 0,
+    "unparsed_info_table_node_records": 0,
     "value_unit_relation_pairs": {
       "('MATCH_1X', 'MATCH_1X')": 24,
       "('MATCH_1X_ROUNDING_1', 'MATCH_1X_ROUNDING_1')": 1,
