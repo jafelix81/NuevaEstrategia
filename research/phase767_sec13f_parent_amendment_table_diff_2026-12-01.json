@@ -1838,9 +1838,9 @@
       "0001778131-26-000024"
     ],
     "bi_substantive_changed_field_counts": {
-      "shares": 1,
-      "value": 1,
-      "voting_none": 1
+      "shares": 73,
+      "value": 611,
+      "voting_none": 73
     },
     "bi_substantive_restated_pairs": 1,
     "bi_value_only_accessions": [
@@ -1878,9 +1878,13 @@
       "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 19,
       "RESTATEMENT_REPLACEMENT_WITH_DUPLICATE_KEY_QUARANTINE": 3
     },
+    "pair_integrity_status_counts": {
+      "PASS": 25,
+      "QUARANTINE_ENTRY_TOTAL_MISMATCH": 1
+    },
     "parent_documents_reused_from_phase765_cohort": 1,
     "parent_entry_total_mismatch_accessions": [
-      "0001132699-26-000008"
+      "0001132699-26-000007"
     ],
     "parent_entry_total_mismatch_pairs": 1,
     "parent_table_rows_compared": 70705,

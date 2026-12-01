@@ -9,8 +9,9 @@ Status: PASS_26_PARENT_AMENDMENT_TABLE_COMPARISONS_WITH_QUARANTINE
 - Pair dispositions: {"NEW_HOLDINGS_ADDITIVE_CANDIDATE": 4, "RESTATEMENT_REPLACEMENT_DIFF_COMPLETE": 19, "RESTATEMENT_REPLACEMENT_WITH_DUPLICATE_KEY_QUARANTINE": 3}.
 - Value-unit relation pairs (parent, amendment): {"('MATCH_1X', 'MATCH_1X')": 24, "('MATCH_1X_ROUNDING_1', 'MATCH_1X_ROUNDING_1')": 1, "('NO_EXACT_MATCH', 'NO_EXACT_MATCH')": 1}.
 - BI Asset Management: 14/15 restatements are value-only (median amendment/parent cover-total ratio 999.9998229246097194290687446x); 1 has non-value position changes.
-- Entry-total mismatches: 1; parent-side accessions: ["0001132699-26-000008"]; child-side accessions: ["0001132699-26-000008"].
+- Entry-total mismatch pairs: 1; parent-side accessions: ["0001132699-26-000007"]; child-side accessions: ["0001132699-26-000008"].
 - Recursive archive-index audits: 1; nested table files beyond Phase 765's hash set: 0; recursive entry-total mismatches: 1; raw nodes omitted: 0/0.
+- SEC cover/table mismatch 0001132699-26-000007 -> 0001132699-26-000008: 194 parent and 194 amendment rows, while both Summary Pages report 198; row-value sum 1,618,417 vs tableValueTotal 1,618,757 (residual 340); identical table XML hashes, no extra table files, no omitted infoTable nodes.
 - NEW HOLDINGS pairs: 4; structurally additive candidates: 4; overlap/duplicate quarantines: 0.
 - RESTATEMENT pairs: 22; changed keys: 10,904; added keys: 711; removed keys: 104; ambiguous duplicate keys: 9,275.
 - Key-level diff records: 62,958. Primary-document hashes verified for all 26 parent and child filings; Summary Page entry totals match 25/26 pairs.
