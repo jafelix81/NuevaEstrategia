@@ -1,0 +1,2153 @@
+{
+  "audit_date": "2026-12-01",
+  "filing_date_list_clock": {
+    "filing_date_list_is_secondary_snapshot": true,
+    "list_publication_timestamp_certified": false,
+    "membership_exact_within_selected_snapshot": true,
+    "report_quarter_list_remains_primary": true,
+    "selection_rule": "latest Official List current_as_of date <= filing_date",
+    "signal_clock_authorized": false
+  },
+  "guardrails": {
+    "duplicate_rows_never_deduplicated": true,
+    "external_parent_tables_persisted_separately": true,
+    "filing_date_list_snapshot_stored_separately": true,
+    "new_holdings_additive_only_after_cumulative_overlap_check": true,
+    "off_list_rows_not_deleted": true,
+    "paid_data_spend_usd": 0,
+    "production_changed": false,
+    "public_availability_certified": false,
+    "raw_as_filed_vintages_immutable": true,
+    "restatement_replaces_full_state": true,
+    "signal_eligible": false,
+    "state_asof_filing_date_list_snapshot_stored": true
+  },
+  "limitations": [
+    "The state panel is an accession-order reconstruction, not an exact first-public-availability panel.",
+    "SEC first-seen receipt remains an upper bound and does not certify exact public availability.",
+    "A NEW HOLDINGS vintage is a delta; without a known clean base it cannot create a full state.",
+    "RESTATEMENT replaces the complete prior state; ambiguous duplicate keys and entry-total mismatches remain quarantined.",
+    "No CUSIP repair, corporate-action normalization, row deletion or deduplication is applied.",
+    "Filing-date list membership uses the latest current_as_of snapshot on or before filing_date; the snapshot's actual publication timestamp is not certified.",
+    "No prices, returns, alpha, event study, chronological OOS, bootstrap, LOO or holdout test is performed."
+  ],
+  "official_list_versions": {
+    "2023Q1": {
+      "bytes": 965844,
+      "current_as_of": "2023-03-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11924,
+      "sha256": "676e00086d0c2190e7d299d82e0c8be6f99e1d959de41db0ac7a1712bff837df",
+      "source_type": "TXT",
+      "unique_cusips": 11924,
+      "url": "https://www.sec.gov/files/investment/13flist2023q1.txt"
+    },
+    "2023Q2": {
+      "bytes": 945837,
+      "current_as_of": "2023-06-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11677,
+      "sha256": "48f8a81269a02e537b06d5e71efcaf0c335cf2dbd270e02c3ea17ea976af5c9f",
+      "source_type": "TXT",
+      "unique_cusips": 11677,
+      "url": "https://www.sec.gov/files/investment/13flist2023q2.txt"
+    },
+    "2023Q3": {
+      "bytes": 937089,
+      "current_as_of": "2023-09-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11569,
+      "sha256": "68ecb91f4765964263b4f448d3a50f5a6f4bdb88ddd823bc6fe4fbb3b26f8acf",
+      "source_type": "TXT",
+      "unique_cusips": 11569,
+      "url": "https://www.sec.gov/files/investment/13flist2023q3.txt"
+    },
+    "2023Q4": {
+      "bytes": 931905,
+      "current_as_of": "2023-12-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11505,
+      "sha256": "1d7f60d6693fe1daed73f2337878cebc20215414613257b381aa9ad8122a866c",
+      "source_type": "TXT",
+      "unique_cusips": 11505,
+      "url": "https://www.sec.gov/files/investment/13flist2023q4.txt"
+    },
+    "2024Q1": {
+      "bytes": 914571,
+      "current_as_of": "2024-03-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11291,
+      "sha256": "c26e656737165fc88db30ae089a6c53dff8beae81cd7113d6413e6c85cc1eacc",
+      "source_type": "TXT",
+      "unique_cusips": 11291,
+      "url": "https://www.sec.gov/files/investment/13flist2024q1.txt"
+    },
+    "2024Q2": {
+      "bytes": 907605,
+      "current_as_of": "2024-06-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11205,
+      "sha256": "393c335627fde751b5390da710a36a1b094194bc1c3481b1aa4f40c23291705e",
+      "source_type": "TXT",
+      "unique_cusips": 11205,
+      "url": "https://www.sec.gov/files/investment/13flist2024q2.txt"
+    },
+    "2024Q3": {
+      "bytes": 917892,
+      "current_as_of": "2024-09-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11332,
+      "sha256": "b47a825692e0fc4d32f486434a1c4354ce61b3348563f88137285220e42157ad",
+      "source_type": "TXT",
+      "unique_cusips": 11332,
+      "url": "https://www.sec.gov/files/investment/13flist2024q3.txt"
+    },
+    "2024Q4": {
+      "bytes": 924939,
+      "current_as_of": "2024-12-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11419,
+      "sha256": "082a2eada48a065cd648d9853e172e7c4728a5e4d0653f49bc02b2cc4be3f60a",
+      "source_type": "TXT",
+      "unique_cusips": 11419,
+      "url": "https://www.sec.gov/files/investment/13flist2024q4.txt"
+    },
+    "2025Q1": {
+      "bytes": 924858,
+      "current_as_of": "2025-03-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11418,
+      "sha256": "7393a3557aff878c6e0cb452424a45a5df0241a1faf8ab94d748388d1de792af",
+      "source_type": "TXT",
+      "unique_cusips": 11418,
+      "url": "https://www.sec.gov/files/investment/13flist2025q1.txt"
+    },
+    "2025Q2": {
+      "bytes": 944379,
+      "current_as_of": "2025-06-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 11659,
+      "sha256": "edeb30ea5a054c4d9773f7e7cc8a8decb7a91f212c0ec832ee91d700b2c46b45",
+      "source_type": "TXT",
+      "unique_cusips": 11659,
+      "url": "https://www.sec.gov/files/investment/13flist2025q2.txt"
+    },
+    "2025Q3": {
+      "bytes": 1481456,
+      "current_as_of": "2025-09-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "pages": 701,
+      "parsed_rows": 11937,
+      "run_date": "2025-10-01",
+      "run_time": "10:03",
+      "sha256": "d4af9aa16a339509f1a2a5e08dca7d4098e99651dd954ffad462e5913c2dea8d",
+      "source_type": "PDF",
+      "unique_cusips": 11937,
+      "url": "https://www.sec.gov/files/investment/13flist2025q3.pdf"
+    },
+    "2025Q4": {
+      "bytes": 994842,
+      "current_as_of": "2025-12-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 12282,
+      "sha256": "6a70489393bc1d1977d00fabedb58550e904fe9c0a4a98cf35361920b91847c9",
+      "source_type": "TXT",
+      "unique_cusips": 12282,
+      "url": "https://www.sec.gov/files/investment/13flist2025q4.txt"
+    },
+    "2026Q1": {
+      "bytes": 1995921,
+      "current_as_of": "2026-03-31",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 24641,
+      "sha256": "8c6b35079ccadbadda946d59523aadc697e5e8dc64b60ae1aae3c4c3047455fb",
+      "source_type": "TXT",
+      "unique_cusips": 22659,
+      "url": "https://www.sec.gov/files/investment/13flist2026q1.txt"
+    },
+    "2026Q2": {
+      "bytes": 2051973,
+      "current_as_of": "2026-06-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 25333,
+      "sha256": "42e524a7d6901bdba97d517441452453b3630466f614a6fe9d9b282b200e0849",
+      "source_type": "TXT",
+      "unique_cusips": 23277,
+      "url": "https://www.sec.gov/files/investment/13flist2026q2-txt.txt"
+    },
+    "2026Q3": {
+      "bytes": 2088909,
+      "current_as_of": "2026-09-30",
+      "exact_initial_publication_timestamp_certified": false,
+      "lines": 25789,
+      "sha256": "bf6d2cd21d238ba21ebef7a18824e71f40b269fa5961767dc0721513de213179",
+      "source_type": "TXT",
+      "unique_cusips": 23719,
+      "url": "https://www.sec.gov/files/investment/13flist2026q3.txt"
+    }
+  },
+  "output_hashes": {
+    "phase768_sec13f_external_parent_vintages_2026-12-01.csv.gz": "c60032422a344861d0951b2a024979ed8fc891824f378f12814b0170d2c82997",
+    "phase768_sec13f_reconstructed_final_positions_2026-12-01.csv.gz": "bcabe17b7059405839881e3d77b69891212df023a62be49eb40976f0594198c3",
+    "phase768_sec13f_state_reconstruction_events_2026-12-01.csv": "3b9bafa70b5f21b7d8db40be0c0c0c7af461b717458f5de512aec4fbb51b56d2",
+    "phase768_sec13f_state_reconstruction_quarantines_2026-12-01.csv": "991d714c9e9f1eb49352233a6ff6e5d70fe893734be76f53ebef2704d25fd508"
+  },
+  "output_sizes_bytes": {
+    "phase768_sec13f_external_parent_vintages_2026-12-01.csv.gz": 5688147,
+    "phase768_sec13f_reconstructed_final_positions_2026-12-01.csv.gz": 2575265,
+    "phase768_sec13f_state_reconstruction_events_2026-12-01.csv": 24593,
+    "phase768_sec13f_state_reconstruction_quarantines_2026-12-01.csv": 1735
+  },
+  "parent_manifest": [
+    {
+      "acceptance_utc": "2026-11-13T21:02:45.000Z",
+      "accession": "0000895421-26-000309",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0000895421",
+      "cover_sha256": "0ce3e15b1c552d61ada9d461af49f6c94ca5a5ce8ac67aab1c1636b81afd121c",
+      "entry_total": 45241,
+      "entry_total_match": true,
+      "file_number": "028-03432",
+      "filing_date": "2026-11-13",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "35173a9e4f1c2eed51c9213149cdab09ccb6a1ce1d1258a09b348405b638ab9d",
+      "manager": "MORGAN STANLEY",
+      "report_period": "2026-09-30",
+      "row_count": 45241,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/895421/000089542126000309/US_13F-408-20260930.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "US_13F-408-20260930.xml",
+          "rows": 45241,
+          "sha256": "8f3d4a398c138294297c82ef37ecb44631655c3d57746a3d494f9686466e9170"
+        }
+      ],
+      "table_xml_sha256s": [
+        "8f3d4a398c138294297c82ef37ecb44631655c3d57746a3d494f9686466e9170"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-16T14:14:52.000Z",
+      "accession": "0000902219-26-000323",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0000902219",
+      "cover_sha256": "095eba79812a724d28ac26c3cacede8475fd2df746bc5a29d21f348e04009031",
+      "entry_total": 7435,
+      "entry_total_match": true,
+      "file_number": "028-04557",
+      "filing_date": "2026-11-16",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "03018df179b363da8d43be093f71d68287f133ca7679344441c614f2b6b743ff",
+      "manager": "WELLINGTON MANAGEMENT GROUP LLP",
+      "report_period": "2026-09-30",
+      "row_count": 7435,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/902219/000090221926000323/form13fInfoTable.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "form13fInfoTable.xml",
+          "rows": 7435,
+          "sha256": "8e29ff38378727cc0b9ddd0580e21cf5436ee665ef97a65bdf884445ae421a5a"
+        }
+      ],
+      "table_xml_sha256s": [
+        "8e29ff38378727cc0b9ddd0580e21cf5436ee665ef97a65bdf884445ae421a5a"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-07-21T21:25:47.000Z",
+      "accession": "0000949853-26-000004",
+      "amendment_no": 2,
+      "amendment_type": "NEW HOLDINGS",
+      "cik": "0000949853",
+      "cover_sha256": "2d8e4dfeac61355d15605f55df74bfc0dc4b8e7e589f969ff1e8e2c934742b10",
+      "entry_total": 45,
+      "entry_total_match": true,
+      "file_number": "028-04519",
+      "filing_date": "2026-07-21",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q2",
+      "form": "13F-HR/A",
+      "index_sha256": "55bb75db560823fec164499ec8ddabca7141b838939fc763b5b1ce134f17bc6f",
+      "manager": "P.A.W. CAPITAL CORP",
+      "report_period": "2026-03-31",
+      "row_count": 45,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/949853/000094985326000004/PAW13F31Mar2026REVISED2.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "PAW13F31Mar2026REVISED2.xml",
+          "rows": 45,
+          "sha256": "339ff339a317db26a4431eafe1ce18d275c10e9f527377b319c4423b4d275474"
+        }
+      ],
+      "table_xml_sha256s": [
+        "339ff339a317db26a4431eafe1ce18d275c10e9f527377b319c4423b4d275474"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-24T17:08:02Z",
+      "accession": "0000949853-26-000015",
+      "amendment_no": 3,
+      "amendment_type": "RESTATEMENT",
+      "cik": "0000949853",
+      "cover_sha256": "38de57e1fb2adfe18e6c0401372a8baacb17e80a018289766b5ae5d932cd626d",
+      "entry_total": 64,
+      "entry_total_match": true,
+      "file_number": "028-04519",
+      "filing_date": "2026-11-24",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR/A",
+      "index_sha256": "",
+      "manager": "P.A.W. CAPITAL CORP",
+      "report_period": "2026-03-31",
+      "row_count": 64,
+      "source": "PHASE765_COHORT",
+      "source_urls": [],
+      "table_sources": [],
+      "table_xml_sha256s": [
+        "22b71b34998b145e8c143f68bd872afd33c3882b6d7f73732a6b930b97428e61"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-13T18:01:18.000Z",
+      "accession": "0001046192-26-000015",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001046192",
+      "cover_sha256": "d504ed4964b3a5055fb9e1c5f0ff2c961923f4fdda2c6d5e59a802a7e7de7126",
+      "entry_total": 1785,
+      "entry_total_match": true,
+      "file_number": "028-10601",
+      "filing_date": "2026-11-13",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "7abe4bf8f49d429e9f1009e0c14226afc34aa2a551dfedd5be4db96988e7f132",
+      "manager": "CANADA LIFE ASSURANCE Co",
+      "report_period": "2026-09-30",
+      "row_count": 1785,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1046192/000104619226000015/13F_Filing_Sep26.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "13F_Filing_Sep26.xml",
+          "rows": 1785,
+          "sha256": "cc8e854f710ae80cf35edb7c8192b45897021a6368cb0efee37034ed670ba26f"
+        }
+      ],
+      "table_xml_sha256s": [
+        "cc8e854f710ae80cf35edb7c8192b45897021a6368cb0efee37034ed670ba26f"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-16T21:26:48.000Z",
+      "accession": "0001085146-26-000952",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001274173",
+      "cover_sha256": "b01ccc0e33f69d83c8c8d06c2b7c3403dd2950c15c226906b3e10c7ea9c5f653",
+      "entry_total": 4535,
+      "entry_total_match": true,
+      "file_number": "028-10904",
+      "filing_date": "2026-11-16",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "a56b6ca75d4f23560479108fca7f06e2fa8ecc8893262c05c2f774e14f7dfe6c",
+      "manager": "Janus Henderson Group Ltd.",
+      "report_period": "2026-09-30",
+      "row_count": 4535,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1274173/000108514626000952/infotable.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "infotable.xml",
+          "rows": 4535,
+          "sha256": "6f0f7928eadebd0a3071f4afd940c8e7f908a1749f08757a516286d0853a1bd9"
+        }
+      ],
+      "table_xml_sha256s": [
+        "6f0f7928eadebd0a3071f4afd940c8e7f908a1749f08757a516286d0853a1bd9"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-04T16:08:20.000Z",
+      "accession": "0001132699-26-000007",
+      "amendment_no": 1,
+      "amendment_type": "RESTATEMENT",
+      "cik": "0001132699",
+      "cover_sha256": "9063b76af11c782d1e42c74211e74d1da9254e1e064ea2b47527963a4c254413",
+      "entry_total": 198,
+      "entry_total_match": false,
+      "file_number": "028-06187",
+      "filing_date": "2026-11-04",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR/A",
+      "index_sha256": "a08be21fbf11b0b6d981cb5d9f8b50afa89f7c553df07b2410a68d02525b41f7",
+      "manager": "VESTOR CAPITAL, LLC",
+      "report_period": "2026-09-30",
+      "row_count": 194,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1132699/000113269926000007/r13f_326_text_file.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "r13f_326_text_file.xml",
+          "rows": 194,
+          "sha256": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+        }
+      ],
+      "table_xml_sha256s": [
+        "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-16T22:29:58.000Z",
+      "accession": "0001172661-26-005461",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001810558",
+      "cover_sha256": "ae09c8f69294b28fb0a6a5a5b570880d0f00c552b01a50118bad23ea0fa503d0",
+      "entry_total": 214,
+      "entry_total_match": true,
+      "file_number": "028-20763",
+      "filing_date": "2026-11-16",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "35f086ae6fc89b40ef768c2ca3a30b77c973789030173890807a73d9f9fbb41e",
+      "manager": "Inspire Advisors, LLC",
+      "report_period": "2026-09-30",
+      "row_count": 214,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1810558/000117266126005461/infotable.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "infotable.xml",
+          "rows": 214,
+          "sha256": "474da14563523e22e4f7039c7a6c58d5184b3b1bbe72fb81544a46b522c170f6"
+        }
+      ],
+      "table_xml_sha256s": [
+        "474da14563523e22e4f7039c7a6c58d5184b3b1bbe72fb81544a46b522c170f6"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-08-14T01:49:58.000Z",
+      "accession": "0001577774-26-000008",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001577774",
+      "cover_sha256": "9eb96f0800556e6c13767b673d61f2551852b2387216bc3127050b5a79e4b9ae",
+      "entry_total": 174,
+      "entry_total_match": true,
+      "file_number": "028-15536",
+      "filing_date": "2026-08-14",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q2",
+      "form": "13F-HR",
+      "index_sha256": "c4d9fb60c21dd6436d33e2137d5a933caab701328e7f23c7935388d9b9f354ca",
+      "manager": "Regal Partners Ltd",
+      "report_period": "2026-06-30",
+      "row_count": 174,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1577774/000157777426000008/13frplq22026final.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "13frplq22026final.xml",
+          "rows": 174,
+          "sha256": "01f5b1ef1a02854113cf50c5a2b6c01a93c29610b7ff002ed8c5559b914e2d5a"
+        }
+      ],
+      "table_xml_sha256s": [
+        "01f5b1ef1a02854113cf50c5a2b6c01a93c29610b7ff002ed8c5559b914e2d5a"
+      ]
+    },
+    {
+      "acceptance_utc": "2023-05-12T13:06:21.000Z",
+      "accession": "0001778131-23-000001",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "4252085cf9ee92102405b70348d657ba64ade7c23bd59f39d5dd1ab7f39f423c",
+      "entry_total": 753,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2023-05-12",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2023Q1",
+      "form": "13F-HR",
+      "index_sha256": "cb964258170b1ea71c005d3ebc3d248a20280cfbaefde1943ba6965aa7fbf2c5",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2023-03-31",
+      "row_count": 753,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813123000001/q1_2023.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q1_2023.xml",
+          "rows": 753,
+          "sha256": "2000e3bbd24dc787491cfe7eda66220c1ed462aa55e4cc10817bb9e7f7365754"
+        }
+      ],
+      "table_xml_sha256s": [
+        "2000e3bbd24dc787491cfe7eda66220c1ed462aa55e4cc10817bb9e7f7365754"
+      ]
+    },
+    {
+      "acceptance_utc": "2023-08-03T12:56:52.000Z",
+      "accession": "0001778131-23-000002",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "4485a2f7569a92d2b14210eb123e61b70990320f2028dbbf5988265b2be41755",
+      "entry_total": 738,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2023-08-03",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2023Q2",
+      "form": "13F-HR",
+      "index_sha256": "bb19342f06a5e8b4521ebb0cd2b27cd92f22ac05c1b67e47671ba77af9358af1",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2023-06-30",
+      "row_count": 738,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813123000002/q2_2023.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q2_2023.xml",
+          "rows": 738,
+          "sha256": "d9693020b0e4fbbd7d936c82c9e10bafedaa6d9ea257c5b02e6862c30ed59755"
+        }
+      ],
+      "table_xml_sha256s": [
+        "d9693020b0e4fbbd7d936c82c9e10bafedaa6d9ea257c5b02e6862c30ed59755"
+      ]
+    },
+    {
+      "acceptance_utc": "2023-11-13T13:42:55.000Z",
+      "accession": "0001778131-23-000004",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "8a545784206b68674e7b0384799009313f649892fab5db931a249cda7146071c",
+      "entry_total": 742,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2023-11-13",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2023Q3",
+      "form": "13F-HR",
+      "index_sha256": "cf0c0852dfe30cffacf69d0595296e89e0870703bed5f54a592ec31b0b3b08c6",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2023-09-30",
+      "row_count": 742,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813123000004/q3_2023.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q3_2023.xml",
+          "rows": 742,
+          "sha256": "c799bdb0d502be94764755c42eb27be300aeafe5fe23af1d186e678dcb770582"
+        }
+      ],
+      "table_xml_sha256s": [
+        "c799bdb0d502be94764755c42eb27be300aeafe5fe23af1d186e678dcb770582"
+      ]
+    },
+    {
+      "acceptance_utc": "2024-02-09T12:05:21.000Z",
+      "accession": "0001778131-24-000001",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "654e47ae6596994c1a630db8eaf9a1f715255311a08c2c73eafdb837f96c0195",
+      "entry_total": 735,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2024-02-09",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2023Q4",
+      "form": "13F-HR",
+      "index_sha256": "f60d6efc48e6e11f3fd3a8829e834b110910a32c3b64dae41fcc389cd0b1a24e",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2023-12-31",
+      "row_count": 735,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813124000001/q4_2023.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q4_2023.xml",
+          "rows": 735,
+          "sha256": "d9559d1aab8bc84a482d861cea71a61487c7c5d7e701824bfc7108fab4b57591"
+        }
+      ],
+      "table_xml_sha256s": [
+        "d9559d1aab8bc84a482d861cea71a61487c7c5d7e701824bfc7108fab4b57591"
+      ]
+    },
+    {
+      "acceptance_utc": "2024-05-03T12:48:44.000Z",
+      "accession": "0001778131-24-000003",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "22d5b07170e52ee10beeecf5d7420d8fac7e7451954bbbea18c6b2d92ddda799",
+      "entry_total": 720,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2024-05-03",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2024Q1",
+      "form": "13F-HR",
+      "index_sha256": "50532a5a571ac191ecbde06aff56b8ecb5e723a0f9e42dfc750d9a1de7f10c56",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2024-03-31",
+      "row_count": 720,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813124000003/q1_2024.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q1_2024.xml",
+          "rows": 720,
+          "sha256": "c73b2668a6854834423a7d3af30b5e45a856ba82989356902c97844a7292b6bb"
+        }
+      ],
+      "table_xml_sha256s": [
+        "c73b2668a6854834423a7d3af30b5e45a856ba82989356902c97844a7292b6bb"
+      ]
+    },
+    {
+      "acceptance_utc": "2024-08-14T13:33:18.000Z",
+      "accession": "0001778131-24-000005",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "289b2535fbe34a2be9184dc2953e22f1f34f4f4be79e7127de0e0c4d8dcedaae",
+      "entry_total": 632,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2024-08-14",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2024Q2",
+      "form": "13F-HR",
+      "index_sha256": "5406a3f00f786243fc503681a5af775cb0ac530faae6eac61cf7d56a9166440d",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2024-06-30",
+      "row_count": 632,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813124000005/Q2_2024.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "Q2_2024.xml",
+          "rows": 632,
+          "sha256": "67b44009b6e9afe9da5bad807c8983477f9dc09d5befd81f8f87a0b9e298cd87"
+        }
+      ],
+      "table_xml_sha256s": [
+        "67b44009b6e9afe9da5bad807c8983477f9dc09d5befd81f8f87a0b9e298cd87"
+      ]
+    },
+    {
+      "acceptance_utc": "2024-11-13T16:36:11.000Z",
+      "accession": "0001778131-24-000008",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "633d49759fb6ae2e5a71c0af149a44090fefe19b6498471280e46bf7d44389da",
+      "entry_total": 571,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2024-11-13",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2024Q3",
+      "form": "13F-HR",
+      "index_sha256": "eebe0a583dedc3a94a75b3c8b282ce539e12210bddcfe8be769e2b71e978e72b",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2024-09-30",
+      "row_count": 571,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813124000008/q3_2024.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q3_2024.xml",
+          "rows": 571,
+          "sha256": "94917f23d37db6119d9e56dda050486012c5eb2dc503a2d83c3cce18c11153c2"
+        }
+      ],
+      "table_xml_sha256s": [
+        "94917f23d37db6119d9e56dda050486012c5eb2dc503a2d83c3cce18c11153c2"
+      ]
+    },
+    {
+      "acceptance_utc": "2025-02-13T15:54:35.000Z",
+      "accession": "0001778131-25-000001",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "11f6fdb0cf6f3d65e69ef2f7102d49bf0c332d5d1ba1be73eaf5970fcb8c8509",
+      "entry_total": 747,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2025-02-13",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2024Q4",
+      "form": "13F-HR",
+      "index_sha256": "42a340ced9bfd3aef5ca394ab4e5a68ca552cde0e4e022553d148224ca128cc0",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2024-12-31",
+      "row_count": 747,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813125000001/q4_2024.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q4_2024.xml",
+          "rows": 747,
+          "sha256": "da2e342e4255d93d2fdd037d468aea14cbd4c20d0bf300d373a7d09f01879186"
+        }
+      ],
+      "table_xml_sha256s": [
+        "da2e342e4255d93d2fdd037d468aea14cbd4c20d0bf300d373a7d09f01879186"
+      ]
+    },
+    {
+      "acceptance_utc": "2025-05-14T10:36:57.000Z",
+      "accession": "0001778131-25-000002",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "c95f47f25adb409174c4aa86fb557a14994f856e005c0314dc8a4bf279d6a7cb",
+      "entry_total": 909,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2025-05-14",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2025Q1",
+      "form": "13F-HR",
+      "index_sha256": "8915d4ee4f450694e0f81ee146d20b0d2d99736d1786d0e731139083005fed5f",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2025-03-31",
+      "row_count": 909,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813125000002/q1_2025.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q1_2025.xml",
+          "rows": 909,
+          "sha256": "fd076ebe7bd4bfc219fb5172b1e78c26c187087cad2b4b7cdacdfd85a7d6d5bf"
+        }
+      ],
+      "table_xml_sha256s": [
+        "fd076ebe7bd4bfc219fb5172b1e78c26c187087cad2b4b7cdacdfd85a7d6d5bf"
+      ]
+    },
+    {
+      "acceptance_utc": "2025-08-14T10:22:59.000Z",
+      "accession": "0001778131-25-000005",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "33cf92c942359cc4aac561aafc5185222413fe95bb938aadebe71b1018eb0d2f",
+      "entry_total": 739,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2025-08-14",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2025Q2",
+      "form": "13F-HR",
+      "index_sha256": "628a36db88b04e3869c5f67c98bce3f0f384ff4fe934adc94af8bc2fa43a0716",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2025-06-30",
+      "row_count": 739,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813125000005/q2_2025.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q2_2025.xml",
+          "rows": 739,
+          "sha256": "bc8b06195229be75632851d78cc282399af7afbb56bc04461f3b302edf20679e"
+        }
+      ],
+      "table_xml_sha256s": [
+        "bc8b06195229be75632851d78cc282399af7afbb56bc04461f3b302edf20679e"
+      ]
+    },
+    {
+      "acceptance_utc": "2025-11-05T12:24:11.000Z",
+      "accession": "0001778131-25-000008",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "256dd097298d04140cb3a84628d3b9846e8a0a6dcf45a4128ea83d6b9db5e8f2",
+      "entry_total": 700,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2025-11-05",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2025Q3",
+      "form": "13F-HR",
+      "index_sha256": "9b91f7055f3f1447a7204e14332f4e0e1b032a8f0779bca11c8f83f2b6967006",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2025-09-30",
+      "row_count": 700,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813125000008/q3_2025.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q3_2025.xml",
+          "rows": 700,
+          "sha256": "9ecc1423dba85d4140e0a7fdc41ff5a0ef4899e559dd9028b8bd39460f6a33d5"
+        }
+      ],
+      "table_xml_sha256s": [
+        "9ecc1423dba85d4140e0a7fdc41ff5a0ef4899e559dd9028b8bd39460f6a33d5"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-02-11T13:05:56.000Z",
+      "accession": "0001778131-26-000003",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "c9af1f5cbbcafd146d1d27c973b13df714a767f96985e04141d792d2de4fb99e",
+      "entry_total": 654,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2026-02-11",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2025Q4",
+      "form": "13F-HR",
+      "index_sha256": "8e2cd8e7972f0dbaed5610601584d27a58bf0f6adb6ad1b164b470ba3278f730",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2025-12-31",
+      "row_count": 654,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813126000003/q4_2025.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q4_2025.xml",
+          "rows": 654,
+          "sha256": "7cf4b775943ef74d830aa310494ff718af0933713f66a2c9e262439ac1d37045"
+        }
+      ],
+      "table_xml_sha256s": [
+        "7cf4b775943ef74d830aa310494ff718af0933713f66a2c9e262439ac1d37045"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-04-16T12:18:31.000Z",
+      "accession": "0001778131-26-000004",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "9d8c774df0fbca7ff8dcd738a00a646bf17d5c123d1ed17021d304a07eea648c",
+      "entry_total": 612,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2026-04-16",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q1",
+      "form": "13F-HR",
+      "index_sha256": "bfb006b3d60ca5b12c756beebb8ce30a9225efed3ccad8bcfd225668e8cf8f0c",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2026-03-31",
+      "row_count": 612,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813126000004/q1_2026.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q1_2026.xml",
+          "rows": 612,
+          "sha256": "acb2c323717f1b2e4117594939434537e36721368b01fd7fcce1ed561aa07c7c"
+        }
+      ],
+      "table_xml_sha256s": [
+        "acb2c323717f1b2e4117594939434537e36721368b01fd7fcce1ed561aa07c7c"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-08-10T13:35:08.000Z",
+      "accession": "0001778131-26-000007",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "f09dd3a9a05cd0ab5454cbb12f09cd98c7f0f9cfb8bb544c7f087a9cef72a462",
+      "entry_total": 706,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2026-08-10",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q2",
+      "form": "13F-HR",
+      "index_sha256": "1a3beb81d9dac3ee7c6c5df81658e14dee9e2b318d2a33e24661d91f1ddc0193",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2026-06-30",
+      "row_count": 706,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813126000007/q2_2026.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q2_2026.xml",
+          "rows": 706,
+          "sha256": "1700459dd5056cc619083948b440c6d5b0a532c586c920400d1614df5451f307"
+        }
+      ],
+      "table_xml_sha256s": [
+        "1700459dd5056cc619083948b440c6d5b0a532c586c920400d1614df5451f307"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-10-22T11:50:03.000Z",
+      "accession": "0001778131-26-000008",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0001778131",
+      "cover_sha256": "e5758ade982120d4b3a7bbf8743b22635d1a6dcadb7feb1bf65004aeb01d9117",
+      "entry_total": 746,
+      "entry_total_match": true,
+      "file_number": "028-20206",
+      "filing_date": "2026-10-22",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "91cb6971b2da88a5f78d94c3edb2397df1af0f2d50da77b9847350bc67052c82",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "report_period": "2026-09-30",
+      "row_count": 746,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1778131/000177813126000008/q3_2026.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "q3_2026.xml",
+          "rows": 746,
+          "sha256": "2331229879e5fbf9d23ff9bc7f831be4a29331e368964e55e575cdc10cfd5b46"
+        }
+      ],
+      "table_xml_sha256s": [
+        "2331229879e5fbf9d23ff9bc7f831be4a29331e368964e55e575cdc10cfd5b46"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-08-12T18:23:40.000Z",
+      "accession": "0002058426-26-000005",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0002058426",
+      "cover_sha256": "9c459507a25f9809630ca5ed311dcd3922150006ff91d94f8953944453c421b4",
+      "entry_total": 249,
+      "entry_total_match": true,
+      "file_number": "028-25575",
+      "filing_date": "2026-08-12",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q2",
+      "form": "13F-HR",
+      "index_sha256": "5432765f78ad4864341db4f5622b4e1104ecf6f0e5ecb289cc07a5b2d7e58dfe",
+      "manager": "Corient IA LP",
+      "report_period": "2026-06-30",
+      "row_count": 249,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/2058426/000205842626000005/ia13fq2v1.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "ia13fq2v1.xml",
+          "rows": 249,
+          "sha256": "f02394272510cbdc8e61dbd0cb2da10630262212732d5387cee121197e145aed"
+        }
+      ],
+      "table_xml_sha256s": [
+        "f02394272510cbdc8e61dbd0cb2da10630262212732d5387cee121197e145aed"
+      ]
+    },
+    {
+      "acceptance_utc": "2026-11-16T14:54:49.000Z",
+      "accession": "0002058426-26-000006",
+      "amendment_no": null,
+      "amendment_type": "",
+      "cik": "0002058426",
+      "cover_sha256": "7f2ab6b1334065ee048b8fd6131af0e0de0ed8558b8b09ff42e44f36c6e7f9f5",
+      "entry_total": 65,
+      "entry_total_match": true,
+      "file_number": "028-25575",
+      "filing_date": "2026-11-16",
+      "filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "filing_date_list_quarter": "2026Q3",
+      "form": "13F-HR",
+      "index_sha256": "2a76e23b78f45caa931526777c5fc93191f79e7df4ad3e73af23e12d98e92732",
+      "manager": "Corient IA LP",
+      "report_period": "2026-09-30",
+      "row_count": 65,
+      "source": "SEC_ARCHIVE_LIVE",
+      "source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/2058426/000205842626000006/corientia13fq3.xml"
+      ],
+      "table_sources": [
+        {
+          "filename": "corientia13fq3.xml",
+          "rows": 65,
+          "sha256": "b2f32db247ee0b7614d65095d822f30a5d7d8f3a652188a2852609aeb604c924"
+        }
+      ],
+      "table_xml_sha256s": [
+        "b2f32db247ee0b7614d65095d822f30a5d7d8f3a652188a2852609aeb604c924"
+      ]
+    }
+  ],
+  "phase": 768,
+  "source_hashes": {
+    "phase765_filings_csv": "2bc2d0abf0dbb881ff7ea70671231886c5ea71d79cb9b5935abc4615a051bf3d",
+    "phase765_holdings_csv": "b9e0641886ef33aeb9bd469e9940bb05aab12b2db0f09e4c8d4fd6cde1004cf2",
+    "phase765_json": "e30c2a4153634a52e083a3f58b3cf1ed58faf3b87039cb8263229e28faea1c90",
+    "phase766_parent_overlay": "11d37ada7b118e4c2afd290ffbe0b7ac4f762ddb296aa07c99f720b3ad6f9d63",
+    "phase767_comparison": "f38574b33ef08f983debab5bb762e43c328562ca7a909d85d93966c343a7ec0e"
+  },
+  "state_groups": [
+    {
+      "cik": "0000895421",
+      "events_reconstructed": 2,
+      "file_number": "028-03432",
+      "final_accession": "0000895421-26-000360",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_RESTATEMENT_DUPLICATE_KEYS",
+      "manager": "MORGAN STANLEY",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 45240,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0000895421|2026-09-30|028-03432",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0000902219",
+      "events_reconstructed": 2,
+      "file_number": "028-04557",
+      "final_accession": "0000902219-26-000399",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_RESTATEMENT_DUPLICATE_KEYS",
+      "manager": "WELLINGTON MANAGEMENT GROUP LLP",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 7574,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0000902219|2026-09-30|028-04557",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0000949853",
+      "events_reconstructed": 3,
+      "file_number": "028-04519",
+      "final_accession": "0000949853-26-000016",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 91,
+      "final_state_status": "CLEAN",
+      "manager": "P.A.W. CAPITAL CORP",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 91,
+      "report_period": "2026-03-31",
+      "signal_eligible": false,
+      "state_id": "0000949853|2026-03-31|028-04519",
+      "versions_in_scope": 3
+    },
+    {
+      "cik": "0001046192",
+      "events_reconstructed": 2,
+      "file_number": "028-10601",
+      "final_accession": "0001046192-26-000018",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 2591,
+      "final_state_status": "CLEAN",
+      "manager": "CANADA LIFE ASSURANCE Co",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 2591,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001046192|2026-09-30|028-10601",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001056559",
+      "events_reconstructed": 1,
+      "file_number": "028-06858",
+      "final_accession": "0001056559-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 483,
+      "final_state_status": "CLEAN",
+      "manager": "NORTH STAR ASSET MANAGEMENT INC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 483,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001056559|2026-09-30|028-06858",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001132699",
+      "events_reconstructed": 2,
+      "file_number": "028-06187",
+      "final_accession": "0001132699-26-000008",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_RESTATEMENT_ENTRY_TOTAL",
+      "manager": "VESTOR CAPITAL, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 194,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001132699|2026-09-30|028-06187",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001274173",
+      "events_reconstructed": 2,
+      "file_number": "028-10904",
+      "final_accession": "0001085146-26-000955",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 4535,
+      "final_state_status": "CLEAN",
+      "manager": "Janus Henderson Group Ltd.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 4535,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001274173|2026-09-30|028-10904",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001286478",
+      "events_reconstructed": 1,
+      "file_number": "028-10870",
+      "final_accession": "0001286478-26-000016",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 261,
+      "final_state_status": "CLEAN",
+      "manager": "UNITED BANK",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 261,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001286478|2026-09-30|028-10870",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001318055",
+      "events_reconstructed": 1,
+      "file_number": "028-11309",
+      "final_accession": "0001062993-26-006286",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 208,
+      "final_state_status": "CLEAN",
+      "manager": "FARMERS TRUST CO",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 208,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0001318055|2026-06-30|028-11309",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001318055",
+      "events_reconstructed": 1,
+      "file_number": "028-11309",
+      "final_accession": "0001062993-26-006287",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 210,
+      "final_state_status": "CLEAN",
+      "manager": "FARMERS TRUST CO",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 210,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001318055|2026-09-30|028-11309",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001450599",
+      "events_reconstructed": 1,
+      "file_number": "028-27218",
+      "final_accession": "0001450599-26-000018",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 241,
+      "final_state_status": "CLEAN",
+      "manager": "Intesa Sanpaolo Wealth Management SA",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 241,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001450599|2026-09-30|028-27218",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001471265",
+      "events_reconstructed": 1,
+      "file_number": "028-18551",
+      "final_accession": "0001471265-26-000054",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 227,
+      "final_state_status": "CLEAN",
+      "manager": "Northwest Bancshares, Inc.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 227,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001471265|2026-09-30|028-18551",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001542629",
+      "events_reconstructed": 1,
+      "file_number": "028-22539",
+      "final_accession": "0001213900-26-123876",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 425,
+      "final_state_status": "CLEAN",
+      "manager": "Baader Bank Aktiengesellschaft",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 425,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001542629|2026-09-30|028-22539",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001577774",
+      "events_reconstructed": 2,
+      "file_number": "028-15536",
+      "final_accession": "0001577774-26-000011",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 175,
+      "final_state_status": "CLEAN",
+      "manager": "Regal Partners Ltd",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 175,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0001577774|2026-06-30|028-15536",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001596076",
+      "events_reconstructed": 1,
+      "file_number": "028-15733",
+      "final_accession": "0001596076-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 52,
+      "final_state_status": "CLEAN",
+      "manager": "Capital Innovations LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 52,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001596076|2026-09-30|028-15733",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001632932",
+      "events_reconstructed": 1,
+      "file_number": "028-16583",
+      "final_accession": "0001062993-26-006245",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 3075,
+      "final_state_status": "CLEAN",
+      "manager": "Sunbelt Securities, Inc.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 3075,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001632932|2026-09-30|028-16583",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001641761",
+      "events_reconstructed": 1,
+      "file_number": "028-19033",
+      "final_accession": "0001641761-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 344,
+      "final_state_status": "CLEAN",
+      "manager": "1 NORTH WEALTH SERVICES LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 344,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001641761|2026-09-30|028-19033",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001666363",
+      "events_reconstructed": 1,
+      "file_number": "028-17181",
+      "final_accession": "0001666363-26-000006",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 1079,
+      "final_state_status": "CLEAN",
+      "manager": "Venturi Wealth Management, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 1079,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001666363|2026-09-30|028-17181",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001717977",
+      "events_reconstructed": 1,
+      "file_number": "028-18296",
+      "final_accession": "0001717977-26-000005",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 15,
+      "final_state_status": "CLEAN",
+      "manager": "AMS Capital Ltda",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 15,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001717977|2026-09-30|028-18296",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001729254",
+      "events_reconstructed": 1,
+      "file_number": "028-18239",
+      "final_accession": "0001729254-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_ENTRY_TOTAL_MISMATCH",
+      "manager": "Front Row Advisors LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 571,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001729254|2026-09-30|028-18239",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001763350",
+      "events_reconstructed": 1,
+      "file_number": "028-21078",
+      "final_accession": "0001763350-26-000005",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 658,
+      "final_state_status": "CLEAN",
+      "manager": "Main Street Financial Solutions, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 658,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001763350|2026-09-30|028-21078",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001774207",
+      "events_reconstructed": 1,
+      "file_number": "028-19474",
+      "final_accession": "0001774207-26-000005",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 92,
+      "final_state_status": "CLEAN",
+      "manager": "Jupiter Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 92,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001774207|2026-09-30|028-19474",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000010",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 753,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 753,
+      "report_period": "2023-03-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2023-03-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000011",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 738,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 738,
+      "report_period": "2023-06-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2023-06-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000012",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 742,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 742,
+      "report_period": "2023-09-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2023-09-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000013",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 735,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 735,
+      "report_period": "2023-12-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2023-12-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000014",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 720,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 720,
+      "report_period": "2024-03-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2024-03-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000015",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 632,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 632,
+      "report_period": "2024-06-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2024-06-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000016",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 571,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 571,
+      "report_period": "2024-09-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2024-09-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000017",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 747,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 747,
+      "report_period": "2024-12-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2024-12-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000018",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 909,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 909,
+      "report_period": "2025-03-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2025-03-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000019",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 739,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 739,
+      "report_period": "2025-06-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2025-06-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000020",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 700,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 700,
+      "report_period": "2025-09-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2025-09-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000021",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 654,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 654,
+      "report_period": "2025-12-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2025-12-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000024",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 612,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 612,
+      "report_period": "2026-03-31",
+      "signal_eligible": false,
+      "state_id": "0001778131|2026-03-31|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000022",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 706,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 706,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2026-06-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001778131",
+      "events_reconstructed": 2,
+      "file_number": "028-20206",
+      "final_accession": "0001778131-26-000023",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 746,
+      "final_state_status": "CLEAN",
+      "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 746,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001778131|2026-09-30|028-20206",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001781919",
+      "events_reconstructed": 1,
+      "file_number": "028-27209",
+      "final_accession": "0001781919-26-000007",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 207,
+      "final_state_status": "CLEAN",
+      "manager": "Core Capital Management & Research, inc.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 207,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001781919|2026-09-30|028-27209",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001810558",
+      "events_reconstructed": 2,
+      "file_number": "028-20763",
+      "final_accession": "0001172661-26-005478",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_RESTATEMENT_DUPLICATE_KEYS",
+      "manager": "Inspire Advisors, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 768,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001810558|2026-09-30|028-20763",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0001849529",
+      "events_reconstructed": 1,
+      "file_number": "028-25880",
+      "final_accession": "0001849529-26-000017",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 42,
+      "final_state_status": "CLEAN",
+      "manager": "Revere Asset Management, Inc",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 42,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001849529|2026-09-30|028-25880",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001861796",
+      "events_reconstructed": 1,
+      "file_number": "028-21205",
+      "final_accession": "0001580642-26-007949",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_DUPLICATE_KEYS",
+      "manager": "NewEdge Wealth, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 1464,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001861796|2026-09-30|028-21205",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0001971230",
+      "events_reconstructed": 1,
+      "file_number": "028-23250",
+      "final_accession": "0001971230-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 145,
+      "final_state_status": "CLEAN",
+      "manager": "Ruggaard & Associates LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 145,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0001971230|2026-09-30|028-23250",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002037081",
+      "events_reconstructed": 1,
+      "file_number": "028-25441",
+      "final_accession": "0002037081-26-000009",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 69,
+      "final_state_status": "CLEAN",
+      "manager": "IronOak Wealth LLC.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 69,
+      "report_period": "2025-12-31",
+      "signal_eligible": false,
+      "state_id": "0002037081|2025-12-31|028-25441",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002037081",
+      "events_reconstructed": 1,
+      "file_number": "028-25441",
+      "final_accession": "0002037081-26-000012",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 84,
+      "final_state_status": "CLEAN",
+      "manager": "IronOak Wealth LLC.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 84,
+      "report_period": "2026-03-31",
+      "signal_eligible": false,
+      "state_id": "0002037081|2026-03-31|028-25441",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002037081",
+      "events_reconstructed": 1,
+      "file_number": "028-25441",
+      "final_accession": "0002037081-26-000013",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 53,
+      "final_state_status": "CLEAN",
+      "manager": "IronOak Wealth LLC.",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 53,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0002037081|2026-06-30|028-25441",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002058426",
+      "events_reconstructed": 2,
+      "file_number": "028-25575",
+      "final_accession": "0002058426-26-000007",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 250,
+      "final_state_status": "CLEAN",
+      "manager": "Corient IA LP",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 250,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0002058426|2026-06-30|028-25575",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0002058426",
+      "events_reconstructed": 2,
+      "file_number": "028-25575",
+      "final_accession": "0002058426-26-000008",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 66,
+      "final_state_status": "CLEAN",
+      "manager": "Corient IA LP",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 66,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0002058426|2026-09-30|028-25575",
+      "versions_in_scope": 2
+    },
+    {
+      "cik": "0002058915",
+      "events_reconstructed": 1,
+      "file_number": "028-25437",
+      "final_accession": "0002058915-26-000007",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 0,
+      "final_state_status": "QUARANTINED_DUPLICATE_KEYS",
+      "manager": "Kilter Group LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 2031,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0002058915|2026-09-30|028-25437",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002115370",
+      "events_reconstructed": 1,
+      "file_number": "028-26884",
+      "final_accession": "0002115370-26-000010",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 530,
+      "final_state_status": "CLEAN",
+      "manager": "Oakmont Advisory Group, LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 530,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0002115370|2026-09-30|028-26884",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002132253",
+      "events_reconstructed": 1,
+      "file_number": "028-27039",
+      "final_accession": "0002132253-26-000002",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 967,
+      "final_state_status": "CLEAN",
+      "manager": "Allied Private Wealth LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 967,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0002132253|2026-09-30|028-27039",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002137529",
+      "events_reconstructed": 1,
+      "file_number": "028-27116",
+      "final_accession": "0002137529-26-000003",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 138,
+      "final_state_status": "CLEAN",
+      "manager": "Regatta Research & Money Management",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 138,
+      "report_period": "2025-12-31",
+      "signal_eligible": false,
+      "state_id": "0002137529|2025-12-31|028-27116",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002137529",
+      "events_reconstructed": 1,
+      "file_number": "028-27116",
+      "final_accession": "0002137529-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 120,
+      "final_state_status": "CLEAN",
+      "manager": "Regatta Research & Money Management",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 120,
+      "report_period": "2026-03-31",
+      "signal_eligible": false,
+      "state_id": "0002137529|2026-03-31|028-27116",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002137529",
+      "events_reconstructed": 1,
+      "file_number": "028-27116",
+      "final_accession": "0002137529-26-000002",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 147,
+      "final_state_status": "CLEAN",
+      "manager": "Regatta Research & Money Management",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 147,
+      "report_period": "2026-09-30",
+      "signal_eligible": false,
+      "state_id": "0002137529|2026-09-30|028-27116",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000002",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 38,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 38,
+      "report_period": "2024-12-31",
+      "signal_eligible": false,
+      "state_id": "0002164859|2024-12-31|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000003",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 35,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 35,
+      "report_period": "2025-03-31",
+      "signal_eligible": false,
+      "state_id": "0002164859|2025-03-31|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000004",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 38,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 38,
+      "report_period": "2025-06-30",
+      "signal_eligible": false,
+      "state_id": "0002164859|2025-06-30|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000005",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 37,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 37,
+      "report_period": "2025-09-30",
+      "signal_eligible": false,
+      "state_id": "0002164859|2025-09-30|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000006",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 40,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 40,
+      "report_period": "2025-12-31",
+      "signal_eligible": false,
+      "state_id": "0002164859|2025-12-31|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000007",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 39,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 39,
+      "report_period": "2026-03-31",
+      "signal_eligible": false,
+      "state_id": "0002164859|2026-03-31|028-27294",
+      "versions_in_scope": 1
+    },
+    {
+      "cik": "0002164859",
+      "events_reconstructed": 1,
+      "file_number": "028-27294",
+      "final_accession": "0002164859-26-000008",
+      "final_filing_date_list_clock_status": "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED",
+      "final_filing_date_list_quarter": "2026Q3",
+      "final_state_rows": 38,
+      "final_state_status": "CLEAN",
+      "manager": "White Sand Wealth Management LLC",
+      "public_availability_certified": false,
+      "raw_final_snapshot_rows": 38,
+      "report_period": "2026-06-30",
+      "signal_eligible": false,
+      "state_id": "0002164859|2026-06-30|028-27294",
+      "versions_in_scope": 1
+    }
+  ],
+  "status": "PASS_PARENT_VINTAGES_AND_STATE_RECONSTRUCTION_WITH_QUARANTINE",
+  "summary": {
+    "all_as_filed_version_rows": 154933,
+    "all_parent_cover_hashes_verified": true,
+    "all_parent_table_hash_sets_verified": true,
+    "amendment_parent_links": 26,
+    "amendments": 26,
+    "clean_final_groups": 53,
+    "cohort_filings": 61,
+    "cohort_raw_rows": 84292,
+    "external_parent_documents": 25,
+    "external_parent_documents_by_form": {
+      "13F-HR": 23,
+      "13F-HR/A": 2
+    },
+    "external_parent_rows": 70641,
+    "filing_date_snapshot_publication_timestamp_certified": false,
+    "filing_date_snapshot_quarter_counts": {
+      "2023Q1": 753,
+      "2023Q2": 738,
+      "2023Q3": 742,
+      "2023Q4": 735,
+      "2024Q1": 720,
+      "2024Q2": 632,
+      "2024Q3": 571,
+      "2024Q4": 747,
+      "2025Q1": 909,
+      "2025Q2": 739,
+      "2025Q3": 700,
+      "2025Q4": 654,
+      "2026Q1": 612,
+      "2026Q2": 1174,
+      "2026Q3": 144507
+    },
+    "filing_date_snapshot_selection_rule": "latest current_as_of snapshot on or before filing_date",
+    "filing_date_snapshot_status_counts": {
+      "DELETED_AS_OF_LIST": 120,
+      "LISTED_CURRENT": 154250,
+      "NOT_LISTED_AS_FILED": 563
+    },
+    "final_position_rows": 28549,
+    "paid_data_spend_usd": 0,
+    "parent_comparison_pairs": 26,
+    "production_changed": false,
+    "public_availability_certified_count": 0,
+    "quarantine_rows": 7,
+    "quarantined_or_unknown_final_groups": 7,
+    "report_quarter_list_status_counts": {
+      "DELETED_AS_OF_LIST": 20,
+      "LISTED_CURRENT": 154781,
+      "NOT_LISTED_AS_FILED": 132
+    },
+    "report_quarter_official_list_hashes_reverified": 15,
+    "signal_eligible_count": 0,
+    "state_asof_filing_date_snapshot_status_counts": {
+      "DELETED_AS_OF_LIST": 109,
+      "LISTED_CURRENT": 27908,
+      "NOT_LISTED_AS_FILED": 532
+    },
+    "state_events": 86,
+    "state_group_status_counts": {
+      "CLEAN": 53,
+      "QUARANTINED_DUPLICATE_KEYS": 2,
+      "QUARANTINED_ENTRY_TOTAL_MISMATCH": 1,
+      "QUARANTINED_RESTATEMENT_DUPLICATE_KEYS": 3,
+      "QUARANTINED_RESTATEMENT_ENTRY_TOTAL": 1
+    },
+    "state_groups": 60,
+    "unique_parent_documents": 26
+  }
+}

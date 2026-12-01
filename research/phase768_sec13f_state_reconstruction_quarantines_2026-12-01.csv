@@ -1,0 +1,8 @@
+state_id,cik,manager,file_number,report_period,last_accession,state_status,reason,raw_versions_preserved,signal_eligible
+0000895421|2026-09-30|028-03432,0000895421,MORGAN STANLEY,028-03432,2026-09-30,0000895421-26-000360,QUARANTINED_RESTATEMENT_DUPLICATE_KEYS,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0000902219|2026-09-30|028-04557,0000902219,WELLINGTON MANAGEMENT GROUP LLP,028-04557,2026-09-30,0000902219-26-000399,QUARANTINED_RESTATEMENT_DUPLICATE_KEYS,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0001132699|2026-09-30|028-06187,0001132699,"VESTOR CAPITAL, LLC",028-06187,2026-09-30,0001132699-26-000008,QUARANTINED_RESTATEMENT_ENTRY_TOTAL,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0001729254|2026-09-30|028-18239,0001729254,Front Row Advisors LLC,028-18239,2026-09-30,0001729254-26-000004,QUARANTINED_ENTRY_TOTAL_MISMATCH,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0001810558|2026-09-30|028-20763,0001810558,"Inspire Advisors, LLC",028-20763,2026-09-30,0001172661-26-005478,QUARANTINED_RESTATEMENT_DUPLICATE_KEYS,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0001861796|2026-09-30|028-21205,0001861796,"NewEdge Wealth, LLC",028-21205,2026-09-30,0001580642-26-007949,QUARANTINED_DUPLICATE_KEYS,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
+0002058915|2026-09-30|028-25437,0002058915,Kilter Group LLC,028-25437,2026-09-30,0002058915-26-000007,QUARANTINED_DUPLICATE_KEYS,final reconstructed state is not clean; raw filing vintages remain preserved,True,False
