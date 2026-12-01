@@ -46,9 +46,9 @@ Monitors new Short Flow evidence and evaluates incremental information versus fr
 
 - **Phase 746 Form 4:** latest live primary adjudication reconciled 615/620 sampled accessions exactly; three remain quarantined and two have fetch/parse failures. The sample is incomplete and no signal is eligible.
 - **FINRA Short Flow:** last verified prospective observation is trade date 2026-11-27, 327/335 symbols; eight are absent (not zero). Duplicate BCPC/TPC rows remain quarantined. The direct-CDN rights hold removed scheduled polling; no new observation exists after 2026-11-27. Phase 593 remains no-go.
-- **SEC 13F Phases 754–757:** 15/15 primary identities, 18/18 acceptance headers, and 15/15 Information Table XML attachments are verified in the current stacked PR sequence. The 15-filing cohort has 4,243 rows across eight report-quarter Official Lists. Fourteen CUSIPs are absent, two carry deletion status, and three have check-digit mismatches; no repairs or signals were made.
+- **SEC 13F Phases 754–758:** 15/15 primary identities, 18/18 acceptance headers, and 15/15 Information Table XML attachments remain verified. Phase 757's 15-filing cohort contains 4,243 rows and 1,997 distinct as-filed CUSIPs. Phase 758 found that the nominal 2025Q3 TXT endpoint is byte-identical to 2025Q1; the 2025Q3 PDF contains 11,937 base-security CUSIPs versus 11,418 in TXT (1,386 PDF-only; 867 TXT-only; symmetric difference 2,253). The PDF cover says current as of 2025-09-30, generated 2025-10-01 10:03; this is not a first-publication timestamp. Rechecking all 4,243 rows, including 37 from 2025Q3, changed zero sample membership statuses; the original sample counts remain 4,227 current, 2 deleted, 14 absent, and 3 check-digit mismatches. Of 16 flagged CUSIPs, six have issuer-label candidates (not mappings), two have SEC deletion/addition pairs (not equivalence claims), and eight have no reviewed alternate; 12 are absent from all eight corrected quarter lists. Correction to the Phase 757 addendum: the ExxonMobil Holdings added CUSIP is 30233Q108, not 30233Q209. Phase 758 PR #326 remains draft; live/offline run 46560541327 passed. No signal or strategy change.
 - No current research result establishes incremental alpha, independent OOS success, bootstrap/LOO robustness, or authorization to alter any strategy/baseline.
-- Detailed evidence, links, caveats, and next gates: [2026-12-01 evidence addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE757.md).
+- Detailed evidence: [Phase 758 evidence addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE758.md) and [Phase 757 evidence snapshot](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE757.md). The Phase 758 row-level report, JSON, and metadata-only CSV are in [draft PR #326](https://github.com/jafelix81/NuevaEstrategia/pull/326); [live/offline run 46560541327 passed](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46560541327).
 
 ## Current coordination checklist
 
@@ -56,7 +56,15 @@ Monitors new Short Flow evidence and evaluates incremental information versus fr
 - [x] Verify Phase 746 final disposition: 615/620 exact; 3 quarantined; 2 retrieval/parse failures; no signal eligibility.
 - [x] Review Short Flow monitor output against the canonical poll ledger; no new observation after 2026-11-27 and no new signal.
 - [x] Reconcile the global progress measure: pending re-baseline; no defensible numeric estimate is asserted.
+- [x] Correct the 2025Q3 SEC Official List TXT/PDF archive inconsistency and recheck all Phase 757 rows; zero of 37 2025Q3 sample rows changed status.
 - [x] Evaluate F80 as an optional benchmark only; it is not a constraint and may be abandoned if a better method wins.
 
+## Next research gates
+
+1. Resolve the eight no-alternate CUSIPs and independently adjudicate the six issuer-label candidates and two deletion/addition pairs against original filings and an effective-dated issuer/class/security source.
+2. Expand the 13F cohort across independent managers and historical quarters; verify report-period universe coverage, amendments, and genuine first-seen/availability timestamps.
+3. Only after identity and point-in-time gates pass, construct holdings-change hypotheses and test incremental information with strict no-lookahead, identical exposure/costs, chronological OOS, bootstrap/LOO, and independent holdout.
+4. Keep Short Flow under its existing rights hold; do not restart direct-CDN polling without clearance.
+
 ---
-*Control-center file created 2026-11-30; evidence re-audited 2026-12-01. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
+*Control-center file created 2026-11-30; evidence re-audited 2026-12-01 after Phase 758. Update this file when material state changes; do not use chat-local estimates as independent sources of truth.*
