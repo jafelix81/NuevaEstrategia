@@ -53,3 +53,6 @@ The subsequent Phase 765 live rerun completed successfully in [run 46695394976](
 The Phase 774 report and concise manifest are now committed on the PR #338 branch:
 - [Phase 774 report](https://github.com/jafelix81/NuevaEstrategia/blob/phase774-sec13f-cover-value-mismatch-adjudication/research/PHASE774_SEC13F_COVER_TABLE_VALUE_MISMATCH_ADJUDICATION_2026-12-01.md)
 - [Phase 774 manifest](https://github.com/jafelix81/NuevaEstrategia/blob/phase774-sec13f-cover-value-mismatch-adjudication/research/phase774_sec13f_cover_table_value_mismatch_adjudication_2026-12-01.json)
+
+
+The final Phase 774 validation run [46695947207](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46695947207) completed successfully across all jobs. It re-fetched all six SEC source pairs, reproduced all six frozen hashes and ordered row sets, uploaded final artifact [15512903449](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46695947207/artifacts/15512903449), and committed the report/manifest to the PR #338 branch. The earlier stale-ref race was resolved by this successful run.
