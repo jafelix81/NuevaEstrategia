@@ -68,7 +68,11 @@ def validate_membership_schema(membership: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"missing_membership_columns:{sorted(missing)}")
     out = membership.copy()
     for column in ("effective_from", "effective_to", "known_at", "superseded_at"):
-        out[column] = pd.to_datetime(out[column], utc=True, errors="coerce")
+        original_nonnull = out[column].notna()
+        parsed = pd.to_datetime(out[column], utc=True, errors="coerce")
+        if (original_nonnull & parsed.isna()).any():
+            raise ValueError(f"malformed_membership_timestamp:{column}")
+        out[column] = parsed
     if out["security_id"].isna().any() or (out["security_id"].astype(str).str.strip() == "").any():
         raise ValueError("missing_security_id")
     if out["effective_from"].isna().any() or out["known_at"].isna().any():
@@ -115,6 +119,8 @@ def validate_signal_timestamps(signals: pd.DataFrame) -> None:
     if missing:
         raise ValueError(f"missing_signal_columns:{sorted(missing)}")
     data = signals.copy()
+    if data["security_id"].isna().any() or (data["security_id"].astype(str).str.strip() == "").any():
+        raise ValueError("missing_signal_security_id")
     for column in ("signal_at", "feature_known_at", "entry_at"):
         data[column] = pd.to_datetime(data[column], utc=True, errors="coerce")
     if data[["signal_at", "feature_known_at", "entry_at"]].isna().any().any():
@@ -145,6 +151,9 @@ def validate_terminal_return_coverage(
         out[column] = pd.to_datetime(out[column], utc=True, errors="coerce")
     if pos["exit_at"].isna().any() or out[["last_trade_at", "known_at"]].isna().any().any():
         raise ValueError("invalid_terminal_return_timestamp")
+    if out["is_delisted"].isna().any() or not out["is_delisted"].isin([True, False, 0, 1]).all():
+        raise ValueError("invalid_delisting_status")
+    out["terminal_return"] = pd.to_numeric(out["terminal_return"], errors="coerce")
     if out["security_id"].duplicated().any():
         raise ValueError("duplicate_security_outcome")
     joined = pos.merge(out, on="security_id", how="left", validate="many_to_one")

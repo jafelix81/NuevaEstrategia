@@ -1,14 +1,6 @@
 name: Phase 775 - Independent alpha cost and PIT gates
 
 on:
-  push:
-    branches: [phase775-independent-alpha-cost-pit-gates]
-    paths:
-      - ".github/workflows/phase775_independent_alpha_gate.yml"
-      - "research/phase775_independent_alpha_gate.py"
-      - "research/test_phase775_independent_alpha_gate.py"
-      - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.md"
-      - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.json"
   pull_request:
     paths:
       - ".github/workflows/phase775_independent_alpha_gate.yml"
@@ -16,6 +8,7 @@ on:
       - "research/test_phase775_independent_alpha_gate.py"
       - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.md"
       - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.json"
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -50,6 +50,12 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         result = point_in_time_universe(self.membership_fixture(), "2024-01-02T16:00:00Z")
         self.assertEqual(result, ["A"])
 
+    def test_pit_universe_rejects_malformed_optional_timestamp(self):
+        frame = self.membership_fixture().iloc[[0]].copy()
+        frame.loc[frame.index[0], "effective_to"] = "not-a-date"
+        with self.assertRaisesRegex(ValueError, "malformed_membership_timestamp"):
+            point_in_time_universe(frame, "2024-01-02T16:00:00Z")
+
     def test_pit_universe_rejects_unverified_active_identity(self):
         frame = self.membership_fixture().iloc[[0]].copy()
         frame.loc[frame.index[0], "identity_status"] = "UNRESOLVED"
@@ -63,6 +69,15 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         frame = pd.concat([frame, duplicate], ignore_index=True)
         with self.assertRaisesRegex(ValueError, "multiple_active_membership_vintages"):
             point_in_time_universe(frame, "2024-01-02T16:00:00Z")
+
+    def test_signal_rejects_blank_security_id(self):
+        frame = pd.DataFrame([{
+            "security_id": " ", "signal_at": "2024-01-02T16:00:00Z",
+            "feature_known_at": "2024-01-02T15:00:00Z",
+            "entry_at": "2024-01-03T14:30:00Z",
+        }])
+        with self.assertRaisesRegex(ValueError, "missing_signal_security_id"):
+            validate_signal_timestamps(frame)
 
     def test_signal_rejects_feature_known_after_signal(self):
         frame = pd.DataFrame([{
@@ -81,6 +96,16 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         }])
         with self.assertRaisesRegex(ValueError, "entry_not_after_signal"):
             validate_signal_timestamps(frame)
+
+    def test_terminal_return_coverage_rejects_unknown_delisting_status(self):
+        positions = pd.DataFrame([{"security_id": "A", "exit_at": "2024-03-01T00:00:00Z"}])
+        outcomes = pd.DataFrame([{
+            "security_id": "A", "last_trade_at": "2024-02-01T00:00:00Z",
+            "is_delisted": None, "terminal_return": -0.42,
+            "known_at": "2024-02-15T00:00:00Z",
+        }])
+        with self.assertRaisesRegex(ValueError, "invalid_delisting_status"):
+            validate_terminal_return_coverage(positions, outcomes, "2024-03-05T00:00:00Z")
 
     def test_delisted_position_requires_terminal_return(self):
         positions = pd.DataFrame([{"security_id": "A", "exit_at": "2024-03-01T00:00:00Z"}])
@@ -117,7 +142,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "holdout_overlaps_previously_inspected_period"):
             assert_untouched_holdout(
                 "2020-12-31", "2023-12-31", "2024-01-01",
-                "2026-12-01", "2024-01-01", "2026-12-01",
+                "2025-12-31", "2026-01-01", "2026-12-01",
             )
         assert_untouched_holdout(
             "2020-12-31", "2023-12-31", "2024-01-01",
