@@ -449,6 +449,7 @@ def run_live():
         if len(rr)!=int(m["table_rows"]):raise ValueError("cohort_row_count_mismatch:"+acc)
         v={**m,"accession":acc,"source":"PHASE765_COHORT","rows":[cohort_row(r,acc,m["filing_date"],lists,lists_meta) for r in rr],
           "entry_total":None,"entry_total_match":None,"parent_accession":""}
+        v["filing_date_list_quarter"],v["filing_date_list_clock_status"]=select_list_quarter(v["filing_date"],lists_meta)
         versions[acc]=v
     parent_context={}
     for child_acc,a in amendments.items():
@@ -474,6 +475,7 @@ def run_live():
               "index_sha256":pd.get("index_sha256",""),"rows":[external_row(r,pd["accession"],i,ctx["report_period"],pd["filing_date"],lists,lists_meta)
                 for i,r in enumerate(pd["rows"],1)],"entry_total":pd["entry_total"],
               "entry_total_match":pd["entry_total_match"],"parent_accession":""}
+            pm["filing_date_list_quarter"],pm["filing_date_list_clock_status"]=select_list_quarter(pm["filing_date"],lists_meta)
             versions[pd["accession"]]=pm
         elif versions[pd["accession"]]["source"]!="PHASE765_COHORT":
             if len(versions[pd["accession"]]["rows"])!=len(pd["rows"]):raise ValueError("cached_parent_row_mismatch")
@@ -484,6 +486,8 @@ def run_live():
           "manager":ctx["manager"],"file_number":pd["file_number"],"form":pd["form"],
           "filing_date":pd["filing_date"],"report_period":pd["period"],"amendment_no":pd["amendment_no"],
           "amendment_type":pd["amendment_type"],"acceptance_utc":pd["acceptance_utc"],
+          "filing_date_list_quarter":select_list_quarter(pd["filing_date"],lists_meta)[0],
+          "filing_date_list_clock_status":select_list_quarter(pd["filing_date"],lists_meta)[1],
           "entry_total":pd["entry_total"],"entry_total_match":pd["entry_total_match"],
           "row_count":len(pd["rows"]),"cover_sha256":pd["cover_sha256"],
           "index_sha256":pd.get("index_sha256",""),"table_xml_sha256s":pd["table_xml_sha256s"],
@@ -505,7 +509,13 @@ def run_live():
                   "voting_sole":er["voting_sole"],"voting_shared":er["voting_shared"],"voting_none":er["voting_none"],
                   "figi":er["figi"],"official_list_status":er["official_list_status"],
                   "official_list_issuer":er["official_list_issuer"],"official_list_description":er["official_list_description"],
-                  "cusip_check_digit":er["cusip_check_digit"],"row_sha256":er["row_sha256"],"signal_eligible":False})
+                  "cusip_check_digit":er["cusip_check_digit"],
+                  "filing_date_list_quarter":er["filing_date_list_quarter"],
+                  "filing_date_list_status":er["filing_date_list_status"],
+                  "filing_date_list_issuer":er["filing_date_list_issuer"],
+                  "filing_date_list_description":er["filing_date_list_description"],
+                  "filing_date_list_clock_status":er["filing_date_list_clock_status"],
+                  "row_sha256":er["row_sha256"],"signal_eligible":False})
     for acc,v in versions.items():
         if v["source"]=="PHASE765_COHORT":
             pair_child=pairs.get(acc)
