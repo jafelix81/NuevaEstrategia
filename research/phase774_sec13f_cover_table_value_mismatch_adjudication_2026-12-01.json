@@ -1,0 +1,264 @@
+{
+  "phase": 774,
+  "audit_date_utc": "2026-12-01",
+  "status": "PASS_SIX_SOURCE_HASHES_AND_ROW_VINTAGES_REPRODUCED",
+  "source_artifacts": {
+    "phase765_filings_sha256": "47497d943d3b6346b64a3c5c839be80603a6fd09a26db17681825bf6767a83de",
+    "phase765_holdings_sha256": "b9e0641886ef33aeb9bd469e9940bb05aab12b2db0f09e4c8d4fd6cde1004cf2"
+  },
+  "summary": {
+    "target_filings": 6,
+    "source_hashes_matched": 6,
+    "ordered_rows_matched_to_phase765": 6,
+    "exact_cover_table_value_matches": 0,
+    "within_independent_rounding_bound_not_proof": 3,
+    "exceeds_independent_rounding_bound": 3,
+    "value_weight_promotions": 0,
+    "signal_eligible": 0,
+    "production_changed": false,
+    "paid_data_spend_usd": 0
+  },
+  "filings": [
+    {
+      "accession": "0001056559-26-000004",
+      "manager": "NORTH STAR ASSET MANAGEMENT INC",
+      "cik": "0001056559",
+      "form": "13F-HR",
+      "filing_date": "2026-11-25",
+      "rows": 483,
+      "entry_total": 483,
+      "cover_value_usd": 2672522886,
+      "table_sum_usd": 2677302289,
+      "delta_usd": 4779403,
+      "rounding_bound_usd": "242.0",
+      "rounding_status": "EXCEEDS_INDEPENDENT_ROUNDING_BOUND",
+      "duplicate_key_groups": 0,
+      "duplicate_key_extras": 0,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [
+        {
+          "row_no": 209,
+          "issuer": "MARYJANE GROUP",
+          "cusip": "57388Q104",
+          "shares": "2649998"
+        }
+      ],
+      "source_hashes": {
+        "primary_doc": "a791ef7b29f1edec685040b16dc8b67b4e0643d7852112431c034bbe33e0de16",
+        "information_table": "b713f1de34e77aedba01c8fce5c133e8f1c7a8960b765c208503d2168076b629"
+      },
+      "table_file": "inftable.xml",
+      "structural_state": "STRUCTURALLY_CLEAN",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/1056559/000105655926000004/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/1056559/000105655926000004/inftable.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    },
+    {
+      "accession": "0001849529-26-000017",
+      "manager": "Revere Asset Management, Inc",
+      "cik": "0001849529",
+      "form": "13F-HR",
+      "filing_date": "2026-11-24",
+      "rows": 42,
+      "entry_total": 42,
+      "cover_value_usd": 331079388,
+      "table_sum_usd": 331579638,
+      "delta_usd": 500250,
+      "rounding_bound_usd": "21.5",
+      "rounding_status": "EXCEEDS_INDEPENDENT_ROUNDING_BOUND",
+      "duplicate_key_groups": 0,
+      "duplicate_key_extras": 0,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [],
+      "source_hashes": {
+        "primary_doc": "d08f28fd9d12381b7cc7fdbc348f958c3886e50a58809b85cc333549e0d7dfe9",
+        "information_table": "09fc4bb310d08bd9281cef6a43050d2d1865d108514c16bf682f212eb02a3bb1"
+      },
+      "table_file": "revere13f_093026.xml",
+      "structural_state": "STRUCTURALLY_CLEAN",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/1849529/000184952926000017/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/1849529/000184952926000017/revere13f_093026.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    },
+    {
+      "accession": "0001729254-26-000004",
+      "manager": "Front Row Advisors LLC",
+      "cik": "0001729254",
+      "form": "13F-HR",
+      "filing_date": "2026-11-25",
+      "rows": 571,
+      "entry_total": 570,
+      "cover_value_usd": 344662528,
+      "table_sum_usd": 344662538,
+      "delta_usd": 10,
+      "rounding_bound_usd": "286.0",
+      "rounding_status": "WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF",
+      "duplicate_key_groups": 0,
+      "duplicate_key_extras": 0,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [],
+      "source_hashes": {
+        "primary_doc": "b404b75843c899f2a1e0c1ecbd11f0debb640d4ccd9bd38bf7e2d1d8ad17ffa7",
+        "information_table": "ae38e78e93e0ee9206f8d854cbce0954ae8d3f507a61d9f3d1654bf8bb5541d6"
+      },
+      "table_file": "Beje9.xml",
+      "structural_state": "ENTRY_TOTAL_QUARANTINE",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/1729254/000172925426000004/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/1729254/000172925426000004/Beje9.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    },
+    {
+      "accession": "0001132699-26-000008",
+      "manager": "VESTOR CAPITAL, LLC",
+      "cik": "0001132699",
+      "form": "13F-HR/A",
+      "filing_date": "2026-11-30",
+      "rows": 194,
+      "entry_total": 198,
+      "cover_value_usd": 1618757,
+      "table_sum_usd": 1618417,
+      "delta_usd": -340,
+      "rounding_bound_usd": "97.5",
+      "rounding_status": "EXCEEDS_INDEPENDENT_ROUNDING_BOUND",
+      "duplicate_key_groups": 0,
+      "duplicate_key_extras": 0,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [],
+      "source_hashes": {
+        "primary_doc": "299340f8a62fbe5ad88fb8b751317b923270b7e7e8bb8a347b185e4f4cf42e2c",
+        "information_table": "d877188c156e41661c3e8d3a37a149723aee029bc958e191cce5a3570fb20b7d"
+      },
+      "table_file": "r13f_326_text_file.xml",
+      "structural_state": "RESTATEMENT_ENTRY_TOTAL_QUARANTINE",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/1132699/000113269926000008/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/1132699/000113269926000008/r13f_326_text_file.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    },
+    {
+      "accession": "0000902219-26-000399",
+      "manager": "WELLINGTON MANAGEMENT GROUP LLP",
+      "cik": "0000902219",
+      "form": "13F-HR/A",
+      "filing_date": "2026-11-25",
+      "rows": 7574,
+      "entry_total": 7574,
+      "cover_value_usd": 564206148900,
+      "table_sum_usd": 564206148899,
+      "delta_usd": -1,
+      "rounding_bound_usd": "3787.5",
+      "rounding_status": "WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF",
+      "duplicate_key_groups": 4,
+      "duplicate_key_extras": 8,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [],
+      "source_hashes": {
+        "primary_doc": "dd53d3b41557a7ff63b63d4e435395a0eee3247a55e7e6bc376741ea5007c3f2",
+        "information_table": "0144b2776b43bc838c621cdf49108ac716dfaf1da1cda666216cfc5479abfe62"
+      },
+      "table_file": "form13fInfoTable.xml",
+      "structural_state": "RESTATEMENT_DUPLICATE_KEY_QUARANTINE",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/902219/000090221926000399/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/902219/000090221926000399/form13fInfoTable.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    },
+    {
+      "accession": "0001781919-26-000007",
+      "manager": "Core Capital Management & Research, inc.",
+      "cik": "0001781919",
+      "form": "13F-HR",
+      "filing_date": "2026-11-30",
+      "rows": 207,
+      "entry_total": 207,
+      "cover_value_usd": 175139776,
+      "table_sum_usd": 175139771,
+      "delta_usd": -5,
+      "rounding_bound_usd": "104.0",
+      "rounding_status": "WITHIN_INDEPENDENT_ROUNDING_BOUND_NOT_PROOF",
+      "duplicate_key_groups": 0,
+      "duplicate_key_extras": 0,
+      "exact_duplicate_full_row_groups": 0,
+      "exact_duplicate_full_row_extras": 0,
+      "zero_value_rows": [],
+      "source_hashes": {
+        "primary_doc": "10abbdaaa18f3b38dc4dcc67b529990b5d3cc0b94f186c313fda3f0449e0cdf5",
+        "information_table": "0b8d56a365fed66ae8acb3d7ea700c6b90e18299192b5ae9c088537d7da4f312"
+      },
+      "table_file": "ccmr13ftable202609.xml",
+      "structural_state": "STRUCTURALLY_CLEAN",
+      "value_weight_promotion": false,
+      "signal_eligible": false,
+      "source_urls": {
+        "primary_doc": "https://www.sec.gov/Archives/edgar/data/1781919/000178191926000007/primary_doc.xml",
+        "information_table": "https://www.sec.gov/Archives/edgar/data/1781919/000178191926000007/ccmr13ftable202609.xml"
+      },
+      "phase765_hashes_match": true,
+      "ordered_rows_match_to_phase765": true,
+      "all_values_integer": true,
+      "all_shares_integer": true
+    }
+  ],
+  "interpretation": [
+    "All six current SEC primary documents and Information Tables reproduce the Phase 765 SHA-256 hashes and ordered parsed rows.",
+    "The three deltas within the independent-rounding sensitivity bound are not treated as a regulatory tolerance or proof of reconciliation.",
+    "North Star, Revere and Vestor exceed the conservative independent-rounding bound; source-level cause remains unresolved.",
+    "Front Row and Vestor retain entry-count quarantines; Wellington retains its duplicate-key quarantine.",
+    "Core Capital is within the independent-rounding sensitivity bound but is not promoted because the cover/table total is not exact and no tolerance policy has been approved.",
+    "No raw filing, row, value, share count, eligibility field, or production setting is modified."
+  ],
+  "guardrails": {
+    "raw_source_files_modified": false,
+    "phase765_rows_modified": false,
+    "automatic_value_rescaling": false,
+    "automatic_value_correction": false,
+    "quarantine_promotions": 0,
+    "public_availability_certified": false,
+    "signal_eligible": false,
+    "production_changed": false,
+    "paid_data_spend_usd": 0
+  },
+  "sources": [
+    "https://www.sec.gov/about/forms/form13f.pdf",
+    "https://www.sec.gov/submit-filings/technical-specifications",
+    "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f"
+  ]
+}
