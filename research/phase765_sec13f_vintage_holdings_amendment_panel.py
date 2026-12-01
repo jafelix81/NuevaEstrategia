@@ -27,7 +27,7 @@ LISTS={
 "2025Q3":"https://www.sec.gov/files/investment/13flist2025q3.pdf","2025Q4":"https://www.sec.gov/files/investment/13flist2025q4.txt",
 "2026Q1":"https://www.sec.gov/files/investment/13flist2026q1.txt","2026Q2":"https://www.sec.gov/files/investment/13flist2026q2-txt.txt",
 "2026Q3":"https://www.sec.gov/files/investment/13flist2026q3.txt"}
-FF=["accession","form","cik","manager","file_number","cover_form","cover_cik","cover_period","cover_validation_reasons","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","cover_status","table_rows","table_entry_total","table_total_match","value_unit_check","table_xml_sha256s","list_status_counts","cusip_check_counts","parent_accession","parent_status","parent_candidate_count","chain_id","panel_rows","signal_rows","index_sha256","cover_sha256"]
+FF=["accession","form","cik","manager","file_number","cover_form","cover_cik","cover_period","summary_page_present","cover_validation_reasons","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","cover_status","table_rows","table_entry_total_raw","table_entry_total","table_total_match","table_value_total_raw","table_value_total","table_value_sum","value_unit_check","table_xml_sha256s","list_status_counts","cusip_check_counts","parent_accession","parent_status","parent_candidate_count","chain_id","panel_rows","signal_rows","index_sha256","cover_sha256"]
 RF=["accession","cik","manager","file_number","form","filing_date","report_period","report_quarter","acceptance_utc","first_seen_upper_utc","next_xnys_open_utc","amendment_no","amendment_type","parent_accession","parent_status","row_no","table_filename","table_sha256","cusip_as_filed","issuer_as_filed","title_as_filed","put_call","value_raw","shares_raw","share_type","investment_discretion","other_manager","voting_sole","voting_shared","voting_none","figi","cusip_check_digit","official_list_status","official_list_issuer","official_list_description","row_sha256","safe_after_upper_bound","panel_eligible","signal_eligible"]
 
 def clean(v):return " ".join(str(v or "").split())
@@ -71,13 +71,17 @@ def parse_cover(raw):
     filer=node(filer_info,"filer")
     credentials=node(filer,"credentials")
     cover=node(root,"coverPage")
+    summary=node(root,"summaryPage")
     manager=node(cover,"filingManager")
     period=val(filer_info,"periodOfReport") or val(cover,"reportCalendarOrQuarter")
+    entry_raw=clean(val(summary,"tableEntryTotal"))
+    value_raw=clean(val(summary,"tableValueTotal"))
     return {"form":norm_form(val(header,"submissionType")),"cik":cik_norm(val(credentials,"cik")),
       "manager":val(manager,"name"),"file_number":val(cover,"form13FFileNumber"),
       "period":norm_date(period),"is_amendment":pbool(val(cover,"isAmendment")),
       "amendment_no":pint(val(cover,"amendmentNo")),"amendment_type":val(cover,"amendmentType").upper(),
-      "entry_total":pint(val(cover,"tableEntryTotal")),"value_total":pint(val(cover,"tableValueTotal"))}
+      "summary_page_present":summary is not None,"entry_total_raw":entry_raw,"entry_total":pint(entry_raw),
+      "value_total_raw":value_raw,"value_total":pint(value_raw)}
 def parse_table(raw):
     root=ET.fromstring(raw);out=[]
     for n in root.iter():
@@ -141,11 +145,11 @@ def list_status(records):
     if not records:return "NOT_LISTED_AS_FILED"
     a=any(x.get("status")!="*D*" for x in records);d=any(x.get("status")=="*D*" for x in records)
     return "LIST_STATUS_CONFLICT" if a and d else "DELETED_AS_OF_LIST" if d else "LISTED_CURRENT"
-def value_check(rows,total):
+def value_check(rows,total,total_raw=""):
     vals=[pint(x.get("value")) for x in rows]
-    if not vals or any(x is None for x in vals):return None,"MISSING_OR_NONINTEGER"
+    if not vals or any(x is None for x in vals):return None,"MISSING_OR_NONINTEGER_TABLE_VALUE"
     s=sum(vals)
-    if total is None:return s,"MISSING_COVER_TOTAL"
+    if total is None:return s,"NONINTEGER_COVER_TOTAL" if clean(total_raw) else "MISSING_COVER_TOTAL"
     return s,"MATCH_1X" if s==total else "MATCH_X1000" if s*1000==total else "MATCH_DIV1000" if s==total*1000 else "NO_EXACT_MATCH"
 def next_open(upper,cal):
     import pandas as pd
@@ -244,7 +248,7 @@ def run_live():
         if e["form"]=="13F-HR" and amend is True:reasons.append("ORIGINAL_FLAG_MISMATCH")
         cov=not reasons
         safe=next_open(e["knowledge_interval_upper_bound_utc"],cal)
-        vs,vu=value_check(rs,c["value_total"])
+        vs,vu=value_check(rs,c["value_total"],c["value_total_raw"])
         parsed.append({"event":e,"cover":c,"rows":rs,"sources":srcs,"errors":errs,"index_hash":ih,"cover_hash":ch,
           "quarter":q,"cover_ok":cov,"cover_reasons":reasons,"is_amendment":bool(amend),"amendment_no":ano,"amendment_type":atype,
           "safe":safe,"value_sum":vs,"value_unit":vu,"entry_match":c["entry_total"]==len(rs) if c["entry_total"] is not None else None})
@@ -286,7 +290,10 @@ def run_live():
           "acceptance_utc":e["acceptance_datetime_utc"],"first_seen_upper_utc":e["knowledge_interval_upper_bound_utc"],
           "next_xnys_open_utc":x["safe"],"amendment_no":x["amendment_no"],"amendment_type":x["amendment_type"],
           "cover_status":"PASS" if x["cover_ok"] else "FAIL","cover_form":c["form"],"cover_cik":c["cik"],"cover_period":c["period"],"cover_validation_reasons":";".join(x["cover_reasons"]),"table_rows":len(x["rows"]),
-          "table_entry_total":c["entry_total"],"table_total_match":x["entry_match"],"value_unit_check":x["value_unit"],
+          "summary_page_present":c["summary_page_present"],
+          "table_entry_total_raw":c["entry_total_raw"],"table_entry_total":c["entry_total"],"table_total_match":x["entry_match"],
+          "table_value_total_raw":c["value_total_raw"],"table_value_total":c["value_total"],"table_value_sum":x["value_sum"],
+          "value_unit_check":x["value_unit"],
           "table_xml_sha256s":";".join(z["sha256"] for z in x["sources"]),
           "list_status_counts":json.dumps(dict(lc),sort_keys=True),"cusip_check_counts":json.dumps(dict(cc),sort_keys=True),
           "parent_accession":x["parent"],"parent_status":x["parent_status"],"parent_candidate_count":x["parent_count"],
@@ -311,6 +318,13 @@ def run_live():
       "cusip_check_digit_counts":dict(Counter(x["cusip_check_digit"] for x in hs)),
       "row_panel_eligible_count":sum(x["panel_eligible"] for x in hs),"public_availability_certified_count":0,
       "signal_eligible_count":0,"table_entry_total_mismatch_count":sum(x["table_total_match"] is False for x in fs),
+      "summary_page_present_count":sum(bool(x["cover"]["summary_page_present"]) for x in parsed),
+      "cover_entry_total_present_count":sum(bool(x["cover"]["entry_total_raw"]) for x in parsed),
+      "cover_value_total_present_count":sum(bool(x["cover"]["value_total_raw"]) for x in parsed),
+      "value_unit_check_counts":dict(Counter(x["value_unit"] for x in parsed)),
+      "value_total_no_exact_match_count":sum(x["value_unit"]=="NO_EXACT_MATCH" for x in parsed),
+      "value_total_missing_count":sum(x["value_unit"]=="MISSING_COVER_TOTAL" for x in parsed),
+      "value_total_noninteger_count":sum(x["value_unit"]=="NONINTEGER_COVER_TOTAL" for x in parsed),
       "official_list_versions":lm}
     status="PASS_COHORT_PARSED_WITH_PARENT_QUARANTINE" if summary["cover_pass_count"]==61 and summary["information_table_pass_count"]==61 else "PARTIAL_COHORT_QUARANTINED"
     result={"phase":765,"audit_date":datetime.now(timezone.utc).date().isoformat(),"status":status,
@@ -329,6 +343,8 @@ def run_live():
     lines=["# Phase 765 — SEC 13F filing-vintage and amendment-chain panel audit","",f"Status: {status}","",
       f"- Filings parsed: {summary['filing_count']}/61; covers passed: {summary['cover_pass_count']}/61; Information Tables: {summary['information_table_pass_count']}/61.",
       f"- As-filed rows: {summary['holdings_row_count']:,}; distinct CUSIPs: {summary['unique_as_filed_cusips']:,}; Official List versions: {summary['official_list_count']}.",
+      f"- Summary Pages present: {summary['summary_page_present_count']}/61; cover entry totals: {summary['cover_entry_total_present_count']}/61; cover value totals: {summary['cover_value_total_present_count']}/61.",
+      f"- Cover value/table-sum diagnostics: {json.dumps(summary['value_unit_check_counts'],sort_keys=True)}; no unit scaling is applied.",
       f"- Amendments: {summary['amendment_count']}; unique parent candidates: {summary['unique_parent_candidate_count']}; unresolved: {summary['unresolved_parent_count']}.",
       f"- Bounded panel-eligible rows: {summary['row_panel_eligible_count']:,}; signal-eligible rows: 0; public-availability-certified rows: 0.",
       "","## Controls","",
