@@ -34,9 +34,9 @@ def flow_row(ticker="SPY", **overrides):
         "flowUsd": 200.0,
         "roundTripUsd": 50.0,
         "startNetAssetsUsd": 10000.0,
-        "startNetAssetsDate": "2026-11-27",
+        "startNetAssetsDate": "2026-11-25",
         "flowPctOfStartNetAssets": 2.0,
-        "navDate": "2026-11-27",
+        "navDate": "2026-11-25",
         "basis": "daily",
         "held": False,
         "status": "ok",
@@ -47,14 +47,14 @@ def flow_row(ticker="SPY", **overrides):
 
 class Phase779Tests(unittest.TestCase):
     def test_asof_requires_exact_last_completed_session(self):
-        self.assertEqual(classify_asof("2026-11-27", "2026-11-30"), "STALE_AS_OF")
+        self.assertEqual(classify_asof("2026-11-25", "2026-11-30"), "STALE_AS_OF")
         self.assertEqual(classify_asof("2026-11-30", "2026-11-30"), "AS_OF_CURRENT")
         self.assertEqual(classify_asof("2026-12-01", "2026-11-30"), "FUTURE_AS_OF")
 
     def test_stale_flow_rows_are_recorded_but_not_feature_eligible(self):
         payload = {
-            "cite": citation(as_of="2026-11-27"),
-            "asOf": "2026-11-27",
+            "cite": citation(as_of="2026-11-25"),
+            "asOf": "2026-11-25",
             "funds": [flow_row("SPY")],
             "total": {"funds": 1, "flowUsd": 200},
         }
@@ -184,17 +184,17 @@ class Phase779Tests(unittest.TestCase):
                 vendor_fields=["close"],
                 as_of="2026-11-30",
             ),
-            "first": "2026-11-27",
+            "first": "2026-11-25",
             "last": "2026-11-30",
             "count": 2,
             "series": [
-                {"date": "2026-11-27", "tri": 100.0, "close": 500.0},
+                {"date": "2026-11-25", "tri": 100.0, "close": 500.0},
                 {"date": "2026-11-30", "tri": 101.0, "close": 505.0},
             ],
         }
         points = extract_tri_points(payload)
         self.assertEqual(points, [
-            {"date": "2026-11-27", "tri": 100.0},
+            {"date": "2026-11-25", "tri": 100.0},
             {"date": "2026-11-30", "tri": 101.0},
         ])
         summary, rows = build_series_snapshot(
@@ -214,7 +214,7 @@ class Phase779Tests(unittest.TestCase):
 
     def test_tri_parallel_arrays_are_supported(self):
         payload = {
-            "dates": ["2026-11-27", "2026-11-30"],
+            "dates": ["2026-11-25", "2026-11-30"],
             "tri": [100.0, 101.0],
         }
         self.assertEqual(len(extract_tri_points(payload)), 2)
@@ -250,9 +250,9 @@ class Phase779Tests(unittest.TestCase):
     def test_series_declared_dates_must_match_points(self):
         payload = {
             "cite": citation(etfiq_fields=["tri"], vendor_fields=["close"]),
-            "first": "2026-11-27",
+            "first": "2026-11-25",
             "last": "2026-12-01",
-            "series": [{"date": "2026-11-27", "tri": 100.0}],
+            "series": [{"date": "2026-11-25", "tri": 100.0}],
         }
         with self.assertRaisesRegex(ValueError, "last-date metadata"):
             build_series_snapshot(
@@ -269,8 +269,8 @@ class Phase779Tests(unittest.TestCase):
 
     def test_flow_index_coverage_is_preserved(self):
         payload = {
-            "cite": citation(as_of="2026-11-27"),
-            "asOf": "2026-11-27",
+            "cite": citation(as_of="2026-11-25"),
+            "asOf": "2026-11-25",
             "daily": {"funds": 2952, "assetsPct": 57.7},
             "monthly": {"funds": 4410},
             "coverage": {
