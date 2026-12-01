@@ -116,3 +116,8 @@ The Phase 29 protocol is a useful starting scaffold, but its present cost omissi
 The cross-chat priority has been executed in draft PR #339. The new offline-only harness applies costs to absolute turnover, enforces bitemporal universe/identity and feature availability, requires delisted terminal returns, matches candidate/baseline exposures and rebalance calendars, and provides paired net-return LOO/block-bootstrap inference. It also implements fixed feature builders for residual low-volatility, volatility-targeted market beta and first-public-time-gated insider clusters. 23/23 deterministic tests pass (run 46703523757). No market data was fetched and no strategy performance was tested.
 
 The holdout period 2024-01-01–2026-12-01 is embargoed; earliest fresh boundary is 2026-12-02. Phase 499 remains the MOM120 rejection and Phase 426 is not reused. Phase 475 still has no admitted price/PIT source, so no stock-universe economic test is yet valid. PR #339 remains draft, F80/production unchanged, and paid-data spend is USD 0. See the [Phase 775 addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-01_PHASE775.md).
+
+
+## Phase 775 final gate refinement (2026-12-01)
+
+The final harness now also requires a bitemporal sector map for residual-low-volatility, explicit verified transaction-execution semantics for insider-cluster events, and a helper applying the same per-side cost scenario to candidate and baseline. The expanded offline suite passed 25/25 tests in [run 46704037424](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46704037424). This remains implementation validation only: no market-data test, alpha result or OOS claim. PR #339 remains draft.
