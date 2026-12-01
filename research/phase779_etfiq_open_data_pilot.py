@@ -430,6 +430,9 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
     flow_count = int(flow_snapshot["total_funds_reported"] or 0)
     index_count = int(index_summary["daily_funds_index"] or 0)
     coverage_gap = index_count - flow_count
+    published_count = int(flow_snapshot["funds_published"] or 0)
+    not_read_count = int(flow_snapshot["funds_not_read"] or 0)
+    published_minus_not_read_minus_snapshot = published_count - not_read_count - flow_count
 
     capture_completed = utc_now()
     capture_id = capture_completed.strftime("%Y%m%dT%H%M%SZ")
@@ -497,6 +500,7 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
             "daily_funds_index": index_count,
             "latest_snapshot_funds": flow_count,
             "index_minus_snapshot_funds": coverage_gap,
+            "published_minus_not_read_minus_snapshot": published_minus_not_read_minus_snapshot,
             "daily_assets_pct_index": index_summary["daily_assets_pct_index"],
         },
         "tri_series": series_summaries,
@@ -525,6 +529,7 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
         "flow_index_funds": index_count,
         "latest_snapshot_funds": flow_count,
         "index_snapshot_count_gap": coverage_gap,
+        "published_minus_not_read_minus_snapshot": published_minus_not_read_minus_snapshot,
         "tri_series_validated": len(series_summaries),
         "tri_series_failed": len(series_errors),
         "tri_vintage_rows": len(tri_rows),
