@@ -14,7 +14,7 @@ class Phase758Tests(unittest.TestCase):
         self.assertEqual(status_for_records([]), "NOT_LISTED_AS_FILED")
         self.assertEqual(status_for_records([{"status": ""}]), "LISTED_CURRENT")
         self.assertEqual(status_for_records([{"status": "*A*"}]), "LISTED_CURRENT")
-        self.assertEqual(status_for_records([{"status": "*D*"}]), "DELETED_ONLY")
+        self.assertEqual(status_for_records([{"status": "*D*"}]), "DELETED_AS_OF_LIST")
         self.assertEqual(status_for_records([{"status": "*D*"}, {"status": ""}]), "LIST_STATUS_CONFLICT")
 
     def test_official_list_parser_preserves_line_numbers_and_status(self):
