@@ -35,6 +35,21 @@ class Phase767Tests(unittest.TestCase):
         s,d=compare_rows([row(value="100")],[row(value="120")],"NEW HOLDINGS","A","P")
         self.assertEqual(s["new_holdings_overlap_keys"],1)
         self.assertEqual(s["pair_disposition"],"NEW_HOLDINGS_ADDITIVE_QUARANTINE")
+
+    def test_new_holdings_parent_only_rows_are_not_mislabeled_as_overlap(self):
+        s,d=compare_rows([row(cusip="111111111")],[row(cusip="222222222")],"NEW HOLDINGS","A","P")
+        classes={x["classification"] for x in d}
+        self.assertIn("NEW_HOLDINGS_PARENT_ONLY",classes)
+        self.assertNotIn("NEW_HOLDINGS_KEY_OVERLAP",classes)
+        self.assertEqual(s["overlap_keys"],0)
+        self.assertEqual(s["pair_disposition"],"NEW_HOLDINGS_ADDITIVE_CANDIDATE")
+
+    def test_entry_total_mismatch_overrides_pair_disposition(self):
+        from research.phase767_sec13f_parent_amendment_table_diff import final_pair_disposition
+        self.assertEqual(final_pair_disposition("RESTATEMENT_REPLACEMENT_DIFF_COMPLETE","QUARANTINE_ENTRY_TOTAL_MISMATCH"),
+                         "PAIR_ENTRY_TOTAL_MISMATCH_QUARANTINE")
+        self.assertEqual(final_pair_disposition("NEW_HOLDINGS_ADDITIVE_CANDIDATE","PASS"),
+                         "NEW_HOLDINGS_ADDITIVE_CANDIDATE")
     def test_new_holdings_duplicate_child_key_is_quarantined(self):
         s,d=compare_rows([row(cusip="111111111")],[row(cusip="222222222"),row(cusip="222222222",value="101")],"NEW HOLDINGS","A","P")
         self.assertEqual(s["child_duplicate_keys"],1);self.assertEqual(s["pair_disposition"],"NEW_HOLDINGS_ADDITIVE_QUARANTINE")
