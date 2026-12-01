@@ -1,6 +1,6 @@
 import unittest
 from research.phase768_sec13f_quarter_state_reconstruction import (
-    transition_state,duplicate_key_count,version_integrity,key_for,select_list_quarter,list_membership
+    transition_state,duplicate_key_count,version_integrity,key_for,select_list_quarter,list_membership,row_content_hash
 )
 
 def row(cusip,value="100",shares="10",issuer="ACME"):
@@ -98,5 +98,13 @@ class Phase768Tests(unittest.TestCase):
         self.assertEqual(result["filing_date_list_issuer"],"ACME CORP")
         self.assertEqual(result["filing_date_list_clock_status"],
             "CURRENT_AS_OF_SNAPSHOT_PUBLICATION_NOT_CERTIFIED")
+
+    def test_row_content_hash_changes_when_value_or_shares_change(self):
+        base={"issuer_as_filed":"ACME","title_as_filed":"COM","cusip_as_filed":"123456789",
+              "put_call":"","value_raw":"100","shares_raw":"10","share_type":"SH",
+              "investment_discretion":"SOLE","other_manager":"","voting_sole":"10",
+              "voting_shared":"0","voting_none":"0","figi":""}
+        self.assertNotEqual(row_content_hash(base),row_content_hash(dict(base,value_raw="101")))
+        self.assertNotEqual(row_content_hash(base),row_content_hash(dict(base,shares_raw="11")))
 
 if __name__=="__main__":unittest.main()
