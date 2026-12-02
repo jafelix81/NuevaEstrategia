@@ -3,9 +3,10 @@
     "excluded": [
       "vendor close (Tiingo)",
       "raw issuer files",
-      "issuer-owned NAV/share-count source fields"
+      "issuer-published net-assets, NAV-date and share-count fields",
+      "project-derived metrics requiring issuer-owned inputs"
     ],
-    "flows": "ETFIQ-computed daily flow arithmetic and labels",
+    "flows": "ETFIQ-computed flowUsd, roundTripUsd, flowPctOfStartNetAssets and ETFIQ labels; round-trip-excluded USD is computed only from ETFIQ flowUsd and roundTripUsd",
     "series": "tri only; ETFIQ-computed total return index"
   },
   "attribution": "ETFIQ (etfiq.com)",
@@ -463,5 +464,14 @@
   ],
   "tri_series_errors": [],
   "tri_vintage_csv": "etfiq_tri_vintages_20261201T224139Z.csv.gz",
-  "tri_vintage_rows": 153918
+  "tri_vintage_rows": 153918,
+  "post_capture_sanitization": {
+    "audit_at_utc": "2026-12-02",
+    "removed_derived_fields": [
+      "nav_anchor_valid",
+      "flow_ex_round_trip_pct_of_start_aum"
+    ],
+    "reason": "Removed from the committed snapshot after forensic review of ETFIQ's 2026-11-30 licence boundary.",
+    "raw_flow_response_sha256": "21d32dffd2a14dbdda5d6c5cf9e1a8a3d4c501509fbd744db5dabadb07d88f33"
+  }
 }

@@ -11,9 +11,10 @@ from research.phase779_etfiq_open_data_pilot import (
 )
 
 
-def citation(*, etfiq_fields=None, vendor_fields=None, as_of="2026-11-30"):
+def citation(*, etfiq_fields=None, vendor_fields=None, as_of="2026-11-30", file_class="ETFIQ-computed"):
     value = {
         "publisher": "ETFIQ",
+        "class": file_class,
         "as_of": as_of,
         "license_text": "Computed by ETFIQ. Free to use with attribution: ETFIQ (etfiq.com).",
     }
@@ -70,11 +71,11 @@ class Phase779Tests(unittest.TestCase):
         self.assertFalse(result["rows"][0]["signal_eligible"])
         self.assertEqual(result["target_rows_missing"], ["QQQ"])
 
-    def test_current_flow_row_calculates_round_trip_sensitivity(self):
+    def test_current_flow_row_uses_only_etfiq_computed_fields(self):
         payload = {
             "cite": citation(as_of="2026-11-30"),
             "asOf": "2026-11-30",
-            "funds": [flow_row()],
+            "funds": [flow_row(startNetAssetsUsd="DO_NOT_READ", startNetAssetsDate="invalid", navDate="invalid")],
             "total": {"funds": 1, "flowUsd": 200},
         }
         result = build_flow_snapshot(
@@ -87,10 +88,26 @@ class Phase779Tests(unittest.TestCase):
         self.assertTrue(row["data_eligible_for_prospective_feature"])
         self.assertFalse(row["signal_eligible"])
         self.assertAlmostEqual(row["flow_pct_of_start_aum_published"], 2.0)
-        self.assertTrue(row["nav_anchor_valid"])
-        self.assertNotIn("start_net_assets_usd", row)
         self.assertAlmostEqual(row["flow_ex_round_trip_usd"], 150.0)
-        self.assertAlmostEqual(row["flow_ex_round_trip_pct_of_start_aum"], 1.5)
+        self.assertNotIn("nav_anchor_valid", row)
+        self.assertNotIn("flow_ex_round_trip_pct_of_start_aum", row)
+        self.assertFalse(any("start_net_assets" in key or "nav_date" in key for key in row))
+
+
+    def test_flow_file_must_be_etfiq_computed(self):
+        payload = {
+            "cite": citation(as_of="2026-11-30", file_class="mixed"),
+            "asOf": "2026-11-30",
+            "funds": [flow_row()],
+            "total": {"funds": 1, "flowUsd": 200},
+        }
+        with self.assertRaisesRegex(ValueError, "not classified as ETFIQ-computed"):
+            build_flow_snapshot(
+                payload,
+                last_completed_session="2026-11-30",
+                first_seen_at_utc="2026-12-01T22:00:00Z",
+                target_tickers=("SPY",),
+            )
 
     def test_missing_ticker_is_not_imputed_as_zero(self):
         payload = {
@@ -146,11 +163,11 @@ class Phase779Tests(unittest.TestCase):
             {"HELD_OUT_BY_PUBLISHER", "PUBLISHER_STATUS_NOT_OK"},
         )
 
-    def test_invalid_nav_anchor_is_quarantined(self):
+    def test_issuer_owned_aum_nav_fields_are_ignored(self):
         payload = {
             "cite": citation(as_of="2026-11-30"),
             "asOf": "2026-11-30",
-            "funds": [flow_row("SPY", navDate="2026-11-30", startNetAssetsDate="2026-11-30")],
+            "funds": [flow_row("SPY", navDate="2026-11-30", startNetAssetsDate="not-a-date", startNetAssetsUsd="not-numeric")],
             "total": {"funds": 1},
         }
         result = build_flow_snapshot(
@@ -159,8 +176,10 @@ class Phase779Tests(unittest.TestCase):
             first_seen_at_utc="2026-12-01T22:00:00Z",
             target_tickers=("SPY",),
         )
-        self.assertEqual(result["rows"], [])
-        self.assertEqual(result["target_rows_quarantined"][0]["reason"], "INVALID_FLOW_ROW")
+        self.assertEqual(result["target_rows_valid"], 1)
+        self.assertEqual(result["target_rows_quarantined"], [])
+        self.assertNotIn("nav_anchor_valid", result["rows"][0])
+        self.assertNotIn("flow_ex_round_trip_pct_of_start_aum", result["rows"][0])
 
     def test_missing_round_trip_is_not_assumed_zero(self):
         payload = {
@@ -177,7 +196,7 @@ class Phase779Tests(unittest.TestCase):
         )
         row = result["rows"][0]
         self.assertIsNone(row["round_trip_usd"])
-        self.assertIsNone(row["flow_ex_round_trip_pct_of_start_aum"])
+        self.assertIsNone(row["flow_ex_round_trip_usd"])
 
     def test_tri_parser_extracts_only_etfiq_tri_values(self):
         payload = {
