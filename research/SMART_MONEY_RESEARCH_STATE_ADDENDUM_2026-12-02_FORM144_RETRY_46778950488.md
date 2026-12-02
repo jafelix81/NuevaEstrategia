@@ -16,7 +16,7 @@ The retry completed the live Form 144 capture, all post-capture audits, and the 
 - New structured details: 2,026 rows across 316 accessions. Ten older accessions were backfilled with 106 rows; 38 event accessions still lack structured details.
 - Structured ledger total: 1,543 accessions / 10,044 detail rows. Event ledger: 1,581 unique accessions.
 - Research-observation eligible: 1,389. Formal plan-date accessions: 684; both formal-plan-date and research-observation eligible: 623.
-- Acceptance reconciliation: 350 rows added; 1,581 total. Zero unresolved rows, duplicate accessions, conflicts, timestamp mismatches or first-seen mismatches.
+- Acceptance reconciliation: 316 rows added by this run; 1,581 total. The post-capture Phase 727 join recovered 350 previously missing event acceptance clocks across the full ledger. Zero unresolved rows, duplicate accessions, conflicts, timestamp mismatches or first-seen mismatches.
 - Public-availability certified: **0**. Signal-eligible: **0**.
 - Crosswalk remains descriptive only: 19 proposed-sale matches across 17 Form 4 accessions; multi-owner and missing-single-owner identity cases remain quarantined.
 
@@ -35,3 +35,8 @@ The commit modified the append-only event, feed-observation, structured-sale-det
 This is a successful prospective data capture and persistence recovery—not evidence of predictive value. No return data, event study, backtest, alpha, bootstrap, LOO, independent OOS or strategy test was run. No signal, universe, portfolio, F80 or production state changed. Paid-data spend remains USD 0.
 
 Global project maturity remains **15.0%**. Phase 499 continues to control the MOM120 rejection; Phase 426 is not reused as a fresh holdout. Short Flow was not duplicated and no unverified Short Flow finding was integrated.
+
+
+## Artifact-level count clarification — 2026-12-02 15:54 UTC
+
+The exact capture ZIP [15559720939](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46778950488/artifacts/15559720939), `summary.json`, records `acceptance_reconciliations_added=316`. The separate Phase 727 post-capture ZIP [15560070542](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46778950488/artifacts/15560070542) records `event_acceptance_recovered_from_reconciliation=350` across the 1,581-event ledger. Therefore 316 is the number newly appended by this capture; 350 is the cumulative number of previously missing event acceptance clocks recovered by the full post-capture join. The earlier wording has been corrected.
