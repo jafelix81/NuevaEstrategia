@@ -1,0 +1,72 @@
+name: Smart Money Research - 30m coordinator dry run
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+# This workflow is intentionally observational. It does not dispatch research,
+# poll vendors, download market data, change production, or call paid services.
+permissions:
+  actions: read
+  contents: read
+
+# Serialize coordinator runs. GitHub retains at most one pending run per group;
+# a newer scheduled tick may replace an older pending tick, which is acceptable
+# because each run recomputes the current active-run snapshot.
+concurrency:
+  group: smart-money-research-30m-coordinator
+  cancel-in-progress: false
+
+jobs:
+  inspect-active-work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect active repository workflows (dry run only)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const currentRunId = context.runId;
+
+            const [running, queued] = await Promise.all([
+              github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner, repo, status: "in_progress", per_page: 100
+              }),
+              github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner, repo, status: "queued", per_page: 100
+              })
+            ]);
+
+            const active = [...running, ...queued]
+              .filter(run => run.id !== currentRunId)
+              .map(run => ({
+                name: run.name,
+                id: run.id,
+                status: run.status,
+                event: run.event,
+                branch: run.head_branch,
+                url: run.html_url
+              }));
+
+            const summary = [
+              "## Smart Money Research — 30-minute coordinator (DRY RUN)",
+              "",
+              "- Mode: **observational only**",
+              "- Research workflows dispatched: **0**",
+              "- Vendor/data requests made: **0**",
+              "- Production or strategy changes: **0**",
+              `- Other active/queued workflow runs observed: **${active.length}**`,
+              "",
+              active.length
+                ? "| Workflow | Status | Event | Branch | Run |\n|---|---|---|---|---|\n" +
+                  active.map(x => `|${x.name}|${x.status}|${x.event}|${x.branch}|[${x.id}](${x.url})|`).join("\n")
+                : "No other queued or in-progress workflow runs were observed.",
+              "",
+              "This coordinator does not invoke ChatGPT automations. A future dispatch mode requires a separately reviewed task registry, explicit allowlist, per-task locking/idempotency, and proof that the task can run safely inside GitHub Actions."
+            ].join("\n");
+
+            await core.summary.addRaw(summary).write();
+            core.notice(`Dry-run complete: observed ${active.length} other queued/in-progress runs; dispatched none.`);
