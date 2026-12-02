@@ -51,7 +51,7 @@ At the audit cutoff:
 - Branches: 508 (five pages of 100 plus eight on page six).
 - No workflow was dispatched or duplicated.
 
-Priority PRs remain drafts with no submitted reviews. Compared with current main, the 13F stack is 89 commits behind (#332/#333/#334/#335/#338 are 12/27/49/84/20 commits ahead); independent-alpha #339–#341 are 48 behind (11/16/21 ahead); ETFIQ #342 is 26 behind (17 ahead); coordinator #343 is 11 behind (two ahead). PR #337 is 69 behind and #336 is 77 behind. Do not merge or rebase the stacked 13F work blindly; refresh in dependency order and rerun the affected gates.
+Priority PRs remain drafts with no submitted reviews. At comparison snapshot main=`0d6da4b` (before this audit's documentation commits), the 13F stack is 89 commits behind (#332/#333/#334/#335/#338 are 12/27/49/84/20 commits ahead); independent-alpha #339–#341 are 48 behind (11/16/21 ahead); ETFIQ #342 is 26 behind (17 ahead); coordinator #343 is 11 behind (two ahead). PR #337 is 69 behind and #336 is 77 behind. Do not merge or rebase the stacked 13F work blindly; refresh in dependency order and rerun the affected gates.
 
 The three previously flagged retention artifacts remain unexpired:
 - FINRA Phase 20C artifact [12562171831](https://github.com/jafelix81/NuevaEstrategia/actions/runs/40098425254/artifacts/12562171831), 145,921,861 bytes, expires 2027-01-22.
