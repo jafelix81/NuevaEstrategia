@@ -361,3 +361,13 @@ Live GitHub metadata confirms PRs #339–#341 are a stacked independent-alpha ha
 **Integration action: no PR is currently eligible for merge.** The safe action is to leave these drafts open and unchanged until a dependency-aware refresh and exact-head checks can be completed; merging any now would violate the selected conservative policy. Do not treat `mergeable=true` metadata as proof of freshness, review, tests or scientific eligibility.
 
 The canonical maturity estimate remains **15.0%**. These governance decisions and repository triage do not change any statistical, economic or independent-OOS evidence gate.
+
+## Artifact deletion verification — 2026-12-02
+
+The project owner manually deleted the three specifically authorized historical GitHub Actions artifacts through the Actions UI. The GitHub Actions artifact-list endpoint was queried after deletion for each original workflow run and returned an empty artifact list in all three cases:
+
+- FINRA run `40098425254`: zero remaining artifacts (deleted target `12562171831`, `phase20c-finfra-walkforward`).
+- ETFIQ run `46762170229`: zero remaining artifacts (deleted target `15546194075`, `phase779-etfiq-open-data-pilot`).
+- ETFIQ run `46762297832`: zero remaining artifacts (deleted target `15548033662`, `phase779-etfiq-open-data-pilot`).
+
+This supersedes the earlier pending-deletion statements above. Only the three named Actions artifacts were deleted; workflow runs, source files, and repository history were not deleted. This is a retention cleanup only: no rights determination, research result, data-quality gate, or project maturity score changed. Global maturity remains **15.0%**; paid-data spend remains USD 0.
