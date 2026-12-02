@@ -41,6 +41,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         signal_at = index[59] + pd.Timedelta(hours=22)
         scores_a = residual_low_volatility_scores(
             assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            membership_vintages=self.membership_vintages(["LOW", "HIGH"]),
         )
         future_mask = pd.to_datetime(assets["observation_date"], utc=True) > index[59]
         assets.loc[future_mask, "value"] = 0.50
@@ -50,6 +51,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         sectors.loc[future_mask, "value"] = 0.50
         scores_b = residual_low_volatility_scores(
             assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            membership_vintages=self.membership_vintages(["LOW", "HIGH"]),
         )
         pd.testing.assert_series_equal(scores_a, scores_b)
         self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
@@ -63,20 +65,37 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         market = self.return_vintages("MARKET", index, np.linspace(-0.005, 0.005, 60))
         sectors = self.return_vintages("TECH", index, np.linspace(-0.004, 0.004, 60))
         scores = residual_low_volatility_scores(
-            assets, market, sectors, self.sector_vintages(["A"]),
+            assets, market, sectors, self.sector_vintages(["A", "FUTURE"]),
             index[-1] + pd.Timedelta(hours=22),
+            membership_vintages=self.membership_vintages(["A"]),
         )
         self.assertEqual(scores.index.tolist(), ["A"])
+
+    def test_residual_low_volatility_fails_closed_when_active_member_has_no_sector(self):
+        index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
+        assets = pd.concat([
+            self.return_vintages("A", index, np.linspace(-0.01, 0.01, 60)),
+            self.return_vintages("B", index, np.linspace(-0.02, 0.02, 60)),
+        ], ignore_index=True)
+        market = self.return_vintages("MARKET", index, np.linspace(-0.005, 0.005, 60))
+        sectors = self.return_vintages("TECH", index, np.linspace(-0.004, 0.004, 60))
+        with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
+            residual_low_volatility_scores(
+                assets, market, sectors, self.sector_vintages(["A"]),
+                index[-1] + pd.Timedelta(hours=22),
+                membership_vintages=self.membership_vintages(["A", "B"]),
+            )
 
     def test_residual_low_volatility_fails_closed_without_pit_sector_map(self):
         index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
         assets = self.return_vintages("A", index, np.ones(60) * 0.01)
         market = self.return_vintages("MARKET", index, np.zeros(60))
         sectors = self.return_vintages("TECH", index, np.zeros(60))
-        with self.assertRaisesRegex(ValueError, "empty_pit_security_universe"):
+        with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
             residual_low_volatility_scores(
                 assets, market, sectors, self.sector_vintages([]),
                 index[-1] + pd.Timedelta(hours=22),
+                membership_vintages=self.membership_vintages(["A"]),
             )
 
     def test_volatility_target_ignores_future_and_late_revised_returns(self):
@@ -303,6 +322,20 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         return pd.DataFrame(rows, columns=[
             "security_id", "effective_from", "effective_to", "known_at",
             "superseded_at", "identity_status", "sector",
+        ])
+
+    def membership_vintages(self, security_ids):
+        rows = [{
+            "security_id": security_id,
+            "effective_from": "2020-01-01T00:00:00Z",
+            "effective_to": None,
+            "known_at": "2020-01-01T00:00:00Z",
+            "superseded_at": None,
+            "identity_status": "VERIFIED",
+        } for security_id in security_ids]
+        return pd.DataFrame(rows, columns=[
+            "security_id", "effective_from", "effective_to", "known_at",
+            "superseded_at", "identity_status",
         ])
 
     def membership_fixture(self):

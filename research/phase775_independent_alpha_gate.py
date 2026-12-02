@@ -385,23 +385,31 @@ def residual_low_volatility_scores(
     market_series_id: str = "MARKET",
     window: int = 60,
     min_observations: int = 50,
+    membership_vintages: pd.DataFrame | None = None,
 ) -> pd.Series:
     """Cross-sectional negative residual volatility from bitemporal return vintages.
 
     Asset, market and sector returns must each carry immutable source hashes and
-    explicit first-seen/superseded timestamps. A date-indexed latest-value price
-    panel is not admissible because later corrections could leak into history.
+    explicit first-seen/superseded timestamps. The independent bitemporal
+    membership map defines the cross-section; sector rows cannot create universe
+    membership, and every active member must have a known sector assignment.
     """
     if window < 2 or min_observations < 3 or min_observations > window:
         raise ValueError("invalid_residual_volatility_window")
     asof = _asof_utc(signal_at)
+    if membership_vintages is None:
+        raise ValueError("missing_pit_membership_map")
+    active_security_ids = set(point_in_time_universe(membership_vintages, asof))
+    if not active_security_ids:
+        raise ValueError("empty_pit_security_universe")
     sector_by_security = point_in_time_sector_map(sector_vintages, asof)
+    missing_sector = sorted(active_security_ids - set(sector_by_security))
+    if missing_sector:
+        raise ValueError(f"missing_pit_sector_mapping:{missing_sector}")
     market = point_in_time_return_series(market_return_vintages, market_series_id, asof)
     if "series_id" not in asset_return_vintages.columns:
         raise ValueError("missing_asset_return_series_id")
-    active_security_ids = sorted(sector_by_security)
-    if not active_security_ids:
-        raise ValueError("empty_pit_security_universe")
+    active_security_ids = sorted(active_security_ids)
     scores = {}
     for security_id in active_security_ids:
         sector = sector_by_security.get(security_id)
