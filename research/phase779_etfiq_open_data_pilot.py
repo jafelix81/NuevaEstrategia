@@ -62,13 +62,15 @@ def finite_number(value: Any, field: str, *, required: bool = True) -> float | N
     return result
 
 
-def validate_etfiq_citation(payload: dict[str, Any], *, require_tri: bool = False) -> dict[str, Any]:
+def validate_etfiq_citation(payload: dict[str, Any], *, require_tri: bool = False, require_etfiq_computed_file: bool = False) -> dict[str, Any]:
     cite = payload.get("cite")
     if not isinstance(cite, dict) or cite.get("publisher") != "ETFIQ":
         raise ValueError("missing ETFIQ publisher citation")
     license_text = str(cite.get("license_text") or "")
     if "free to use with attribution" not in license_text.lower():
         raise ValueError("ETFIQ attribution licence text not present")
+    if require_etfiq_computed_file and cite.get("class") != "ETFIQ-computed":
+        raise ValueError("daily flow file is not classified as ETFIQ-computed")
     if require_tri:
         etfiq_fields = cite.get("etfiq_fields") or []
         if "tri" not in etfiq_fields:
@@ -163,7 +165,7 @@ def build_flow_snapshot(
     first_seen_at_utc: str,
     target_tickers: tuple[str, ...] = TICKERS,
 ) -> dict[str, Any]:
-    cite = validate_etfiq_citation(payload)
+    cite = validate_etfiq_citation(payload, require_etfiq_computed_file=True)
     as_of_raw = payload.get("asOf") or cite.get("as_of")
     as_of = parse_date(as_of_raw, "flows.asOf").isoformat()
     freshness = classify_asof(as_of, last_completed_session)
@@ -205,23 +207,18 @@ def build_flow_snapshot(
             continue
 
         try:
+            # Persist only ETFIQ-computed flow fields. Do not read issuer-owned
+            # starting-net-assets, NAV-date or share-count fields.
             flow_usd = finite_number(row.get("flowUsd"), "flowUsd")
-            start_aum = finite_number(row.get("startNetAssetsUsd"), "startNetAssetsUsd")
             round_trip = finite_number(row.get("roundTripUsd"), "roundTripUsd", required=False)
-            if start_aum is None or start_aum <= 0:
-                raise ValueError("startNetAssetsUsd must be positive")
-            nav_date = parse_date(row.get("navDate"), "navDate")
-            start_aum_date = parse_date(row.get("startNetAssetsDate"), "startNetAssetsDate")
-            if nav_date != start_aum_date:
-                raise ValueError("navDate and startNetAssetsDate disagree")
-            if nav_date >= parse_date(as_of, "as_of"):
-                raise ValueError("NAV/AUM anchor must precede the flow as-of date")
+            published_flow_pct = finite_number(
+                row.get("flowPctOfStartNetAssets"), "flowPctOfStartNetAssets", required=False
+            )
         except (ValueError, TypeError) as exc:
-            quarantined.append({"ticker": ticker, "reason": "INVALID_FLOW_ROW", "detail": str(exc)})
+            quarantined.append({"ticker": ticker, "reason": "INVALID_ETFIQ_FLOW_FIELD", "detail": str(exc)})
             continue
 
         ex_round_trip_usd = None if round_trip is None else flow_usd - round_trip
-        ex_round_trip_pct = None if ex_round_trip_usd is None else 100.0 * ex_round_trip_usd / start_aum
         data_eligible = freshness == "AS_OF_CURRENT"
         selected.append({
             "ticker": ticker,
@@ -234,11 +231,7 @@ def build_flow_snapshot(
             "flow_usd": flow_usd,
             "round_trip_usd": round_trip,
             "flow_ex_round_trip_usd": ex_round_trip_usd,
-            "nav_anchor_valid": True,
-            "flow_pct_of_start_aum_published": finite_number(
-                row.get("flowPctOfStartNetAssets"), "flowPctOfStartNetAssets", required=False
-            ),
-            "flow_ex_round_trip_pct_of_start_aum": ex_round_trip_pct,
+            "flow_pct_of_start_aum_published": published_flow_pct,
             "held": False,
             "publisher_status": "ok",
             "data_eligible_for_prospective_feature": data_eligible,
@@ -447,6 +440,7 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
             "page": "https://etfiq.com/flows/",
             "license": LICENSE_URL,
             "license_text": "Computed by ETFIQ. Free to use with attribution: ETFIQ (etfiq.com).",
+            "fields_note": "Only ETFIQ-computed flowUsd, roundTripUsd, flowPctOfStartNetAssets and ETFIQ labels are retained; issuer-published starting net assets, NAV dates and share counts, plus project-derived metrics requiring those fields, are excluded.",
             "attribution": ATTRIBUTION,
         },
         "capture": flow_meta,
@@ -478,9 +472,9 @@ def run_live(output_dir: pathlib.Path) -> dict[str, Any]:
         "license_url": LICENSE_URL,
         "public_data_access": "no account, API key, email, vendor contact or purchase",
         "allowed_fields_only": {
-            "flows": "ETFIQ-computed daily flow arithmetic and labels",
+            "flows": "ETFIQ-computed flowUsd, roundTripUsd, flowPctOfStartNetAssets and ETFIQ labels; round-trip-excluded USD is computed only from ETFIQ flowUsd and roundTripUsd",
             "series": "tri only; ETFIQ-computed total return index",
-            "excluded": ["vendor close (Tiingo)", "raw issuer files", "issuer-owned NAV/share-count source fields"],
+            "excluded": ["vendor close (Tiingo)", "raw issuer files", "issuer-published net-assets, NAV-date and share-count fields", "project-derived metrics requiring issuer-owned inputs"],
         },
         "flow": {
             "url": FLOW_URL,
