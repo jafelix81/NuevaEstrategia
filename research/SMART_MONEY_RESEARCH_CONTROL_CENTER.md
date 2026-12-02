@@ -345,3 +345,19 @@ After the three Phase 782 documentation commits advanced main, current compariso
 - No admitted stock PIT/delisted price panel, alpha test, net economic result, bootstrap/LOO promotion or independent OOS evidence. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. Phase 29 remains invalid for promotion (costs recorded but not applied; static/Yahoo universe not strict PIT). F80 optional, production unchanged, paid-data spend USD 0.
 
 The single global maturity estimate remains **15.0%**; no scored evidence gate changed.
+
+
+## Human decisions and execution — 2026-12-02
+
+The project owner explicitly selected:
+- **Historical Actions artifacts: DELETE.** Authorized targets are FINRA artifact `12562171831` (run `40098425254`), ETFIQ artifact `15546194075` (run `46762170229`), and ETFIQ artifact `15548033662` (run `46762297832`). Deletion is pending because the connected GitHub capability in this session exposes artifact listing/download but no artifact-delete operation. No deletion is claimed. Do not retain these as approved archival artifacts; execute deletion through GitHub Actions UI or an authorized GitHub API/CLI path when available.
+- **Data budget: FREE ONLY.** No paid plans, purchases, vendor contact, quote requests, or account/key creation. Screen public/free sources only; still require lawful terms, broad enough coverage, immutable/ex-ante PIT vintages, survivorship/delisted outcomes and reproducibility before admitting a source.
+- **PR integration: CONSERVATIVE.** Refresh each candidate against current main in dependency order, resolve conflicts, rerun its full required checks on the exact refreshed head, inspect reviews/diffs and merge only when all gates pass. No force-update, blind merge, or branch deletion.
+
+### PR disposition at decision time
+
+Live GitHub metadata confirms PRs #339–#341 are a stacked independent-alpha harness chain (#340 bases on #339; #341 bases on #340); #332–#335/#338 form a dependent SEC 13F chain; #342 is an ETFIQ source pilot; #343 is a 30-minute observational coordinator draft. The relevant PRs are drafts and have no submitted reviews in the prior verified review audit. #341's 38/38 test result validates its then-current harness head only; it does not validate market data or alpha. #342's licence/freshness/count gates remain unresolved. #343 has not been executed in Actions. The 13F chain has material divergence and unresolved data/semantic dispositions. PR #1 (Phase 29) remains materially stale and invalid for promotion because its costs were not applied and its universe is not strict PIT.
+
+**Integration action: no PR is currently eligible for merge.** The safe action is to leave these drafts open and unchanged until a dependency-aware refresh and exact-head checks can be completed; merging any now would violate the selected conservative policy. Do not treat `mergeable=true` metadata as proof of freshness, review, tests or scientific eligibility.
+
+The canonical maturity estimate remains **15.0%**. These governance decisions and repository triage do not change any statistical, economic or independent-OOS evidence gate.
