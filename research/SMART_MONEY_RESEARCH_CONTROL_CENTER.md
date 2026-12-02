@@ -260,3 +260,15 @@ See [Form 144 retry addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-02_FOR
 - No new 13F source/lineage result, Short Flow return evidence, alpha test, bootstrap/LOO or independent OOS result was found. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. F80/production unchanged; paid-data spend USD 0.
 
 The single global maturity estimate remains **15.0%**. This audit and artifact-retention recheck do not change any scored evidence gate.
+
+
+## Latest execution audit — 2026-12-02 08:08 UTC (repository and 13F branch reconciliation)
+
+- Latest 100 Actions runs: **0 queued / 0 in progress**; newest Form 144 run 46778950488 attempt 2 passed both live capture and offline regression. The 316-accession capture is persisted; public availability certified and signal-eligible counts remain zero. Phase 780 run 46778743510 passed 16/16 offline tests; its live job was skipped.
+- Rechecked the latest 13F evidence: Phase 774 run 46695947207 reproduced six source hashes and ordered row sets, but exact cover/table value matches = 0 and value-weight promotions = 0. Phase 768 run 46673559257 passed the row-content-hash, seven-quarantine and aggregation audits; 154,933 row hashes and 28,549 final positions joined 1:1. No rows or quarantines were promoted.
+- **Material integration blocker:** PRs #332, #333, #334, #335 and #338 are respectively 12, 27, 49, 84 and 20 commits ahead of main but all 82 commits behind it; #333–#335 and #338 report unstable mergeability, while #332 is unknown. None has a submitted review. Do not merge this stale stack. Refresh/rebase and rerun the dependency chain before integration; the current six-filing value-weight gate remains no-go.
+- PR #339–#341 remain draft code-only independent-alpha gates; #342 remains draft with 16/16 offline tests; #343 remains an unreviewed, read-only observational coordinator with no dispatch capability and no run. Open PR search count is 106. The first 500 branch names and all 149 workflow files were inventoried; no branches or PRs were pruned.
+- Short Flow remains at its 2026-11-27 observation (327/335; zero signal-eligible); no new subordinate evidence was integrated. The legacy FINRA and two ETFIQ retention artifacts remain unexpired and still require owner review.
+- No new price/terminal-return panel, backtest, alpha, net economics, bootstrap/LOO or independent OOS evidence. Phase 499 rejection, Phase 426 non-holdout status, F80 optionality, no-production-change rule and USD 0 paid-data spend remain unchanged.
+
+See [repository and 13F branch audit](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-02_REPOSITORY_AND_13F_BRANCH_AUDIT.md). The single global maturity estimate remains **15.0%**; no evidence gate changed.
