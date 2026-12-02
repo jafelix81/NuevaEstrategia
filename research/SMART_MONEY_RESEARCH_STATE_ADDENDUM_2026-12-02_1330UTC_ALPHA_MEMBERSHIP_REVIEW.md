@@ -19,7 +19,7 @@ Corrected the existing draft PR #341 branch phase777-strict-pit-clock-and-univer
 - Every active member must have a known sector assignment; missing assignments fail closed.
 - The regression fixtures now pass an explicit membership map, verify that future/non-member sector rows are ignored, and verify that an active member without a sector assignment causes failure.
 
-**Validation limitation:** the new commit is visible on PR #341, but no workflow run has been triggered for it. The existing Phase 777 result (37/37) validates the prior commit only, not this follow-up. The repository's Phase 775 workflow is not present on main, and the available GitHub connector exposes no workflow-dispatch operation. Do not describe the new patch as CI-passed until a hosted or reproducible local test run covers commit 62bba7c. PR #341 remains draft and 54 commits behind main; it must be refreshed and tested in dependency order before integration.
+**Validation:** hosted workflow [46891939014](https://github.com/jafelix81/NuevaEstrategia/actions/runs/46891939014) ran against exact head commit 62bba7cc5087b548fbd113f88e5db7835f582791. Its single offline-gates job passed; the log confirms **38/38 deterministic tests**. No artifact was produced. This validates the corrected harness, not a market-data test or alpha result. PR #341 remains draft and 54 commits behind main; it must still be refreshed in dependency order and reviewed before integration.
 
 ## Disposition
 
