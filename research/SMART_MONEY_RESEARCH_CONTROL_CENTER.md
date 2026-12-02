@@ -297,3 +297,11 @@ The single global maturity estimate remains **15.0%**. No statistical edge, net 
 The single global maturity estimate remains **15.0%**. These first-seen captures improve metadata coverage but do not change source/PIT scoring because public availability and research eligibility remain zero. Statistical edge, net economic edge and independent OOS remain unproven; Phase 499 remains the controlling MOM120 rejection, Phase 426 is not a fresh holdout, F80 remains optional, production is unchanged and paid-data spend remains USD 0.
 
 See [Form 4 / 13F capture addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-02_FORM4_13F_CAPTURE_46866383380_46870102791.md).
+
+
+## Latest execution audit — 2026-12-02 12:47 UTC (live Actions, artifacts and branch reconciliation)
+
+- Added [live repository audit addendum](SMART_MONEY_RESEARCH_STATE_ADDENDUM_2026-12-02_1247UTC_LIVE_REPOSITORY_AUDIT.md). The latest 100 Actions runs contain zero queued/in-progress runs; newest successful captures are Form 4 Phase 476 (477 bounded new accessions; 92/92 offline tests) and 13F Phase 614 (15 bounded metadata observations; 37/37 offline tests). Both job logs and uploaded ZIP artifacts were inspected. Neither capture created research-eligible or signal-eligible observations.
+- Re-enumerated all 508 branches and 106 open PRs. Against main `f49bec9`, the 13F stack (#332–#335, #338) is 93 commits behind; independent-alpha #339–#341 is 52 behind; ETFIQ #342 is 30 behind; coordinator #343 is 15 behind. All remain divergent. No blind merge/rebase or workflow dispatch was attempted.
+- Rechecked the three legacy FINRA/ETFIQ Actions artifacts; all remain unexpired. Owner retention/rights review is still required. Short Flow remains at its 2026-12-01 report (last trade date 2026-11-27; 327/335; 28 duplicate occurrences quarantined; zero eligible signals); no new Short Flow evidence was integrated.
+- No price/PIT panel or economic test became admissible. Statistical edge, net economic edge and independent OOS remain unproven. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. F80 optional, production unchanged, paid-data spend USD 0. The global maturity estimate remains **15.0%**.
