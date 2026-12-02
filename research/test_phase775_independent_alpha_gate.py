@@ -41,6 +41,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         signal_at = index[59] + pd.Timedelta(hours=22)
         scores_a = residual_low_volatility_scores(
             assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            membership_vintages=self.membership_vintages(["LOW", "HIGH"]),
         )
         future_mask = pd.to_datetime(assets["observation_date"], utc=True) > index[59]
         assets.loc[future_mask, "value"] = 0.50
@@ -50,9 +51,40 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         sectors.loc[future_mask, "value"] = 0.50
         scores_b = residual_low_volatility_scores(
             assets, market, sectors, self.sector_vintages(["LOW", "HIGH"]), signal_at,
+            membership_vintages=self.membership_vintages(["LOW", "HIGH"]),
         )
         pd.testing.assert_series_equal(scores_a, scores_b)
         self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
+
+    def test_residual_low_volatility_ignores_future_only_security_vintage(self):
+        index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
+        asset = self.return_vintages("A", index, np.linspace(-0.01, 0.01, 60))
+        future_index = pd.date_range("2026-01-01", periods=2, freq="B", tz="UTC")
+        future = self.return_vintages("FUTURE", future_index, np.array([0.10, 0.20]))
+        assets = pd.concat([asset, future], ignore_index=True)
+        market = self.return_vintages("MARKET", index, np.linspace(-0.005, 0.005, 60))
+        sectors = self.return_vintages("TECH", index, np.linspace(-0.004, 0.004, 60))
+        scores = residual_low_volatility_scores(
+            assets, market, sectors, self.sector_vintages(["A", "FUTURE"]),
+            index[-1] + pd.Timedelta(hours=22),
+            membership_vintages=self.membership_vintages(["A"]),
+        )
+        self.assertEqual(scores.index.tolist(), ["A"])
+
+    def test_residual_low_volatility_fails_closed_when_active_member_has_no_sector(self):
+        index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
+        assets = pd.concat([
+            self.return_vintages("A", index, np.linspace(-0.01, 0.01, 60)),
+            self.return_vintages("B", index, np.linspace(-0.02, 0.02, 60)),
+        ], ignore_index=True)
+        market = self.return_vintages("MARKET", index, np.linspace(-0.005, 0.005, 60))
+        sectors = self.return_vintages("TECH", index, np.linspace(-0.004, 0.004, 60))
+        with self.assertRaisesRegex(ValueError, "missing_pit_sector_mapping"):
+            residual_low_volatility_scores(
+                assets, market, sectors, self.sector_vintages(["A"]),
+                index[-1] + pd.Timedelta(hours=22),
+                membership_vintages=self.membership_vintages(["A", "B"]),
+            )
 
     def test_residual_low_volatility_fails_closed_without_pit_sector_map(self):
         index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
@@ -63,6 +95,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             residual_low_volatility_scores(
                 assets, market, sectors, self.sector_vintages([]),
                 index[-1] + pd.Timedelta(hours=22),
+                membership_vintages=self.membership_vintages(["A"]),
             )
 
     def test_volatility_target_ignores_future_and_late_revised_returns(self):
@@ -163,6 +196,43 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         self.assertEqual(scores.to_dict(), {"A": 2})
 
 
+    def test_insider_cluster_rejects_date_only_first_public_clock(self):
+        events = pd.DataFrame([{
+            "security_id": "A", "owner_id": "O1",
+            "transaction_date": "2026-11-20",
+            "first_public_at": "2026-11-21",
+            "is_open_market_purchase": True, "execution_verified": True,
+            "is_derivative": False, "identity_status": "VERIFIED",
+        }])
+        with self.assertRaisesRegex(ValueError, "explicit_timezone:first_public_at"):
+            insider_cluster_scores(events, "2026-12-01T16:00:00Z")
+
+    def test_terminal_return_rejects_date_only_knowledge_clock(self):
+        positions = pd.DataFrame([{
+            "security_id": "A", "exit_at": "2024-03-01T21:00:00Z",
+        }])
+        outcomes = pd.DataFrame([{
+            "security_id": "A", "last_trade_at": "2024-02-01T21:00:00Z",
+            "is_delisted": True, "terminal_return": -0.42,
+            "known_at": "2024-02-15",
+        }])
+        with self.assertRaisesRegex(ValueError, "explicit_timezone:known_at"):
+            validate_terminal_return_coverage(
+                positions, outcomes, "2024-03-05T00:00:00Z",
+            )
+
+    def test_terminal_return_rejects_date_only_label_cutoff(self):
+        positions = pd.DataFrame([{
+            "security_id": "A", "exit_at": "2024-03-01T21:00:00Z",
+        }])
+        outcomes = pd.DataFrame([{
+            "security_id": "A", "last_trade_at": "2024-02-01T21:00:00Z",
+            "is_delisted": True, "terminal_return": -0.42,
+            "known_at": "2024-02-15T00:00:00Z",
+        }])
+        with self.assertRaisesRegex(ValueError, "signal_timestamp_must_be_timezone_aware"):
+            validate_terminal_return_coverage(positions, outcomes, "2024-03-05")
+
     def test_paired_incremental_summary_withholds_inference_for_eight_rebalances(self):
         dates = pd.date_range("2024-01-01", periods=8, freq="21D")
         candidate = pd.Series(np.repeat(0.001, 8), index=dates)
@@ -254,6 +324,20 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             "superseded_at", "identity_status", "sector",
         ])
 
+    def membership_vintages(self, security_ids):
+        rows = [{
+            "security_id": security_id,
+            "effective_from": "2020-01-01T00:00:00Z",
+            "effective_to": None,
+            "known_at": "2020-01-01T00:00:00Z",
+            "superseded_at": None,
+            "identity_status": "VERIFIED",
+        } for security_id in security_ids]
+        return pd.DataFrame(rows, columns=[
+            "security_id", "effective_from", "effective_to", "known_at",
+            "superseded_at", "identity_status",
+        ])
+
     def membership_fixture(self):
         return pd.DataFrame([
             {
@@ -271,6 +355,16 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_pit_universe_excludes_future_known_membership(self):
         result = point_in_time_universe(self.membership_fixture(), "2024-01-02T16:00:00Z")
         self.assertEqual(result, ["A"])
+
+    def test_pit_universe_rejects_date_only_known_at(self):
+        frame = self.membership_fixture().iloc[[0]].copy()
+        frame.loc[frame.index[0], "known_at"] = "2020-01-01"
+        with self.assertRaisesRegex(ValueError, "explicit_timezone:known_at"):
+            point_in_time_universe(frame, "2024-01-02T16:00:00Z")
+
+    def test_pit_universe_requires_timezone_aware_signal(self):
+        with self.assertRaisesRegex(ValueError, "signal_timestamp_must_be_timezone_aware"):
+            point_in_time_universe(self.membership_fixture(), "2024-01-02")
 
     def test_pit_universe_rejects_malformed_optional_timestamp(self):
         frame = self.membership_fixture().iloc[[0]].copy()
@@ -299,6 +393,15 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             "entry_at": "2024-01-03T14:30:00Z",
         }])
         with self.assertRaisesRegex(ValueError, "missing_signal_security_id"):
+            validate_signal_timestamps(frame)
+
+    def test_signal_timestamps_reject_date_only_clocks(self):
+        frame = pd.DataFrame([{
+            "security_id": "A", "signal_at": "2024-01-02",
+            "feature_known_at": "2024-01-02T15:00:00Z",
+            "entry_at": "2024-01-03T14:30:00Z",
+        }])
+        with self.assertRaisesRegex(ValueError, "explicit_timezone:signal_at"):
             validate_signal_timestamps(frame)
 
     def test_signal_rejects_feature_known_after_signal(self):
