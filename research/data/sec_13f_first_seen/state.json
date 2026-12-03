@@ -2,37 +2,37 @@
   "all_feeds_successful": true,
   "feeds": {
     "13F-HR": {
-      "last_poll_run_id": "46870102791",
+      "last_poll_run_id": "47120211814",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-02T11:20:04Z",
-      "latest_accession": "0001580642-26-008022",
-      "latest_feed_updated_utc": "2026-12-01T23:52:00Z"
+      "last_successful_poll_end_utc": "2026-12-03T13:52:19Z",
+      "latest_accession": "0001989061-26-000004",
+      "latest_feed_updated_utc": "2026-12-02T20:34:00Z"
     },
     "13F-HR-A": {
-      "last_poll_run_id": "46870102791",
+      "last_poll_run_id": "47120211814",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-02T11:20:04Z",
-      "latest_accession": "0000720005-26-000089",
-      "latest_feed_updated_utc": "2026-12-01T20:39:12Z"
+      "last_successful_poll_end_utc": "2026-12-03T13:52:19Z",
+      "latest_accession": "0001728681-26-000016",
+      "latest_feed_updated_utc": "2026-12-02T18:46:54Z"
     },
     "13F-NT": {
-      "last_poll_run_id": "46870102791",
+      "last_poll_run_id": "47120211814",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-02T11:20:04Z",
+      "last_successful_poll_end_utc": "2026-12-03T13:52:19Z",
       "latest_accession": "0001761875-26-000007",
       "latest_feed_updated_utc": ""
     },
     "13F-NT-A": {
-      "last_poll_run_id": "46870102791",
+      "last_poll_run_id": "47120211814",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-02T11:20:04Z",
+      "last_successful_poll_end_utc": "2026-12-03T13:52:19Z",
       "latest_accession": "",
       "latest_feed_updated_utc": ""
     }
   },
-  "last_poll_ended_utc": "2026-12-02T11:20:04Z",
-  "last_poll_run_id": "46870102791",
-  "last_poll_started_utc": "2026-12-02T11:20:01Z",
+  "last_poll_ended_utc": "2026-12-03T13:52:19Z",
+  "last_poll_run_id": "47120211814",
+  "last_poll_started_utc": "2026-12-03T13:52:17Z",
   "phase": 614,
   "schema_version": 1
 }
