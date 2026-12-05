@@ -103,6 +103,22 @@ class RussellFeaturePipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate prospective"):
             prospective_russell_events(Path(temp.name))
 
+    def test_2026_11_24_post_holiday_russell_event_is_first_high_state(self):
+        report = build_report()
+        self.assertEqual(report["prospective_event_count"], 3)
+        by_date = {event["report_date"]: event for event in report["prospective_events"]}
+        event = by_date["2026-11-24"]
+        self.assertEqual(event["first_seen_utc"], "2026-12-01T10:59:29Z")
+        self.assertEqual(
+            event["source_row_sha256"],
+            "7fccb53c006986afab2703f6b6a969a663c4a6180bf9aec53b87ffba61c7be09",
+        )
+        self.assertAlmostEqual(event["reference_percentile"], 388 / 480, places=12)
+        self.assertTrue(event["high_lm_crowding"])
+        self.assertFalse(report["outcomes_accessed"])
+        self.assertFalse(report["price_data_accessed"])
+        self.assertEqual(report["signals_admitted"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
