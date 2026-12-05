@@ -2,37 +2,37 @@
   "all_feeds_successful": true,
   "feeds": {
     "13F-HR": {
-      "last_poll_run_id": "47387296450",
+      "last_poll_run_id": "47452514603",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-04T17:28:18Z",
-      "latest_accession": "0002085853-26-001432",
-      "latest_feed_updated_utc": "2026-12-04T16:55:25Z"
+      "last_successful_poll_end_utc": "2026-12-05T00:11:36Z",
+      "latest_accession": "0002068865-26-000003",
+      "latest_feed_updated_utc": "2026-12-04T21:06:30Z"
     },
     "13F-HR-A": {
-      "last_poll_run_id": "47387296450",
+      "last_poll_run_id": "47452514603",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-04T17:28:18Z",
-      "latest_accession": "0001728681-26-000016",
-      "latest_feed_updated_utc": "2026-12-02T18:46:54Z"
+      "last_successful_poll_end_utc": "2026-12-05T00:11:36Z",
+      "latest_accession": "0001628280-26-077420",
+      "latest_feed_updated_utc": "2026-12-04T20:36:47Z"
     },
     "13F-NT": {
-      "last_poll_run_id": "47387296450",
+      "last_poll_run_id": "47452514603",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-04T17:28:18Z",
+      "last_successful_poll_end_utc": "2026-12-05T00:11:36Z",
       "latest_accession": "0002167009-26-000003",
       "latest_feed_updated_utc": "2026-12-04T17:17:28Z"
     },
     "13F-NT-A": {
-      "last_poll_run_id": "47387296450",
+      "last_poll_run_id": "47452514603",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-04T17:28:18Z",
+      "last_successful_poll_end_utc": "2026-12-05T00:11:36Z",
       "latest_accession": "",
       "latest_feed_updated_utc": ""
     }
   },
-  "last_poll_ended_utc": "2026-12-04T17:28:18Z",
-  "last_poll_run_id": "47387296450",
-  "last_poll_started_utc": "2026-12-04T17:28:17Z",
+  "last_poll_ended_utc": "2026-12-05T00:11:36Z",
+  "last_poll_run_id": "47452514603",
+  "last_poll_started_utc": "2026-12-05T00:11:28Z",
   "phase": 614,
   "schema_version": 1
 }
