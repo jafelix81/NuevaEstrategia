@@ -47,3 +47,10 @@ The Phase 775 workflow compiled the module and ran the deterministic regression 
 - No candidate selected, no F80 change, no production change, and paid-data spend remains USD 0.
 
 **Next concrete gate:** find a lawful, reproducible source that can populate this bitemporal return-vintage schema, or keep the economic tests blocked. Do not use a survivor-only stock panel or silently treat vendor observation dates as first-public timestamps.
+
+
+## Follow-up — daily session-close availability gate (2026-12-06)
+
+A further review found that `known_at >= observation_date` was insufficient for daily close-to-close returns: a bar could be first seen intraday before the session had finished. The return-vintage schema now additionally requires a timezone-aware, source/calendar-verified `session_close_at` for every observation and rejects any vintage with `known_at < session_close_at`. This rule is applied centrally by `point_in_time_return_series`, so asset, market and sector return inputs share the same gate. Synthetic fixtures now carry explicit session-close clocks and include a regression where a daily value first seen one second before close must be rejected.
+
+The code and test changes were committed to the Phase 776 branch as `9c0134548183e6870ffd752b0f45c486b4c02619` and `793e16b923475e668beea01709c8f8f489e3152b`. The pull-request workflow lookup for the exact test commit returned no run at audit time. Therefore this correction is **implemented but CI-unverified**; it does not close the gate until the exact updated head passes the offline suite and the session-close field is populated from a documented exchange calendar/source contract. No market data or backtest was run.
