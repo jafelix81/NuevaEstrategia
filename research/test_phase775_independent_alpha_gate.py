@@ -128,6 +128,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-02T22:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "b" * 64,
             },
