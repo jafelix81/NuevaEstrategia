@@ -86,16 +86,19 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         vintages = pd.DataFrame([
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-02T21:00:00Z", "superseded_at": "2025-01-04T21:00:00Z",
                 "source_id": "fixture", "source_sha256": "a" * 64,
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-04T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "b" * 64,
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-03", "value": 0.03,
+                "session_close_at": "2025-01-03T21:00:00Z",
                 "known_at": "2025-01-03T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "c" * 64,
             },
@@ -105,10 +108,21 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         self.assertAlmostEqual(early.loc[pd.Timestamp("2025-01-02", tz="UTC")], 0.01)
         self.assertAlmostEqual(late.loc[pd.Timestamp("2025-01-02", tz="UTC")], 0.02)
 
+    def test_point_in_time_return_series_rejects_daily_value_first_seen_before_session_close(self):
+        vintages = pd.DataFrame([{
+            "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "session_close_at": "2025-01-02T21:00:00Z",
+            "known_at": "2025-01-02T20:59:59Z", "superseded_at": None,
+            "source_id": "fixture", "source_sha256": "a" * 64,
+        }])
+        with self.assertRaisesRegex(ValueError, "return_known_before_session_close"):
+            point_in_time_return_series(vintages, "MARKET", "2025-01-02T22:00:00Z")
+
     def test_point_in_time_return_series_rejects_overlapping_vintages(self):
         vintages = pd.DataFrame([
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "a" * 64,
             },
@@ -124,6 +138,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_rejects_date_only_first_seen(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
             "known_at": "2025-01-02", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "a" * 64,
         }])
@@ -133,6 +148,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_requires_source_hash(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
             "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "unknown",
         }])
@@ -142,6 +158,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_excludes_not_yet_seen_same_day_value(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
             "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "a" * 64,
         }])
@@ -233,13 +250,14 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
                 "series_id": str(series_id),
                 "observation_date": observation_date.strftime("%Y-%m-%d"),
                 "value": float(value),
+                "session_close_at": (observation_date + pd.Timedelta(hours=21)).isoformat().replace("+00:00", "Z"),
                 "known_at": known_at.isoformat().replace("+00:00", "Z"),
                 "superseded_at": None,
                 "source_id": "synthetic-fixture",
                 "source_sha256": "a" * 64,
             })
         return pd.DataFrame(rows, columns=[
-            "series_id", "observation_date", "value", "known_at",
+            "series_id", "observation_date", "value", "session_close_at", "known_at",
             "superseded_at", "source_id", "source_sha256",
         ])
 
