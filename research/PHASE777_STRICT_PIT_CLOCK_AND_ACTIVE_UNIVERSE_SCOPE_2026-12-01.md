@@ -27,3 +27,9 @@
 - No alpha, independent OOS, F80, portfolio or production claim/change.
 
 **Next gate:** confirm the 37-test hosted regression, then stop adding harness features unless a lawful price/vintage source is available for a concrete economic test.
+
+## Follow-up — session-close regression restored in code (2026-12-07)
+
+A later source comparison found that the Phase 777 return-vintage schema had dropped the session_close_at field and its known_at >= session_close_at check from Phase 776. This follow-up restores both requirements in point_in_time_return_series() and adds four deterministic regressions: reject missing close clocks, reject first-seen before close, exclude a pre-close signal, and accept a post-close known return. The shared fixture now carries an explicit close field.
+
+This is a code-contract correction only. The fixture's UTC close is synthetic; it does not authenticate real exchange session closes or prove any source's publication time. Before any economic test, populate session_close_at from a documented, versioned exchange calendar and establish the source-specific rule for when each asset, market and sector return becomes available. No market data, backtest, alpha, or OOS claim is made.
