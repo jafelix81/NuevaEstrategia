@@ -1,0 +1,34 @@
+name: Phase 775 - Independent alpha cost and PIT gates
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase775_independent_alpha_gate.yml"
+      - "research/phase775_independent_alpha_gate.py"
+      - "research/test_phase775_independent_alpha_gate.py"
+      - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.md"
+      - "research/PHASE775_INDEPENDENT_ALPHA_LAB_CORRECTED_GATES_2026-12-01.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase775-independent-alpha-cost-pit-gates
+  cancel-in-progress: false
+
+jobs:
+  offline-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned offline-test dependencies
+        run: python -m pip install numpy==2.1.3 pandas==2.2.3
+      - name: Compile and run deterministic gate tests
+        run: |
+          python -m py_compile research/phase775_independent_alpha_gate.py research/test_phase775_independent_alpha_gate.py
+          python -m unittest -v research.test_phase775_independent_alpha_gate
