@@ -18,7 +18,7 @@ OUTCOME_COLUMNS = {
     "terminal_return", "known_at",
 }
 RETURN_VINTAGE_COLUMNS = {
-    "series_id", "observation_date", "value", "known_at",
+    "series_id", "observation_date", "value", "session_close_at", "known_at",
     "superseded_at", "source_id", "source_sha256",
 }
 
@@ -335,12 +335,17 @@ def point_in_time_return_series(
     )
     if data["observation_date"].isna().any():
         raise ValueError("invalid_return_observation_date")
+    data["session_close_at"] = _parse_explicit_utc_clock(
+        data["session_close_at"], "session_close_at", allow_null=False,
+    )
     data["known_at"] = _parse_explicit_utc_clock(data["known_at"], "known_at", allow_null=False)
     data["superseded_at"] = _parse_explicit_utc_clock(
         data["superseded_at"], "superseded_at", allow_null=True,
     )
-    if (data["known_at"] < data["observation_date"]).any():
-        raise ValueError("return_known_before_observation_date")
+    if (data["session_close_at"] < data["observation_date"]).any():
+        raise ValueError("return_session_close_before_observation_date")
+    if (data["known_at"] < data["session_close_at"]).any():
+        raise ValueError("return_known_before_session_close")
     bad_vintage = data["superseded_at"].notna() & (data["superseded_at"] <= data["known_at"])
     if bad_vintage.any():
         raise ValueError("invalid_return_vintage_interval")
