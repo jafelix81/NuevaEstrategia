@@ -115,20 +115,53 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "insufficient_realized_volatility_history"):
             volatility_target_weight(returns, index[-1] + pd.Timedelta(hours=22))
 
+
+    def test_return_vintage_rejects_known_at_before_session_close(self):
+        frame = self.return_vintages(
+            "MARKET", pd.date_range("2025-01-02", periods=1, tz="UTC"), np.array([0.01]),
+        )
+        frame.loc[0, "known_at"] = "2025-01-02T20:59:59Z"
+        with self.assertRaisesRegex(ValueError, "return_known_before_session_close"):
+            point_in_time_return_series(frame, "MARKET", "2025-01-02T22:00:00Z")
+
+    def test_return_vintage_is_unavailable_to_intraday_signal_before_close(self):
+        frame = self.return_vintages(
+            "MARKET", pd.date_range("2025-01-02", periods=1, tz="UTC"), np.array([0.01]),
+        )
+        with self.assertRaisesRegex(ValueError, "no_return_vintage_known_at_signal"):
+            point_in_time_return_series(frame, "MARKET", "2025-01-02T20:59:59Z")
+
+    def test_return_vintage_accepts_post_close_known_value(self):
+        frame = self.return_vintages(
+            "MARKET", pd.date_range("2025-01-02", periods=1, tz="UTC"), np.array([0.01]),
+        )
+        result = point_in_time_return_series(frame, "MARKET", "2025-01-02T22:00:00Z")
+        self.assertAlmostEqual(result.iloc[0], 0.01)
+
+    def test_return_vintage_requires_explicit_session_close_clock(self):
+        frame = self.return_vintages(
+            "MARKET", pd.date_range("2025-01-02", periods=1, tz="UTC"), np.array([0.01]),
+        ).drop(columns=["session_close_at"])
+        with self.assertRaisesRegex(ValueError, "missing_return_vintage_columns"):
+            point_in_time_return_series(frame, "MARKET", "2025-01-02T22:00:00Z")
+
     def test_point_in_time_return_series_selects_only_known_vintage(self):
         vintages = pd.DataFrame([
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-02T21:00:00Z", "superseded_at": "2025-01-04T21:00:00Z",
                 "source_id": "fixture", "source_sha256": "a" * 64,
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "session_close_at": "2025-01-02T21:00:00Z",
                 "known_at": "2025-01-04T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "b" * 64,
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-03", "value": 0.03,
+                "session_close_at": "2025-01-03T21:00:00Z",
                 "known_at": "2025-01-03T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "c" * 64,
             },
@@ -303,13 +336,14 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
                 "series_id": str(series_id),
                 "observation_date": observation_date.strftime("%Y-%m-%d"),
                 "value": float(value),
+                "session_close_at": known_at.isoformat().replace("+00:00", "Z"),
                 "known_at": known_at.isoformat().replace("+00:00", "Z"),
                 "superseded_at": None,
                 "source_id": "synthetic-fixture",
                 "source_sha256": "a" * 64,
             })
         return pd.DataFrame(rows, columns=[
-            "series_id", "observation_date", "value", "known_at",
+            "series_id", "observation_date", "value", "session_close_at", "known_at",
             "superseded_at", "source_id", "source_sha256",
         ])
 
