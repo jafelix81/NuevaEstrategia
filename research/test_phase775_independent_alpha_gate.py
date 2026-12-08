@@ -175,11 +175,13 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         vintages = pd.DataFrame([
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+                "session_close_at": "2025-01-02T20:00:00Z",
                 "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "a" * 64,
             },
             {
                 "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.02,
+                "session_close_at": "2025-01-02T20:00:00Z",
                 "known_at": "2025-01-02T22:00:00Z", "superseded_at": None,
                 "source_id": "fixture", "source_sha256": "b" * 64,
             },
@@ -190,6 +192,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_rejects_date_only_first_seen(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "session_close_at": "2025-01-02T20:00:00Z",
             "known_at": "2025-01-02", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "a" * 64,
         }])
@@ -199,6 +202,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_requires_source_hash(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "session_close_at": "2025-01-02T20:00:00Z",
             "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "unknown",
         }])
@@ -208,6 +212,7 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
     def test_point_in_time_return_series_excludes_not_yet_seen_same_day_value(self):
         vintages = pd.DataFrame([{
             "series_id": "MARKET", "observation_date": "2025-01-02", "value": 0.01,
+            "session_close_at": "2025-01-02T20:00:00Z",
             "known_at": "2025-01-02T21:00:00Z", "superseded_at": None,
             "source_id": "fixture", "source_sha256": "a" * 64,
         }])
