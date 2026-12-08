@@ -986,3 +986,12 @@ The single global maturity estimate remains **15.0%**. The new Form 144 negative
 - Latest known Form 144/13F/Form 4 captures remain operational evidence only; signal eligibility/public-availability certification remain zero. No new Short Flow finding was independently verified or integrated; no Short Flow work was duplicated.
 - Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible. The embargo through 2026-12-01 remains intact. F80 optional. No paid data/vendor contact/purchase; USD 0.
 - Global maturity remains **15.0%**. The clean branch/PR is an integration milestone, not a change to source/PIT integrity, statistical edge, net economics or independent OOS gates.
+
+
+## Follow-up — clean-main transplant CI failure and fixture correction (2026-12-08 19:27 UTC)
+
+- The first clean-main draft [PR #345](https://github.com/jafelix81/NuevaEstrategia/pull/345) triggered the default-branch Phase 775 workflow: run [48141739449](https://github.com/jafelix81/NuevaEstrategia/actions/runs/48141739449). Checkout and pinned dependencies succeeded; compilation succeeded; 42 tests ran, with **38 passing and four failing**.
+- Log diagnosis: four legacy Phase 776 return-vintage test fixtures omitted the now-required session_close_at column. The production gate correctly failed closed with missing_return_vintage_columns:['session_close_at']; tests incorrectly expected later validation errors. This is a fixture/schema migration defect in the transplanted suite, not evidence that the PIT gate passed.
+- Added explicit synthetic close timestamps to those four fixture rows. Closed #345 as superseded and recreated the PR on a fresh branch from updated main: [PR #346](https://github.com/jafelix81/NuevaEstrategia/pull/346), branch integration/independent-alpha-clean-main-r2-2026-12-08, five commits ahead / zero behind at creation. Exact-head Actions queries currently return no run for SHA 3d4bbbe2b20f0c32d5ddb6348f3f081d3a2eeeb0; do not claim the correction is validated until a hosted run is visible and passes.
+- PR #345 is closed, not merged. PR #346 remains draft. No branch merge/rebase, price-data acquisition, backtest, production change or vendor action. The XNYS calendar and source-specific availability contract remain outstanding; no candidate/alpha/OOS claim.
+- The first run is a useful defect discovery; global maturity remains **15.0%**. Statistical edge, net economic edge and independent OOS remain unproven. Phase 499 rejection and all existing guardrails remain in force.
