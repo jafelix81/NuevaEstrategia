@@ -1003,3 +1003,9 @@ The single global maturity estimate remains **15.0%**. The new Form 144 negative
 - This is hosted verification of the transplanted control harness only. It does not verify an actual exchange calendar, lawful price-vintage source, price panel, economic candidate, statistical edge or OOS. The fixture session closes remain synthetic. The corrected branch/PR still had one main commit behind because the audit entry was appended during the run; rebase/merge was not attempted.
 - The earlier failed run 48141739449 remains archived as the reason for the four fixture corrections. PR #345 was closed as superseded; PR #346 is the corrected draft. Do not merge until the exact clean-main head is current and mergeability is rechecked.
 - Global maturity remains **15.0%**. No Short Flow evidence was independently verified or integrated; no market data, paid data, vendor contact, backtest or production change.
+
+
+## Follow-up — clean-main PR consolidation (2026-12-08 19:27 UTC)
+
+- Consolidated the verified five-file transplant into draft [PR #347](https://github.com/jafelix81/NuevaEstrategia/pull/347), created directly from current main (five commits ahead / zero behind at creation). PRs #345 and #346 are closed as superseded; neither was merged. The successful 42/42 run 48141985239 validates identical module/test content on the preceding clean-main branch. Exact-head Actions query for #347 SHA a0401fb6eae857c620394f42a006fcf355b430fd returned no run at the time of this note; wait for exact-head CI before merge. No merge/rebase attempted.
+- This completes a clean-main transplant and deterministic offline validation milestone, not an economic research milestone. XNYS calendar/source first-availability contract, admissible prices and all three candidate tests remain outstanding. Global maturity stays 15.0%; no alpha/OOS claim, no paid data/vendor action, no production change.
