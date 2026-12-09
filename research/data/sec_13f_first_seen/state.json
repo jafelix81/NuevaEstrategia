@@ -2,37 +2,37 @@
   "all_feeds_successful": true,
   "feeds": {
     "13F-HR": {
-      "last_poll_run_id": "48158690554",
+      "last_poll_run_id": "48241532807",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-08T20:52:42Z",
-      "latest_accession": "0002040263-26-000007",
-      "latest_feed_updated_utc": "2026-12-08T18:58:54Z"
+      "last_successful_poll_end_utc": "2026-12-09T06:10:11Z",
+      "latest_accession": "0002167672-26-000010",
+      "latest_feed_updated_utc": "2026-12-08T21:40:13Z"
     },
     "13F-HR-A": {
-      "last_poll_run_id": "48158690554",
+      "last_poll_run_id": "48241532807",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-08T20:52:42Z",
+      "last_successful_poll_end_utc": "2026-12-09T06:10:11Z",
       "latest_accession": "0001104659-26-135562",
       "latest_feed_updated_utc": "2026-12-08T20:38:24Z"
     },
     "13F-NT": {
-      "last_poll_run_id": "48158690554",
+      "last_poll_run_id": "48241532807",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-08T20:52:42Z",
+      "last_successful_poll_end_utc": "2026-12-09T06:10:11Z",
       "latest_accession": "0001580642-26-008131",
-      "latest_feed_updated_utc": "2026-12-04T23:14:24Z"
+      "latest_feed_updated_utc": ""
     },
     "13F-NT-A": {
-      "last_poll_run_id": "48158690554",
+      "last_poll_run_id": "48241532807",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-08T20:52:42Z",
+      "last_successful_poll_end_utc": "2026-12-09T06:10:11Z",
       "latest_accession": "",
       "latest_feed_updated_utc": ""
     }
   },
-  "last_poll_ended_utc": "2026-12-08T20:52:42Z",
-  "last_poll_run_id": "48158690554",
-  "last_poll_started_utc": "2026-12-08T20:52:33Z",
+  "last_poll_ended_utc": "2026-12-09T06:10:11Z",
+  "last_poll_run_id": "48241532807",
+  "last_poll_started_utc": "2026-12-09T06:10:01Z",
   "phase": 614,
   "schema_version": 1
 }
