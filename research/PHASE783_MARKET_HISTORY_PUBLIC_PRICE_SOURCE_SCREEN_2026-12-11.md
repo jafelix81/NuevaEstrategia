@@ -58,3 +58,13 @@ This is sufficient to justify a small, controlled **prospective receipt-vintage 
 **Keep as a conditional source candidate for prospective capture and bounded feasibility testing. Do not admit historical bars to the alpha lab yet.** This screen changes source-search priority, not the evidence score: global project maturity remains 15.0%; statistical edge, net economic edge and independent OOS remain unproven. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional.
 
 No paid data, account, key, vendor contact, raw data download, workflow dispatch, strategy/production/portfolio change or capital change occurred.
+
+
+## Follow-up documentation audit — 2026-12-11 16:38 UTC
+
+A fresh read of the provider's live coverage, reliability, API-reference and changelog pages adds two important qualifications to the initial screen:
+
+- The live coverage table distinguishes stored daily from minute history: `stocks/us` currently lists about **14.6K daily-bar instruments from 2017-05-15**, versus about **20.1K one-minute instruments from 2016-01-01**. The 20.1K headline must not be used as the daily-return universe count. The no-key daily route remains limited to the newest 100 rows or a requested range within two years; the free full-history allowance requires an account and is 1h-and-longer. Thus this source does not currently unlock the historical daily-return discovery/validation periods needed by the independent-alpha lab.
+- The corrections log records bar additions/replacements/withdrawals with `published_at`, but the changelog separately describes reused-ticker re-keying (for example, an earlier issuer moved to a distinct instrument key) without treating it as a normal bar correction. A correction-log-only collector is therefore insufficient for identity-vintage completeness. Preserve full catalogue/reference snapshots and independently reconcile stable instrument IDs, issuer names/identifiers, listing intervals and ticker-reuse changes.
+
+The live docs continue to describe departed-name backfill as ongoing. The source remains **conditional prospective pilot only**, not admitted for retrospective stock-alpha or a survivor-free historical daily panel. No endpoint was queried, no account/key was created, no data was downloaded, and no paid request was made in this follow-up. Sources: https://getmarkethistory.com/docs/coverage, https://getmarkethistory.com/docs/reliability, https://getmarkethistory.com/docs/api/reference, https://getmarkethistory.com/docs/changelog, https://getmarkethistory.com/docs/guides/historical-stock-market-data.
