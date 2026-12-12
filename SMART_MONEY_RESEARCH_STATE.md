@@ -1,4 +1,21 @@
-# Current research snapshot — Phase 753 (2026-11-30)
+# Current research snapshot — Phase 754 (2026-11-30)
+
+**Latest completed data-integrity phase:** [Phase 754 — SEC 13F filer-identity anomaly audit](research/PHASE754_SEC13F_FILER_IDENTITY_ANOMALY_AUDIT_2026-11-30.md)  
+**Machine-readable result:** [Phase 754 summary](research/phase754_sec13f_filer_identity_anomaly_audit_2026-11-30.json)  
+**Base MAIN:** `acc8db8ca1cde2afd01fbcdb56f6ec9bd5fc1c64`
+
+## Phase 754 result
+
+- Audited the 15 canonical observations from Phase 614 run 46531580233: 13 13F-HR and 2 13F-HR/A.
+- 14/15 filing-path CIKs matched accession prefixes; one did not.
+- SEC primary_doc.xml for accession 0001580642-26-007949 confirms filer CIK 0001861796 and NewEdge Wealth, LLC, while the accession prefix is 0001580642. Therefore accession prefix is not a safe filer-identity key.
+- Seven 13F-HR accessions share filing-path CIK 0002164859 on the same date. They remain unresolved as to distinct reports/portfolios; no deduplication or independent-manager count is inferred.
+- Nine distinct filing-path CIK values across the 15 metadata observations; this is not a verified independent-manager count.
+- The other 14 filings remain unverified against primary-document filer fields. Amendments are not yet linked to parents.
+
+**Disposition:** metadata identity audit only. No holdings rows, securities, manager-quarter panel, PIT holdings, F80 membership, prices/returns, OOS, bootstrap/LOO or signal eligibility. No data purchase or production change. `F80_TOP20_PARTIAL50_BASELINE_C20` remains frozen.
+
+---
 
 **Latest completed Form 4 owner-attribution phase:** [Phase 753 — SEC Form 4 primary-source owner adjudication](research/PHASE753_FORM4_PRIMARY_SOURCE_OWNER_ADJUDICATION_2026-11-30.md)  
 **Machine-readable result:** [Phase 753 adjudication summary](research/phase753_form4_primary_source_owner_adjudication_2026-11-30.json)  
