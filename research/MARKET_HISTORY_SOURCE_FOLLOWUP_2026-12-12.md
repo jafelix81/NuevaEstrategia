@@ -23,3 +23,15 @@ A fresh read of the provider's public API reference and 2026-12-12 changelog fou
 - Changelog, 2026-12-12: https://getmarkethistory.com/docs/changelog#2026-12-12
 - Reliability/corrections: https://getmarkethistory.com/docs/reliability
 - Phase 783 baseline screen: https://github.com/jafelix81/NuevaEstrategia/blob/main/research/PHASE783_MARKET_HISTORY_PUBLIC_PRICE_SOURCE_SCREEN_2026-12-11.md
+
+
+## Documentation reconciliation — 2026-12-13
+
+A follow-up read of the live API reference and the separate Exports guide found a documentation conflict that must remain an admission caveat:
+
+- The API reference describes `/api/v1/universe` as free and lists `bars=1` as an optional exact-count/cost preview.
+- The Exports guide says the ordinary universe listing is free, but adding `bars=1` requires an account/API key and returns 401 without one.
+
+Until the provider reconciles these statements, treat only the no-`bars=1` catalogue listing as documented unmetered access. Do not claim exact bar-count/cost previews are keyless or free, and do not use them. The catalogue endpoint itself could not be retrieved through the available browser path in this audit, so no live universe response, count, symbol list, or coverage statistic was acquired. No bars query, account, key, billing, or vendor contact occurred.
+
+References: [API reference](https://getmarkethistory.com/docs/api/reference/) · [Exports guide](https://getmarkethistory.com/docs/exports).
