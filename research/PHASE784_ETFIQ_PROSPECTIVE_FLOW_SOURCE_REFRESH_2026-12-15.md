@@ -46,3 +46,20 @@ Market History's live status JSON still reports `stocks/us` as failed/red, last 
 Market History remains blocked for a broad historical stock panel; FINRA ATS archive access remains blocked under Phase 535's HTTP 530 and rights/identity gates. Do not start another broad data-engineering branch or repeat SEC metadata work for the sake of activity.
 
 **Global maturity remains 15.0%.** This is a source-feasibility update only: no statistical edge, net economic edge, bootstrap/LOO promotion or independent chronological OOS result has been produced. Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible; F80 remains optional. Paid-data spend remains USD 0; no account/key, vendor contact, workflow dispatch, strategy, production, portfolio or capital change.
+
+
+## Follow-up correction — ETFIQ count semantics (2026-12-15)
+
+A subsequent direct inspection of the machine-readable JSON and ETFIQ's published methodology resolves the apparent count discrepancies described above. The original comparison treated different populations as if they were the same denominator.
+
+- The index's **3,569** is the number of funds with daily-flow coverage in the covered universe (61.9% of assets); it is not the number with an eligible one-day flow row on Dec 11.
+- The daily snapshot's **3,217** is the one-day total count for Dec 11.
+- The snapshot header implies **3,367** published/read rows (5,071 published minus 1,704 not read). The methodology identifies **44** funds held out for review and **106** funds whose flow spans more than one session and which are excluded from one-day totals. These exclusions sum to 150; 3,367 - 44 - 106 = **3,217**, exactly reconciling the header-derived row count to the one-day total.
+- Therefore, the 3,569 vs 3,217 comparison is a scope/eligibility distinction, not a demonstrated source inconsistency. The 150-row difference is also explained by the stated exclusions. The raw array length was not separately counted in this audit, so no claim is made about a byte-level array-count verification.
+
+Sources checked directly:
+- Daily JSON: https://etfiq.com/data/flows/daily/latest.json (asOf 2026-12-11; total.funds 3,217; fundsPublished 5,071; fundsNotRead 1,704; heldFunds 44).
+- Coverage index: https://etfiq.com/data/flows/index.json (asOf 2026-12-11; daily.funds 3,569).
+- Methodology: https://etfiq.com/methodology/flows (defines universe-level daily coverage, one-day window counts, held funds, and multi-session exclusions).
+
+**Corrected disposition:** remove the unresolved-count-reconciliation blocker from ETFIQ's source assessment. This is a real improvement in interpretability and makes the daily flow schema more coherent than Phase 784 initially stated. It does **not** make the Dec 11 snapshot current for the Dec 14 close, certify a project first-receipt timestamp/hash, fill the two missing frozen-basket symbols (VOO/VNQ), or establish PIT TRI labels/alpha. Keep the ETF-only route conditional and signal-ineligible until a daily append-only receipt collector records exact response bytes/hash and first-seen clocks for both flow and TRI, and the 22/24 coverage limitation is explicitly handled without zero imputation.
