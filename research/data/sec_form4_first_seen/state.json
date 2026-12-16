@@ -1,29 +1,29 @@
 {
-  "accession_observation_ledger_rows_appended": 24703,
+  "accession_observation_ledger_rows_appended": 26205,
   "accession_observation_ledger_started_run_id": "44440313382",
   "accession_observation_ledger_started_utc": "2026-11-19T01:54:11Z",
-  "entity_observation_ledger_rows_appended": 17215,
+  "entity_observation_ledger_rows_appended": 18717,
   "entity_observation_ledger_started_run_id": "45714679017",
   "entity_observation_ledger_started_utc": "2026-11-25T22:36:50Z",
   "feeds": {
     "4": {
-      "last_poll_run_id": "49535505607",
+      "last_poll_run_id": "49730847551",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:04:32Z",
-      "latest_accession": "0001193125-26-496700",
-      "latest_feed_updated_utc": "2026-12-15T11:47:46Z"
+      "last_successful_poll_end_utc": "2026-12-16T05:59:39Z",
+      "latest_accession": "0001437749-26-039959",
+      "latest_feed_updated_utc": "2026-12-16T02:57:04Z"
     },
     "4A": {
-      "last_poll_run_id": "49535505607",
+      "last_poll_run_id": "49730847551",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:04:32Z",
-      "latest_accession": "0001493152-26-056746",
-      "latest_feed_updated_utc": "2026-12-15T02:45:06Z"
+      "last_successful_poll_end_utc": "2026-12-16T05:59:39Z",
+      "latest_accession": "0001193125-26-498000",
+      "latest_feed_updated_utc": "2026-12-16T00:19:28Z"
     }
   },
-  "last_poll_ended_utc": "2026-12-15T12:04:32Z",
-  "last_poll_run_id": "49535505607",
-  "last_poll_started_utc": "2026-12-15T12:03:22Z",
+  "last_poll_ended_utc": "2026-12-16T05:59:39Z",
+  "last_poll_run_id": "49730847551",
+  "last_poll_started_utc": "2026-12-16T05:59:23Z",
   "phase": 476,
   "schema_version": 1
 }
