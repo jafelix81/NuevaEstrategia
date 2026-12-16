@@ -2,37 +2,37 @@
   "all_feeds_successful": true,
   "feeds": {
     "13F-HR": {
-      "last_poll_run_id": "49537267469",
+      "last_poll_run_id": "49732084820",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:13:47Z",
-      "latest_accession": "0001908904-26-000018",
-      "latest_feed_updated_utc": "2026-12-14T16:49:48Z"
+      "last_successful_poll_end_utc": "2026-12-16T06:07:58Z",
+      "latest_accession": "0001867057-26-000004",
+      "latest_feed_updated_utc": "2026-12-15T17:01:52Z"
     },
     "13F-HR-A": {
-      "last_poll_run_id": "49537267469",
+      "last_poll_run_id": "49732084820",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:13:47Z",
-      "latest_accession": "0001389848-26-000019",
-      "latest_feed_updated_utc": "2026-12-14T21:05:22Z"
+      "last_successful_poll_end_utc": "2026-12-16T06:07:58Z",
+      "latest_accession": "0001172661-26-005491",
+      "latest_feed_updated_utc": "2026-12-15T16:26:25Z"
     },
     "13F-NT": {
-      "last_poll_run_id": "49537267469",
+      "last_poll_run_id": "49732084820",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:13:47Z",
-      "latest_accession": "0001768723-26-000005",
-      "latest_feed_updated_utc": "2026-12-14T22:02:11Z"
+      "last_successful_poll_end_utc": "2026-12-16T06:07:58Z",
+      "latest_accession": "0001352022-26-000005",
+      "latest_feed_updated_utc": "2026-12-15T15:10:39Z"
     },
     "13F-NT-A": {
-      "last_poll_run_id": "49537267469",
+      "last_poll_run_id": "49732084820",
       "last_poll_status": "SUCCESS",
-      "last_successful_poll_end_utc": "2026-12-15T12:13:47Z",
+      "last_successful_poll_end_utc": "2026-12-16T06:07:58Z",
       "latest_accession": "",
       "latest_feed_updated_utc": ""
     }
   },
-  "last_poll_ended_utc": "2026-12-15T12:13:47Z",
-  "last_poll_run_id": "49537267469",
-  "last_poll_started_utc": "2026-12-15T12:13:19Z",
+  "last_poll_ended_utc": "2026-12-16T06:07:58Z",
+  "last_poll_run_id": "49732084820",
+  "last_poll_started_utc": "2026-12-16T06:07:57Z",
   "phase": 614,
   "schema_version": 1
 }
