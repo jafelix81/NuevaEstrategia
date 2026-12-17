@@ -23,9 +23,11 @@ def make_facts():
         {"val": 100, "start": "2024-09-29", "end": "2025-09-27", "accn": "0000320193-25-000001", "form": "10-K", "filed": "2025-10-31", "fy": 2025, "fp": "FY"},
         {"val": 110, "start": "2024-09-29", "end": "2025-09-27", "accn": "0000320193-25-000002", "form": "10-K/A", "filed": "2025-11-03", "fy": 2025, "fp": "FY"},
     ]
-    return {"cik": 320193, "facts": {"us-gaap": {
-        "Revenue": {"units": {"USD": observations}}
-    }}}
+    return {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": observations}}}}}
+
+
+def one_fact(observation):
+    return {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": [observation]}}}}}
 
 
 class Phase786CompanyFactsTests(unittest.TestCase):
@@ -41,17 +43,13 @@ class Phase786CompanyFactsTests(unittest.TestCase):
         self.assertEqual(len({x["accession"] for x in late["eligible"]}), 2)
 
     def test_missing_acceptance_clock_is_quarantined_not_backdated(self):
-        facts = {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": [
-            {"val": 5, "accn": "0000320193-25-000999", "form": "10-K", "filed": "2025-10-31"}
-        ]}}}}
+        facts = one_fact({"val": 5, "accn": "0000320193-25-000999", "form": "10-K", "filed": "2025-10-31"})
         result = extract_point_in_time_facts(facts, make_submissions(), "2025-12-01T00:00:00Z")
         self.assertEqual(result["eligible_count"], 0)
         self.assertEqual(result["quarantined"][0]["reason"], "ACCESSION_ACCEPTANCE_NOT_FOUND")
 
     def test_form_or_filing_date_mismatch_is_quarantined(self):
-        facts = {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": [
-            {"val": 5, "accn": "0000320193-25-000001", "form": "10-Q", "filed": "2025-10-31"}
-        ]}}}}
+        facts = one_fact({"val": 5, "accn": "0000320193-25-000001", "form": "10-Q", "filed": "2025-10-31"})
         result = extract_point_in_time_facts(facts, make_submissions(), "2025-12-01T00:00:00Z")
         self.assertEqual(result["quarantined"][0]["reason"], "FORM_MISMATCH")
 
