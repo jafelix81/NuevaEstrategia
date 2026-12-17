@@ -14,7 +14,7 @@ class SnapshotWriterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             metadata = save_snapshot(root, "bars", "https://example.invalid", body,
-                                     {"content-type": "application/json"}, "2026-12-17T12:00:00Z|200")
+                                     {"content-type": "application/json"}, "2026-12-17T12:00:00Z", 200)
             raw = next(root.glob("bars_*.json"))
             meta = next(root.glob("bars_*.metadata.json"))
             self.assertEqual(raw.read_bytes(), body)
@@ -24,7 +24,7 @@ class SnapshotWriterTests(unittest.TestCase):
     def test_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            args = (root, "bars", "https://example.invalid", b"{}", {}, "2026-12-17T12:00:00Z|200")
+            args = (root, "bars", "https://example.invalid", b"{}", {}, "2026-12-17T12:00:00Z", 200)
             save_snapshot(*args)
             with self.assertRaises(FileExistsError):
                 save_snapshot(*args)
