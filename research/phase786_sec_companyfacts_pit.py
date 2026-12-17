@@ -16,7 +16,7 @@ import tempfile
 from typing import Any
 
 
-ACCESSION_RE = re.compile(r"^\\d{10}-\\d{2}-\\d{6}$")
+ACCESSION_RE = re.compile(r"^\d{10}-\d{2}-\d{6}$")
 
 
 def parse_utc(value: str, field: str) -> datetime:
