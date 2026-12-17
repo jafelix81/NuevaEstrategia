@@ -25,19 +25,19 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def fetch(url: str) -> tuple[bytes, dict[str, str], str]:
+def fetch(url: str) -> tuple[bytes, dict[str, str], str, int]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    
+
     with urllib.request.urlopen(request, timeout=45) as response:
         body = response.read()
         headers = {k.lower(): v for k, v in response.headers.items()}
-        status = str(response.status)
-    received_at = utc_now()  # local receipt clock, recorded after the response body is read\n    return body, headers, received_at + "|" + status
+        status = int(response.status)
+    received_at = utc_now()  # local receipt clock, recorded after the response body is read
+    return body, headers, received_at, status
 
 
 def save_snapshot(root: Path, label: str, url: str, body: bytes,
-                  headers: dict[str, str], receipt_and_status: str) -> dict:
-    receipt_at, status = receipt_and_status.split("|", 1)
+                  headers: dict[str, str], receipt_at: str, status: int) -> dict:
     digest = hashlib.sha256(body).hexdigest()
     stem = f"{label}_{receipt_at.replace(':', '').replace('-', '')}"
     raw_path = root / f"{stem}.json"
@@ -46,7 +46,7 @@ def save_snapshot(root: Path, label: str, url: str, body: bytes,
         raise FileExistsError("Refusing to overwrite an existing capture")
     raw_path.write_bytes(body)
     metadata = {
-        "label": label, "url": url, "http_status": int(status),
+        "label": label, "url": url, "http_status": status,
         "received_at_utc": receipt_at, "sha256": digest,
         "byte_length": len(body), "response_headers": headers,
         "collector": "phase785_market_history_pilot.py",
@@ -63,6 +63,8 @@ def main() -> int:
     parser.add_argument("--start", help="YYYY-MM-DD; must be within the free two-year preview window")
     parser.add_argument("--end", help="YYYY-MM-DD")
     args = parser.parse_args()
+    if bool(args.start) != bool(args.end):
+        parser.error("--start and --end must be supplied together")
     ticker = args.ticker.upper()
     if not ticker.replace(".", "").replace("-", "").isalnum():
         parser.error("ticker contains unsupported characters")
@@ -88,8 +90,8 @@ def main() -> int:
     for index, (label, url) in enumerate(requests):
         if index:
             time.sleep(30)
-        body, headers, clock = fetch(url)
-        manifest["requests"].append(save_snapshot(args.out, label, url, body, headers, clock))
+        body, headers, received_at, status = fetch(url)
+        manifest["requests"].append(save_snapshot(args.out, label, url, body, headers, received_at, status))
     manifest["completed_at_utc"] = utc_now()
     manifest_path = args.out / f"manifest_{manifest['completed_at_utc'].replace(':', '').replace('-', '')}.json"
     if manifest_path.exists():
