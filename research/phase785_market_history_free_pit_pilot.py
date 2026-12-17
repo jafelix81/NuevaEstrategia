@@ -27,12 +27,12 @@ def utc_now() -> str:
 
 def fetch(url: str) -> tuple[bytes, dict[str, str], str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    received_at = utc_now()  # conservative local receipt clock, immediately before request
+    
     with urllib.request.urlopen(request, timeout=45) as response:
         body = response.read()
         headers = {k.lower(): v for k, v in response.headers.items()}
         status = str(response.status)
-    return body, headers, received_at + "|" + status
+    received_at = utc_now()  # local receipt clock, recorded after the response body is read\n    return body, headers, received_at + "|" + status
 
 
 def save_snapshot(root: Path, label: str, url: str, body: bytes,
