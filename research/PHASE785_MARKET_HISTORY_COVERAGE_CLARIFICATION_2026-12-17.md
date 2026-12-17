@@ -13,7 +13,7 @@
 
 ## Execution and admission status
 
-- The Phase 785 collector remains an implementation-only draft in [PR #348](https://github.com/jafelix81/NuevaEstrategia/pull/348). Its head commit has no GitHub check runs or status checks; the PR is open and mergeable, but not CI-validated.
+- The Phase 785 collector remains an implementation-only draft in [PR #348](https://github.com/jafelix81/NuevaEstrategia/pull/348). GitHub Actions run [49985610312](https://github.com/jafelix81/NuevaEstrategia/actions/runs/49985610312), on head commit `7d294e7f5ccf2134029e578bb06dcc6b64cc1215`, completed successfully on 2026-12-17 05:40 UTC; its `offline-tests` job passed both unit tests. This validates byte/hash/receipt-metadata preservation and overwrite refusal only; it does not test live API compatibility or source coverage. The PR remains open and in draft.
 - The public API endpoints for the four planned snapshots (instrument reference, daily bars, fixed corporate-action sample and corrections) were inaccessible through the current web retrieval path. The official live AAPL preview page renders sample rows, but this is not a retained raw response with response headers, receipt timestamp and SHA-256.
 - No API key, paid route, account, or vendor purchase was used. No market-data bytes were archived. Do not claim the Phase 785 collector has been live-executed or that its offline tests passed.
 - The latest SEC 13F capture (run 49968565385) completed both jobs successfully; 37 offline tests passed, four feed snapshots were complete, and **zero new accessions** were found. It downloaded no filing XML or holdings and left signal eligibility at zero.
