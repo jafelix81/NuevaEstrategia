@@ -63,7 +63,7 @@ Both strategies use the same observation dates, execution close, one-session hol
 - The SPY momentum calculation ends exactly on the same flow asOf date. Later TRI points in the same response are not used for the feature.
 - Signal knowledge time is the latest first-receipt timestamp among flow, coverage-index, SPY TRI and SH TRI responses.
 - Entry occurs at the first XNYS close strictly after all source responses have been received. Exit is the next XNYS close.
-- Outcomes use the first-seen ETFIQ TRI value for entry and exit sessions. A point received more than eight hours after its session close is ineligible for labeling. Later corrections are appended as new vintages and never overwrite the first-seen label value.
+- Outcomes use the first-seen ETFIQ TRI value for entry and exit sessions. These are outcome labels, not signal inputs, so the first-seen value may be received after the session close; it is not used until the exit session has completed and both label points have been received. Later corrections are appended as new vintages and never overwrite the first-seen label value.
 - A signal is emitted at most once per flow asOf date.
 - No source asOf date is treated as the time the project knew the data. The project receipt timestamp is the conservative knowledge bound.
 
