@@ -4,7 +4,6 @@ from pathlib import Path
 
 from research.phase787_etfiq_flow_breadth import (
     ATTRIBUTION,
-    TRI_RECEIPT_GRACE_HOURS,
     apply_round_trip_cost,
     build_analysis,
     candidate_asset,
@@ -218,11 +217,11 @@ class Phase787Tests(unittest.TestCase):
             path = Path(tmp) / "tri_points.jsonl"
             append_jsonl(path, {
                 "ticker": "SPY", "date": "2026-12-18", "tri": 700.0,
-                "version": "first_seen", "availability_ok": True,
+                "version": "first_seen", "known_at_utc": "2026-12-23T01:30:00Z",
             })
             append_jsonl(path, {
                 "ticker": "SPY", "date": "2026-12-18", "tri": 701.0,
-                "version": "correction", "availability_ok": True,
+                "version": "correction", "known_at_utc": "2026-12-24T01:30:00Z",
             })
             first = first_available_point(
                 __import__("research.phase787_etfiq_flow_breadth", fromlist=["read_jsonl"]).read_jsonl(path),
@@ -257,9 +256,6 @@ class Phase787Tests(unittest.TestCase):
         sanitized = sanitize_source_payload("spy_tri", payload)
         self.assertEqual(sanitized["series"], [{"date": "2026-12-16", "tri": 100.0}])
         self.assertNotIn("close", sanitized["series"][0])
-
-    def test_source_receipt_grace_is_fixed_and_explicit(self):
-        self.assertEqual(TRI_RECEIPT_GRACE_HOURS, 8)
 
 
 if __name__ == "__main__":
