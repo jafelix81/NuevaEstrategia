@@ -1,7 +1,7 @@
 # Phase 787 — ETF equity-flow breadth vs. momentum: prospective SPY/SH test
 
 **Preregistration:** 2026-12-18  
-**Status:** PROSPECTIVE TEST DESIGN FROZEN; first live capture pending this branch's Actions run  
+**Status:** PREREGISTERED; first live signal captured; outcome pending  
 **Purpose:** replace another broad data-feasibility phase with one narrow, executable economic hypothesis.
 
 ## 1. Decision and scope
@@ -103,3 +103,21 @@ The first successful live capture is the start of the prospective sample. No alp
 This experiment does not replace the 335-stock/delisted panel, CFTC work or 13F lineage. It is a bounded alternative designed to produce a falsifiable economic answer without waiting for those broader datasets. If it fails net of costs, archive it and move to the next independent hypothesis; do not keep extending its data pipeline.
 
 Global maturity remains unchanged until an actual statistical/economic evidence gate is passed. Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout; F80 is optional.
+
+
+## 9. First live capture — 2026-12-18 19:07 UTC
+
+Run 50367601677 completed successfully: 18/18 offline tests passed, the public-source capture succeeded, and artifact 17256899600 was uploaded (SHA-256 of artifact ZIP: 9b2e6e27ee287ff48f5e80391a2edc8c4c13eaa63e9a5c68e87743ef0085005e).
+
+Observed first receipt:
+- Flow as-of: 2026-12-16; last completed XNYS session at receipt: 2026-12-17; age: one session.
+- 1,063 Stocks-category rows appeared in the flow array; 1,031 passed the frozen eligibility rules; 210 had positive flow; positive-flow breadth = **20.3686%**; median flow percentage = 0.0.
+- Coverage index reported 1,316 daily Stocks funds and 57.9% daily asset coverage. The 1,063 snapshot rows and 1,316 index count are kept separate; the 253-row difference is not imputed or reconciled.
+- Declared daily total = 3,173 funds; actual array rows = 3,276; published count = 5,149; not-read count = 1,873. These source counts remain separately recorded.
+- SPY 20-session TRI momentum as of the flow date = **−4.9547%**.
+- Candidate selected **SH**; momentum comparator also selected **SH**.
+- Signal was first known at 19:07:04.399 UTC; entry is the 2026-12-18 XNYS close and exit is the 2026-12-21 close.
+
+This is **one prospective signal, not an outcome and not evidence of alpha**. Candidate and comparator agree, and zero forward outcomes were complete at capture. No performance conclusion is possible.
+
+Run 50367775044 validated the updated first-seen label logic: offline tests passed and the live source fetch succeeded, but the repository commit step failed because it attempted to pull while generated evidence files were unstaged. The workflow commit sequence was corrected in commit fc5cb9e6a1f6ea9caba646dd973476bc2bcd40b0; a clean rerun is pending. The initial capture remains preserved in the branch and artifact.
