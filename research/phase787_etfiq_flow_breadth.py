@@ -311,6 +311,75 @@ def save_raw_snapshot(root: Path, label: str, session: str, raw: bytes, metadata
     meta_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+
+def sanitize_source_payload(label: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Retain only ETFIQ-computed fields and ETFIQ labels; never store vendor close or issuer AUM/NAV."""
+    cite = payload.get("cite") or {}
+    if label == "flow":
+        validate_etfiq_citation(payload)
+        allowed = (
+            "ticker", "name", "issuer", "category", "theme", "flowUsd",
+            "roundTripUsd", "flowPctOfStartNetAssets", "basis", "held",
+            "status", "why", "page",
+        )
+        return {
+            "cite": cite,
+            "asOf": payload.get("asOf"),
+            "basis": payload.get("basis"),
+            "total": {
+                key: value for key, value in (payload.get("total") or {}).items()
+                if key in ("funds", "flowUsd", "roundTripUsd", "inflowsUsd", "outflowsUsd", "fundsIn", "fundsOut", "heldFunds")
+            },
+            "fundsPublished": payload.get("fundsPublished"),
+            "fundsNotRead": payload.get("fundsNotRead"),
+            "funds": [
+                {key: row.get(key) for key in allowed if key in row}
+                for row in payload.get("funds", []) if isinstance(row, dict)
+            ],
+        }
+    if label == "flow_index":
+        validate_etfiq_citation(payload)
+        stocks = ((payload.get("coverage") or {}).get("byCategory") or {}).get("Stocks") or {}
+        return {
+            "cite": cite,
+            "asOf": payload.get("asOf"),
+            "daily": payload.get("daily"),
+            "monthly": payload.get("monthly"),
+            "stocks_daily_coverage": {
+                "funds": stocks.get("daily"),
+                "assetsPct": stocks.get("dailyAssetsPct"),
+            },
+        }
+    if label in ("spy_tri", "sh_tri"):
+        validate_etfiq_citation(payload, require_tri=True)
+        points = extract_tri_points(payload)
+        return {
+            "cite": cite,
+            "first": payload.get("first") or points[0]["date"],
+            "last": payload.get("last") or points[-1]["date"],
+            "count": payload.get("count") or len(points),
+            "series": points,
+        }
+    raise ValueError(f"unknown_snapshot_label:{label}")
+
+
+def save_sanitized_snapshot(root: Path, label: str, session: str, payload: dict[str, Any], metadata: dict[str, Any]) -> None:
+    digest = metadata["response_sha256"]
+    receipt = metadata["received_at_utc"].replace(":", "").replace("-", "")
+    stem = f"{label}_{session}_{receipt}_{digest[:12]}"
+    raw_path = root / "snapshots" / f"{stem}.json.gz"
+    meta_path = root / "snapshots" / f"{stem}.metadata.json"
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
+    if raw_path.exists() or meta_path.exists():
+        return
+    sanitized = sanitize_source_payload(label, payload)
+    raw_path.write_bytes(gzip.compress(
+        (json.dumps(sanitized, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"),
+        mtime=0,
+    ))
+    meta_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def get_calendar():
     import exchange_calendars as xc
     return xc.get_calendar("XNYS")
@@ -575,7 +644,7 @@ def run_live(output_dir: Path) -> dict[str, Any]:
         ("sh_tri", SERIES_URLS["SH"]),
     ):
         raw, payload, metadata = fetch_json(url)
-        save_raw_snapshot(output_dir, label, last_completed, raw, metadata)
+        save_sanitized_snapshot(output_dir, label, last_completed, payload, metadata)
         captures[label] = (payload, metadata)
 
     flow_payload, flow_meta = captures["flow"]
