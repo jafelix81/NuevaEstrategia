@@ -37,7 +37,6 @@ ATTRIBUTION = "ETFIQ (etfiq.com)"
 LICENSE_URL = "https://etfiq.com/license/"
 MIN_STOCK_ETFS = 1000
 MAX_FLOW_AGE_SESSIONS = 1
-TRI_RECEIPT_GRACE_HOURS = 8
 COSTS_BPS_PER_SIDE = (5.0, 10.0, 20.0)
 PRIMARY_COST_BPS = 10.0
 MIN_INFERENCE_N = 30
@@ -437,20 +436,18 @@ def prior_20_sessions(calendar, flow_as_of: str) -> list[str] | None:
 def append_tri_point(
     ledger: Path,
     ticker: str,
-    session: str,
-    points: list[dict[str, Any]],
+    point: dict[str, Any],
     received_at: str,
     source_sha256: str,
     calendar,
 ) -> bool:
-    point = next((row for row in points if row["date"] == session), None)
-    if point is None:
-        return False
+    """Append the first observed value, then later corrections, for a required label date."""
+    session = point["date"]
     close_at = session_close_utc(calendar, session)
-    received = parse_utc(received_at, "tri_received_at")
-    deadline = close_at + timedelta(hours=TRI_RECEIPT_GRACE_HOURS)
-    available = received <= deadline
-    prior = [row for row in read_jsonl(ledger) if row.get("ticker") == ticker and row.get("date") == session]
+    prior = [
+        row for row in read_jsonl(ledger)
+        if row.get("ticker") == ticker and row.get("date") == session
+    ]
     if not prior:
         version = "first_seen"
     elif float(prior[-1]["tri"]) != float(point["tri"]):
@@ -463,8 +460,6 @@ def append_tri_point(
         "tri": point["tri"],
         "known_at_utc": received_at,
         "session_close_at_utc": iso_utc(close_at),
-        "receipt_deadline_at_utc": iso_utc(deadline),
-        "availability_ok": available,
         "version": version,
         "source_sha256": source_sha256,
     })
@@ -472,11 +467,12 @@ def append_tri_point(
 
 
 def first_available_point(ledger_rows: list[dict[str, Any]], ticker: str, session: str) -> dict[str, Any] | None:
+    # These are outcome labels, not signal inputs. They may be received after the
+    # session close, but are not used until the exit session has completed.
     for row in ledger_rows:
         if row.get("ticker") == ticker and row.get("date") == session and row.get("version") == "first_seen":
-            return row if row.get("availability_ok") is True else None
+            return row
     return None
-
 
 def binomial_sign_test_two_sided(differences: list[float]) -> float | None:
     nonzero = [x for x in differences if x != 0]
@@ -699,16 +695,7 @@ def run_live(output_dir: Path) -> dict[str, Any]:
         "attribution": ATTRIBUTION,
     }
 
-    # Append first-seen/correction vintages only for the latest completed XNYS session.
     tri_ledger = output_dir / "tri_points.jsonl"
-    for ticker, points, metadata in (
-        ("SPY", spy_points, spy_meta),
-        ("SH", sh_points, sh_meta),
-    ):
-        append_tri_point(
-            tri_ledger, ticker, last_completed, points,
-            metadata["received_at_utc"], metadata["response_sha256"], calendar,
-        )
 
     if not flow_fresh:
         observation["signal_ineligible_reason"] = "FLOW_ASOF_FUTURE_OR_OLDER_THAN_ONE_COMPLETED_SESSION"
@@ -751,15 +738,29 @@ def run_live(output_dir: Path) -> dict[str, Any]:
 
     _write_observation(output_dir / "observations.jsonl", observation)
 
-    # Resolve labels only from first-seen TRI points received within 8 hours of each session close.
+    # Append first-seen/correction TRI vintages for pending entry/exit label dates.
     signals = read_jsonl(output_dir / "signals.jsonl")
-    point_rows = read_jsonl(tri_ledger)
     existing_outcomes = read_jsonl(output_dir / "outcomes.jsonl")
     completed_flow_dates = {row.get("flow_as_of") for row in existing_outcomes}
-    quarantined = {row.get("flow_as_of") for row in read_jsonl(output_dir / "label_quarantine.jsonl")}
+    pending_signals = [row for row in signals if row.get("flow_as_of") not in completed_flow_dates]
+    needed_dates: dict[str, set[str]] = {"SPY": set(), "SH": set()}
+    for pending in pending_signals:
+        for ticker in {pending["candidate_asset"], pending["baseline_asset"], "SPY"}:
+            needed_dates.setdefault(ticker, set()).update((pending["entry_session"], pending["exit_session"]))
+    for ticker, points, metadata in (
+        ("SPY", spy_points, spy_meta),
+        ("SH", sh_points, sh_meta),
+    ):
+        for point in points:
+            if point["date"] in needed_dates.get(ticker, set()) and point["date"] <= last_completed:
+                append_tri_point(
+                    tri_ledger, ticker, point,
+                    metadata["received_at_utc"], metadata["response_sha256"], calendar,
+                )
+    point_rows = read_jsonl(tri_ledger)
     for signal in signals:
         flow_date = signal["flow_as_of"]
-        if flow_date in completed_flow_dates or flow_date in quarantined:
+        if flow_date in completed_flow_dates:
             continue
         if signal["exit_session"] > last_completed:
             continue
