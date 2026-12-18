@@ -298,20 +298,6 @@ def fetch_json(url: str) -> tuple[bytes, dict[str, Any], dict[str, Any]]:
     return raw, payload, metadata
 
 
-def save_raw_snapshot(root: Path, label: str, session: str, raw: bytes, metadata: dict[str, Any]) -> None:
-    digest = metadata["response_sha256"]
-    receipt = metadata["received_at_utc"].replace(":", "").replace("-", "")
-    stem = f"{label}_{session}_{receipt}_{digest[:12]}"
-    raw_path = root / "raw" / f"{stem}.json.gz"
-    meta_path = root / "raw" / f"{stem}.metadata.json"
-    raw_path.parent.mkdir(parents=True, exist_ok=True)
-    if raw_path.exists() or meta_path.exists():
-        return
-    raw_path.write_bytes(gzip.compress(raw, mtime=0))
-    meta_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-
-
 def sanitize_source_payload(label: str, payload: dict[str, Any]) -> dict[str, Any]:
     """Retain only ETFIQ-computed fields and ETFIQ labels; never store vendor close or issuer AUM/NAV."""
     cite = payload.get("cite") or {}
@@ -730,6 +716,8 @@ def run_live(output_dir: Path) -> dict[str, Any]:
         observation["signal_ineligible_reason"] = "INSUFFICIENT_DAILY_STOCK_ETF_COVERAGE"
     elif momentum is None:
         observation["signal_ineligible_reason"] = "MISSING_20_SESSION_SPY_TRI_HISTORY_ASOF_FLOW_DATE"
+    elif not any(row["date"] == flow_as_of for row in sh_points):
+        observation["signal_ineligible_reason"] = "MISSING_SH_TRI_HISTORY_ASOF_FLOW_DATE"
     else:
         signals_path = output_dir / "signals.jsonl"
         existing_signals = read_jsonl(signals_path)
