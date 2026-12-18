@@ -1,0 +1,35 @@
+# Smart Money Research execution audit — 2026-12-18 10:38 UTC
+
+## Preflight and repository state
+Read the canonical Control Center first, then `research/SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md`. Main advanced during this pass through the scheduled Form 4 capture and is now `6b98095a249f216cdd8268b17442f23ddf2b6b32`. The 30-run Actions listing was inspected; all returned runs were completed. Explicit repository-wide `in_progress` and `queued` queries each returned zero at this audit. Coordinator run [50265678703](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50265678703) also queried both paginated states and found zero other active/queued runs at 09:23 UTC, dispatching none. The open-PR and branch inventories were fetched at 100 items each (first page only; not exhaustive). Short Flow was not duplicated.
+
+## New Form 4 capture — run 50269269799
+Both jobs completed successfully:
+- `offline-regression`: 92/92 tests passed.
+- `live-capture`: both Form 4 and Form 4/A feeds completed, with watermarks found and no page errors.
+- 37 new unique Form 4 accessions / 37 new event rows were observed on Form 4; 75 accession/entity observations were emitted (37 reporting-owner + 37 issuer occurrences, plus one repeated Form 4/A watermark observation). The 37 repeated accession occurrences are the expected two-entity accession grain, not 37 duplicate events. No exact duplicate entity-observation rows, cross-page duplicate keys, missing issuer entities, path/CIK mismatches, unkeyed rows, or quarantined entity accessions were reported.
+- All 37 new Form 4 accessions had bounded feed metadata; Form 4/A had no new accession. Feed watermark advanced to accession `0001104659-26-138753` (feed updated 2026-12-18 02:59:51Z).
+- Phase 510 parsed 10 bounded accessions with zero errors, appending 27 transaction-detail rows; 70 footnote-reference rows were appended. 13,247 bounded accessions remain for structured details.
+- Phase 525 added 10 filing-level owner identity rows, all single-owner in this batch; 20 bounded owner-identity accessions remain. Transaction-line attribution is still not verified.
+- Crosswalk remains descriptive only: 32 proposed-sale matches across 29 Form 4 accessions; 13 multi-owner accessions quarantined, five sale accessions without a single-owner identity; 10 ambiguous transaction-reuse cases quarantined; zero signal-eligible matches. Historical F80 membership remains unverified.
+- Public availability certified = 0; research-observation eligible = 0; signal eligible = 0. No XML/raw transaction persistence or alpha test was authorized.
+- Commit pushed to main: `6b98095a249f216cdd8268b17442f23ddf2b6b32`.
+- Artifact [17214806111](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50269269799/artifacts/17214806111), unexpired; SHA-256 `bf40327bcce8fe7c1cde084d1c7fa2c79f34a4dbcccac8fafa1f9658fa71bc7e`.
+
+## Other source clocks
+- Form 144 latest remains [run 50246798447](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50246798447): six new accessions bounded for research observation; final cumulative PIT summary 3,333 research-observation eligible and 1,434 also with formal plan dates; public availability certified = 0, signal eligible = 0; 50 malformed/missing first-seen intervals remain unresolved.
+- 13F latest remains [run 50246290639](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50246290639): four feed snapshots succeeded, zero new accessions/eligible rows; no holdings/XML downloaded.
+- CFTC latest Actions capture remains [run 50202083866](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50202083866), with no new reports/revisions in that earlier run. Fresh official public lookup at 10:38 UTC Dec. 18 still shows the report dated Dec. 14 and TFF_All updated Dec. 16. The next semiweekly report (positions as of Dec. 16) is scheduled for Dec. 18 at 3:30 p.m. ET / 20:30 UTC, still in the future at this audit. Do not treat it as missed or launch a manual poll; existing Phase 384 weekday polling owns capture. Weekly features remain suppressed on 2–5 day gaps until a separately preregistered semiweekly clock, warm-up and prospective validation protocol exists.
+
+## PRs, branches and research gates
+PR #349 / Phase 786 remains open and Draft. Current comparison against main: 8 commits ahead / 24 behind, merge base `d9bfa650ad25428fd51c8d3e5c37e1f44c329ba5`; current main is `6b98095a249f216cdd8268b17442f23ddf2b6b32`. Its exact-head CI (runs 50175451927 and 50175459724; 8/8 each) predates current main and is not integration validation. Keep unmerged until reconciliation and fresh exact-head CI. Historical submissions JSON resolution beyond `filings.recent` remains missing; raw/metadata snapshot publication remains non-atomic and not self-healing after partial failure. No live SEC request was made because no operator-authorized User-Agent contact was available.
+PR #348 (Phase 785 Market History) remains Draft/open. Its documented live endpoint diagnostic failed; the 2/2 tests validate only offline immutable snapshot writing, not endpoint compatibility or an actual data capture. PR #342 (Phase 779 ETFIQ) remains Draft/open; Phase 780 forensic correction says its two artifacts contain derived fields whose licence status is unclear and recommends manual deletion, which the available connector cannot perform. Do not use those derived fields; future code already excludes them. The pilot is fixed-universe and stale (as-of 2026-11-27), not a substitute for a survivorship-free equity PIT/delisted panel.
+
+## Public source checks
+- CFTC [release schedule](https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm) and [Dec. 14 announcement](https://www.cftc.gov/PressRoom/PressReleases/9336-26) confirm Wednesday/Friday releases at 3:30 p.m. ET: Monday positions publish Wednesday, Wednesday positions publish Friday.
+- [TFF_All](https://publicreporting.cftc.gov/Commitments-of-Traders/TFF_All/udgc-27he) last updated Dec. 16, 2026; current [COT reports page](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm) lists Dec. 14 reports at this check.
+- SEC [13F archive](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets) lists the September–November 2026 dataset (104.09 MB), but repository holdings are still not downloaded/reconciled.
+- SEC [Webmaster FAQ](https://www.sec.gov/about/webmaster-frequently-asked-questions) says filings are often available 1–3 minutes after EDGAR acceptance, with no guarantee, and explicitly says there is no timestamp for first availability of filing content on sec.gov. AcceptanceDateTime is not certified first-public availability.
+
+## Disposition
+The Form 4 observation ledger advanced, but no new source row became research- or signal-eligible. No statistical edge, net economic edge or independent chronological OOS evidence changed. Global maturity remains **15.0%**. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional. No paid data, vendor contact, production/strategy/capital change. No duplicate workflow or Short Flow execution.
