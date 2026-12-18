@@ -1,0 +1,22 @@
+# Smart Money execution audit — 2026-12-18 21:38 UTC
+
+## Repository and workflow audit
+- Read the canonical Control Center first and reviewed the 2026-12-01 cross-chat audit before acting.
+- Fresh GitHub Actions inventory: latest 30 repository runs inspected; repository-wide API queries returned zero `in_progress` and zero `queued` runs at the audit cutoff. The latest run was Form 4 capture 50389407063 (created 21:12:17 UTC); the latest coordinator dry-run was 50381686474 (20:26:55 UTC).
+- Run 50389407063: offline-regression and live-capture both completed successfully. The live job completed both Form 4 feeds, structured transaction/footnote and owner-identity backfills, descriptive Form 144/Form 4 crosswalk, append-only commit, and artifact upload. It pushed commit `10aeeff` (9 files; 1,512 insertions, 13 deletions). Crosswalk remains descriptive only: 32 proposed-sale rows, 29 matched Form 4 accessions, 13 multi-owner quarantines, nine without single-owner identity, 10 ambiguous transaction-reuse quarantines; zero signal-eligible matches. Acceptance reconciliation covered 13,028 Form 144 sale events with zero unresolved acceptance joins; public availability certified = 0. Artifact 17268245549 is unexpired through 2027-03-18; ZIP SHA-256 `05583bdc9b5136875f468c413a1fcba6d5e6881afb63830738afc4a0f32ccf09`.
+- Coordinator dry-run 50381686474 succeeded and independently observed zero other active/queued workflows; it dispatched none.
+- Open PR inventory returned 100 first-page entries; Phase 786 #349, Phase 785 #348, Phase 779 #342, Phase 775–777 #339–#341 and the older 13F/source stack remain open/draft. Branch inventory returned 100 first-page entries only. No claim of exhaustive branch/PR enumeration is made.
+- No active/queued workflows were present, but Phase 787's own scheduled nightly collection is not yet due at this audit cutoff (cron 01:30 UTC, Tue–Sat). Do not dispatch a duplicate/manual capture. No Short Flow work was duplicated.
+
+## Phase 787 status
+- Main-branch files still show exactly one signal and zero completed independent observations; `analysis.json` remains `INSUFFICIENT_INDEPENDENT_OBSERVATIONS`, with no cost results, bootstrap, sign test or leave-one-out inference.
+- The only signal remains known 2026-12-18 19:07:04.399 UTC, entry 2026-12-18 close, exit 2026-12-21 close. Candidate and 20-session momentum comparator both selected SH. Do not count the repeated duplicate-suppression observation as a second signal.
+- Frozen rules remain unchanged: 50% flow breadth threshold, 20-session SPY TRI momentum comparator, SPY/SH, one XNYS close-to-close session, 100% allocation, 5/10/20 bps per-side scenarios. No parameter changes or promotion.
+
+## Fresh public source check and coverage interpretation
+- Fresh public ETFIQ pages still show flow data as of 2026-12-16, 3,173 daily-reporting funds and 1,044 Stocks-category funds. The previous capture recorded 1,063 Stocks-category array rows, 1,031 locally valid; this remains an unresolved 19-row raw-count excess / 13-row valid-count shortfall versus the public category count. No reconciliation is proven.
+- ETFIQ's current methodology explicitly states that daily flow is a net change in fund shares outstanding valued at the prior NAV; a flow does not identify who bought/sold and is not a return. Coverage is 4,000 daily funds / 62.1% of assets, with 1,011 monthly-only filers; category totals omit funds without daily observations and do not scale missing funds up. This reinforces the experiment's limited interpretation as ETF flow breadth, not institutional intent.
+- Public sources: [daily report](https://etfiq.com/flows/daily/) (data as of Dec 16, 2026); [methodology](https://etfiq.com/methodology/flows) (data as of Dec 16, 2026); [Dec 16 report](https://etfiq.com/flows/daily/2026-12-16/).
+
+## Decision
+No new Phase 787 outcome, alpha evidence, Short Flow finding or source admission. Keep the discrepancy quarantined as data QA; preserve raw capture and first-receipt clock. Wait for the existing scheduled Phase 787 capture and, after Dec 21 exit data become first-seen, build the outcome label without overwriting vintages. No paid data, vendor contact, production/capital change or progress-score change. Global maturity remains 15.0%; statistical edge, net economic edge and independent chronological OOS remain unpassed. Phase 499 MOM120 rejection remains controlling; Phase 426 is not a fresh holdout; F80 remains optional.
