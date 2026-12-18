@@ -2150,3 +2150,14 @@ PR #349 remains open/Draft with no submitted reviews or inline review threads. I
 5. Keep this as a research-only market-regime hypothesis, not a single-stock or institutional-intent claim. Do not alter production, capital, or F80. No paid data or vendor accounts.
 
 **Current single global maturity estimate remains 15.0%.** This operational pivot and first signal improve execution readiness, not demonstrated statistical/economic edge or independent OOS validation. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. Short Flow remains subordinate and is not duplicated.
+
+
+## Latest execution record — 2026-12-18 19:38 UTC
+
+The execution audit is recorded in [SMART_MONEY_EXECUTION_AUDIT_2026-12-18_1938UTC.md](SMART_MONEY_EXECUTION_AUDIT_2026-12-18_1938UTC.md). Phase 787 is now the active economic test: PR #350 merged at 19:10:36 UTC, adding a preregistered prospective ETFIQ equity-flow breadth vs. 20-session momentum SPY/SH rotation experiment. The first live signal was captured with 1,031 valid Stocks ETFs and 20.368574% positive-flow breadth; 20-session SPY TRI momentum was −4.954686%. Both candidate and comparator selected SH. Entry is Dec. 18 close and exit Dec. 21 close. One signal exists; zero completed outcomes.
+
+The initial Phase 787 run 50367601677 passed 18/18 tests and captured the first signal. Run 50367775044 exposed a commit-step failure after successful tests/live fetch; the workflow commit sequence was corrected. Exact corrected run 50368086836 passed both jobs, 17/17 offline tests, live capture, duplicate-signal suppression, and append-only sanitized evidence commit. Artifact 17257852946 remains unexpired (SHA-256 `6a13297b9bc6e1be2a286995aaaef04f11a9055b42b481d4d43ff6961b0b984d`). The committed analysis remains `INSUFFICIENT_INDEPENDENT_OBSERVATIONS` with zero completed outcomes and no inference or cost-result estimates. Nightly post-close capture is now merged on main; no duplicate capture was dispatched.
+
+Latest inspected SEC 13F run 50369546674 and Form 144/Form 4 run 50369900858 both completed their offline and live jobs successfully. They remain source-metadata work, not economic evidence. The connector did not expose an exhaustive repository-wide latest-runs or active/queued inventory; this run makes no global active/queued claim. Open PR and branch results were paginated/first-page only. Short Flow was not duplicated and no new Short Flow finding was verified.
+
+**Global maturity remains 15.0%.** Phase 787 materially improves execution readiness but does not pass statistical edge, net economic edge or independent chronological OOS gates. Preserve the frozen design and await first-seen outcome labels; do not tune. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional. No paid data, vendor contact, production, strategy or capital change.
