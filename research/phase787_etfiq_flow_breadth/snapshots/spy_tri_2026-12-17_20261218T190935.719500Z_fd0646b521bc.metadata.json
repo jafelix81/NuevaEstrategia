@@ -1,0 +1,26 @@
+{
+  "http_status": 200,
+  "received_at_utc": "2026-12-18T19:09:35.719500Z",
+  "requested_at_utc": "2026-12-18T19:09:35.499258Z",
+  "response_bytes": 252628,
+  "response_headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-origin": "*",
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "cache-control": "max-age=600",
+    "cf-ray": "a6c07679780c45c7-EWR",
+    "connection": "close",
+    "content-length": "252628",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Fri, 18 Dec 2026 19:09:35 GMT",
+    "etag": "\"fd0646b521bc0253a46a\"",
+    "expires": "Fri, 18 Dec 2026 19:19:35 GMT",
+    "last-modified": "Fri, 18 Dec 2026 08:51:30 GMT",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://b.nel.cloudflare.com/report?s=v2%3Aqa3bNXmxDLbHumb01JaZG13SMtGXUQN7oWyOtExxnYUKXc%2FhTTTikEa4Wtj7hK%2BPCEZeYESo0Z2gJ0QhkuSkKtJr1L77AsUyn%2FQTN%2FJipPOIjzKHfm3gu27HvwM%3D\"}]}",
+    "server": "cloudflare",
+    "vary": "Accept-Encoding"
+  },
+  "response_sha256": "fd0646b521bc0253a46a7ace4c4324e5a680221a442e8325656c38c651945be5",
+  "url": "https://etfiq.com/data/series/spy.json"
+}

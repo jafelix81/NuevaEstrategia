@@ -1,0 +1,28 @@
+{
+  "cohort_1_first_30": null,
+  "cohort_2_next_30": null,
+  "comparator": "20-session SPY TRI momentum selects SPY vs SH",
+  "cost_results": [],
+  "cost_scenarios_bps_per_side": [
+    5.0,
+    10.0,
+    20.0
+  ],
+  "execution": "first XNYS close strictly after source receipt",
+  "holding_period": "one XNYS close-to-close session",
+  "hypothesis": "daily ETF equity-flow breadth selects SPY vs SH for the next XNYS session",
+  "independent_observations": 0,
+  "minimum_daily_stock_etf_coverage": 1000,
+  "non_claims": [
+    "No historical flow backtest: ETFIQ daily flow archive is not available as an immutable historical PIT panel.",
+    "This is a prospective market-level ETF flow breadth hypothesis, not proof of institutional or informed trading.",
+    "The daily reporter population changes; coverage counts and missingness are retained, never zero-imputed.",
+    "SH is a daily-reset inverse ETF; its TRI captures that product's realized path and is not a frictionless short index.",
+    "No F80 or production/portfolio change is implied."
+  ],
+  "phase": 787,
+  "promotion_policy": "No promotion from fewer than 60 independent daily observations. Do not tune thresholds, universe, horizon or execution using these observations. After 60, require positive net paired excess in both 30-observation cohorts, positive leave-one-out lower bound, and a 95% block-bootstrap interval above zero at 10 bps/side; 20 bps/side is a cost stress, not a selectable scenario.",
+  "source_asof_max_age_sessions": 1,
+  "status": "INSUFFICIENT_INDEPENDENT_OBSERVATIONS",
+  "updated_at_utc": "2026-12-18T19:09:36.099732Z"
+}

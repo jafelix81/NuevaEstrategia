@@ -2125,3 +2125,28 @@ Fresh official CFTC release-schedule lookup confirms the December 18 TFF/COT pub
 PR #349 remains open/Draft with no submitted reviews or inline review threads. Its prior exact-head CI is stale against current main; the historical-submissions and crash-safe/self-healing paired-snapshot defects remain stated in its scope. The branch comparison could not be refreshed because the supplied branch ref did not resolve; do not infer mergeability or merge. No live CompanyFacts request. The current run's available Actions interface exposed commit-scoped runs and run-specific jobs/artifacts, not a repository-wide latest-30 or active/queued inventory, so no global active-run claim is made. No workflow was dispatched and Short Flow was not duplicated.
 
 **Global maturity remains 15.0%.** The 89 new Form 4 observations improve prospective feed coverage only; they are not research-observation eligible and do not establish first-public availability, predictive information, net economics or independent OOS. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional. No paid data, vendor contact, strategy, production or capital change.
+
+
+## Immediate execution priority reset — 2026-12-18 19:07 UTC
+
+**Decision:** stop treating source/infrastructure expansion as the immediate objective. The primary execution path is now one bounded, falsifiable economic experiment: **Phase 787 — ETFIQ equity-flow breadth vs. 20-session momentum, prospective SPY/SH rotation** (PR #350; branch phase787-etfiq-equity-flow-breadth-oos). Continue 13F lineage and other source work only when it directly unlocks a separately specified economic test. Do not start another broad source-screen phase.
+
+**Why this path:** the free ETFIQ feed supplies daily computed flow breadth across a large, changing equity-ETF reporter set, and ETFIQ publishes computed TRI for SPY and SH. There is no immutable historical daily-flow PIT archive, so a historical backtest is prohibited. The strategy is therefore frozen before prospective observations begin; it does not borrow historical returns as if flow vintages were known.
+
+**First live observation (run 50367601677):**
+- 18/18 offline tests passed; live capture and artifact upload succeeded. Artifact 17256899600, SHA-256 9b2e6e27ee287ff48f5e80391a2edc8c4c13eaa63e9a5c68e87743ef0085005e.
+- Flow as-of 2026-12-16; last completed XNYS session 2026-12-17; source age one session.
+- 1,063 Stocks-category rows in the flow array; 1,031 valid; 210 positive; positive-flow breadth 20.3686%; median flow percentage 0.0.
+- Coverage index: 1,316 daily Stocks funds and 57.9% category asset coverage. The 1,063 snapshot rows and 1,316 index count remain distinct; no imputation or forced reconciliation.
+- SPY 20-session TRI momentum as of the flow date: −4.9547%.
+- Candidate and momentum comparator both selected SH. Signal known 2026-12-18 19:07:04.399 UTC; entry 2026-12-18 close; exit 2026-12-21 close.
+- **One signal only; zero completed outcomes; no alpha or economic result demonstrated.**
+
+**Non-negotiable execution gates:**
+1. Run the fixed daily collector once after the US close; use first project receipt, not source as-of, as the knowledge clock. Skip future-dated, older-than-one-session, or fewer-than-1,000-valid-ETF observations.
+2. Keep the 50% breadth threshold, 20-session momentum comparator, SPY/SH pair, one-session horizon and execution rule frozen. Do not tune against the prospective sample.
+3. Use first-seen TRI outcome points only after the exit session; preserve later corrections as separate vintages. Do not overwrite labels.
+4. Apply 5/10/20 bps per-side round-trip costs. At 30 completed daily observations report preliminary paired inference only; at 60 show the first and next 30 separately. Require positive net excess, block-bootstrap lower bound above zero and positive leave-one-out before even considering another replication. Otherwise archive the failure and move on.
+5. Keep this as a research-only market-regime hypothesis, not a single-stock or institutional-intent claim. Do not alter production, capital, or F80. No paid data or vendor accounts.
+
+**Current single global maturity estimate remains 15.0%.** This operational pivot and first signal improve execution readiness, not demonstrated statistical/economic edge or independent OOS validation. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. Short Flow remains subordinate and is not duplicated.
