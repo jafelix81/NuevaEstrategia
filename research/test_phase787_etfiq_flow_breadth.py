@@ -15,6 +15,7 @@ from research.phase787_etfiq_flow_breadth import (
     first_available_point,
     flow_age_in_sessions,
     momentum_asset,
+    sanitize_source_payload,
     append_jsonl,
 )
 
@@ -228,6 +229,34 @@ class Phase787Tests(unittest.TestCase):
                 "SPY", "2026-12-18",
             )
             self.assertEqual(first["tri"], 700.0)
+
+    def test_sanitized_flow_snapshot_excludes_issuer_owned_aum_and_nav_fields(self):
+        payload = flow_payload([
+            flow_row(
+                "SPY", 0.5,
+                flowUsd=1000,
+                roundTripUsd=0,
+                startNetAssetsUsd=999999,
+                startNetAssetsDate="2026-12-15",
+                navDate="2026-12-15",
+                sharesOutstanding=12345,
+            )
+        ])
+        sanitized = sanitize_source_payload("flow", payload)
+        row = sanitized["funds"][0]
+        self.assertEqual(row["flowPctOfStartNetAssets"], 0.5)
+        self.assertNotIn("startNetAssetsUsd", row)
+        self.assertNotIn("startNetAssetsDate", row)
+        self.assertNotIn("navDate", row)
+        self.assertNotIn("sharesOutstanding", row)
+
+    def test_sanitized_tri_snapshot_excludes_vendor_close(self):
+        payload = tri_payload([
+            {"date": "2026-12-16", "tri": 100.0, "close": 500.0}
+        ])
+        sanitized = sanitize_source_payload("spy_tri", payload)
+        self.assertEqual(sanitized["series"], [{"date": "2026-12-16", "tri": 100.0}])
+        self.assertNotIn("close", sanitized["series"][0])
 
     def test_source_receipt_grace_is_fixed_and_explicit(self):
         self.assertEqual(TRI_RECEIPT_GRACE_HOURS, 8)
