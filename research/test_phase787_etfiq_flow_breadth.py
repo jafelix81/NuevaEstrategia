@@ -94,7 +94,7 @@ class Phase787Tests(unittest.TestCase):
             flow_row("F", 5.0, category="Bonds"),
             flow_row("G", None),
         ]
-        result = compute_flow_breadth(flow_payload(rows), min_count=3)
+        result = compute_flow_breadth(flow_payload(rows), min_count=4)
         self.assertEqual(result["valid_stock_etfs"], 3)
         self.assertEqual(result["positive_flow_stock_etfs"], 1)
         self.assertAlmostEqual(result["positive_flow_breadth"], 1 / 3)
