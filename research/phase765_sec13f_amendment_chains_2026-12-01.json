@@ -1,0 +1,818 @@
+[
+  {
+    "chain_id": "0000895421|2026-09-30|028-03432",
+    "cik": "0000895421",
+    "cohort_accessions_in_order": [
+      "0000895421-26-000360"
+    ],
+    "file_number": "028-03432",
+    "manager": "MORGAN STANLEY",
+    "parent_links": [
+      {
+        "accession": "0000895421-26-000360",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0000902219|2026-09-30|028-04557",
+    "cik": "0000902219",
+    "cohort_accessions_in_order": [
+      "0000902219-26-000399"
+    ],
+    "file_number": "028-04557",
+    "manager": "WELLINGTON MANAGEMENT GROUP LLP",
+    "parent_links": [
+      {
+        "accession": "0000902219-26-000399",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0000949853|2026-03-31|028-04519",
+    "cik": "0000949853",
+    "cohort_accessions_in_order": [
+      "0000949853-26-000015",
+      "0000949853-26-000016"
+    ],
+    "file_number": "028-04519",
+    "manager": "P.A.W. CAPITAL CORP",
+    "parent_links": [
+      {
+        "accession": "0000949853-26-000015",
+        "parent": "0000949853-26-000004",
+        "status": "UNIQUE_PREVIOUS_FILING_CANDIDATE"
+      },
+      {
+        "accession": "0000949853-26-000016",
+        "parent": "0000949853-26-000015",
+        "status": "UNIQUE_PREVIOUS_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-03-31"
+  },
+  {
+    "chain_id": "0001046192|2026-09-30|028-10601",
+    "cik": "0001046192",
+    "cohort_accessions_in_order": [
+      "0001046192-26-000018"
+    ],
+    "file_number": "028-10601",
+    "manager": "CANADA LIFE ASSURANCE Co",
+    "parent_links": [
+      {
+        "accession": "0001046192-26-000018",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001056559|2026-09-30|028-06858",
+    "cik": "0001056559",
+    "cohort_accessions_in_order": [
+      "0001056559-26-000004"
+    ],
+    "file_number": "028-06858",
+    "manager": "NORTH STAR ASSET MANAGEMENT INC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001132699|2026-09-30|028-06187",
+    "cik": "0001132699",
+    "cohort_accessions_in_order": [
+      "0001132699-26-000008"
+    ],
+    "file_number": "028-06187",
+    "manager": "VESTOR CAPITAL, LLC",
+    "parent_links": [
+      {
+        "accession": "0001132699-26-000008",
+        "parent": "0001132699-26-000007",
+        "status": "UNIQUE_PREVIOUS_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001274173|2026-09-30|028-10904",
+    "cik": "0001274173",
+    "cohort_accessions_in_order": [
+      "0001085146-26-000955"
+    ],
+    "file_number": "028-10904",
+    "manager": "Janus Henderson Group Ltd.",
+    "parent_links": [
+      {
+        "accession": "0001085146-26-000955",
+        "parent": "0001085146-26-000952",
+        "status": "UNIQUE_PREVIOUS_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001286478|2026-09-30|028-10870",
+    "cik": "0001286478",
+    "cohort_accessions_in_order": [
+      "0001286478-26-000016"
+    ],
+    "file_number": "028-10870",
+    "manager": "UNITED BANK",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001318055|2026-06-30|028-11309",
+    "cik": "0001318055",
+    "cohort_accessions_in_order": [
+      "0001062993-26-006286"
+    ],
+    "file_number": "028-11309",
+    "manager": "FARMERS TRUST CO",
+    "parent_links": [],
+    "report_period": "2026-06-30"
+  },
+  {
+    "chain_id": "0001318055|2026-09-30|028-11309",
+    "cik": "0001318055",
+    "cohort_accessions_in_order": [
+      "0001062993-26-006287"
+    ],
+    "file_number": "028-11309",
+    "manager": "FARMERS TRUST CO",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001450599|2026-09-30|028-27218",
+    "cik": "0001450599",
+    "cohort_accessions_in_order": [
+      "0001450599-26-000018"
+    ],
+    "file_number": "028-27218",
+    "manager": "Intesa Sanpaolo Wealth Management SA",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001471265|2026-09-30|028-18551",
+    "cik": "0001471265",
+    "cohort_accessions_in_order": [
+      "0001471265-26-000054"
+    ],
+    "file_number": "028-18551",
+    "manager": "Northwest Bancshares, Inc.",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001542629|2026-09-30|028-22539",
+    "cik": "0001542629",
+    "cohort_accessions_in_order": [
+      "0001213900-26-123876"
+    ],
+    "file_number": "028-22539",
+    "manager": "Baader Bank Aktiengesellschaft",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001577774|2026-06-30|028-15536",
+    "cik": "0001577774",
+    "cohort_accessions_in_order": [
+      "0001577774-26-000011"
+    ],
+    "file_number": "028-15536",
+    "manager": "Regal Partners Ltd",
+    "parent_links": [
+      {
+        "accession": "0001577774-26-000011",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-06-30"
+  },
+  {
+    "chain_id": "0001596076|2026-09-30|028-15733",
+    "cik": "0001596076",
+    "cohort_accessions_in_order": [
+      "0001596076-26-000004"
+    ],
+    "file_number": "028-15733",
+    "manager": "Capital Innovations LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001632932|2026-09-30|028-16583",
+    "cik": "0001632932",
+    "cohort_accessions_in_order": [
+      "0001062993-26-006245"
+    ],
+    "file_number": "028-16583",
+    "manager": "Sunbelt Securities, Inc.",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001641761|2026-09-30|028-19033",
+    "cik": "0001641761",
+    "cohort_accessions_in_order": [
+      "0001641761-26-000004"
+    ],
+    "file_number": "028-19033",
+    "manager": "1 NORTH WEALTH SERVICES LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001666363|2026-09-30|028-17181",
+    "cik": "0001666363",
+    "cohort_accessions_in_order": [
+      "0001666363-26-000006"
+    ],
+    "file_number": "028-17181",
+    "manager": "Venturi Wealth Management, LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001717977|2026-09-30|028-18296",
+    "cik": "0001717977",
+    "cohort_accessions_in_order": [
+      "0001717977-26-000005"
+    ],
+    "file_number": "028-18296",
+    "manager": "AMS Capital Ltda",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001729254|2026-09-30|028-18239",
+    "cik": "0001729254",
+    "cohort_accessions_in_order": [
+      "0001729254-26-000004"
+    ],
+    "file_number": "028-18239",
+    "manager": "Front Row Advisors LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001763350|2026-09-30|028-21078",
+    "cik": "0001763350",
+    "cohort_accessions_in_order": [
+      "0001763350-26-000005"
+    ],
+    "file_number": "028-21078",
+    "manager": "Main Street Financial Solutions, LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001774207|2026-09-30|028-19474",
+    "cik": "0001774207",
+    "cohort_accessions_in_order": [
+      "0001774207-26-000005"
+    ],
+    "file_number": "028-19474",
+    "manager": "Jupiter Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001778131|2023-03-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000010"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000010",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2023-03-31"
+  },
+  {
+    "chain_id": "0001778131|2023-06-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000011"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000011",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2023-06-30"
+  },
+  {
+    "chain_id": "0001778131|2023-09-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000012"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000012",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2023-09-30"
+  },
+  {
+    "chain_id": "0001778131|2023-12-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000013"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000013",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2023-12-31"
+  },
+  {
+    "chain_id": "0001778131|2024-03-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000014"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000014",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2024-03-31"
+  },
+  {
+    "chain_id": "0001778131|2024-06-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000015"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000015",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2024-06-30"
+  },
+  {
+    "chain_id": "0001778131|2024-09-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000016"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000016",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2024-09-30"
+  },
+  {
+    "chain_id": "0001778131|2024-12-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000017"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000017",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2024-12-31"
+  },
+  {
+    "chain_id": "0001778131|2025-03-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000018"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000018",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2025-03-31"
+  },
+  {
+    "chain_id": "0001778131|2025-06-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000019"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000019",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2025-06-30"
+  },
+  {
+    "chain_id": "0001778131|2025-09-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000020"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000020",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2025-09-30"
+  },
+  {
+    "chain_id": "0001778131|2025-12-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000021"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000021",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2025-12-31"
+  },
+  {
+    "chain_id": "0001778131|2026-03-31|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000024"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000024",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-03-31"
+  },
+  {
+    "chain_id": "0001778131|2026-06-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000022"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000022",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-06-30"
+  },
+  {
+    "chain_id": "0001778131|2026-09-30|028-20206",
+    "cik": "0001778131",
+    "cohort_accessions_in_order": [
+      "0001778131-26-000023"
+    ],
+    "file_number": "028-20206",
+    "manager": "BI Asset Management Fondsmaeglerselskab A/S",
+    "parent_links": [
+      {
+        "accession": "0001778131-26-000023",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001781919|2026-09-30|028-27209",
+    "cik": "0001781919",
+    "cohort_accessions_in_order": [
+      "0001781919-26-000007"
+    ],
+    "file_number": "028-27209",
+    "manager": "Core Capital Management & Research, inc.",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001810558|2026-09-30|028-20763",
+    "cik": "0001810558",
+    "cohort_accessions_in_order": [
+      "0001172661-26-005478"
+    ],
+    "file_number": "028-20763",
+    "manager": "Inspire Advisors, LLC",
+    "parent_links": [
+      {
+        "accession": "0001172661-26-005478",
+        "parent": "0001172661-26-005461",
+        "status": "UNIQUE_PREVIOUS_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001849529|2026-09-30|028-25880",
+    "cik": "0001849529",
+    "cohort_accessions_in_order": [
+      "0001849529-26-000017"
+    ],
+    "file_number": "028-25880",
+    "manager": "Revere Asset Management, Inc",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001861796|2026-09-30|028-21205",
+    "cik": "0001861796",
+    "cohort_accessions_in_order": [
+      "0001580642-26-007949"
+    ],
+    "file_number": "028-21205",
+    "manager": "NewEdge Wealth, LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0001971230|2026-09-30|028-23250",
+    "cik": "0001971230",
+    "cohort_accessions_in_order": [
+      "0001971230-26-000004"
+    ],
+    "file_number": "028-23250",
+    "manager": "Ruggaard & Associates LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002037081|2025-12-31|028-25441",
+    "cik": "0002037081",
+    "cohort_accessions_in_order": [
+      "0002037081-26-000009"
+    ],
+    "file_number": "028-25441",
+    "manager": "IronOak Wealth LLC.",
+    "parent_links": [],
+    "report_period": "2025-12-31"
+  },
+  {
+    "chain_id": "0002037081|2026-03-31|028-25441",
+    "cik": "0002037081",
+    "cohort_accessions_in_order": [
+      "0002037081-26-000012"
+    ],
+    "file_number": "028-25441",
+    "manager": "IronOak Wealth LLC.",
+    "parent_links": [],
+    "report_period": "2026-03-31"
+  },
+  {
+    "chain_id": "0002037081|2026-06-30|028-25441",
+    "cik": "0002037081",
+    "cohort_accessions_in_order": [
+      "0002037081-26-000013"
+    ],
+    "file_number": "028-25441",
+    "manager": "IronOak Wealth LLC.",
+    "parent_links": [],
+    "report_period": "2026-06-30"
+  },
+  {
+    "chain_id": "0002058426|2026-06-30|028-25575",
+    "cik": "0002058426",
+    "cohort_accessions_in_order": [
+      "0002058426-26-000007"
+    ],
+    "file_number": "028-25575",
+    "manager": "Corient IA LP",
+    "parent_links": [
+      {
+        "accession": "0002058426-26-000007",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-06-30"
+  },
+  {
+    "chain_id": "0002058426|2026-09-30|028-25575",
+    "cik": "0002058426",
+    "cohort_accessions_in_order": [
+      "0002058426-26-000008"
+    ],
+    "file_number": "028-25575",
+    "manager": "Corient IA LP",
+    "parent_links": [
+      {
+        "accession": "0002058426-26-000008",
+        "parent": "",
+        "status": "NO_MATCHING_PRIOR_FILING_CANDIDATE"
+      }
+    ],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002058915|2026-09-30|028-25437",
+    "cik": "0002058915",
+    "cohort_accessions_in_order": [
+      "0002058915-26-000007"
+    ],
+    "file_number": "028-25437",
+    "manager": "Kilter Group LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002115370|2026-09-30|028-26884",
+    "cik": "0002115370",
+    "cohort_accessions_in_order": [
+      "0002115370-26-000010"
+    ],
+    "file_number": "028-26884",
+    "manager": "Oakmont Advisory Group, LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002132253|2026-09-30|028-27039",
+    "cik": "0002132253",
+    "cohort_accessions_in_order": [
+      "0002132253-26-000002"
+    ],
+    "file_number": "028-27039",
+    "manager": "Allied Private Wealth LLC",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002137529|2025-12-31|028-27116",
+    "cik": "0002137529",
+    "cohort_accessions_in_order": [
+      "0002137529-26-000003"
+    ],
+    "file_number": "028-27116",
+    "manager": "Regatta Research & Money Management",
+    "parent_links": [],
+    "report_period": "2025-12-31"
+  },
+  {
+    "chain_id": "0002137529|2026-03-31|028-27116",
+    "cik": "0002137529",
+    "cohort_accessions_in_order": [
+      "0002137529-26-000004"
+    ],
+    "file_number": "028-27116",
+    "manager": "Regatta Research & Money Management",
+    "parent_links": [],
+    "report_period": "2026-03-31"
+  },
+  {
+    "chain_id": "0002137529|2026-09-30|028-27116",
+    "cik": "0002137529",
+    "cohort_accessions_in_order": [
+      "0002137529-26-000002"
+    ],
+    "file_number": "028-27116",
+    "manager": "Regatta Research & Money Management",
+    "parent_links": [],
+    "report_period": "2026-09-30"
+  },
+  {
+    "chain_id": "0002164859|2024-12-31|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000002"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2024-12-31"
+  },
+  {
+    "chain_id": "0002164859|2025-03-31|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000003"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2025-03-31"
+  },
+  {
+    "chain_id": "0002164859|2025-06-30|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000004"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2025-06-30"
+  },
+  {
+    "chain_id": "0002164859|2025-09-30|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000005"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2025-09-30"
+  },
+  {
+    "chain_id": "0002164859|2025-12-31|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000006"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2025-12-31"
+  },
+  {
+    "chain_id": "0002164859|2026-03-31|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000007"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2026-03-31"
+  },
+  {
+    "chain_id": "0002164859|2026-06-30|028-27294",
+    "cik": "0002164859",
+    "cohort_accessions_in_order": [
+      "0002164859-26-000008"
+    ],
+    "file_number": "028-27294",
+    "manager": "White Sand Wealth Management LLC",
+    "parent_links": [],
+    "report_period": "2026-06-30"
+  }
+]
