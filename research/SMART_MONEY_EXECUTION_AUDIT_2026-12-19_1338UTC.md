@@ -1,0 +1,26 @@
+# Smart Money Research execution audit — 2026-12-19 13:38 UTC
+
+## Control and repository state
+Read the Control Center first and the 2026-12-01 cross-chat audit second. Canonical global maturity remains **15.0%**. No score gate changed. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional. No Short Flow work was duplicated.
+
+Inspected the latest 30 Actions runs (9,599 total), repository-wide `in_progress` and `queued` queries (both zero), first-page branches (100), open PRs (100), and first-page artifacts (100; 4,452 total, so the artifact listing is partial). Latest main head observed before this audit was `2afbb939ec481066143e097141ceeb603d92d94b`. No workflows are active or queued. No branch, PR, workflow, strategy or production setting was changed.
+
+## Actions evidence
+- Coordinator run [50477040053](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50477040053) completed successfully. Job 155750653621 log confirms observational-only mode, zero dispatches and zero other active/queued workflows.
+- Form 144 run [50466488743](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50466488743): both `offline-regression` and `live-capture` succeeded. Seven artifacts are present and unexpired; primary capture 17300803704 has SHA-256 `1ea03c24364cad3f2e88b75af8bee78a3db3131659c584894d01f18526e5070c`; acceptance reconciliation 17301117746 has SHA-256 `a2476179549de1ddecbba6c1de201be900cc8df235381c5e912013a6984c1879`. The existing post-capture reconciliation remains 13,457 sale events, public availability certified = 0 and signal-eligible accessions = 0.
+- Phase 787 run [50454912145](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50454912145): both jobs succeeded; artifact 17295954000 is unexpired (539,524 bytes; SHA-256 `871a59434100cc39d69406e79959454aebd4b9ce6cacd986acf71a2924651b3a`). The scheduled capture was received at 06:33:50–06:33:51 UTC, about five hours after its 01:30 UTC slot.
+- SEC 13F run [50432982800](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50432982800): both jobs succeeded; one unexpired artifact 17286553292. Its live log confirms all feed watermarks and poll-continuity gates passed; 33 candidates were observed but no new accession/holdings were added.
+- CFTC TFF run [50425035326](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50425035326): its capture job succeeded; artifact 17283801242 is unexpired. This remains source/feature capture, not alpha evidence.
+
+## Phase 787 ledger check
+Fetched the current main-branch `analysis.json`, `observations.jsonl` and `signals.jsonl` directly. There is still exactly one eligible signal: candidate SH versus comparator SH, entry Dec. 18 close and exit Dec. 21 close. Completed outcomes = 0; independent observations = 0; cost results = empty; status remains `INSUFFICIENT_INDEPENDENT_OBSERVATIONS`. The Dec. 19 receipt remains ineligible because flow as-of is Dec. 16 (two completed XNYS sessions old at receipt), and SPY/SH TRI still ends Dec. 17. The first observation's flow age was one session and its source receipts preceded the Dec. 18 close. No manual capture, backdating, label calculation, threshold tuning or protocol change.
+
+## Fresh public ETFIQ check
+A fresh web lookup on this run confirms the latest daily report is still **Dec. 17, 2026**: +$44.1bn across 3,534 funds; IVV +$23.0bn and SPY −$5.9bn. The weekly page reports +$83.6bn across 3,620 funds, with its Stocks category +$62.5bn across 999 funds. The methodology page states 3,982 daily-reporting and 1,033 monthly SEC-filing ETFs as of Dec. 17, 2026.
+
+A newly noted endpoint-definition discrepancy requires reconciliation before category-level features are trusted: ETFIQ's homepage currently lists Stocks as 1,111 funds and +$40.3bn, whereas the weekly flow page lists Stocks as 999 funds and +$62.5bn. These may reflect different page snapshots, category mappings or included populations; the public pages do not provide enough matching row-level definitions to reconcile them here. Do not substitute either count/flow into Phase 787 or infer that one is correct. Also, the weekly page's 1-day total of +$44.1bn excludes 185 multi-session observations (+$7.8bn) and six extreme fund-days pending a second reading; its broader same-day total is +$51.9bn. Preserve the daily report's defined +$44.1bn series rather than mixing the broader figure.
+
+Sources: [ETFIQ daily report, Dec. 17](https://etfiq.com/flows/daily/2026-12-17/); [ETFIQ flow windows](https://etfiq.com/flows/); [ETFIQ methodology](https://etfiq.com/methodology/flows); [ETFIQ homepage](https://etfiq.com/). ETFIQ flows are derived from share-count/NAV data and do not identify beneficial owners or measure returns. The new public lookup is contextual only; no values were manually injected into the frozen prospective ledger.
+
+## Disposition
+No new statistical edge, net economic edge, independent OOS result or verified Short Flow finding. No paid data, vendor contact, production, strategy, exposure or capital change. Global maturity remains **15.0%**. Next valid Phase 787 outcome check is after the Dec. 21 XNYS close and only once outcome TRI is first received; do not anticipate or backdate it. Reconcile ETFIQ's category populations before using category-level aggregates in future feature work.
