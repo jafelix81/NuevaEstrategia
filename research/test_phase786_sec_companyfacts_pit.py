@@ -1,0 +1,86 @@
+import tempfile
+import unittest
+
+from research.phase786_sec_companyfacts_pit import (
+    accession_acceptance_index,
+    extract_point_in_time_facts,
+    parse_utc,
+    write_immutable_snapshot,
+)
+
+
+def make_submissions():
+    return {"filings": {"recent": {
+        "accessionNumber": ["0000320193-25-000001", "0000320193-25-000002"],
+        "acceptanceDateTime": ["2025-10-31T20:30:00.000Z", "2025-11-03T15:00:00.000Z"],
+        "form": ["10-K", "10-K/A"],
+        "filingDate": ["2025-10-31", "2025-11-03"],
+    }}}
+
+
+def make_facts():
+    observations = [
+        {"val": 100, "start": "2024-09-29", "end": "2025-09-27", "accn": "0000320193-25-000001", "form": "10-K", "filed": "2025-10-31", "fy": 2025, "fp": "FY"},
+        {"val": 110, "start": "2024-09-29", "end": "2025-09-27", "accn": "0000320193-25-000002", "form": "10-K/A", "filed": "2025-11-03", "fy": 2025, "fp": "FY"},
+    ]
+    return {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": observations}}}}}
+
+
+def one_fact(observation):
+    return {"cik": 320193, "facts": {"us-gaap": {"Revenue": {"units": {"USD": [observation]}}}}}
+
+
+class Phase786CompanyFactsTests(unittest.TestCase):
+    def test_acceptance_index_uses_exact_timezone_aware_accession_clock(self):
+        idx = accession_acceptance_index(make_submissions())
+        self.assertEqual(idx["0000320193-25-000001"]["accepted_at"].isoformat(), "2025-10-31T20:30:00+00:00")
+
+    def test_period_end_is_not_availability_and_amendment_is_separate_vintage(self):
+        early = extract_point_in_time_facts(make_facts(), make_submissions(), "2025-11-01T00:00:00Z")
+        late = extract_point_in_time_facts(make_facts(), make_submissions(), "2025-11-04T00:00:00Z")
+        self.assertEqual([x["value"] for x in early["eligible"]], [100])
+        self.assertEqual([x["value"] for x in late["eligible"]], [100, 110])
+        self.assertEqual(len({x["accession"] for x in late["eligible"]}), 2)
+
+    def test_missing_acceptance_clock_is_quarantined_not_backdated(self):
+        facts = one_fact({"val": 5, "accn": "0000320193-25-000999", "form": "10-K", "filed": "2025-10-31"})
+        result = extract_point_in_time_facts(facts, make_submissions(), "2025-12-01T00:00:00Z")
+        self.assertEqual(result["eligible_count"], 0)
+        self.assertEqual(result["quarantined"][0]["reason"], "ACCESSION_ACCEPTANCE_NOT_FOUND")
+
+    def test_form_or_filing_date_mismatch_is_quarantined(self):
+        facts = one_fact({"val": 5, "accn": "0000320193-25-000001", "form": "10-Q", "filed": "2025-10-31"})
+        result = extract_point_in_time_facts(facts, make_submissions(), "2025-12-01T00:00:00Z")
+        self.assertEqual(result["quarantined"][0]["reason"], "FORM_MISMATCH")
+
+    def test_naive_acceptance_clock_is_rejected(self):
+        broken = make_submissions()
+        broken["filings"]["recent"]["acceptanceDateTime"][0] = "2025-10-31T20:30:00"
+        with self.assertRaisesRegex(ValueError, "explicit_timezone_required"):
+            accession_acceptance_index(broken)
+
+    def test_conflicting_duplicate_accession_is_rejected(self):
+        broken = make_submissions()
+        recent = broken["filings"]["recent"]
+        for key in recent:
+            recent[key].append(recent[key][0])
+        recent["acceptanceDateTime"][-1] = "2025-11-01T00:00:00Z"
+        with self.assertRaisesRegex(ValueError, "conflicting_submission_accession"):
+            accession_acceptance_index(broken)
+
+    def test_immutable_snapshot_preserves_bytes_and_refuses_overwrite(self):
+        raw = b'{"facts":{"us-gaap":{}}}'
+        with tempfile.TemporaryDirectory() as tmp:
+            result = write_immutable_snapshot(tmp, "companyfacts_CIK0000320193", raw, {"ETag": '"abc"'}, "2025-12-01T00:00:00Z")
+            with open(result["raw_path"], "rb") as handle:
+                self.assertEqual(handle.read(), raw)
+            with self.assertRaises(FileExistsError):
+                write_immutable_snapshot(tmp, "companyfacts_CIK0000320193", raw, {"ETag": '"abc"'}, "2025-12-01T00:00:00Z")
+
+    def test_naive_asof_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "explicit_timezone_required"):
+            parse_utc("2025-12-01T00:00:00", "asof")
+
+
+if __name__ == "__main__":
+    unittest.main()
