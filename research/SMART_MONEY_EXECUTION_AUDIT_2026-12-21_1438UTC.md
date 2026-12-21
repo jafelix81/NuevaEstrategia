@@ -17,7 +17,7 @@ Both jobs were fetched and their complete logs inspected:
 - 3,651 unique accession reconciliation rows; 13,457 Form 144 sale events, all with reconciled acceptance clocks (1,393 recovered); zero unresolved.
 - Public availability certified = 0; signal-eligible reconciliation accession = 0.
 - Crosswalk remains descriptive only: 32 proposed-sale rows; 13 multi-owner accessions quarantined; 23 Form 4 accessions without single-owner identity; 10 ambiguous transaction-reuse cases quarantined; zero eligible matches.
-- Eight artifacts were uploaded, all unexpired through 2027-03-21. Primary capture artifact 17425013573; post-capture reconciliation 17424739152; crosswalk 17425832413.
+- Seven artifacts were listed by the run-artifacts endpoint, all unexpired through 2027-03-21. Primary capture artifact 17425013573; post-capture reconciliation 17424739152; crosswalk 17425832413.
 - Capture append-only commit: `b84a98fe7666c6042757d2f06c5024944bca2204`.
 
 ### Latest Form 4 and 13F captures
