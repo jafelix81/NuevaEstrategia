@@ -1,0 +1,23 @@
+# Smart Money Research execution audit — 2026-12-21 19:38 UTC
+
+## Repository and Actions
+- Default branch HEAD after capture persistence: `9379c59a883091b0c49d8ecd41751cbdd73383f0` — `[skip ci] SEC Form 144 first-seen capture 50881383837`.
+- Repository Actions inventory: 9,625 total runs; latest 30 all completed. Explicit `in_progress` and `queued` queries both returned zero.
+- Latest coordinator dry run [50873415156](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50873415156) completed successfully. Its only job `inspect-active-work` confirmed zero other active/queued workflows; dispatches = 0, vendor/data requests = 0, production/strategy changes = 0. No artifacts.
+- Latest Form 144 capture [50881383837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50881383837): both `offline-regression` and `live-capture` successful; offline suite 92/92. Seven artifacts, all unexpired; latest artifact [17473535278](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50881383837/artifacts/17473535278), expiry 2027-03-21.
+- Live capture observed/appended 50 feed rows. Committed ledger now has 3,676 structured accession records and 23,852 detail rows (previous committed state: 3,651 accession / 23,635 rows). Post-capture PIT summary: 3,484 research-observation-eligible accessions; 1,510 with both formal plan date and research-observation eligibility; public-availability-certified = 0; signal-eligible = 0. Acceptance reconciliation covers all 13,457 sale events; 1,393 acceptance clocks recovered, zero unresolved. The 32-row Form 144/Form 4 proposed-sale crosswalk remains descriptive only: 13 multi-owner accessions quarantined, 25 accessions lack single-owner identity, 10 ambiguous transaction-reuse cases; eligible matches = 0. No transaction execution or alpha claim.
+- Latest 13F capture [50843531520](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50843531520) remains successful; one new 13F-HR accession, no holdings/XML downloaded, zero signal eligibility. Latest Form 4 capture [50836183884](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50836183884) added 69 accession observations; no eligible crosswalk signals.
+- Open PR query returned first 100 entries; #339–#349 remain relevant open drafts (and older stacks remain). Branch query returned first 100 of the repository's branches; not a complete census. No PR, branch or merge changed.
+
+## Phase 787 — frozen prospective ETFIQ test
+Canonical files under `research/phase787_etfiq_flow_breadth/` still show three observations: one eligible SH-vs-SH signal and two excluded observations. The eligible signal uses the Dec. 16 flow snapshot, breadth 20.368574% (210/1,031), SPY 20-session momentum −4.954686%, receipt 2026-12-18 19:07:04.399Z, entry close Dec. 18 and exit close Dec. 21. At this audit time (19:38Z / 12:38 Hermosillo), the Dec. 21 XNYS close had not occurred. Completed independent outcomes = 0; cost results = 0. Do not calculate an exit before the close or alter the frozen protocol. The protocol requires 60 independent daily observations before promotion review, two positive 30-observation cohorts, positive LOO lower bound and 95% block-bootstrap interval above zero at 10 bps/side; 20 bps is stress only.
+
+## Fresh public-source check
+- [ETFIQ Daily](https://etfiq.com/flows/daily/): latest daily report remains Dec. 17, 2026, +$44.1bn across 3,534 funds.
+- [ETFIQ aggregate](https://etfiq.com/flows/): week to Dec. 17 +$83.6bn across 3,620 funds; population differs from the one-day report. Do not merge these populations or treat ETF flows as beneficial-owner identity.
+- [ETFIQ methodology](https://etfiq.com/methodology/flows): flows are derived principally from changes in shares outstanding and prior NAV; source explicitly labels exceptions/estimates and holds extreme daily flows pending corroboration.
+- [SEC 13F data sets](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets): public structured sets currently cover July 2013–November 2026; newest set 104.09 MB.
+- [Cboe Short Interest](https://www.cboe.com/markets/us/equities/market-statistics/short-interest/): latest listed file Dec. 18, 2026. Only publication date checked; no download or duplicate Short Flow work.
+
+## Disposition
+No new statistical/economic result. Global maturity remains 15.0%; alpha, net economic edge and independent chronological OOS gates remain zero. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; F80 remains optional. No paid data, vendor contact, manual workflow dispatch, production, capital, exposure or strategy change.
