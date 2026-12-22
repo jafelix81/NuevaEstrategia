@@ -1,0 +1,31 @@
+# Smart Money Research — execution audit
+**Timestamp:** 2026-12-22 10:38 UTC  
+**Default branch:** `main`  
+**Global maturity:** 15.0% (unchanged)
+
+## Control and cross-chat governance
+Read `research/SMART_MONEY_RESEARCH_CONTROL_CENTER.md` first (blob `a3ae29b2e4574a2eb866d6bad73af58cb93e619e`) and `research/SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md` (blob `44db95239dcedbedbe4dc4183afba1e85707fab5`). The canonical gate rubric remains unchanged. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout. Phase 29 remains inadmissible until actual turnover costs and strict PIT/survivorship defects are resolved. F80 remains optional. Short Flow remains subordinate; no Short Flow files were downloaded or its work duplicated.
+
+## Actions, jobs, logs and artifacts
+GitHub reports 9,635 total Actions runs. The latest 30 runs are completed; explicit repository queries for `in_progress` and `queued` each returned zero.
+
+- **Phase 787** [run 51002266728](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51002266728), scheduled on `main`: both `offline-regression` and `live-capture` succeeded. All 17 offline tests passed. Artifact [17522348218](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51002266728/artifacts/17522348218), 712,747 bytes, SHA-256 `400624da345064757ad2d3cac7dd15eeab0e272fe13dda7e576e9d3ab0a82d55`, is unexpired. The live capture recorded flow as-of 2026-12-18, last completed XNYS session 2026-12-21, 986 valid daily stock ETFs, positive-flow breadth 0.1997971602 (19.9797%), and `signal_eligible=false` because the frozen minimum is 1,000 ETFs. No threshold or universe change.
+- The Phase 787 append-only TRI ledger on main contains only first-seen SPY and SH values for 2026-12-18, received 2026-12-22 07:40:12.883436Z and 07:40:13.289666Z respectively. There is no 2026-12-21 exit TRI label. `analysis.json` reports zero completed independent observations and an empty cost-results array. The previously eligible SH-vs-SH signal (flow date 2026-12-16, entry close 2026-12-18, exit close 2026-12-21) therefore remains unscored. Do not substitute unreceipted or retrospectively fetched prices. A same-asset SH-vs-SH candidate/baseline also cannot establish incremental alpha if realized exposure and returns match.
+- **Form 144** [run 51023887394](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51023887394), scheduled on `main`: both jobs succeeded. The poll recorded 50 new Form 144 feed observations, zero new Form 144/A observations, one newly parsed accession, and a structured ledger of 3,768 accessions. Post-capture acceptance reconciliation covers 3,768/3,768 event accessions, with zero unresolved acceptance clocks; public-availability-certified and signal-eligible accessions remain zero. The crosswalk is descriptive only, with 35 proposed-sale rows, 19 Form 4 accessions lacking single-owner identity and 15 multi-owner accessions quarantined. Artifacts 17533025066, 17532377530, 17532296686, 17532216326, 17531752399, 17530564218 and 17530369437 were present and unexpired. Main advanced to commit `e41e0c4` from this capture.
+- **Coordinator dry run** [run 51004638806](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51004638806) succeeded in observational-only mode, dispatching zero workflows and observing zero other active/queued runs.
+- Earlier Form 4 [50967608837](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50967608837), 13F [50970217280](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50970217280) and CFTC [50962547243](https://github.com/jafelix81/NuevaEstrategia/actions/runs/50962547243) remain successful as previously recorded; no new economic signal was identified in this execution.
+
+## Phase 787 and PR #351
+The scheduled Phase 787 workflow is already present and has run from `main`; PR #351 is not required to activate it. PR [#351](https://github.com/jafelix81/NuevaEstrategia/pull/351) remains open/draft and diverged: 18 commits ahead and 122 behind main. It was not merged. The comparison shows its branch adds the Phase 787 files, but also contains an older Control Center version; do not merge the stale branch wholesale or overwrite current main evidence. No manual dispatch was made.
+
+## Independent-alpha lab
+PR [#339](https://github.com/jafelix81/NuevaEstrategia/pull/339) remains open/draft. Phase 775 is an offline deterministic gate harness only: cost/PIT/exposure/holdout defects are specified in the harness, but no admitted market-data panel or candidate result exists. The three preregistered candidate hypotheses remain untested. No fresh economic run or independent OOS evidence was available; no data-engineering extension was started.
+
+## Current public-source check
+- ETFIQ's latest daily report is still **2026-12-18**: +$23.0bn across 2,893 funds; the daily page says the tracked assets represent about 47% of US ETF assets. The aggregate page reports +$111.5bn for a one-week window across 4,019 funds and separately +$86.6bn on a fixed 859-fund cohort. These are distinct windows/populations/vintages and are not interchangeable. [Daily report](https://etfiq.com/flows/daily/) · [aggregate flows](https://etfiq.com/flows/).
+- ETFIQ's methodology says flows are dated to the later share-count day; issuer-specific and estimated rows can have different conventions/one-day lags. Treat source date and actual first receipt as separate clocks. [Methodology](https://etfiq.com/methodology/flows).
+- SEC Form 13F public data sets currently extend through **November 2026**. [SEC data sets](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets).
+- Cboe lists a consolidated Short Interest file dated **2026-12-21**. This is a publication-listing check only; no file was downloaded and no Short Flow finding was integrated. [Cboe listing](https://www.cboe.com/markets/us/equities/market-statistics/short-interest/).
+
+## Disposition
+No new statistical edge, net economic edge, or independent chronological OOS result. No promotion, threshold change, PR merge, production change, capital/exposure change, paid data, or vendor contact. Global maturity remains **15.0%**; do not score capture volume or passing infrastructure tests as alpha progress.
