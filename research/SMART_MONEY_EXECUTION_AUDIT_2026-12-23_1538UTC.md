@@ -26,3 +26,10 @@
 - Phase 29 remains inadmissible until costs are actually applied and universe/returns are strict PIT and survivorship-aware.
 - No new statistical edge, net economic edge, or independent OOS evidence. Global maturity remains 15.0%; no gate score changes.
 - No strategy, capital, exposure, production, F80, or parameter changes; no workflow dispatch.
+
+
+## Fresh public-source check — Market History (2026-12-23)
+- Current public docs describe the US equities dataset as consolidated-tape minute bars from 2016, while the no-key preview is limited to one ticker and daily bars over the latest two years. Full-history/bulk requests use the keyed query route; pricing is per bar. No account, key, paid query, vendor contact or purchase was used.
+- The provider says inactive tickers remain, but also explicitly says departed companies missed by its universe are still being added. This is not a survivorship-free historical universe certification. The public correction log is not the original first-public timestamp of each bar; exact receipt vintages still need to be archived.
+- Public terms are effective 2026-12-16. The no-key preview may support a bounded diagnostic only; it cannot supply the full independent-alpha panel under the current no-purchase constraint.
+- Sources: [historical stock data guide](https://getmarkethistory.com/docs/guides/historical-stock-market-data), [API reference](https://getmarkethistory.com/docs/api/reference), [coverage](https://getmarkethistory.com/docs/coverage/), [terms effective 2026-12-16](https://getmarkethistory.com/docs/terms).
