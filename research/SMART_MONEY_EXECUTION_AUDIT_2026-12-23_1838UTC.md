@@ -1,0 +1,24 @@
+# Smart Money Research execution audit — 2026-12-23 18:38 UTC
+
+## Control and repository state
+- Read the canonical Control Center first and the 2026-12-01 cross-chat audit before acting.
+- Queried the latest 30 Actions runs: all are completed; repository-wide queued and in-progress queries each returned zero. Latest run is Form 144 [51404122409](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51404122409), completed successfully at 18:15:49Z. No workflow was dispatched.
+- Inspected both jobs, all step outcomes, decoded logs and seven artifact records for run 51404122409. Offline regression and live capture both succeeded. The live job committed append-only evidence to main as [ae70cce](https://github.com/jafelix81/NuevaEstrategia/commit/ae70cce5ac0a1c94a289c3e9375ca8e29935a0cd).
+- Inspected first 100 open PRs, first 100 branches and second branch page (100 entries); branch pagination remains incomplete. PR #351, #348, #349, #339–#342 remain draft/open; no PR or branch mutation. PR #351 still has stale body text saying no scheduled Phase 787 run exists, but it is not changed here because its branch remains a draft and the actual main workflow state is independently recorded.
+- Latest main tree/commit changes from the Form 144 workflow are limited to the append-only first-seen ledgers and poll state; no strategy or alpha code changed.
+
+## New Form 144 capture — run 51404122409
+- Feed capture appended 52 feed-observation rows. The two feeds reported 50 and 2 new accessions respectively; after de-duplication the structured ledger parsed 8 new accessions with zero parse errors and appended 43 detail rows. Total ledger accession count is now 3,859.
+- Post-capture acceptance reconciliation covers 3,859 unique accessions / 3,859 rows. All 14,507 Form 144 sale-event rows reconcile; 350 acceptance timestamps were recovered in this join and zero remain unresolved. This is acceptance-metadata reconciliation, not exact first-public availability.
+- Form 144/Form 4 crosswalk remains descriptive only: 37 proposed-sale matches, 25 Form 4 accessions without single-owner identity, 16 multi-owner accessions quarantined, 10 ambiguous transaction-reuse cases quarantined, and zero signal-eligible matches. Intraday execution time is unknown; historical F80 membership is unverified; alpha testing is not authorized.
+- Seven artifacts were published. Primary capture artifact [17693186419](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51404122409/artifacts/17693186419), SHA-256 `190b606dcc6b653d7c559fba4f0a70008ce01ffcb69e9986105d897daaeabab9`. Acceptance reconciliation artifact [17694025097](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51404122409/artifacts/17694025097), SHA-256 `6d62755d3b1c137fc5d5df956b21dcf2fddcc1aeb940eae4825ef691eca569cf`. Remaining artifacts: 17693286059, 17692748589, 17692364292, 17692044930 and 17692044796. All seven are unexpired.
+
+## Other workstreams and public source check
+- Form 4 latest remains run [51373733673](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51373733673); 13F latest remains [51354868367](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51354868367). No newer run appears in the latest 30. Existing dispositions remain unchanged: no signal eligibility; 13F NT/A continuity unresolved.
+- Phase 787 latest main run remains [51275797467](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51275797467). No new Phase 787 observation or outcome was found; PR #351 remains draft. Do not duplicate the Short Flow monitor.
+- Fresh public ETFIQ pages checked on 2026-12-23 still report data as of Dec 21: +$15.4bn daily across 3,768 funds, +$129.6bn weekly across 4,092 funds, and Stocks +$74.8bn across 1,207/1,988 funds. ETFIQ methodology says daily flow is change in shares outstanding multiplied by prior-day NAV, with estimated/delayed cases explicitly labelled; these are fund-level creations/redemptions, not investor identity or returns. No new Phase 787 evidence follows from the public page. [Daily report](https://etfiq.com/flows/daily/) · [weekly/category report](https://etfiq.com/flows/) · [methodology](https://etfiq.com/methodology/flows).
+- Phase 775–777 remain deterministic gate/harness work, not a market-data experiment. The admitted lawful PIT security-master and delisted terminal-return panel remain unavailable. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible until cost application and strict PIT/survivorship defects are corrected.
+
+## Decision
+- No new predictive, statistical, net-economic or independent-OOS evidence. Global maturity remains **15.0%**; statistical edge, net economic edge and independent chronological OOS remain zero.
+- No change to strategy, capital, exposure, F80, production, paid-data spend or vendor engagement. No Short Flow duplication and no workflow dispatch.
