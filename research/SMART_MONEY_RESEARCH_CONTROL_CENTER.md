@@ -2777,3 +2777,18 @@ Form 4 [51274585801] passed continuity gates; 37 proposed-sale rows, 19 accessio
 First 100 open PRs inspected; PR #351 remains draft and its no-scheduled-run claim is stale. PRs #339–#341 remain draft scaffolding; no strict-PIT return panel or candidate result. First 100 branches inspected; no full historical branch census claimed. No PR/branch changes. No verified Short Flow update integrated. Phase 499 remains MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible pending costs and strict PIT.
 
 Global maturity remains **15.0%**. Statistical edge, net economic edge and independent OOS gates remain zero. No strategy/capital/exposure/production or paid-data change.
+
+
+## Latest execution record — 2026-12-23 10:38 UTC
+
+Audit: [SMART_MONEY_EXECUTION_AUDIT_2026-12-23_1038UTC.md](SMART_MONEY_EXECUTION_AUDIT_2026-12-23_1038UTC.md). Latest 30 Actions runs inspected; all completed, with zero queued/in-progress runs. Coordinator dry-run [51288644412](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51288644412) confirmed zero other active/queued workflows and dispatched nothing.
+
+Phase 787 [51275797467](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51275797467) passed 17/17 offline tests. Its capture recorded 1,192 valid Stocks ETF rows and 19.7987% positive-flow breadth, but was signal-ineligible because the flow age exceeded the one-completed-session gate. The ledger still has only one completed outcome: candidate and momentum comparator both selected SH (-0.5587% gross / -0.7587% net at 10 bps/side); SPY reference +0.5623% gross / +0.3623% net. No incremental selection or alpha is demonstrated. Artifact 17637708621 SHA-256 `fc158eed6c6dff498a2d138af71e6b4faadee0d88f399a421de09f16ad8370ec`; append-only main commit 6c6286e.
+
+Form 4 [51274585801] passed both jobs; 10 structured accessions parsed (36 detail rows), 37 proposed-sale matches, 19 accessions without single-owner identity, 16 multi-owner quarantines, zero signal-eligible matches. 13F [51266944903] passed both jobs; 27 accession observations, zero new accessions/holdings, zero eligibility; NT/A prior watermark remains absent. Form 144 [51232964832] passed both jobs; 50 new primary-feed accessions, 13 newly parsed/acceptance-reconciled accessions, 3,659 research-observation-eligible headers and zero signal-eligible headers. CFTC [51229622187] remains no-new-report/no-state-change.
+
+Fresh ETFIQ pages checked Dec 23 still show Dec 18 daily +$29.7bn / 3,802 funds and weekly +$117.9bn / 4,018; current Stocks category 1,219/1,990. Preserve source vintages; this does not reconcile the Phase 787 historical coverage snapshot. Flows measure fund-share demand, not investor identity or price return.
+
+The corrected Phase 775 deterministic gate module is present on main, but no admitted PIT security-master/terminal-return panel or candidate performance result exists. PR #339 remains draft and should be reconciled rather than duplicated. PR #351 remains stale/draft; #348 remains a single-ticker implementation pilot. First 100 PRs and first 100 branches plus branch page 2 were inspected; no complete historical census claimed. Short Flow was not duplicated or integrated without verified new evidence.
+
+Global maturity remains **15.0%**. Statistical edge, net economic edge and independent chronological OOS remain zero. Phase 499 remains MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible pending cost/PIT corrections. No strategy/capital/exposure/production or paid-data change.
