@@ -2827,3 +2827,11 @@ Fresh ETFIQ pages checked Dec 23: daily report as-of Dec 21 shows +$15.4bn acros
 All 57 open PRs on the first returned page and first 100 branch results were inspected; branch pagination remains incomplete. PR #351 remains draft/stale; #339–#341 remain draft PIT/lab scaffolding; #348 and #349 remain feasibility pilots. No PR/branch mutation, no workflow dispatch, no Short Flow duplication. No lawful PIT security-master plus delisted terminal-return panel or candidate market-data experiment exists. Phase 499 remains MOM120 rejection; Phase 426 is not fresh holdout; Phase 29 remains inadmissible pending applied costs and strict PIT.
 
 Global maturity remains **15.0%**. Statistical edge, net economic edge and independent chronological OOS remain zero. No strategy/capital/exposure/production or paid-data change.
+
+
+## Execution refresh — 2026-12-23 14:25 UTC
+
+- Phase 614 run [51354868367](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51354868367) completed successfully; both jobs passed. Four 13F feed snapshots complete, 29 accession observations, zero cross-feed duplicates. HR/A produced two new bounded metadata observations; HR produced none. NT and NT/A were empty complete snapshots without prior watermarks. No filing text/XML or holdings downloaded; metadata observation eligible 2, research-observation eligible 0, public availability certified false, signal eligible 0. NT/A continuity remains unresolved. Append-only evidence commit [2817eb5](https://github.com/jafelix81/NuevaEstrategia/commit/2817eb5563d267e7ddd9b3257423a8867c16c2a8); artifact [17671643816](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51354868367/artifacts/17671643816).
+- Phase 775 remains a corrected deterministic gate harness, not a market-data test or alpha result. Three candidate families remain untested; lawful reproducible PIT price/security-master data and delisted outcomes remain the binding blocker. No paid data authorized.
+- PR [#351](https://github.com/jafelix81/NuevaEstrategia/pull/351) remains draft/open; Phase 787 scheduled collection is not active from main until merge. One eligible signal has no completed outcome. No manual dispatch or Short Flow duplication.
+- Global maturity remains **15.0%**; no evidence gate changed. See [execution audit](SMART_MONEY_EXECUTION_AUDIT_2026-12-23_1425UTC.md).
