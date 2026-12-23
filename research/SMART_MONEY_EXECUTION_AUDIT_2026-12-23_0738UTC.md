@@ -1,0 +1,23 @@
+# Smart Money Research execution audit — 2026-12-23 07:38 UTC
+
+## Scope
+Read the Control Center and cross-chat audit first. Queried repository-wide latest 30 Actions runs, open PRs (first 100), branches (first 100), recent commits and artifact inventory. All 30 returned workflow runs were completed; no queued/in-progress run appeared. PR and branch listings are page-limited; no exhaustive historical census is claimed. No workflow dispatched and no Short Flow work duplicated.
+
+## New Phase 787 prospective capture
+Run [51275797467](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51275797467), main at `c9ce3fcf6378f5de77a48a392cdd441be9038498`, completed successfully. Both jobs passed:
+- offline regression [158391230884]: 17/17 tests passed, including cost application, duplicate exclusion, first-seen TRI preservation, session-age validation and non-promotion of small samples.
+- live capture [158391400823]: ETFIQ flow/index and SPY/SH TRI snapshots captured, sanitized and committed append-only to main as [`6c6286e79aa057ef413e2ea90096d2dbe610dde4`](https://github.com/jafelix81/NuevaEstrategia/commit/6c6286e79aa057ef413e2ea90096d2dbe610dde4).
+
+The run summary reports 1,192 valid Stocks ETF rows, positive-flow breadth 19.7987%, one completed outcome, flow as-of 2026-12-18, two completed XNYS sessions of age at capture, and signal ineligible because the flow was older than one completed session. The new flow snapshot does not create a fresh eligible signal. The only completed outcome remains the earlier 2026-12-16 signal: candidate and momentum baseline both selected SH; both returned -0.5587% gross (-0.7587% at 10 bps round-trip cost), versus SPY +0.5623% gross (+0.3623% net at 10 bps). This is one observation, not a statistical test or evidence of a persistent edge; no bootstrap/LOO or independent OOS claim. Candidate equals baseline, so no incremental candidate information is demonstrated.
+
+Artifact [17637708621](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51275797467/artifacts/17637708621), 910,101 bytes, SHA-256 `fc158eed6c6dff498a2d138af71e6b4faadee0d88f399a421de09f16ad8370ec`. The latest flow's 1,192 valid rows are a new prospective parser result, not a retroactive correction of prior vintages or proof of a stable, fully reconciled universe. Keep the frozen minimum 1,000 and existing taxonomy/coverage caveats; do not backfill earlier dates or relax gates.
+
+## Latest SEC captures
+- Form 4 run [51274585801](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51274585801): both jobs successful; feed continuity gates passed. Crosswalk now reports 37 proposed-sale matches, 19 Form 4 accessions without single-owner identity, 16 multi-owner accessions quarantined, and zero signal-eligible matches. Artifact [17637268133](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51274585801/artifacts/17637268133), SHA-256 `89057ebf4c5b3b5b012de27fe61cc2443ddf5f0a361a1e27967ea3f52c5a260f`.
+- 13F run [51266944903](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51266944903): both jobs successful; four feed-page observations, zero new accessions, no XML or holdings download, zero public-availability/research/signal eligibility. NT/A remains empty without a prior watermark. Artifact [17635420888](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51266944903/artifacts/17635420888), SHA-256 `dc85afff4cddb293ff8d08584c762daebae507f7c42f0813318f7a6f7566f596`.
+
+## Public source check
+ETFIQ public pages freshly checked on 2026-12-23 still show daily flow data as of Dec 18: +$29.7bn across 3,802 funds. The weekly page reports +$117.9bn across 4,018 funds and +$92.1bn for its fixed 858-fund cohort. Methodology says daily flow is change in shares outstanding times prior NAV, subject to issuer timing conventions; it is fund-level net creation/redemption, not investor identity or price return. These aggregate figures are descriptive and not a predictive result. See [daily report](https://etfiq.com/flows/daily/), [weekly report](https://etfiq.com/flows/), and [methodology](https://etfiq.com/methodology/flows).
+
+## Disposition
+PR #351 remains open/draft; #339–#341 remain draft independent-alpha/PIT scaffolding and no admitted PIT price/terminal-return panel or candidate result was found. Phase 29 remains inadmissible until cost/PIT defects are corrected; Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout. No new verified Short Flow finding was integrated. Global maturity remains 15.0%; statistical edge, net economic edge and independent OOS gates remain zero. No strategy, capital, exposure, production or paid-data change.
