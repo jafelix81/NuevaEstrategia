@@ -2845,3 +2845,7 @@ Phase 775–777 remain deterministic PIT/cost/clock gates, not a market-data tes
 
 Phase 499 remains MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible pending applied costs and strict PIT. Global maturity remains **15.0%**; statistical edge, net economic edge and independent chronological OOS remain zero. No strategy/capital/exposure/production or paid-data change.
 
+
+
+## Public source refresh — Market History (2026-12-23)
+Fresh public documentation confirms the free no-key US-equity daily preview is one ticker/request over only the latest two years; full-history/bulk access requires a key and is billed per bar. The provider advertises inactive tickers but explicitly says departed companies missed by its universe are still being added, so it is not yet a certified survivorship-free universe. Correction publication is not the original first-public timestamp for every bar. Terms are effective 2026-12-16. No account/key, paid query, vendor contact or purchase used. This reinforces the existing PIT/delisted-return blocker; no progress gate change. See the 15:38 UTC execution audit and [provider guide](https://getmarkethistory.com/docs/guides/historical-stock-market-data), [coverage](https://getmarkethistory.com/docs/coverage/), [API reference](https://getmarkethistory.com/docs/api/reference), and [terms](https://getmarkethistory.com/docs/terms).
