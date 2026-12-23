@@ -2,7 +2,83 @@
   "cohort_1_first_30": null,
   "cohort_2_next_30": null,
   "comparator": "20-session SPY TRI momentum selects SPY vs SH",
-  "cost_results": [],
+  "cost_results": [
+    {
+      "candidate": {
+        "compound_return": -0.00658665811117487,
+        "max_drawdown": -0.00658665811117487,
+        "mean": -0.006586658111174869,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "candidate_win_rate": 0.0,
+      "cost_bps_per_side": 5.0,
+      "leave_one_out_mean_max": null,
+      "leave_one_out_mean_min": null,
+      "momentum_baseline": {
+        "compound_return": -0.00658665811117487,
+        "max_drawdown": -0.00658665811117487,
+        "mean": -0.006586658111174869,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "paired_excess_block_bootstrap_95_ci": null,
+      "paired_excess_mean": 0.0,
+      "paired_excess_sign_test_p_two_sided": null
+    },
+    {
+      "candidate": {
+        "compound_return": -0.007586658111174871,
+        "max_drawdown": -0.007586658111174871,
+        "mean": -0.007586658111174869,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "candidate_win_rate": 0.0,
+      "cost_bps_per_side": 10.0,
+      "leave_one_out_mean_max": null,
+      "leave_one_out_mean_min": null,
+      "momentum_baseline": {
+        "compound_return": -0.007586658111174871,
+        "max_drawdown": -0.007586658111174871,
+        "mean": -0.007586658111174869,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "paired_excess_block_bootstrap_95_ci": null,
+      "paired_excess_mean": 0.0,
+      "paired_excess_sign_test_p_two_sided": null
+    },
+    {
+      "candidate": {
+        "compound_return": -0.009586658111174873,
+        "max_drawdown": -0.009586658111174873,
+        "mean": -0.00958665811117487,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "candidate_win_rate": 0.0,
+      "cost_bps_per_side": 20.0,
+      "leave_one_out_mean_max": null,
+      "leave_one_out_mean_min": null,
+      "momentum_baseline": {
+        "compound_return": -0.009586658111174873,
+        "max_drawdown": -0.009586658111174873,
+        "mean": -0.00958665811117487,
+        "n": 1,
+        "sharpe_per_trade": null,
+        "stdev": null
+      },
+      "paired_excess_block_bootstrap_95_ci": null,
+      "paired_excess_mean": 0.0,
+      "paired_excess_sign_test_p_two_sided": null
+    }
+  ],
   "cost_scenarios_bps_per_side": [
     5.0,
     10.0,
@@ -11,7 +87,7 @@
   "execution": "first XNYS close strictly after source receipt",
   "holding_period": "one XNYS close-to-close session",
   "hypothesis": "daily ETF equity-flow breadth selects SPY vs SH for the next XNYS session",
-  "independent_observations": 0,
+  "independent_observations": 1,
   "minimum_daily_stock_etf_coverage": 1000,
   "non_claims": [
     "No historical flow backtest: ETFIQ daily flow archive is not available as an immutable historical PIT panel.",
@@ -24,5 +100,5 @@
   "promotion_policy": "No promotion from fewer than 60 independent daily observations. Do not tune thresholds, universe, horizon or execution using these observations. After 60, require positive net paired excess in both 30-observation cohorts, positive leave-one-out lower bound, and a 95% block-bootstrap interval above zero at 10 bps/side; 20 bps/side is a cost stress, not a selectable scenario.",
   "source_asof_max_age_sessions": 1,
   "status": "INSUFFICIENT_INDEPENDENT_OBSERVATIONS",
-  "updated_at_utc": "2026-12-22T07:40:13.337494Z"
+  "updated_at_utc": "2026-12-23T07:26:38.217336Z"
 }
