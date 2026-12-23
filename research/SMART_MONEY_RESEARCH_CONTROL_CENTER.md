@@ -2878,3 +2878,12 @@ Audit: [SMART_MONEY_EXECUTION_AUDIT_2026-12-23_1838UTC.md](SMART_MONEY_EXECUTION
 Fresh ETFIQ pages checked Dec 23 remain as-of Dec 21: +$15.4bn daily / 3,768 funds, +$129.6bn weekly / 4,092 funds, Stocks +$74.8bn / 1,207 of 1,988. Methodology measures fund share creations/redemptions using prior NAV, not investor identity or price return. No new Phase 787 observation/outcome; Phase 787 PR #351 remains draft. Form 4/13F have no newer runs; existing no-signal and 13F NT/A continuity dispositions remain unchanged. PR #348/#349 and #339–#342 remain draft. First 100 open PRs and first 200 branches were inspected; branch pagination remains incomplete. No workflow dispatch, PR/branch mutation or Short Flow duplication.
 
 Global maturity remains **15.0%**. Statistical edge, net economic edge and independent chronological OOS remain zero. No strategy/capital/exposure/F80/production or paid-data change.
+
+
+## Execution update — 2026-12-23 19:38 UTC
+
+See [execution audit](SMART_MONEY_EXECUTION_AUDIT_2026-12-23_1938UTC.md). Latest 30 Actions runs are completed; no active/queued run in that window. Phase 787's scheduled run 51275797467 is direct evidence that the workflow is already running on main; PR #351's stated missing-default-branch-schedule rationale is stale. That run produced the first completed outcome: candidate and 20-session momentum both held SH, gross -55.866 bps and net -75.866 bps at 10 bps/side, paired excess exactly zero. Only one outcome exists, so inference is prohibited; the next capture was stale (flow as-of 2026-12-18, age 2 sessions) and correctly emitted no signal. PR #351 remains draft and diverged (18 ahead / 199 behind); do not merge blindly.
+
+Form 144 run 51404122409 reconciled 3,859 event/detail accessions, 3,667 bounded research-observation eligible, 0 public-availability certified and 0 signal-eligible. Form 4 run 51373733673 and 13F run 51354868367 succeeded; latest 13F batch had two metadata observations, zero research/signal eligible; NT/A prior watermark remains absent. ETFIQ public daily page now reports data as of 2026-12-21 (+$15.4bn, 3,768 funds); this does not change the collector's stale-vintage disposition or establish investor identity.
+
+**Global maturity remains 15.0%.** No statistical/economic edge, independent OOS validation, production, capital or exposure change. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused. No paid data, vendor contact, workflow dispatch or Short Flow duplication.
