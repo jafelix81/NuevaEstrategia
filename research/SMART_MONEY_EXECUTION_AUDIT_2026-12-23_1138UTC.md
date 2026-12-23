@@ -1,0 +1,26 @@
+# Smart Money execution audit — 2026-12-23 11:38 UTC
+
+## Scope
+Read the canonical Control Center first, then the 2026-12-01 cross-chat audit. Checked the latest 30 Actions runs, their latest jobs and selected artifacts, repository branches (first 100), open PRs (up to 100), the complete recursive main tree (1,368 entries; not truncated), Phase 775–777 research/code, and current public ETFIQ pages. The 30 newest Actions runs were all completed; no queued/in-progress run appeared. No workflow was dispatched and no Short Flow monitor was duplicated.
+
+## New scheduled capture
+Form 144 run [51315155542](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51315155542), main, schedule event, completed successfully at 2026-12-23 10:59 UTC. Offline-regression job [158524101546] and live-capture job [158524342682] both succeeded. The live job completed capture, post-capture ledger quality and 10b5-1 audits, Phase 665 PIT/plan-date join, Phase 727 acceptance reconciliation, crosswalk refresh, and append-only commit. Seven artifacts were published; primary first-seen artifact [17654782585](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51315155542/artifacts/17654782585) (18,770 bytes). This audit verifies job/step success and artifact metadata, not the artifact's underlying row counts; no new eligibility or signal count is inferred from an uninspected binary artifact.
+
+Latest prior Form 4 run [51274585801](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51274585801): both jobs successful; append-only metadata capture and summary artifact [17637268133]. Latest prior 13F run [51266944903](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51266944903): both jobs successful; metadata capture and artifact [17635420888]. Latest CFTC capture [51229622187](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51229622187): successful, artifact [17618238922]; prior audit records no new report/state change. No new economic evidence was established by these metadata captures.
+
+Phase 787 remains [51275797467](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51275797467), main scheduled run, both jobs successful, 17/17 offline tests. The single completed outcome still has candidate = 20-session momentum comparator = SH, -0.5587% gross / -0.7587% net at 10 bps per side; SPY +0.5623% gross / +0.3623% net. Current capture was stale/ineligible. This is n=1 and no incremental selection; no alpha inference.
+
+## Public source refresh
+ETFIQ current public pages checked 2026-12-23 continue to show latest daily flow as Dec 18: +$29.7bn across 3,802 funds; weekly +$117.9bn across 4,018. The Stocks category is 1,219 of 1,990 on the current category page. Methodology states flows are based on share-count changes valued at prior NAV, with issuer-specific dating conventions; some observations are explicitly estimated and delayed. These are fund-share demand measures, not investor identity or price performance. Public category coverage is not a same-vintage reconciliation of Phase 787's historical coverage index and accepted rows. Preserve vintages; no threshold change, relabeling or retrospective backfill.
+
+Sources: https://etfiq.com/flows/daily/ ; https://etfiq.com/flows/ ; https://etfiq.com/methodology/flows
+
+## Independent-alpha lab and repository state
+Verified on main: Phase 775 report, deterministic gate module and tests; Phase 776 return-vintage correction; Phase 777 strict timezone/PIT scope correction. The code applies costs to realized absolute turnover and enforces bitemporal membership, explicit first-seen/supersession clocks, next-session execution, terminal-return coverage, matched exposure/rebalance calendars and the untouched holdout boundary. These are deterministic gate implementations, not a data-backed economic experiment. Candidate families remain NOT TESTED. No admitted full PIT security-master and terminal-return price panel exists under the current no-paid-data/no-vendor-contact constraint.
+
+PR #339 (Phase 775) remains draft and duplicates corrected gate code already present on main; #340/#341 remain draft follow-on records. PR #351 remains draft and its claim that no scheduled Phase 787 run exists is stale: scheduled main run 51275797467 is verified. No PR or branch was modified. The branch list was page-limited to 100; the recursive main tree was complete. No complete historical branch census is claimed.
+
+Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible until its cost and strict-PIT defects are corrected. Short Flow was not duplicated or integrated absent a verified new subordinate finding.
+
+## Decision
+Global maturity remains 15.0%; no gate changed. Statistical edge, net economic edge and independent chronological OOS remain zero. Next useful action is to admit a lawful, reproducible PIT return/universe input or a fixed-instrument source that passes equivalent immutable-vintage and rights checks, then run the already-preregistered candidates with identical exposure and effective costs. Do not add more harness phases or run a survivor-only stock backtest. No strategy, capital, exposure, production or paid-data change.
