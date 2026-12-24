@@ -3070,3 +3070,11 @@ Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh hol
 
 
 - **Phase 788 CI result:** PR #352 workflow [51606658235](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51606658235) completed successfully at 14:40:27Z; Python compilation and **43/43 deterministic tests passed**, including average-exposure matching and fail-closed cap/calendar cases. PR #352 remains draft/unmerged. This validates only the comparator gate, not equal realized risk or alpha. No duplicate workflow was launched. Details appended to [execution audit](https://github.com/jafelix81/NuevaEstrategia/blob/main/research/SMART_MONEY_EXECUTION_AUDIT_2026-12-24_1440UTC.md).
+
+
+## Latest execution note — 2026-12-24 15:42 UTC
+
+- Audit: [SMART_MONEY_EXECUTION_AUDIT_2026-12-24_1542UTC.md](SMART_MONEY_EXECUTION_AUDIT_2026-12-24_1542UTC.md). Phase 788 comparator gate was reapplied on a clean branch from current main; [PR #353](https://github.com/jafelix81/NuevaEstrategia/pull/353) passed current-mainline CI [51617013291](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51617013291), 43/43 deterministic tests, and was merged as `2799d874ff5134b8c329da0f8a0d974f62ee533e`. Stale duplicate PR #352 was closed. This is a code/methodology gate only, not alpha or realized-risk equivalence.
+- Public Market History docs now expose a potentially useful free `/api/v1/universe` route with delisted/reused ticker identity and `symbol_id`, plus correction `published_at` lineage; free no-key daily bars cover up to two years at one dated request per 30 seconds. Corrections may be listed after publication and ticker re-keying may not create a correction. Source remains conditional until a real capture validates payloads, headers, first-receipt clocks and identity continuity; PR #348 has no live capture. No account/key or paid access.
+- Phase 787 remains n=1 (SH vs SH; paired net excess 0.00 bps); its flow vintage was stale and rejected. SEC/CFTC source captures remain ineligible for signal use; no Short Flow evidence integrated. Phase 499 remains MOM120 standalone rejection; Phase 426 is not fresh holdout.
+- **Global maturity remains 15.0%**; statistical edge, net economic edge and independent OOS remain zero. No strategy, production, F80, capital or exposure change.
