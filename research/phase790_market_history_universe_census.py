@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Free no-key, paginated historical US-equity universe census; no price bars are downloaded."""
-import hashlib, json, urllib.parse, urllib.request\nfrom collections import Counter
+import hashlib, json, urllib.parse, urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
