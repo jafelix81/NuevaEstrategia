@@ -3011,3 +3011,11 @@ See [execution audit](SMART_MONEY_EXECUTION_AUDIT_2026-12-24_0838UTC.md).
 - Phase 775 independent-alpha review found and corrected a date-only daily-return PIT leak on PR #339 branch commit 209922cb. The signal session is now excluded from asset/market/sector/volatility inputs, with intraday and post-close regressions added. No Actions run is associated with the correction yet; the PR remains draft/unmergeable and the correction is not validated or eligible for economic testing.
 - Market History remains conditional, not an admitted strict-PIT/survivorship-free panel. No paid data or vendor action.
 - **Global progress remains 15.0%.** Statistical edge, net economic edge and independent OOS gates remain zero. No strategy or production change.
+
+
+## Latest execution note (2026-12-24 09:38 UTC)
+
+- Latest coordinator dry run 51547450870 completed successfully and dispatched no work. Phase 787 run 51536804026 completed both jobs (17/17 offline tests); its 2026-12-21 ETFIQ flow snapshot was two XNYS sessions old at capture, so freshness correctly failed. One completed outcome remains: SH vs SH, -55.866 bps gross / -75.866 bps net at 10 bps per side, paired excess 0.00 bps (n=1).
+- Phase 614 13F run 51539937274 completed successfully with four feeds and no new accessions. Form 144 run 51502863089: 3,909 unique events, 3,717 research-observation eligible, zero public-availability certified or signal-eligible. Form 4 run 51493776757: 237 new accession observations, zero signal-eligible. CFTC run 51494294014: 3,067 rows reconciled, no signal-eligible historical rows.
+- Phase 775 correction commit 209922cb1aab2b394b34dd736af3d837cb922bac excludes the signal session from date-only daily return features. PR #339 remains draft; GitHub returned no pull_request or push workflow runs for the head SHA and commit status remains pending/zero statuses. The existing workflow is present on main and the PR branch, but this execution's connected GitHub actions do not expose workflow dispatch. Do not treat the correction as CI-validated, merge, or run economic tests until the offline gate passes.
+- Global progress remains **15.0%**; no alpha, net economic edge or independent OOS validation. Full audit: [SMART_MONEY_EXECUTION_AUDIT_2026-12-24_0938UTC.md](SMART_MONEY_EXECUTION_AUDIT_2026-12-24_0938UTC.md).
