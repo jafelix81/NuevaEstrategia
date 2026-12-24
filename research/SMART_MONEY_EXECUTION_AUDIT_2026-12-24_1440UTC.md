@@ -38,3 +38,8 @@
 - [Historical stock data access limits](https://getmarkethistory.com/docs/guides/historical-stock-market-data)
 - [Correction/vintage semantics](https://getmarkethistory.com/docs/reliability)
 - [Current changelog](https://getmarkethistory.com/docs/changelog)
+
+
+## Phase 788 CI completion — 2026-12-24 14:40 UTC
+- PR #352 Actions run [51606658235](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51606658235) completed successfully. The `offline-gates` job compiled the module/tests and ran **43/43 deterministic tests**, including the new average-exposure pass case, average-exposure mismatch rejection, gross-cap rejection and rebalance-calendar mismatch rejection.
+- This validates the comparator gate implementation only. It does not validate a market-data panel, equal realized risk, any strategy return, statistical alpha, net economic edge or OOS performance. PR #352 remains draft/unmerged. No additional workflow was launched.
