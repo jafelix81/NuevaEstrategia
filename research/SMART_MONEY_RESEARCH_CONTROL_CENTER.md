@@ -2997,3 +2997,17 @@ Phase 787 now has five capture records but still only one eligible signal and on
 PR [#351](https://github.com/jafelix81/NuevaEstrategia/pull/351) remains draft, has no reviews, and is 18 ahead / 225 behind main. Its assertion that no scheduled main run exists is stale. Do not merge the divergent branch for scheduling: main already ran and owns the authoritative append-only ledger. The market-history source remains conditional for price outcomes, not an admitted complete PIT/survivorship-free universe. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout.
 
 Global maturity remains **15.0%**. The scheduling reliability issue is resolved for this observed run, but statistical edge, net economic edge and independent chronological OOS remain zero. No Short Flow duplication, paid data, manual dispatch, PR merge or strategy/capital/exposure/F80/production change.
+
+
+## Latest execution reconciliation — 2026-12-24 08:38 UTC
+
+See [execution audit](SMART_MONEY_EXECUTION_AUDIT_2026-12-24_0838UTC.md).
+
+- Phase 614 SEC 13F first-seen run 51539937274: four feeds succeeded; zero new accession observations and zero signal-eligible rows.
+- Phase 403 Form 144 run 51502863089: 3,909 unique accessions, 3,717 research-observation eligible, zero public-availability certified and zero signal-eligible.
+- Phase 476 Form 4 run 51493776757: 237 new accession observations; no research-observation or signal-eligible rows.
+- Phase 384 CFTC run 51494294014: 3,067 rows across four contracts; zero signal-eligible historical rows.
+- Phase 787 run 51536804026: one completed outcome remains the only eligible observation. The Dec 24 capture's ETFIQ flow as-of Dec 21 was two XNYS sessions old and correctly rejected. Candidate and momentum comparator both selected SH in the sole completed trade; paired net excess remains 0.00 bps.
+- Phase 775 independent-alpha review found and corrected a date-only daily-return PIT leak on PR #339 branch commit 209922cb. The signal session is now excluded from asset/market/sector/volatility inputs, with intraday and post-close regressions added. No Actions run is associated with the correction yet; the PR remains draft/unmergeable and the correction is not validated or eligible for economic testing.
+- Market History remains conditional, not an admitted strict-PIT/survivorship-free panel. No paid data or vendor action.
+- **Global progress remains 15.0%.** Statistical edge, net economic edge and independent OOS gates remain zero. No strategy or production change.
