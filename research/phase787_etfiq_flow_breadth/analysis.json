@@ -100,5 +100,5 @@
   "promotion_policy": "No promotion from fewer than 60 independent daily observations. Do not tune thresholds, universe, horizon or execution using these observations. After 60, require positive net paired excess in both 30-observation cohorts, positive leave-one-out lower bound, and a 95% block-bootstrap interval above zero at 10 bps/side; 20 bps/side is a cost stress, not a selectable scenario.",
   "source_asof_max_age_sessions": 1,
   "status": "INSUFFICIENT_INDEPENDENT_OBSERVATIONS",
-  "updated_at_utc": "2026-12-23T07:26:38.217336Z"
+  "updated_at_utc": "2026-12-24T07:33:21.174401Z"
 }
