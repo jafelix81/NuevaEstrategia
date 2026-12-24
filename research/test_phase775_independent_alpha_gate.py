@@ -7,6 +7,7 @@ from research.phase775_independent_alpha_gate import (
     apply_transaction_costs,
     apply_matched_transaction_costs,
     assert_matched_exposure,
+    assert_matched_average_exposure,
     insider_cluster_scores,
     paired_incremental_summary,
     residual_low_volatility_scores,
@@ -501,6 +502,25 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         baseline.loc[1, "gross_exposure"] = 1.0
         with self.assertRaisesRegex(ValueError, "gross_exposure_mismatch"):
             assert_matched_exposure(candidate, baseline)
+
+    def test_average_exposure_match_allows_variable_daily_weights_under_common_cap(self):
+        candidate = pd.DataFrame({
+            "date": ["2024-01-02", "2024-02-01"],
+            "gross_exposure": [0.8, 1.0], "net_exposure": [0.8, 1.0],
+            "rebalance_flag": [True, True],
+        })
+        baseline = pd.DataFrame({
+            "date": ["2024-01-02", "2024-02-01"],
+            "gross_exposure": [0.9, 0.9], "net_exposure": [0.9, 0.9],
+            "rebalance_flag": [True, True],
+        })
+        assert_matched_average_exposure(candidate, baseline, max_gross_exposure=1.0)
+        with self.assertRaisesRegex(ValueError, "average_gross_exposure_mismatch"):
+            assert_matched_average_exposure(candidate, baseline.assign(gross_exposure=[0.8, 0.8]))
+        with self.assertRaisesRegex(ValueError, "gross_exposure_cap_exceeded"):
+            assert_matched_average_exposure(candidate, baseline, max_gross_exposure=0.95)
+        with self.assertRaisesRegex(ValueError, "rebalance_calendar_mismatch"):
+            assert_matched_average_exposure(candidate, baseline.assign(rebalance_flag=[True, False]))
 
     def test_holdout_must_start_after_previously_inspected_period(self):
         with self.assertRaisesRegex(ValueError, "holdout_overlaps_previously_inspected_period"):
