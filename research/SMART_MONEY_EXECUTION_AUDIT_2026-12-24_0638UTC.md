@@ -1,0 +1,26 @@
+# Smart Money Research — Execution Audit
+## 2026-12-24 06:38 UTC
+
+### Preflight and repository state
+- Read `research/SMART_MONEY_RESEARCH_CONTROL_CENTER.md` first, then the cross-chat audit `research/SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md`.
+- Queried the repository-wide Actions runs endpoint (latest 30), open PRs (first 100), and branches (first 100). All 30 returned workflow runs were completed; no queued/in-progress run appeared. The branch listing is only the first 100 and is not a complete branch census. Open PR inventory includes #351, #349, #348, #342, #341, #340 and #339; #351 remains draft.
+- Latest Actions runs in the inspected window: Form 144 #51502863089 (03:43 UTC), CFTC TFF #51494294014 (02:45 UTC), Form 4 #51493776757 (02:42 UTC), coordinator dry run #51485896084, and 13F #51476687693 (00:50 UTC). The inspected jobs all completed successfully; artifacts remain unexpired. Form 144's live job committed append-only evidence as `ef769a5`; CFTC TFF committed as `e98e849`. No workflow was dispatched or duplicated.
+- Form 144 run #51502863089: offline-regression and live-capture jobs succeeded. 52 feed-observation rows appended; two new accession details parsed without errors; cumulative ledger remains 3,909 accessions / 14,777 sale events, 3,717 research-observation eligible, public-availability certified = 0 and signal eligible = 0. Crosswalk identity quarantines remain.
+- Form 4 run #51493776757: both jobs succeeded; 237 new accession events, no Form 4/A additions; no research/signal eligibility.
+- 13F run #51476687693: both jobs succeeded; the last verified live poll is still the four-feed snapshot with zero newly eligible holdings/metadata for research; no XML/text or holdings downloaded. HR/HR-A watermarks were found; NT/NT-A prior continuity remains unestablished.
+- CFTC TFF run #51494294014: prospective capture job succeeded and appended the scheduled observation; this is capture integrity only, not a validated signal or economic result.
+
+### Phase 787 schedule and economics
+- The default-branch workflow `.github/workflows/phase787_etfiq_flow_breadth.yml` is enabled by its repository file and specifies `cron: 30 1 * * 2-6` (01:30 UTC Tuesday–Saturday), plus a push trigger on its research branch and manual dispatch.
+- The latest 30 Actions runs contain no Phase 787 run after #51275797467, created 2026-12-23 07:25:50 UTC. By this audit at 2026-12-24 06:38 UTC, the next 01:30 UTC scheduled slot had passed without a corresponding run. This is a repeated missed scheduled capture relative to the prior audit; cause is not established. Do not infer a signal failure from the missing run. No manual dispatch was made.
+- Main-branch `analysis.json` and `outcomes.jsonl` still show exactly one independent completed paired outcome: candidate and 20-session momentum both selected SH; gross -55.866 bps; paired net excess 0.00 bps at 5/10/20 bps per side. One observation is descriptive only; no inference, tuning or promotion. The frozen rules require 60 independent observations and do not permit retrospective flow-history substitution.
+- PR #351 remains draft; its branch/ledger is not authoritative over main. No merge or branch mutation.
+
+### Public-source check
+- Fresh SEC search confirms the [Form 13F Data Sets](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets) page publishes quarterly as-filed structured filing data, currently listing periods through September–November 2026. It is useful for holdings/source lineage but does not provide exact first-public clocks for every filing, point-in-time equity prices, a survivorship-free security master or terminal delisted returns. The SEC notes that the datasets are extracted from structured filings and may contain omissions/errors; review primary filings where needed. [SEC Form 13F FAQ](https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f) states the 45-day filing deadline and describes report contents; quarter-end holdings are not ex-ante public on the report date.
+- No new admissible free/lawful PIT price + effective-dated universe + delisted-return panel was established. Phase 775–777 remain harness/gate work only; no backtest was run.
+
+### Disposition
+- Global project maturity remains **15.0%**. Statistical edge, net economic edge and independent chronological OOS remain zero. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not a fresh holdout; Phase 29 remains inadmissible pending applied costs and strict PIT/survivorship.
+- Repeated Phase 787 schedule miss is an operational blocker worth monitoring. Workflow is still present with an active cron definition, but GitHub did not produce a corresponding run in the inspected latest-30 window. Root cause (GitHub schedule delivery vs repository/workflow scheduler configuration) remains unproven; user action is not yet clearly required. If the next scheduled slot is also missed, inspect repository Actions settings/permissions and schedule-delivery diagnostics before changing the workflow.
+- No Short Flow work duplicated, no paid data/vendor contact, no workflow dispatch, no PR merge, and no strategy, capital, exposure, F80 or production change.
