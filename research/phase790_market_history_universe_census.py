@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free no-key, paginated historical US-equity universe census; no price bars are downloaded."""
-import hashlib, json, time, urllib.parse, urllib.request
+import hashlib, json, urllib.parse, urllib.request\nfrom collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -64,8 +64,8 @@ def main():
     ids = [str(x.get("symbol_id")) for x in rows]
     symbols = [str(x.get("symbol")) for x in rows]
     missing = [i for i, x in enumerate(rows) if not x.get("symbol_id") or not x.get("symbol") or not x.get("first") or not x.get("last")]
-    duplicate_ids = sorted({x for x in ids if ids.count(x) > 1})
-    duplicate_symbols = sorted({x for x in symbols if symbols.count(x) > 1})
+    duplicate_ids = sorted(x for x, n in Counter(ids).items() if n > 1)
+    duplicate_symbols = sorted(x for x, n in Counter(symbols).items() if n > 1)
     manifest = {
         "captured_at_utc": now(), "dataset": DATASET, "timeframe": TIMEFRAME,
         "start": START, "end": END, "page_limit": LIMIT,
