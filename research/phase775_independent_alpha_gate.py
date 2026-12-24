@@ -261,6 +261,55 @@ def assert_matched_exposure(candidate: pd.DataFrame, baseline: pd.DataFrame, tol
             raise ValueError(f"candidate_baseline_{column}_mismatch")
 
 
+def assert_matched_average_exposure(
+    candidate: pd.DataFrame,
+    baseline: pd.DataFrame,
+    max_gross_exposure: float = 1.0,
+    tolerance: float = 1e-6,
+) -> None:
+    """Validate a variable-weight strategy against an average-exposure-matched control.
+
+    Unlike assert_matched_exposure, this permits daily exposure paths to differ.
+    It requires identical observation dates and rebalance calendar, equal mean
+    gross and net exposure, finite nonnegative gross exposure, and a common
+    hard gross-exposure cap. This is suitable for preregistered volatility-target
+    versus constant-weight comparisons; it does not itself establish equal risk.
+    """
+    required = {"date", "gross_exposure", "net_exposure", "rebalance_flag"}
+    if not np.isfinite(max_gross_exposure) or max_gross_exposure <= 0:
+        raise ValueError("invalid_max_gross_exposure")
+    if not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("invalid_exposure_tolerance")
+    for label, frame in (("candidate", candidate), ("baseline", baseline)):
+        missing = required - set(frame.columns)
+        if missing:
+            raise ValueError(f"{label}_missing_exposure_columns:{sorted(missing)}")
+        if frame["date"].duplicated().any():
+            raise ValueError(f"{label}_duplicate_dates")
+    left = candidate.sort_values("date").reset_index(drop=True)
+    right = baseline.sort_values("date").reset_index(drop=True)
+    if not left["date"].equals(right["date"]):
+        raise ValueError("candidate_baseline_dates_not_aligned")
+    if not left["rebalance_flag"].equals(right["rebalance_flag"]):
+        raise ValueError("candidate_baseline_rebalance_calendar_mismatch")
+    means = {}
+    for column in ("gross_exposure", "net_exposure"):
+        values = []
+        for label, frame in (("candidate", left), ("baseline", right)):
+            array = pd.to_numeric(frame[column], errors="coerce").to_numpy(float)
+            if not np.isfinite(array).all():
+                raise ValueError(f"{label}_non_finite_{column}")
+            if column == "gross_exposure" and (array < 0).any():
+                raise ValueError(f"{label}_negative_gross_exposure")
+            values.append(array)
+        if column == "gross_exposure" and any((array > max_gross_exposure + tolerance).any() for array in values):
+            raise ValueError("gross_exposure_cap_exceeded")
+        means[column] = (float(values[0].mean()), float(values[1].mean()))
+        if not np.isclose(*means[column], atol=tolerance, rtol=0.0):
+            raise ValueError(f"candidate_baseline_average_{column}_mismatch")
+
+
+
 def assert_untouched_holdout(
     discovery_end: str,
     validation_end: str,
