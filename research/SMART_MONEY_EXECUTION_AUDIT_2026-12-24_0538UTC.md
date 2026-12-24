@@ -1,0 +1,21 @@
+# Smart Money Research — Execution Audit
+## 2026-12-24 05:38 UTC
+
+### Preflight and repository state
+- Read the canonical Control Center first, then the 2026-12-01 cross-chat audit. Default branch is `main`; repository permissions permit read/write. Inspected the latest 15 repository Actions runs (all completed; no active/queued run in this window), latest jobs/logs/artifacts for Form 144, Form 4, 13F and CFTC, open PRs, and first 100 branch names (search returned a continuation cursor; branch inventory is incomplete).
+- Latest inspected runs: Form 144 [51502863089](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51502863089), Form 4 [51493776757](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51493776757), CFTC TFF [51494294014](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51494294014), 13F [51476687693](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51476687693). All inspected jobs succeeded; artifacts are retained. Form 144 committed append-only capture metadata to main as `ef769a5`; Form 4 committed as `b5df162`; CFTC as `e98e849`; 13F as `3f84c52`.
+- Form 144: 52 feed-observation rows appended, two new accessions parsed without errors; cumulative 3,909 accessions / 14,777 sale events; 3,717 research-observation-eligible; public availability certified = 0; signal eligible = 0. Acceptance reconciliation has zero unresolved rows. Crosswalk remains non-signal-eligible, with 20 accessions lacking single-owner identity and 16 multi-owner quarantines.
+- Form 4: 237 new accession events, no Form 4/A additions; no research-observation-eligible or signal-eligible rows. Ten owner rows, 26 detail rows and 43 footnote references appended; crosswalk remains quarantined.
+- 13F: all four feeds returned successful snapshots; HR/HR-A watermarks found, zero new accessions; NT/NT-A empty without prior watermarks, so continuity remains unestablished. Zero metadata/research/signal-eligible observations; no filing XML or holdings downloaded.
+- CFTC TFF: prospective capture succeeded; 3,067 historical rows reconciled for four contracts, but signal-eligible historical rows = 0 and alpha test not authorized. This is capture integrity only.
+
+### Phase 787 — verify source of truth and schedule
+- Read the **main** branch files, not the stale PR snapshot. Main's `analysis.json` and `outcomes.jsonl` confirm exactly **one independent completed outcome**. Candidate and 20-session momentum both chose SH; gross return = -55.866 bps; paired net excess = **0.00 bps** at 5/10/20 bps per side. One observation is descriptive only; no inferential result.
+- Subsequent source observations were correctly rejected: Dec 22 capture had only 986 valid Stocks ETF rows (<1,000 gate); Dec 23 capture was two XNYS sessions stale. The main ledger preserves both rejections. No tuning or historical flow backtest.
+- The workflow `.github/workflows/phase787_etfiq_flow_breadth.yml` is present on main and GitHub reports it **active**; cron is 01:30 UTC Tue–Sat. No Phase 787 run appears in the latest 15 repository runs as of 05:38 UTC on Thu Dec 24, despite the scheduled slot having passed. No manual dispatch was made. This is a missed scheduled capture / scheduler-delivery issue to monitor; it is not evidence of a failed signal.
+- PR #351 remains draft and its branch ledger is stale (one signal, zero outcomes) relative to main. Do not merge or treat its branch files as the current canonical Phase 787 state. PR #351's description also predates the main-branch outcome.
+
+### Disposition
+- No new economic evidence or material gate passed. Global project maturity remains **15.0%**; statistical edge, net economic edge and independent chronological OOS remain zero. Phase 499 remains the controlling MOM120 rejection; Phase 426 is not reused; Phase 29 remains inadmissible pending applied costs and strict PIT/survivorship.
+- No Short Flow work duplicated; no paid data/vendor contact; no workflow dispatch; no PR merge; no strategy, capital, exposure, F80 or production change.
+- Next: monitor whether the active Phase 787 schedule resumes on the next scheduled XNYS capture; only investigate configuration if the miss repeats. Keep independent-alpha backtesting blocked until an admissible free/lawful PIT price, effective-dated universe and terminal-delisting panel is identified.
