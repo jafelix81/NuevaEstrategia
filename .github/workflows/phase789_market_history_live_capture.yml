@@ -1,0 +1,29 @@
+name: Phase 789 — Market History live no-key capture
+on:
+  push:
+    branches:
+      - phase789-market-history-live-no-key-capture
+    paths:
+      - .github/workflows/phase789_market_history_live_capture.yml
+      - research/phase789_market_history_live_capture.py
+permissions:
+  contents: read
+jobs:
+  live-no-key-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Capture documented free public endpoints
+        run: python research/phase789_market_history_live_capture.py
+      - name: Preserve raw responses and receipt metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase789-market-history-live-capture
+          path: market-history-capture/
+          if-no-files-found: warn
+          retention-days: 30
