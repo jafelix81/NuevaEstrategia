@@ -1,0 +1,29 @@
+name: Phase 790 — Market History full historical universe census
+on:
+  push:
+    branches:
+      - phase790-market-history-full-universe-census
+    paths:
+      - .github/workflows/phase790_market_history_universe_census.yml
+      - research/phase790_market_history_universe_census.py
+permissions:
+  contents: read
+jobs:
+  historical-universe-census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Capture all pages of the free historical universe
+        run: python research/phase790_market_history_universe_census.py
+      - name: Preserve immutable raw pages and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase790-market-history-universe-census
+          path: market-history-universe-census/
+          if-no-files-found: warn
+          retention-days: 30
