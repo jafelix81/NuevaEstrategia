@@ -277,8 +277,10 @@ def residual_low_volatility_scores(
     window: int = 60,
     min_observations: int = 50,
 ) -> pd.Series:
-    """Cross-sectional negative residual volatility using only data <= signal_at.
+    """Cross-sectional negative residual volatility using prior completed sessions only.
 
+    Date-only daily rows from the signal session are excluded because their
+    exact close/availability time is not carried in this interface.
     Each security is regressed on the market and its point-in-time sector return.
     The sector map must itself be effective-dated and known at signal time.
     Missing history or sector identity fails closed rather than shrinking the
@@ -302,11 +304,17 @@ def residual_low_volatility_scores(
     market.index = market_index
     if assets.columns.duplicated().any():
         raise ValueError("duplicate_asset_columns")
-    eligible_index = assets.index[assets.index <= asof]
+    # These inputs are daily rows keyed only by session date, not by a
+    # certified close/availability timestamp. Exclude the signal session
+    # even for a post-close signal; otherwise a midnight-normalized date can
+    # leak that session's full-day return into an intraday decision.
+    session_cutoff = asof.normalize()
+    eligible_index = assets.index[assets.index.normalize() < session_cutoff]
     if len(eligible_index) < min_observations:
         raise ValueError("insufficient_cross_section_history")
     rows = eligible_index[-window:]
-    market_window = market.loc[market.index <= asof].reindex(rows)
+    market_prior = market.loc[market.index.normalize() < session_cutoff]
+    market_window = market_prior.reindex(rows)
     if market_window.isna().any():
         raise ValueError("market_control_history_incomplete")
     sector_by_security = point_in_time_sector_map(sector_vintages, asof)
@@ -319,7 +327,7 @@ def residual_low_volatility_scores(
             [
                 assets[security_id].rename("asset"),
                 market_window.rename("market"),
-                sectors.loc[sectors.index <= asof, sector].reindex(rows).rename("sector"),
+                sectors.loc[sectors.index.normalize() < session_cutoff, sector].reindex(rows).rename("sector"),
             ],
             axis=1,
         ).dropna().tail(window)
@@ -345,7 +353,10 @@ def volatility_target_weight(
     target_annual_volatility: float = 0.10,
     max_weight: float = 1.0,
 ) -> float:
-    """Long-only broad-market weight from lagged realized volatility."""
+    """Long-only broad-market weight from prior completed daily sessions only.
+
+    The date-only signal session is excluded because this interface has no
+    per-observation close/availability timestamp.
     if window < 2 or target_annual_volatility <= 0 or max_weight < 0:
         raise ValueError("invalid_volatility_target_parameters")
     asof = pd.Timestamp(signal_at)
@@ -355,7 +366,11 @@ def volatility_target_weight(
     if idx.isna().any() or idx.duplicated().any() or not idx.is_monotonic_increasing:
         raise ValueError("invalid_market_return_date_index")
     returns.index = idx
-    sample = pd.to_numeric(returns.loc[returns.index <= asof], errors="coerce").dropna().tail(window)
+    # Daily session-date labels do not certify the time the close became
+    # available. Conservatively exclude the entire signal session.
+    sample = pd.to_numeric(
+        returns.loc[returns.index.normalize() < asof.normalize()], errors="coerce"
+    ).dropna().tail(window)
     if len(sample) < window:
         raise ValueError("insufficient_realized_volatility_history")
     values = sample.to_numpy(float)

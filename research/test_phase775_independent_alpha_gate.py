@@ -46,6 +46,34 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         pd.testing.assert_series_equal(scores_a, scores_b)
         self.assertGreater(scores_a["LOW"], scores_a["HIGH"])
 
+    def test_residual_low_volatility_excludes_signal_session_intraday_and_post_close(self):
+        rng = np.random.default_rng(1775)
+        index = pd.date_range("2025-01-01", periods=62, freq="B", tz="UTC")
+        market = pd.Series(rng.normal(0, 0.01, 62), index=index)
+        sectors = pd.DataFrame({"TECH": rng.normal(0, 0.008, 62)}, index=index)
+        assets = pd.DataFrame({
+            "A": 0.7 * market.to_numpy() + 0.5 * sectors["TECH"].to_numpy()
+                 + rng.normal(0, 0.01, 62)
+        }, index=index)
+        vintages = self.sector_vintages(["A"])
+        for signal_at in (
+            index[59] + pd.Timedelta(hours=10),
+            index[59] + pd.Timedelta(hours=23),
+        ):
+            before = residual_low_volatility_scores(
+                assets, market, sectors, vintages, signal_at,
+            )
+            changed_assets = assets.copy()
+            changed_market = market.copy()
+            changed_sectors = sectors.copy()
+            changed_assets.loc[index[59], "A"] = 10.0
+            changed_market.loc[index[59]] = -10.0
+            changed_sectors.loc[index[59], "TECH"] = 20.0
+            after = residual_low_volatility_scores(
+                changed_assets, changed_market, changed_sectors, vintages, signal_at,
+            )
+            pd.testing.assert_series_equal(before, after)
+
     def test_residual_low_volatility_fails_closed_without_pit_sector_map(self):
         index = pd.date_range("2025-01-01", periods=60, freq="B", tz="UTC")
         market = pd.Series(np.zeros(60), index=index)
@@ -58,11 +86,24 @@ class Phase775IndependentAlphaGateTests(unittest.TestCase):
         index = pd.date_range("2025-01-01", periods=22, freq="B", tz="UTC")
         values = np.array([0.01, -0.01] * 10 + [0.005, -0.005])
         returns = pd.Series(values, index=index)
-        signal_at = index[19]
+        signal_at = index[20]
         weight_a = volatility_target_weight(returns, signal_at)
-        returns.loc[index[20]:] = 0.90
+        returns.loc[index[21]:] = 0.90
         weight_b = volatility_target_weight(returns, signal_at)
         self.assertAlmostEqual(weight_a, weight_b)
+
+    def test_volatility_target_excludes_signal_session_intraday_and_post_close(self):
+        index = pd.date_range("2025-01-01", periods=22, freq="B", tz="UTC")
+        returns = pd.Series(np.array([0.01, -0.01] * 11), index=index)
+        changed = returns.copy()
+        changed.loc[index[19]] = 0.95
+        for signal_at in (
+            index[19] + pd.Timedelta(hours=10),
+            index[19] + pd.Timedelta(hours=23),
+        ):
+            before = volatility_target_weight(returns, signal_at, window=18)
+            after = volatility_target_weight(changed, signal_at, window=18)
+            self.assertAlmostEqual(before, after)
 
     def test_volatility_target_requires_full_lagged_window(self):
         index = pd.date_range("2025-01-01", periods=10, freq="B", tz="UTC")

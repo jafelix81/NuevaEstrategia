@@ -63,3 +63,10 @@ The workflow performs no network requests and downloads no market data. Passing 
 - Paid-data spend: USD 0.
 
 **Next concrete gate:** obtain a lawful, reproducible PIT price/security-master panel (or define a fixed pre-existing instrument universe with a source that passes equivalent clock/rights checks), then execute only the preregistered candidate families with identical exposure and turnover-based costs. If the source gate cannot be passed without paid access, do not run a misleading survivor-only stock test.
+
+
+## Independent review follow-up — daily close availability (2026-12-24)
+
+A code review found that the daily return feature builders normalized date-only observations to UTC midnight and included the signal session for intraday and post-close signals. The source interface carried no certified per-row close/availability timestamp, so this was not a valid PIT assumption.
+
+The implementation now conservatively excludes the entire signal session from asset, market, sector and realized-volatility inputs. New regressions perturb the signal-session daily return and verify that both intraday and post-close feature values remain unchanged. This is a code-level correction only; no market data or economic test is performed. The PR workflow must pass before the correction is considered validated.
