@@ -1,0 +1,26 @@
+# Smart Money Research execution audit — 2026-12-25 08:38 UTC
+
+## Scope and repository state
+- Re-read `research/SMART_MONEY_RESEARCH_CONTROL_CENTER.md` first and `research/SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md` before acting.
+- Default branch was current at commit `e654a0427ccbd1855bcf91e6760c1140bb490c2c` when Phase 787 started; the scheduled run appended its evidence as commit `6d3c270a` on `main`.
+- Latest 30 Actions runs were inspected. Newest was Phase 787 run [51749829766](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51749829766), completed successfully. No queued/in-progress run appeared in this latest-30 inventory. No workflow was dispatched.
+- Open PR inventory and branch search were refreshed. PR #351 remains draft/diverged and non-mergeable; its former claim that Phase 787 was not scheduled from default branch is superseded because the workflow is already present and active on `main`. Do not merge its stale branch. PRs #356/#354 (Market History), #348 (PIT pilot), and #339–#341 (independent-alpha harness) remain unpromoted. No PR or branch changed.
+
+## Phase 787 — first completed prospective outcome
+- Scheduled workflow run [51749829766](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51749829766) completed both `offline-regression` and `live-capture` successfully. The capture job executed the fixed pipeline, uploaded artifact [17834637496](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51749829766/artifacts/17834637496), and committed append-only evidence to `main` as `6d3c270a`. Artifact ZIP SHA-256: `d49a03d1379a209a02a91800bf9e40f3751451b045fd0b8379a0202fba4b2a68`. The artifact was downloaded and its `analysis.json`, observations, signals and outcomes were inspected.
+- Exactly **one independent eligible signal** and **one completed outcome** exist. The signal used ETFIQ flow as-of 2026-12-16, 1,031 valid equity-ETF rows, positive-flow breadth 20.3686%, and 20-session SPY TRI momentum -4.9547%; candidate and momentum comparator both selected SH. Entry was 2026-12-18 close, exit 2026-12-21 close.
+- The completed SH outcome was gross **-0.5587%**; net **-0.6587%, -0.7587%, and -0.9587%** at 5, 10, and 20 bps per side respectively. Candidate and momentum comparator are identical (paired excess exactly **0.00 bps**). Descriptive SPY TRI over the same interval was gross +0.5623% and net +0.4623%, +0.3623%, +0.1623% at the same costs. This is one observation only, not inferential evidence; it does not establish a persistent strategy failure or alpha. No bootstrap, sign test, Sharpe or LOO estimate is available at n=1.
+- The latest capture's flow as-of date was 2026-12-22 against last completed XNYS session 2026-12-24 (age two sessions), so it was correctly rejected. Other recent rows were also rejected for age >1 session or coverage below the frozen 1,000 valid equity-ETF threshold (986 on the 2026-12-18 flow vintage). The newest live breadth value was 19.1919% across 1,287 valid rows, but it is not a signal because the source vintage is stale. No threshold/universe/horizon changes.
+- Phase 787 analysis remains `INSUFFICIENT_INDEPENDENT_OBSERVATIONS`; no historical flow backtest is allowed. Promotion still requires 60 eligible independent observations and the preregistered two-cohort/net-cost/bootstrap/LOO gates. F80 and production unchanged.
+
+## Other latest scheduled captures
+- Form 144 [51716735409]: both jobs succeeded; 3,909 reconciliation rows, 350 acceptance timestamps recovered, zero unresolved clocks, 40 descriptive proposed-sale crosswalk rows across 37 Form 4 accessions, zero public-availability-certified accessions and zero signal-eligible matches.
+- Form 4 [51714942066]: both jobs succeeded; latest structured backfill appended 30 transaction-detail rows and 48 footnote references, but research-observation eligible = 0 and signal-eligible = 0; crosswalk remains descriptive only.
+- CFTC TFF [51710945957]: 17/17 offline tests passed; 3,067 historical rows and zero historical signal-eligible rows; no new eligible alpha observation.
+- SEC 13F [51704606737]: all feed snapshots completed; 33 accession observations, zero new accessions, zero metadata/research/signal eligibility; no holdings or transaction rows downloaded.
+- Job step summaries, relevant logs and artifact registries were inspected. No new Short Flow evidence was independently verified; none integrated.
+
+## Disposition
+- This is the first completed forward outcome in Phase 787, a material research observation but not an edge milestone. Candidate equals its momentum comparator and loses money net of costs in this single observation; SPY descriptive reference did better. Continue the frozen prospective test without tuning.
+- Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout. 2024-01-01–2026-12-01 remains embargoed. Market History remains conditional and blocked on user-provisioned `MARKET_HISTORY_KEY` plus unresolved full vintage, delisted coverage and terminal-return gates; no key or paid data used.
+- Global maturity remains **15.0%**. Statistical edge, net economic edge and independent OOS validation remain unpassed. No strategy, F80, production, capital or exposure change. Paid-data spend USD 0.
