@@ -1,0 +1,24 @@
+# Smart Money Research execution audit — 2026-12-25 18:38 UTC
+
+## Scope and coordination
+- Read the default-branch Control Center and the 2026-12-01 cross-chat audit before inspection.
+- Inspected the latest 30 Actions runs, job summaries/logs and artifacts for the latest SEC Form 144, Form 4 and 13F captures, Phase 787 ETFIQ, the coordinator, and the recent Phase 789/790 Market History feasibility runs.
+- Fresh Actions status queries: 0 in progress; 0 queued. No workflow was dispatched.
+- Open PR inventory returned the current first page (100 maximum); relevant open drafts remain #356/#354 (Market History), #351/#342 (ETFIQ), #339–#341 (independent-alpha/PIT), #348 (Market History), plus older SEC/source audits. Branch listing returned a paginated first page; no exhaustive branch count is claimed.
+- Latest observed mainline capture commit before this note: 37a98b2 (Form 144 capture).
+
+## New/updated observations
+- **SEC Form 144 — run 51825415855:** offline regression and live capture both succeeded. The refreshed Form 144/Form 4 reconciliation remains 3,909 unique accessions and 14,777 sale events reconciled; 1,393 acceptance timestamps are recovered, zero unresolved acceptance-clock rows. Descriptive crosswalk: 40 proposed-sale rows across 37 Form 4 accessions; 20 multi-owner accessions and 10 transaction-reuse cases are quarantined. Public-availability-certified events = 0; signal-eligible matches = 0. Artifacts are unexpired; primary artifact SHA-256 839b9c96f2bce2ff91f9d45db8848797b905be6e5001aa827719f8e16fede247.
+- **SEC Form 4 — run 51824475082:** both feeds completed successfully; zero new accessions. Backfill appended 21 transaction-detail rows and 31 footnote-reference rows; 10 owner rows appended; 20 bounded accessions remain. Research-observation-eligible = 0; signal-eligible = 0. 92 offline tests passed. Artifact unexpired.
+- **SEC 13F — run 51817459831:** four feeds completed successfully; 33 accession observations, zero new accessions, zero metadata/research/signal eligibility; no holdings or transaction rows downloaded. Watermarks advanced. Artifact unexpired.
+- **Phase 787 ETFIQ — run 51749829766:** 17/17 offline tests passed. Still only one completed prospective outcome; SH matched the momentum comparator exactly (paired excess 0 bps). Latest flow vintage was stale and correctly rejected. No new eligible outcome or inferential/economic evidence.
+- **Phase 790 Market History universe census — run 51654814043:** successful no-key public catalogue traversal, 20,866 instrument rows across two pages; unique symbol_id and symbol keys, with no missing identity/history-span rows. This is only a catalogue census. The report explicitly warns that departed-name backfill may be incomplete and the result does not establish PIT price vintages or terminal delisting proceeds. No bars, corporate actions, API key, billed query or paid data were requested. Duplicate branch attempt run 51654746475 produced the same counts; earlier syntax-failure run 51654643508 is superseded by the successful rerun. Do not count duplicate census runs as separate evidence.
+- **Phase 789 Market History no-key smoke capture — run 51636284224:** confirms only a limited public endpoint smoke test; the one-day universe and provider-selected corporate-action sample do not establish historical completeness, full corrections pagination or dated corporate-action history.
+- **Phase 775 current-main code review:** research/phase775_independent_alpha_gate.py applies costs to realized absolute turnover and deducts them from gross returns; matched-cost helper aligns dates. Bitemporal membership, feature-known/entry clocks and terminal-return checks are present. Phase 776 additionally requires immutable return vintages and first-seen/supersession timestamps; Phase 777 requires timezone-aware clocks and restricts residual-volatility features to the active PIT universe. These are harness/code-contract checks only; no admissible market panel or candidate strategy has run. PRs #339–#341 remain drafts/unpromoted.
+
+## Disposition
+- No Short Flow evidence was verified in this run; no integration or status change.
+- Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout.
+- Market History remains inadmissible for strict-PIT equity returns: the census is not a survivorship-completeness certificate, immutable price-vintage feed and terminal proceeds are still unresolved, and the user-provisioned MARKET_HISTORY_KEY is unavailable. No paid data or vendor contact.
+- Phase 787 remains insufficient at n=1. No candidate selected, no alpha/statistical edge/net economic edge/independent OOS result, no F80/strategy/production/capital/exposure change.
+- Global maturity remains 15.0%; no gate score changed. Paid-data spend: USD 0.
