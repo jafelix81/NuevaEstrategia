@@ -1,0 +1,45 @@
+{
+  "phase": 754,
+  "title": "SEC 13F filer-identity anomaly audit",
+  "as_of": "2026-11-30",
+  "input": {
+    "phase614_run_id": "46531580233",
+    "phase614_artifact_id": 15431922370,
+    "canonical_observations": 15,
+    "form_13f_hr": 13,
+    "form_13f_hr_a": 2
+  },
+  "metadata_audit": {
+    "distinct_archive_path_ciks": 9,
+    "accession_prefix_path_cik_matches": 14,
+    "accession_prefix_path_cik_mismatches": 1,
+    "repeated_path_cik_hr_accessions": 7
+  },
+  "primary_source_case": {
+    "accession": "0001580642-26-007949",
+    "archive_path_cik": "0001861796",
+    "primary_document_filer_cik": "0001861796",
+    "accession_prefix": "0001580642",
+    "filer_name": "NewEdge Wealth, LLC",
+    "form": "13F-HR",
+    "report_period": "2026-09-30",
+    "identity_confirmed": true
+  },
+  "disposition": {
+    "accession_prefix_is_authoritative_filer_id": false,
+    "all_15_filers_primary_verified": false,
+    "independent_manager_count_verified": false,
+    "amendment_chains_verified": false,
+    "holdings_rows_downloaded": false,
+    "security_identity_verified": false,
+    "historical_f80_membership_verified": false,
+    "public_availability_certified": false,
+    "signal_eligible": false,
+    "alpha_tested": false,
+    "oos_tested": false,
+    "bootstrap_loo_tested": false,
+    "paid_data_spend_usd": 0,
+    "production_changed": false,
+    "f80_baseline_frozen": "F80_TOP20_PARTIAL50_BASELINE_C20"
+  }
+}
