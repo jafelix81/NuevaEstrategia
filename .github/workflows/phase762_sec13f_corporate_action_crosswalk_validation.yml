@@ -1,0 +1,31 @@
+name: Phase 762 - SEC 13F effective-dated corporate-action crosswalk
+
+on:
+  pull_request:
+    branches:
+      - phase761-sec13f-effective-dated-cusip-corporate-actions
+    paths:
+      - ".github/workflows/phase762_sec13f_corporate_action_crosswalk_validation.yml"
+      - "research/phase762_sec13f_corporate_action_crosswalk.py"
+      - "research/test_phase762_sec13f_corporate_action_crosswalk.py"
+      - "research/phase762_sec13f_effective_dated_corporate_action_crosswalk_2026-12-01.json"
+      - "research/phase760_sec13f_residual_identity_and_eligibility_clock_reconciliation_2026-12-01.json"
+      - "research/phase761_sec13f_effective_dated_cusip_corporate_action_adjudication_2026-12-01.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline crosswalk regressions
+        run: python -m unittest research.test_phase762_sec13f_corporate_action_crosswalk -v
+      - name: Verify committed crosswalk is reproducible
+        run: python research/phase762_sec13f_corporate_action_crosswalk.py --check
