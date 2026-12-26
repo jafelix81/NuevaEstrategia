@@ -1,0 +1,27 @@
+name: Phase 786 SEC CompanyFacts PIT feasibility
+on:
+  pull_request:
+    paths:
+      - "research/phase786_sec_companyfacts_pit.py"
+      - "research/test_phase786_sec_companyfacts_pit.py"
+      - "research/PHASE786_SEC_COMPANYFACTS_PIT_FEASIBILITY_2026-12-17.md"
+      - ".github/workflows/phase786_sec_companyfacts_pit.yml"
+  push:
+    branches:
+      - phase786-sec-companyfacts-pit-feasibility
+    paths:
+      - "research/phase786_sec_companyfacts_pit.py"
+      - "research/test_phase786_sec_companyfacts_pit.py"
+      - ".github/workflows/phase786_sec_companyfacts_pit.yml"
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run SEC CompanyFacts PIT parser regression
+        run: python -m unittest research.test_phase786_sec_companyfacts_pit -v
