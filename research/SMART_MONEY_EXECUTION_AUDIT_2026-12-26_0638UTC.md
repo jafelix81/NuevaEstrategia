@@ -32,3 +32,11 @@ Independent source/test review found a frozen-protocol execution-clock defect in
 - Phase 775–777 remain corrected harness validation only; no admissible strict-PIT stock-return panel or independent-alpha economic test.
 - Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout. F80 remains optional.
 - **Global maturity remains 15.0%.** Statistical edge, net economic edge and independent chronological OOS gates remain unpassed. No strategy/F80/production/capital/exposure change; no paid data/vendor purchase (USD 0).
+
+
+## Correction and hotfix — 2026-12-26 06:45 UTC
+- Rechecked the default branch after reading the historical PR discussion. The Phase 787 workflow, collector and tests are already on `main`; workflow blob SHA is `5d0417d09ed0749d92f3d1d6fbe2c3868340866d`. The prior diagnosis that PR #351 was needed to activate scheduled capture is superseded. PR #351 is a stale/divergent duplicate and must not be merged to activate the workflow.
+- The receipt-clock defect is present in the current `main` collector too (source blob `838dc0ef0e3822781dfc7168a1c0967588625b5b`): `index_meta` is omitted from `signal_known_at`; current tests lack the delayed-index/close-boundary case.
+- Created clean hotfix branch `phase787-index-receipt-clock-fix` and PR [#357](https://github.com/jafelix81/NuevaEstrategia/pull/357). It adds `latest_source_receipt_at(flow,index,SPY,SH)`, uses all four first-receipt clocks, adds a Friday-after-close regression asserting Monday close entry, and adds offline-only CI. No live data capture, manual dispatch, historical backfill or signal/outcome was created.
+- CI run [51910744402](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51910744402) was queued at 06:42:20 UTC; do not duplicate it. PR #357 remains open pending that test result. PR #351 remains stale; a corrective comment was posted there.
+- Latest Phase 787 scheduled run in the latest 100 Actions runs is [51749829766](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51749829766) (2026-12-25 07:46 UTC). Main analysis remains n=1 completed outcome; candidate equals momentum baseline with 0.00 bps paired excess at all cost cases. No inference possible. The expected 2026-12-26 schedule run is not yet visible at this check; previous schedule delay means continue checking before declaring a missed run.
