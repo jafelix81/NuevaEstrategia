@@ -1,0 +1,31 @@
+# Smart Money Research execution audit — 2026-12-26 12:38 UTC
+
+## Coordination and current repository state
+- Read `research/SMART_MONEY_RESEARCH_CONTROL_CENTER.md` first and reread `research/SMART_MONEY_RESEARCH_CROSS_CHAT_AUDIT_2026-12-01.md`.
+- Latest 30 Actions runs inspected. Repository-wide status queries returned 0 in-progress and 0 queued runs; no workflow was dispatched or duplicated. Latest main commit at inspection: `d314856142b7afd15872a24d5a22550049b90206` (control-center update, 10:41:11 UTC).
+- Open PR first page (100) and branch first page (100) inspected; both inventories are paginated and not claimed exhaustive. Relevant current PRs: #356 Phase 790, #354 Phase 789, #351 stale/divergent ETFIQ branch, #349 CompanyFacts PIT feasibility, #348 Market History PIT pilot, #339–#341 independent-alpha harness chain. No PR merged, closed, rebased or force-updated in this run.
+- Main head moved through scheduled Form 144 capture commit `ba1a750` after the prior audit. No Short Flow evidence was found or independently verified for integration.
+
+## Latest prospective ETFIQ Phase 787
+- Run [51915491805](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51915491805) jobs both completed successfully; 18/18 offline tests passed; artifact [17899805723](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51915491805/artifacts/17899805723) is unexpired (69 files; ZIP SHA-256 `f2beef6a88ae5ff12c22e71a356e4318168ecd1b2f4bb15075abac83b22bc971`).
+- The run log confirms two signals total, one completed outcome, 1,166 valid stock ETFs, positive-flow breadth 18.7822%, and status `INSUFFICIENT_INDEPENDENT_OBSERVATIONS`. The newest observation uses flow vintage 2026-12-23 and TRI data through 2026-12-24, received 2026-12-26 07:28:28.758601 UTC. It is eligible prospectively under the corrected four-input receipt clock, but its frozen entry/exit are 2026-12-28/29 XNYS closes; no outcome exists yet.
+- The only completed signal selected SH for both candidate and momentum comparator; paired excess remains 0.00 bps at 5/10/20 bps per-side costs. n=1; no inference or promotion. No manual dispatch.
+
+## Latest SEC capture
+- Form 144 run [51935874096](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51935874096): offline-regression and live-capture jobs succeeded; all seven artifacts remain unexpired. Live job log shows post-capture Form 144/Form 4 acceptance reconciliation with zero missing acceptance accessions/rows, 44 proposed-sale rows and zero unresolved acceptance-clock rows. The run added no new accession events; the canonical ledger remains 3,909 accessions / 14,777 sale events, with 350 acceptance timestamps recovered, 3,717 research-observation-eligible, zero public-availability-certified and zero signal-eligible. The descriptive crosswalk remains quarantined for multi-owner and transaction-reuse cases; zero eligible matches.
+- Latest available Form 4 [51888017916], 13F [51885182806] and CFTC [51883785551] jobs each succeeded; their artifacts are unexpired. No later capture run was present in the latest 30-run inventory. Retain prior verified dispositions: no new eligible SEC/CFTC signal; 13F has no newly downloaded holdings; CFTC has no new report/revision evidence.
+
+## Phase 790 / Market History: refreshed public-source feasibility
+- PR [#356](https://github.com/jafelix81/NuevaEstrategia/pull/356) remains open/draft with no review and no response to the 10:40 UTC audit comment. It still describes the 20,866 count as a catalogue census in its PR body; no source admission is proposed.
+- Fresh public documentation search on 2026-12-26 confirms the distinction more precisely:
+  - `stocks/us` 1-minute bars are consolidated SIP, 2016-01-01 onward, approximately 21.3K symbols.
+  - `stocks/us` daily bars are IEX-feed, 2017-05-15 onward, approximately 14.7K symbols. The 1-second and daily bars are IEX, not consolidated.
+  - The free no-key route permits one ticker's daily bars for the last two years (or latest 100 without dates), one request per address per 30 seconds. Bulk/multi-ticker and full-history queries require a key; a free signed-in allowance exists for 1h and longer, while minute bars require purchased bars.
+  - The provider says inactive/delisted tickers remain, but also says departed names missed by the universe are still being added in nightly updates. Corporate-action adjustments can change adjusted history; raw bars and the actions/vintages used must be retained for reproducibility.
+- Sources checked: [dataset/timeframe coverage](https://getmarkethistory.com/docs/coverage/), [US historical stock guide](https://getmarkethistory.com/docs/guides/historical-stock-market-data), [API reference](https://getmarkethistory.com/docs/api/reference), [current US stock dataset page](https://getmarkethistory.com/data/stocks/us/). The public stats endpoint could not be fetched directly in this web session; do not represent a live API stats response as independently observed.
+- Disposition: the prior 20,866 universe response is a catalogue traversal, not a valid daily-bar eligible universe. The IEX daily panel is a possible bounded research source, but not an admitted strict-PIT, survivorship-complete, full-history panel: only ~14.7K names, 2017-05-15 start, daily IEX feed, incomplete departed-name backfill, and no bulk/full-history access absent a key. No paid purchase or key provisioning is authorized. Do not spend further phases on census-only work; a concrete free endpoint reconciliation may be considered only if it directly unlocks a bounded economic test.
+
+## Independent alpha and global status
+- Phase 775–777 remain harness/protocol validation, not a demonstrated strategy result; no admissible strict-PIT return panel with complete terminal delisting proceeds has been established.
+- Phase 499 remains the controlling standalone MOM120 rejection; Phase 426 is not a fresh holdout. F80 remains optional.
+- Global maturity remains **15.0%**. Infrastructure/capture reliability has progressed, but source/PIT, statistical edge, net economic edge and independent chronological OOS gates have not materially changed. No strategy, production, capital or exposure change. Paid-data spend USD 0.
