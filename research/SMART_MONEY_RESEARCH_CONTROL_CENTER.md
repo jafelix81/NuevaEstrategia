@@ -3254,3 +3254,11 @@ Latest run inventory at this audit: no Actions run queued/in progress. Coordinat
 - CI run [51910744402](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51910744402) is queued; do not duplicate. PR #351 must not be merged.
 - Latest Phase 787 scheduled run [51749829766] remains n=1 with 0.00 bps paired excess versus momentum; no statistical/economic inference. The 2026-12-26 scheduled run is not yet visible at 06:45 UTC; prior schedule delays require continued observation.
 - Global maturity remains **15.0%**; no alpha, net economic edge or independent OOS gate changed. No F80/strategy/production/capital/exposure change; no paid data.
+
+
+## Phase 787 hotfix completion — 2026-12-26 06:46 UTC
+- PR [#357](https://github.com/jafelix81/NuevaEstrategia/pull/357) merged to `main` at 06:43:10 UTC (commit `5b68c05c6ef2d57de9d05410c3eeef229b694fcb`). The collector now derives signal knowledge time from all four frozen inputs: flow, coverage-index, SPY TRI and SH TRI. Regression asserts that an index receipt after Friday's close moves entry to Monday's close.
+- Offline CI runs [51910744402](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51910744402) and [51910754634](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51910754634) both passed; 18/18 tests. No live capture or signal/outcome created by the fix.
+- PR #351 is stale/divergent and must not be merged; the Phase 787 workflow already existed on main.
+- Latest Phase 787 scheduled capture remains [51749829766] (2026-12-25 07:46 UTC). No Dec 26 scheduled run is visible in the latest 100-run inventory as of 06:46 UTC; no manual dispatch. Continue monitoring for GitHub scheduling delay.
+- This is a protocol-integrity milestone only; no new economic observation or alpha evidence. **Global maturity remains 15.0%.** Statistical edge, net economic edge and independent OOS remain unpassed. No F80/strategy/production/capital/exposure change; paid-data spend USD 0.
