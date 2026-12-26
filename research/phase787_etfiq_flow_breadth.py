@@ -76,6 +76,21 @@ def parse_date(value: Any, field: str) -> date:
         raise ValueError(f"{field}:invalid_date") from exc
 
 
+def latest_source_receipt_at(
+    flow_meta: dict[str, Any],
+    index_meta: dict[str, Any],
+    spy_meta: dict[str, Any],
+    sh_meta: dict[str, Any],
+) -> datetime:
+    """Use the latest receipt clock across every frozen signal input."""
+    return max(
+        parse_utc(flow_meta["received_at_utc"], "flow_received_at"),
+        parse_utc(index_meta["received_at_utc"], "index_received_at"),
+        parse_utc(spy_meta["received_at_utc"], "spy_received_at"),
+        parse_utc(sh_meta["received_at_utc"], "sh_received_at"),
+    )
+
+
 def finite_number(value: Any, field: str) -> float:
     if isinstance(value, bool):
         raise ValueError(f"{field}:boolean_not_numeric")
@@ -652,11 +667,7 @@ def run_live(output_dir: Path) -> dict[str, Any]:
     prior = prior_20_sessions(calendar, flow_as_of) if flow_fresh else None
     momentum = compute_momentum_20(spy_points, flow_as_of, prior) if prior else None
 
-    signal_known_at = max(
-        parse_utc(flow_meta["received_at_utc"], "flow_received_at"),
-        parse_utc(spy_meta["received_at_utc"], "spy_received_at"),
-        parse_utc(sh_meta["received_at_utc"], "sh_received_at"),
-    )
+    signal_known_at = latest_source_receipt_at(flow_meta, index_meta, spy_meta, sh_meta)
     entry_session = first_close_after(calendar, signal_known_at)
     exit_session = next_session(calendar, entry_session)
 
