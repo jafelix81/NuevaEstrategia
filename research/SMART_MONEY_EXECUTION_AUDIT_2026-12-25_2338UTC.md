@@ -1,0 +1,23 @@
+# Smart Money Research execution audit — 2026-12-25 23:38 UTC
+
+## Scope
+Re-read the canonical Control Center and the 2026-12-01 cross-chat audit before inspecting the repository. Audited the latest 30 Actions runs, active/queued run queries, jobs and logs for the latest SEC Form 144, Form 4 and 13F captures, the latest ETFIQ prospective test, the open research PR page, first 100 branches, and current artifact inventory.
+
+## Execution and source results
+- Latest 30 Actions runs were completed; repository-wide status queries returned **0 in progress / 0 queued**. No workflow or experiment was dispatched. The newest relevant coordinator dry run remains 51850741435 (21:29 UTC); latest Form 144 capture is [51862600493](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51862600493), Form 4 [51861160717](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51861160717), and 13F [51855544015](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51855544015). All six capture jobs completed successfully.
+- **Form 144:** run 51862600493 appended 52 feed-observation rows; ledger remains 3,909 accessions / 14,777 sale events. Acceptance reconciliation covers 3,909/3,909 accessions; 350 timestamps were recovered, zero unresolved clocks, and zero reconciliation accessions without an event. Public-availability-certified accessions = 0; signal-eligible accessions = 0. The feed-window classification still includes 50 possible-gap observations; these remain bounded/quarantined, not imputed. Crosswalk: 43 proposed-sale rows; 40 matched Form 4 accessions; 20 multi-owner accessions and 10 transaction-reuse cases quarantined; zero signal-eligible matches.
+- **Form 4:** run 51861160717 passed both offline regression and live feed jobs. Ten bounded accessions were parsed and ten owner rows appended; 20 bounded accessions remain in the owner backfill queue. No parse errors, no research-observation eligibility, and zero signal-eligible rows. This is source/identity enrichment only, not execution or alpha evidence.
+- **13F:** run 51855544015 passed both jobs; all four feed snapshots completed. No new accessions, zero same-feed duplicates, zero metadata/research/signal-eligible observations; no holdings/transaction rows downloaded.
+- **ETFIQ Phase 787:** latest prospective experiment remains run 51749829766, with 17/17 tests passed. It has one completed outcome; candidate SH exactly matched the momentum comparator (paired excess 0.00 bps). The latest flow vintage was rejected by the unchanged freshness gate. No new eligible outcome or inferential/economic evidence.
+- **Short Flow:** no new monitor evidence was found or independently verified for integration. Existing FINRA rights hold and Phase 593 NO-GO remain unchanged.
+
+## Repository state and dispositions
+- Default branch advanced through the Form 144 capture commit 0498fa3; no research code, strategy, F80, PR or branch was modified by this execution.
+- Open PRs relevant to the independent-alpha/data gates remain drafts or unpromoted: #339–#341 (corrected independent-alpha/PIT chain), #348 (Market History PIT pilot), #349 (CompanyFacts PIT feasibility), #351 (stale/diverged ETFIQ proposal; do not merge), #342 (ETFIQ source pilot), #354/#356 (Market History endpoint/census), plus legacy source-lineage stacks. PR listing and branch listing are paginated; the first 100 branches were inspected and no exhaustive count is claimed.
+- Latest artifact inventory reports 4,662 artifacts; newest capture artifacts are unexpired. No artifact was downloaded or altered.
+- Market History remains inadmissible for strict-PIT stock returns: a user-provisioned MARKET_HISTORY_KEY is not available to this run; the public census does not certify complete delisted coverage, immutable initial-publication price vintages, or terminal delisting proceeds. No key/account or paid access was used.
+- Phase 775–777 remain a corrected deterministic cost/PIT harness, not an executed economic test. Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout.
+- No statistical alpha, net economic edge, or independent chronological OOS validation was established. **Global maturity remains 15.0%** under the canonical gate rubric. No F80, strategy, production, capital, or exposure change. Paid-data spend USD 0.
+
+## Next action
+Do not extend source engineering without a concrete economic test. Continue the independent-alpha lab only when an admissible PIT return panel and effective-dated universe/terminal outcomes are available; meanwhile preserve current source captures and the frozen Phase 787 protocol. No human action is newly required beyond the already-recorded user-provisioned Market History credential gate.
