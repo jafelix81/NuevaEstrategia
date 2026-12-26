@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from research.phase787_etfiq_flow_breadth import (
@@ -13,6 +14,8 @@ from research.phase787_etfiq_flow_breadth import (
     extract_tri_points,
     first_available_point,
     flow_age_in_sessions,
+    first_close_after,
+    latest_source_receipt_at,
     momentum_asset,
     sanitize_source_payload,
     append_jsonl,
@@ -80,6 +83,10 @@ class FakeCalendar:
                 out.append(FakeSession(d))
             d += timedelta(days=1)
         return out
+
+    def session_close(self, session):
+        from datetime import datetime, time
+        return datetime.combine(session.date(), time(21, 0), tzinfo=timezone.utc)
 
 
 class Phase787Tests(unittest.TestCase):
@@ -159,6 +166,15 @@ class Phase787Tests(unittest.TestCase):
         self.assertEqual(flow_age_in_sessions(cal, "2026-12-17", "2026-12-17"), 0)
         self.assertIsNone(flow_age_in_sessions(cal, "2026-12-18", "2026-12-17"))
         self.assertIsNone(flow_age_in_sessions(cal, "2026-12-12", "2026-12-17"))
+
+    def test_signal_knowledge_clock_includes_late_index_receipt_across_close(self):
+        flow = {"received_at_utc": "2026-12-18T20:59:00Z"}
+        index = {"received_at_utc": "2026-12-18T21:01:00Z"}
+        spy = {"received_at_utc": "2026-12-18T20:59:30Z"}
+        sh = {"received_at_utc": "2026-12-18T21:00:00Z"}
+        known_at = latest_source_receipt_at(flow, index, spy, sh)
+        self.assertEqual(known_at, datetime(2026, 12, 18, 21, 1, tzinfo=timezone.utc))
+        self.assertEqual(first_close_after(FakeCalendar(), known_at), "2026-12-21")
 
     def test_costs_are_applied_to_two_sides(self):
         self.assertAlmostEqual(apply_round_trip_cost(0.01, 10), 0.008)

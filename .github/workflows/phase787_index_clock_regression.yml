@@ -1,0 +1,36 @@
+name: Phase 787 index receipt-clock regression
+
+on:
+  push:
+    branches:
+      - phase787-index-receipt-clock-fix
+    paths:
+      - "research/phase787_etfiq_flow_breadth.py"
+      - "research/test_phase787_etfiq_flow_breadth.py"
+      - ".github/workflows/phase787_index_clock_regression.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research/phase787_etfiq_flow_breadth.py"
+      - "research/test_phase787_etfiq_flow_breadth.py"
+      - ".github/workflows/phase787_index_clock_regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned XNYS calendar
+        run: python -m pip install --disable-pip-version-check exchange-calendars==4.13.1
+      - name: Compile and run Phase 787 tests
+        run: |
+          python -m py_compile research/phase787_etfiq_flow_breadth.py research/test_phase787_etfiq_flow_breadth.py
+          python -m unittest -v research.test_phase787_etfiq_flow_breadth
