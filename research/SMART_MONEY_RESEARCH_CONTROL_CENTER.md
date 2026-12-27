@@ -3425,3 +3425,15 @@ See [execution audit 2026-12-27 00:08 UTC](SMART_MONEY_EXECUTION_AUDIT_2026-12-2
 - **Global maturity remains 15.0%.** No source/PIT admission, statistical edge, net economic edge or independent OOS gate changed. No strategy/production/capital/exposure change; paid-data spend USD 0.
 
 See [execution audit 2026-12-27 03:38 UTC](SMART_MONEY_EXECUTION_AUDIT_2026-12-27_0338UTC.md).
+
+
+## Latest execution note — 2026-12-27 04:38 UTC
+
+- Audit: [SMART_MONEY_EXECUTION_AUDIT_2026-12-27_0438UTC.md](SMART_MONEY_EXECUTION_AUDIT_2026-12-27_0438UTC.md). Re-read the Control Center and 2026-12-01 cross-chat audit. Inspected newest 100 Actions runs (98 success, 2 historical failures; all completed), first 100 open PRs, 200 branches across two pages, and latest 100 artifact metadata entries. Coordinator [52025271192] confirmed zero active/queued research runs and zero dispatches. No workflow duplicated; Short Flow not run or independently scored.
+- Form 144 [52029394956] offline/live jobs passed; ledger remains 3,909/3,909 accessions and 14,777 sale-detail rows. Cumulative acceptance reconciliation has 1,393 recovered timestamps, zero unresolved clocks/integrity conflicts, and zero public-availability-certified or signal-eligible rows. Crosswalk remains 44 proposed-sale rows / 41 Form 4 accessions, not execution evidence.
+- **ETFIQ Phase 787 has a second distinct eligible signal:** flow as-of 2026-12-23, received 2026-12-26 07:28:28Z; 1,166 eligible equity ETFs; positive-flow breadth 18.7822%; candidate selects SH, while +2.5069% 20-session SPY TRI momentum makes the frozen comparator select SPY. Entry 2026-12-28 close, exit 2026-12-29 close. The only completed outcome remains the first trade, where both rules selected SH and paired excess was 0.00 bps (both net -0.7587% at 10 bps/side). Thus the new divergent signal is pending, not a result; analysis remains `INSUFFICIENT_INDEPENDENT_OBSERVATIONS`. No tuning or promotion.
+- PR #351's prior statement that the ETFIQ scheduled workflow was absent from main is superseded: main contains the workflow and run [51915491805] is an actual `schedule` event on `main`. Its branch is 18 commits ahead / 345 behind and divergent; do not merge or duplicate it. PR #356 remains 2 ahead / 92 behind and non-mergeable; no-key catalogue count is not exact daily-bar coverage.
+- Current Market History API/Exports docs confirm exact daily-bar census requires `bars=1`, at most 1,000 instruments/page and authentication; without key it returns 401. The exact count consumes no bars, but requires a free account/key. No key/account was created, no billed route used, and no paid data purchased. Corrections and method-4 gap flags remain mandatory PIT/data-quality controls.
+- **Global maturity remains 15.0%.** No source/PIT admission, statistical alpha, net economic edge or independent OOS gate changed. Phase 499 remains controlling MOM120 rejection; Phase 426 is not fresh holdout; F80 optional. No strategy/production/capital/exposure change; paid-data spend USD 0.
+
+See [execution audit 2026-12-27 04:38 UTC](SMART_MONEY_EXECUTION_AUDIT_2026-12-27_0438UTC.md).
