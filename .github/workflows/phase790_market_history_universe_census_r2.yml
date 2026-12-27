@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Capture all pages of the free historical universe
+        env:
+          MARKET_HISTORY_KEY: ${{ secrets.MARKET_HISTORY_KEY }}
         run: python research/phase790_market_history_universe_census.py
       - name: Preserve immutable raw pages and manifest
         if: always()
