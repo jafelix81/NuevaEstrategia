@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Free no-key exact daily-bar universe count; no price bars are downloaded."""
+"""Authenticated, unbilled exact daily-bar universe count; no price bars are downloaded."""
 import hashlib
 import json
+import os
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -18,6 +19,7 @@ LIMIT = 1000
 MAX_PAGES = 100
 OUT = Path("market-history-universe-census")
 UA = "NuevaEstrategia-SmartMoneyResearch/Phase790 (+https://github.com/jafelix81/NuevaEstrategia)"
+API_KEY = os.environ.get("MARKET_HISTORY_KEY", "").strip()
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
@@ -30,7 +32,9 @@ def get_page(after, page_no):
     if after:
         params["after"] = after
     url = BASE + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    if not API_KEY:
+        raise RuntimeError("MARKET_HISTORY_KEY secret is required; the endpoint is unbilled but authenticated")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", "Authorization": f"Bearer {API_KEY}"})
     started = now()
     with urllib.request.urlopen(req, timeout=120) as resp:
         body = resp.read()
@@ -89,7 +93,7 @@ def main():
     manifest = {
         "captured_at_utc": now(), "dataset": DATASET, "timeframe": TIMEFRAME,
         "start": START, "end": END, "bars_counting_enabled": True,
-        "authentication": "none; public /api/v1/universe endpoint",
+        "authentication": "Bearer API key; endpoint is documented free/unbilled",
         "page_limit": LIMIT, "max_pages": MAX_PAGES,
         "pages": pages, "page_count": len(pages), "instrument_count": len(rows),
         "total_daily_bars_in_window": sum(x["bars"] for x in rows),
@@ -104,7 +108,7 @@ def main():
         "limitations": [
             "bars=1 counts exact daily bars in the requested window and drops instruments with no daily bar in that window; it does not prove complete historical listing coverage while provider departed-name backfill may be incomplete.",
             "Universe rows establish identity and first/last stored-bar spans, not immutable historical price vintages or complete delisting proceeds.",
-            "No price bars, corporate-action history, account, API key, billed query, export, or paid data were requested.",
+            "No price bars, corporate-action history, billed bars query, export, or paid data were requested; API key is used only for authentication.",
             "Runner receipt timestamps bound our observation only; they are not provider first-public timestamps."
         ]
     }
