@@ -35,3 +35,5 @@ A documentation recheck corrected the Phase 790 Market History prerequisite. The
 ## Global maturity
 
 **15.0%, unchanged.** Infrastructure/source discovery advanced, but the exact-count census is awaiting authenticated execution. No source/PIT admission, statistical alpha, net economic edge, or independent OOS gate changed. No score increase is warranted.
+
+- Follow-up after workflow completion: run 52096395838 failed fast with the explicit message `MARKET_HISTORY_KEY secret is required; the endpoint is unbilled but authenticated`. This confirms the repository secret is not configured/available to this workflow. No API request or bars were made in that attempt. The corrected collector is now waiting on the human secret prerequisite; do not rerun until it is configured.
