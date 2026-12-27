@@ -37,3 +37,10 @@
 - Phase 499 remains the controlling MOM120 standalone rejection; Phase 426 is not a fresh holdout. F80 remains optional.
 - No verified Short Flow result was integrated; the Short Flow monitor was not run or duplicated.
 - **Global maturity remains 15.0%.** No source/PIT, statistical alpha, net economic edge, or independent chronological OOS gate changed. No production, capital, exposure, or strategy changes. Paid-data spend: USD 0.
+
+
+## Additional latest SEC/CFTC workflow review
+
+- Form 4 [run 51888017916](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51888017916): offline and live jobs succeeded; artifact 17888089957 is available. The live capture appended 39 transaction-detail rows and 80 transaction-linked footnote references, plus 12 filing-level owner rows. Crosswalk disposition remained descriptive only; research-observation eligible and signal-eligible rows = 0.
+- 13F [run 51885182806](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51885182806): offline and live jobs succeeded; artifact 17887775343 is available. Four feed snapshots were complete, but research-observation and signal-eligible counts remained zero.
+- CFTC TFF [run 51883785551](https://github.com/jafelix81/NuevaEstrategia/actions/runs/51883785551): prospective-capture job succeeded and artifact 17886467393 is available. No eligible historical signal rows were emitted. These runs do not change any alpha/economic conclusion.
