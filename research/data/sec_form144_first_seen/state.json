@@ -2,18 +2,18 @@
   "acceptance_reconciled_accession_count": 4145,
   "candidate_manifest_cik_count": 290,
   "candidate_manifest_source_artifact_sha256": "939d5564b14ce0f41df23a2c9ab681977cfde141cd0ea2b3c1213b1c5bfaf613",
-  "complete_poll_count": 136,
+  "complete_poll_count": 137,
   "created_utc": "2026-11-14T20:45:08Z",
   "historical_f80_membership_verified": false,
-  "last_acceptance_reconciliation_utc": "2027-01-01T02:13:13Z",
-  "last_feed_observation_row_count": 61,
-  "last_feed_observation_rows_appended": 61,
+  "last_acceptance_reconciliation_utc": "2027-01-01T10:19:07Z",
+  "last_feed_observation_row_count": 55,
+  "last_feed_observation_rows_appended": 55,
   "last_feed_sha256_by_feed": {
-    "144": "d7fa674797f96716833b3b44848161f7d10d23908282250ca8df4281e973defc",
-    "144A": "975337f00455f3522a1da12ea19ea6c1d9f13d4d6d311d9660e3491b5f85f382"
+    "144": "1fc0e1e7e4d1e51a8aab9eee2d9f28b046519c26e838c149b3404d75eb209833",
+    "144A": "9eb70850c9d87f94c268342c2400b286382939f5cd6682f35976e081f817db36"
   },
-  "last_poll_attempt_run_id": "53074180717",
-  "last_poll_attempt_utc": "2027-01-01T02:13:09Z",
+  "last_poll_attempt_run_id": "53124603481",
+  "last_poll_attempt_utc": "2027-01-01T10:19:06Z",
   "last_poll_errors": {},
   "last_poll_failed_feeds": [],
   "last_poll_possible_gap_by_feed": {
@@ -26,15 +26,15 @@
     "144A"
   ],
   "last_successful_poll_mode": "schedule",
-  "last_successful_poll_run_id": "53074180717",
+  "last_successful_poll_run_id": "53124603481",
   "last_successful_poll_started_utc_by_feed": {
-    "144": "2027-01-01T02:13:07Z",
-    "144A": "2027-01-01T02:13:07Z"
+    "144": "2027-01-01T10:19:05Z",
+    "144A": "2027-01-01T10:19:05Z"
   },
-  "last_successful_poll_utc": "2027-01-01T02:13:09Z",
+  "last_successful_poll_utc": "2027-01-01T10:19:06Z",
   "last_successful_poll_utc_by_feed": {
-    "144": "2027-01-01T02:13:07Z",
-    "144A": "2027-01-01T02:13:08Z"
+    "144": "2027-01-01T10:19:05Z",
+    "144A": "2027-01-01T10:19:06Z"
   },
   "latest_accession_by_feed": {
     "144": "0000905148-26-005464",
@@ -42,16 +42,16 @@
   },
   "partial_poll_count": 1,
   "phase": 403,
-  "poll_count": 137,
+  "poll_count": 138,
   "poll_count_by_feed": {
-    "144": 136,
-    "144A": 137
+    "144": 137,
+    "144A": 138
   },
   "schema_version": 1,
   "signal_eligible": false,
   "source": "SEC EDGAR Latest Filings Atom feeds filtered to Form 144 and 144/A",
   "structured_detail_backfill_remaining_accessions": 0,
-  "structured_detail_last_run_id": "53074180717",
+  "structured_detail_last_run_id": "53124603481",
   "structured_detail_ledger_accession_count": 4145,
   "structured_detail_ledger_row_count": 27640,
   "structured_detail_parser_version": "phase509-v1"
