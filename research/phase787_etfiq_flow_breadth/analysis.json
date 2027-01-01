@@ -5,78 +5,78 @@
   "cost_results": [
     {
       "candidate": {
-        "compound_return": -0.003691327715585224,
+        "compound_return": 0.004576144812582061,
         "max_drawdown": -0.00658665811117487,
-        "mean": -0.0018360653600523738,
-        "n": 2,
-        "sharpe_per_trade": -0.27329100489364944,
-        "stdev": 0.006718352697948746
+        "mean": 0.0015419909425583953,
+        "n": 3,
+        "sharpe_per_trade": 0.2045974879264341,
+        "stdev": 0.007536705157948175
       },
-      "candidate_win_rate": 0.5,
+      "candidate_win_rate": 0.6666666666666666,
       "cost_bps_per_side": 5.0,
-      "leave_one_out_mean_max": 0.007042347174140873,
-      "leave_one_out_mean_min": 0.0,
+      "leave_one_out_mean_max": 0.012692942122141171,
+      "leave_one_out_mean_min": 0.0035211735870704364,
       "momentum_baseline": {
-        "compound_return": -0.010687289356590024,
-        "max_drawdown": -0.010687289356590024,
-        "mean": -0.00535723894712281,
-        "n": 2,
-        "sharpe_per_trade": -3.081243646358853,
-        "stdev": 0.001738661255643815
+        "compound_return": -0.02062536442418572,
+        "max_drawdown": -0.02062536442418572,
+        "mean": -0.006919970472202386,
+        "n": 3,
+        "sharpe_per_trade": -2.327719578179746,
+        "stdev": 0.0029728540057276723
       },
       "paired_excess_block_bootstrap_95_ci": null,
-      "paired_excess_mean": 0.0035211735870704364,
-      "paired_excess_sign_test_p_two_sided": 1.0
+      "paired_excess_mean": 0.00846196141476078,
+      "paired_excess_sign_test_p_two_sided": 0.5
     },
     {
       "candidate": {
-        "compound_return": -0.005686655584865252,
+        "compound_return": 0.001569946161615876,
         "max_drawdown": -0.007586658111174871,
-        "mean": -0.002836065360052374,
-        "n": 2,
-        "sharpe_per_trade": -0.42213701595605185,
-        "stdev": 0.006718352697948746
+        "mean": 0.0005419909425583956,
+        "n": 3,
+        "sharpe_per_trade": 0.07191351276184851,
+        "stdev": 0.007536705157948175
       },
-      "candidate_win_rate": 0.5,
+      "candidate_win_rate": 0.6666666666666666,
       "cost_bps_per_side": 10.0,
-      "leave_one_out_mean_max": 0.007042347174140873,
-      "leave_one_out_mean_min": 0.0,
+      "leave_one_out_mean_max": 0.012692942122141171,
+      "leave_one_out_mean_min": 0.0035211735870704364,
       "momentum_baseline": {
-        "compound_return": -0.01267557487869575,
-        "max_drawdown": -0.01267557487869575,
-        "mean": -0.00635723894712281,
-        "n": 2,
-        "sharpe_per_trade": -3.6563988105715084,
-        "stdev": 0.001738661255643815
+        "compound_return": -0.02358100118137696,
+        "max_drawdown": -0.02358100118137696,
+        "mean": -0.007919970472202385,
+        "n": 3,
+        "sharpe_per_trade": -2.664096675095149,
+        "stdev": 0.002972854005727672
       },
       "paired_excess_block_bootstrap_95_ci": null,
-      "paired_excess_mean": 0.0035211735870704364,
-      "paired_excess_sign_test_p_two_sided": 1.0
+      "paired_excess_mean": 0.00846196141476078,
+      "paired_excess_sign_test_p_two_sided": 0.5
     },
     {
       "candidate": {
-        "compound_return": -0.009671311323425025,
+        "compound_return": -0.004424447384479446,
         "max_drawdown": -0.009671311323425025,
-        "mean": -0.004836065360052374,
-        "n": 2,
-        "sharpe_per_trade": -0.7198290380808566,
-        "stdev": 0.006718352697948746
+        "mean": -0.0014580090574416043,
+        "n": 3,
+        "sharpe_per_trade": -0.19345443756732272,
+        "stdev": 0.007536705157948175
       },
-      "candidate_win_rate": 0.5,
+      "candidate_win_rate": 0.6666666666666666,
       "cost_bps_per_side": 20.0,
-      "leave_one_out_mean_max": 0.007042347174140873,
-      "leave_one_out_mean_min": 0.0,
+      "leave_one_out_mean_max": 0.012692942122141171,
+      "leave_one_out_mean_min": 0.0035211735870704364,
       "momentum_baseline": {
-        "compound_return": -0.01664614592290725,
-        "max_drawdown": -0.01664614592290725,
-        "mean": -0.00835723894712281,
-        "n": 2,
-        "sharpe_per_trade": -4.806709138996819,
-        "stdev": 0.001738661255643815
+        "compound_return": -0.029474423255227977,
+        "max_drawdown": -0.029474423255227977,
+        "mean": -0.009919970472202385,
+        "n": 3,
+        "sharpe_per_trade": -3.336850868925954,
+        "stdev": 0.002972854005727672
       },
       "paired_excess_block_bootstrap_95_ci": null,
-      "paired_excess_mean": 0.0035211735870704364,
-      "paired_excess_sign_test_p_two_sided": 1.0
+      "paired_excess_mean": 0.00846196141476078,
+      "paired_excess_sign_test_p_two_sided": 0.5
     }
   ],
   "cost_scenarios_bps_per_side": [
@@ -87,7 +87,7 @@
   "execution": "first XNYS close strictly after source receipt",
   "holding_period": "one XNYS close-to-close session",
   "hypothesis": "daily ETF equity-flow breadth selects SPY vs SH for the next XNYS session",
-  "independent_observations": 2,
+  "independent_observations": 3,
   "minimum_daily_stock_etf_coverage": 1000,
   "non_claims": [
     "No historical flow backtest: ETFIQ daily flow archive is not available as an immutable historical PIT panel.",
@@ -100,5 +100,5 @@
   "promotion_policy": "No promotion from fewer than 60 independent daily observations. Do not tune thresholds, universe, horizon or execution using these observations. After 60, require positive net paired excess in both 30-observation cohorts, positive leave-one-out lower bound, and a 95% block-bootstrap interval above zero at 10 bps/side; 20 bps/side is a cost stress, not a selectable scenario.",
   "source_asof_max_age_sessions": 1,
   "status": "INSUFFICIENT_INDEPENDENT_OBSERVATIONS",
-  "updated_at_utc": "2026-12-31T08:06:05.370006Z"
+  "updated_at_utc": "2027-01-01T08:36:39.623256Z"
 }
